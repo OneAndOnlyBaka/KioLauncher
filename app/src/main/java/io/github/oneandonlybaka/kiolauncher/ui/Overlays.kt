@@ -1,0 +1,239 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.oneandonlybaka.kiolauncher.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.oneandonlybaka.kiolauncher.KioApp
+import io.github.oneandonlybaka.kiolauncher.assist.AssistState
+import io.github.oneandonlybaka.kiolauncher.data.Config
+import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
+import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
+import io.github.oneandonlybaka.kiolauncher.notify.NotifyMessage
+import io.github.oneandonlybaka.kiolauncher.sip.CallCommand
+import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
+import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.ui.assist.AssistCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.CallCard
+import io.github.oneandonlybaka.kiolauncher.ui.dashboard.DashboardController
+import io.github.oneandonlybaka.kiolauncher.ui.dim.PlaybackRow
+import io.github.oneandonlybaka.kiolauncher.ui.dim.QuickPanel
+import io.github.oneandonlybaka.kiolauncher.ui.dim.ShadeLayer
+import io.github.oneandonlybaka.kiolauncher.ui.home.HomeViewModel
+import io.github.oneandonlybaka.kiolauncher.ui.home.Screen
+import io.github.oneandonlybaka.kiolauncher.ui.home.statusWarnings
+import io.github.oneandonlybaka.kiolauncher.ui.lock.RestScreen
+import io.github.oneandonlybaka.kiolauncher.ui.notify.NotifyCards
+import io.github.oneandonlybaka.kiolauncher.ui.ring.RingCards
+
+private const val RING_SCRIM_ALPHA = 0.85f
+private const val CALL_SCRIM_ALPHA = 0.7f
+
+/** What the plus button on a ringing timer adds. */
+private const val TIMER_EXTENSION_MS = 60_000L
+
+private val CARDS_MARGIN = 16.dp
+
+/** What the clock keeps clear beyond the width of the message cards beside it. */
+private val CARDS_CLEARANCE = 32.dp
+
+/** Narrower over the clock, which moves aside for the cards. */
+private val CARDS_WIDTH_RESTING = 400.dp
+private val CARDS_WIDTH = 560.dp
+
+/** How far down the cards sit on the tile page, to stay below its head line. */
+private val HEAD_LINE_HEIGHT = 88.dp
+
+/**
+ * Everything that lies above the pages, from the bottom up: the rest screen with the lock, the
+ * assistant, the shade that dims, the quick panel, ringing alarms and timers, a call, messages.
+ */
+@Composable
+fun BoxScope.Overlays(
+    vm: HomeViewModel,
+    app: KioApp,
+    dashboard: DashboardController,
+    restDashboard: DashboardController,
+    config: Config,
+    mode: PanelMode,
+    lockedView: String?,
+    pageHeld: Boolean,
+    assistState: AssistState,
+    info: PanelInfo,
+) {
+    // How wide the message cards are, so that the clock can keep clear of them.
+    var cardsWidth by remember { mutableIntStateOf(0) }
+    if (mode.resting) RestLayer(vm, restDashboard, config, mode, lockedView, pageHeld, info, cardsWidth)
+    AssistCard(
+        state = assistState,
+        onCancel = vm.assist::cancel,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(bottom = 32.dp),
+    )
+    ShadeLayer(mode.display.brightness)
+    if (!mode.locked) {
+        val onDashboard = vm.screen == Screen.Home && !mode.resting && vm.currentPage == ShowPage.Dashboard
+        QuickPanel(
+            brightness = mode.display.brightness,
+            canSetBrightness = vm.display.canSetBrightness,
+            night = mode.night,
+            onBrightness = { vm.display.setBrightness(it) },
+            onNight = vm.dimmer::setNight,
+            onReloadDashboard = if (onDashboard && config.dashboardUrl.isNotEmpty()) ({ dashboard.startOver(config.dashboardUrl) }) else null,
+            playback = { PlaybackRow(vm.playback) },
+        )
+    }
+    if (info.ringing) RingLayer(vm, info)
+    CallLayer(app, config, mode.locked)
+    MessageCards(
+        vm = vm,
+        messages = info.messages,
+        resting = mode.resting,
+        onWidth = { cardsWidth = it },
+        modifier = Modifier.align(Alignment.TopEnd),
+    )
+}
+
+/** The clock or the read-only dashboard, with the pattern lock where it is on. */
+@Composable
+private fun RestLayer(
+    vm: HomeViewModel,
+    restDashboard: DashboardController,
+    config: Config,
+    mode: PanelMode,
+    lockedView: String?,
+    pageHeld: Boolean,
+    info: PanelInfo,
+    cardsWidth: Int,
+) {
+    BackHandler { }
+    RestScreen(
+        clearEnd = if (info.messages.isEmpty()) 0.dp else with(LocalDensity.current) { cardsWidth.toDp() } + CARDS_CLEARANCE,
+        config = restConfig(config, mode.night, showDashboard = lockedView != null),
+        brightness = mode.display.brightness,
+        onBrightness = { vm.display.setBrightness(it) },
+        locked = mode.locked,
+        pageHeld = pageHeld,
+        restDashboard = restDashboard,
+        photoFrame = vm.photoFrame,
+        message = info.messages.lastOrNull(),
+        warnings = statusWarnings(info.status),
+        weather = info.weather?.let { it.condition to info.weatherLine.orEmpty() },
+        temperature = info.weather?.temperatureText(),
+        alarm = info.nextAlarm?.at,
+        extras = listOfNotNull(info.nextAlarmLine) + config.clockLines.filter { it.isNotBlank() } + listOfNotNull(info.playingLine, info.newsLine),
+        timers = if (mode.locked && !config.timersOnLock) emptyList() else info.runningTimers,
+        onTools = {
+            vm.lock.wake()
+            vm.show(Screen.Clock)
+        },
+        onWake = vm.lock::wake,
+        blockedSeconds = vm.lock::blockedSeconds,
+        onPattern = vm.lock::tryUnlock,
+    )
+}
+
+/** The settings as the rest screen wears them. */
+private fun restConfig(config: Config, night: Boolean, showDashboard: Boolean): Config {
+    // At night the clock may wear other clothes.
+    val worn = if (!night) config else config.copy(
+        clockStyle = config.nightClockStyle ?: config.clockStyle,
+        clockColor = config.nightClockColor ?: config.clockColor,
+    )
+    return if (showDashboard) worn.copy(restDisplay = RestDisplay.Dashboard) else worn
+}
+
+/** Above everything, also above the lock: an alarm must always be answerable. */
+@Composable
+private fun RingLayer(vm: HomeViewModel, info: PanelInfo) {
+    Scrim(RING_SCRIM_ALPHA) {
+        RingCards(
+            alarm = info.ringingAlarm,
+            timers = info.ringingTimers,
+            onSnooze = vm.alarms::snooze,
+            onDismiss = vm.alarms::dismiss,
+            onTimerStop = vm.timers::stop,
+            onTimerPlus = { vm.timers.add(it, TIMER_EXTENSION_MS) },
+        )
+    }
+}
+
+/** Above everything, also above the lock: a call must be seen, and its ringing must be stoppable. */
+@Composable
+private fun CallLayer(app: KioApp, config: Config, locked: Boolean) {
+    val calling by app.phone.call.collectAsStateWithLifecycle()
+    if (calling == null) return
+    Scrim(CALL_SCRIM_ALPHA) {
+        CallCard(
+            call = calling,
+            canAnswer = config.sipAnswerLocked || !locked,
+            doors = remember(config.sipDoorButtons) { DoorButton.parse(config.sipDoorButtons) },
+            doorNumber = config.sipDoorNumber,
+            onAnswer = app.phone::answer,
+            targets = remember(config.sipTargets) { CallTarget.parse(config.sipTargets) },
+            onHangUp = app.phone::hangUp,
+            onDecline = app.phone::decline,
+            onHold = app.phone::hold,
+            onSwap = app.phone::swap,
+            onDial = app.phone::dial,
+            onDoor = { app.call(CallCommand.Door(it.name)) },
+            onMute = app.phone::setMuted,
+        )
+    }
+}
+
+/** Darkens what lies below and keeps touches from reaching it. */
+@Composable
+private fun Scrim(alpha: Float, content: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = alpha))
+            .clickable(interactionSource = null, indication = null) {},
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+@Composable
+private fun MessageCards(
+    vm: HomeViewModel,
+    messages: List<NotifyMessage>,
+    resting: Boolean,
+    onWidth: (Int) -> Unit,
+    modifier: Modifier,
+) {
+    // On the tile page the cards sit below the head line, so its buttons stay reachable.
+    val belowHeadLine = vm.screen == Screen.Home && !resting && vm.currentPage == ShowPage.Apps
+    NotifyCards(
+        messages = messages,
+        onAnswer = vm.notifications::answer,
+        onDismiss = vm.notifications::dismiss,
+        maxWidth = if (resting) CARDS_WIDTH_RESTING else CARDS_WIDTH,
+        modifier = modifier
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(CARDS_MARGIN)
+            .padding(top = if (belowHeadLine) HEAD_LINE_HEIGHT else 0.dp)
+            .onSizeChanged { onWidth(it.width) },
+    )
+}

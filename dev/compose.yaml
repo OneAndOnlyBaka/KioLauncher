@@ -1,0 +1,63 @@
+# Test backend for developing KioLauncher: Home Assistant and an MQTT broker.
+# Local only (bound to 127.0.0.1). The credentials below are throwaway test values.
+# The tablet reaches these ports over USB:  adb reverse tcp:8124 tcp:8124 ; adb reverse tcp:1884 tcp:1884
+# For Music Assistant also:                 adb reverse tcp:3483 tcp:3483 ; adb reverse tcp:8098 tcp:8098
+name: kio-test
+services:
+  mqtt:
+    image: docker.io/library/eclipse-mosquitto:2.0.20
+    container_name: kio-test-mqtt
+    # An init process reaps what `podman exec` leaves behind; without it every finished
+    # helper stays as a zombie and keeps a kernel keyring until the user's quota is used up.
+    init: true
+    command: >
+      sh -c "rm -f /tmp/passwd && mosquitto_passwd -b -c /tmp/passwd kio kio-test &&
+             chown mosquitto:mosquitto /tmp/passwd && chmod 0600 /tmp/passwd &&
+             exec mosquitto -c /mosquitto/config/mosquitto.conf"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro,Z
+    ports:
+      - "127.0.0.1:1884:1883"
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.10.3
+    container_name: kio-test-ha
+    environment:
+      TZ: Europe/Berlin
+    volumes:
+      - ./.data/ha:/config:Z
+    ports:
+      - "127.0.0.1:8124:8123"
+    depends_on:
+      - mqtt
+  # Music Assistant, to test the tablet as a Squeezelite player.
+  # 8095 web interface and API, 8098 audio streams, 3483 Slimproto (the player connects here).
+  music-assistant:
+    image: ghcr.io/music-assistant/server:2.6.1
+    container_name: kio-test-ma
+    environment:
+      TZ: Europe/Berlin
+    volumes:
+      - ./.data/ma:/data:Z
+      - ./.data/ma-media:/media:ro,Z
+    ports:
+      - "127.0.0.1:8095:8095"
+      - "127.0.0.1:8098:8098"
+      - "127.0.0.1:3483:3483"
+  # Speech for Home Assistant's voice assistant (Wyoming protocol): speech-to-text, text-to-speech, wake word.
+  # Only reachable from the Home Assistant container; added there as three "Wyoming" integrations.
+  whisper:
+    image: docker.io/rhasspy/wyoming-whisper:3.13.0
+    container_name: kio-test-whisper
+    command: --model base-int8 --language de
+    volumes:
+      - ./.data/whisper:/data:Z
+  piper:
+    image: docker.io/rhasspy/wyoming-piper:2.5.7
+    container_name: kio-test-piper
+    command: --voice de_DE-thorsten-low
+    volumes:
+      - ./.data/piper:/data:Z
+  openwakeword:
+    image: docker.io/rhasspy/wyoming-openwakeword:2.1.0
+    container_name: kio-test-wakeword
+    command: --preload-model okay_nabu

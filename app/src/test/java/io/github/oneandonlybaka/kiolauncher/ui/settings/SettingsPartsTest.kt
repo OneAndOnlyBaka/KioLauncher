@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.oneandonlybaka.kiolauncher.ui.settings
+
+import io.github.oneandonlybaka.kiolauncher.device.ControlTier
+import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
+import io.github.oneandonlybaka.kiolauncher.ui.home.DeviceStatus
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class SettingsPartsTest {
+    private val deviceInOrder = DeviceStatus(ControlTier.Accessibility, canSetBrightness = true)
+
+    @Test
+    fun nothingNeedsAttentionWhenAllIsWell() {
+        val sections = sectionsNeedingAttention(
+            MqttStatus.Connected, deviceInOrder, phoneEnabled = true, PhoneStatus.Ready, phoneNeedsSetup = false,
+        )
+        assertEquals(emptySet<Section>(), sections)
+    }
+
+    @Test
+    fun failedBrokerMarksConnection() {
+        val sections = sectionsNeedingAttention(
+            MqttStatus.Failed("refused"), deviceInOrder, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false,
+        )
+        assertEquals(setOf(Section.Connection), sections)
+    }
+
+    @Test
+    fun missingRightsOrSecureSystemLockMarkDevice() {
+        val troubled = listOf(
+            DeviceStatus(ControlTier.None, canSetBrightness = true),
+            DeviceStatus(ControlTier.DeviceOwner, canSetBrightness = false),
+            DeviceStatus(ControlTier.Accessibility, canSetBrightness = true, systemLockSecure = true),
+        )
+        for (device in troubled) {
+            val sections = sectionsNeedingAttention(
+                MqttStatus.Off, device, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false,
+            )
+            assertEquals(setOf(Section.Device), sections)
+        }
+    }
+
+    @Test
+    fun phoneTroubleCountsOnlyWhileThePhoneIsOn() {
+        for (status in listOf(PhoneStatus.Failed("no route"), PhoneStatus.Missing)) {
+            val on = sectionsNeedingAttention(MqttStatus.Off, deviceInOrder, phoneEnabled = true, status, phoneNeedsSetup = false)
+            val off = sectionsNeedingAttention(MqttStatus.Off, deviceInOrder, phoneEnabled = false, status, phoneNeedsSetup = true)
+            assertEquals(setOf(Section.Phone), on)
+            assertEquals(emptySet<Section>(), off)
+        }
+        val needsSetup = sectionsNeedingAttention(
+            MqttStatus.Off, deviceInOrder, phoneEnabled = true, PhoneStatus.Ready, phoneNeedsSetup = true,
+        )
+        assertEquals(setOf(Section.Phone), needsSetup)
+    }
+
+    @Test
+    fun numberFieldTakesSixDigits() {
+        assertEquals("123456", ShortInput.Number.accepted("12a 34-5678"))
+        assertEquals("", ShortInput.Number.accepted("abc"))
+    }
+
+    @Test
+    fun timeFieldTakesDigitsAndColon() {
+        assertEquals("22:30", ShortInput.Time.accepted("22:30h"))
+        assertEquals("6:150", ShortInput.Time.accepted(" 6:15 00"))
+    }
+
+    @Test
+    fun plainFieldTakesEverything() {
+        assertEquals(" Küche 1 ", ShortInput.Plain.accepted(" Küche 1 "))
+    }
+}

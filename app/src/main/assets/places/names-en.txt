@@ -1,0 +1,10354 @@
+4	Rio Grande
+19	Puerto San Julian
+72	Puerto Aisén
+79	Alto Rio Senguer
+101	Jose de San Martin
+180	Arthur's Pass
+233	Norquinco
+255	Port Montt
+320	Bariloche
+406	Piedra del Aguila
+408	Junin de los Andes
+435	Picun Leufu
+438	Napier City
+457	Alumine
+489	Rio Colorado
+512	Medanos
+565	Fairhaven
+588	Anelo
+598	Cuchillo Co
+631	Yallourn
+636	Loberia
+673	Loncopue
+687	Adolfo Gonzales Chaves
+762	Saint Albans
+785	Benito Juarez
+788	Guatrache
+799	El Huecu
+808	Piguee
+823	Puan
+853	Rincon de Los Sauces
+861	Heathcote Junction
+899	Carhue
+911	Macachin
+947	Guamini
+954	Manukau
+992	Maipu
+997	Waitakere City
+1029	Salliquelo
+1076	Chillan
+1081	Mar del Tuyu
+1109	Catrilo
+1110	Algarrobo del Aguila
+1125	Tapalque
+1148	San Carlos de Bolivar
+1187	Quemu Quemu
+1268	Chascomus
+1303	Roque Perez
+1309	Veronica
+1324	Mollymook
+1392	Canuelas
+1396	Little Hampton
+1400	Realico
+1421	Woollamia
+1517	Cambewarra
+1576	Lanus
+1596	Ituzaingo
+1621	General Rodriguez
+1647	Ciudad del Libertador General San Martin
+1669	Jose C. Paz
+1708	San Andres de Giles
+1725	Veinticinco de Agosto
+1748	Belen de Escobar
+1754	San Jose de Mayo
+1769	Capilla del Senor
+1807	Veinticinco de Mayo
+1817	Capitan Sarmiento
+1899	Port Elizabeth
+1929	Colon
+1947	Cerro Colorado
+1986	Uitenhage
+2033	Melincue
+2068	Tunuyan
+2174	The Entrance North Peninsula Natural Area
+2185	Makhanda
+2209	Villa Constitucion
+2233	Junin
+2254	San Martin
+2266	Lujan de Cuyo
+2291	Maipu
+2357	Canada de Gomez
+2416	Marcos Juarez
+2459	Concaran
+2491	San Martin
+2498	Nogoya
+2549	Colon
+2559	Villa General Ramírez
+2619	San Agustin
+2753	Port St. Johns
+2785	Santa Lucia
+2811	Tamberias
+2817	Villa General San Martin
+2871	Cosquin
+2891	Santa Rosa de Rio Primero
+2920	Gladstone
+2929	Federacion
+2934	Jesus Maria
+2958	Santana do Livramento
+2976	Malanzan
+2989	Kalgoorlie-Boulder
+3013	Villa San Agustin
+3047	Dean Funes
+3059	San Jose de Feliciano
+3080	San Cristobal
+3102	San Jose de Jachal
+3133	Qacha's Nek
+3148	Patquia
+3181	Villa de Maria
+3213	Curuzu Cuatia
+3216	San Francisco del Chanar
+3325	Marakabei
+3391	Villa Union
+3439	Villa Union
+3515	Sanogasta
+3547	Santa Lucia
+3684	Frias
+3729	Santo Tome
+3773	Anatuya
+3789	San Blas de los Sauces
+3795	Concepcion
+3799	San Jose
+3906	Banado de Ovanta
+3926	Arraga
+3927	Gobernador Virasoro
+3929	Mburucuya
+3957	Concepcion de la Sierra
+3984	Fernandez
+4061	Nuestra Senora del Rosario de Caa Cati
+4086	La Canada
+4127	Belen
+4130	Quimili
+4172	Ituzaingo
+4179	Andalgala
+4182	Villa Angela
+4206	Beron de Astrada
+4235	Termas de Rio Hondo
+4240	Obera
+4326	Concepcion
+4359	Itati
+4368	Margarita Belen
+4396	Makalle
+4404	Herval d'Oeste
+4454	Las Brenas
+4474	Famailla
+4515	Hlatikulu
+4579	Tafi del Valle
+4581	Ponta do Ouro
+4586	Banda del Rio Sali
+4638	Tafi Viejo
+4642	São Miguel do Oeste
+4655	Santa Maria
+4712	Mt Coolum
+4722	General Jose de San Martin
+4735	Villa Burruyacu
+4790	Noosa
+4878	Caazapa
+4977	Tshaneni
+4983	Juan Jose Castelli
+4998	25 de Junho ”B”
+5000	25 de Junho ”A”
+5011	Mahikeng
+5051	Pirane
+5095	Paraguari
+5138	San Jose de Metan
+5153	La Vina
+5202	Caacupe
+5243	Aregua
+5401	Cerrillos
+5533	General Guemes
+5686	Palpala
+5735	San Pedro de Ycuamandyyu
+5742	Salto del Guaira
+5797	Ingeniero Guillermo N. Juarez
+5831	Libertador General San Martin
+6135	Orán
+6599	Noumea
+6652	Puerto Valle-Mi
+6704	Salvador Mazza
+7151	Nuku'alofa
+7207	Kone
+7287	We
+7662	Ebene CyberCity
+7758	Riviere du Rempart
+7860	Mayor Pablo Lagerenza
+7931	Belon'i Tsiribihina
+8106	Dorowa
+8191	Brickaville
+8459	Jatai
+8519	Port Vila
+8574	Okongo
+8655	Colquiri
+8938	Tiwanaku
+9068	San Pedro de Tiquina
+9434	San Juan de Marcona
+9649	La Santisima Trinidad
+9837	Tafuna
+9901	Ta'u
+10045	Siumu Village
+10196	Satupa`itea
+10421	Andoany
+10618	Kani-Keli
+10655	Boueni
+10932	Cuito
+10957	Wanani
+11038	Vassi
+11092	Patsy
+11423	Vanamboini
+11433	Ousivo
+11549	Uacu Cungo
+11682	Santa Rita Tatuí
+11797	Guajará-Mirim
+12808	Nusa Dua
+13568	Tanjung Benoa
+14014	Likisa
+14438	Baucau
+14530	Amlapura
+16943	Nzagi Andrada
+18347	Gurjao
+18994	Mkwanga
+19090	Usevya
+19121	Tribung
+19168	Purwodadi Grobogan
+22364	Pucara
+22660	Bau-Bau
+23087	Red Cayman
+23181	Gasi
+23548	Ambon City
+23552	Itapajé
+23829	Puerto Bolivar
+23842	El Guabo
+23895	Karuzi
+24093	Roreti
+24104	General Villamil
+24307	Durán
+24609	Ruhengeri
+24802	Ndulele
+24823	San Miguel de Salcedo
+24825	Nairagie Ngare
+24851	Nusantara Capital City
+24879	Nyangoso
+24897	Buena Fe
+24985	Kanyabayonga
+25060	Yaren District
+25091	Baitsi District
+25131	Santa Isabel Rio Negro
+25220	Lumbwa
+25355	Bunyala
+25389	Lweza
+25509	Kurintji
+25813	Bu'aale
+25870	Limones
+25966	Sengkang
+26028	Seri Alam City
+26034	Scientex Park
+26054	Mount Austin
+26078	Ouésso
+26086	Seelong
+26123	Merca
+26138	Easter City
+26168	West Aping Mountain
+26172	East Aping Mountain
+26181	Añisok
+26217	London
+26218	New Kangkar Village
+26248	Muar town
+26282	Death River
+26293	Telok Mas
+26347	Bertam
+26392	Dinsoor
+26402	Tebong Village
+26408	China
+26415	On Lok Village
+26457	Springhill City
+26484	Sri Sendayan City
+26493	Senawang
+26512	Enstek New Town
+26516	Adale
+26524	Giohar
+26525	Tioman
+26536	New Salak Tinggi City
+26570	Ebolowa
+26583	Bandar Eco Sanctuary
+26593	Shi Mao Yue
+26602	16 Sierra
+26605	Parklands City
+26608	Botanic City
+26614	Port Klang
+26641	Muadzam Shah City
+26644	OUG
+26645	Golden Dragon
+26658	Bangsar South
+26664	Golden Fish
+26682	Starhill
+26687	Damansara Heights
+26694	Penchala River Village
+26697	Datuk Keramat Village
+26714	Sri Damansara City
+26720	Saujana Utama City
+26722	J-Town
+26735	Greenwood Park
+26741	Gombak Setia
+26755	Puteri Lake City
+26759	Templer
+26770	Country Homes City
+26793	Bestari Jaya
+26809	Ulu Yam
+26837	Bentong
+26846	Kuala Kubu Bharu
+26867	Taruna
+26924	South Pancing River
+26937	East Pancing River
+26945	North Pancing River
+26954	Parjok
+26955	Inirida
+26958	Perak
+26972	Napari
+26991	Teh
+27046	Oddur
+27065	Malé
+27077	Lokichogio
+27109	Right Lambor
+27136	Durian River
+27194	Ibague
+27238	Kerteh
+27256	Port Weld
+27290	Pleebo
+27365	Kunak
+27382	Terong
+27415	San-Pedro
+27430	Degema
+27454	Changkat Jering
+27500	Enggor
+27506	Omorate
+27583	Takoradze
+27612	Sugar Village
+27714	Alor Pongsu
+27902	Mariquita
+28007	Mankessim
+28075	Menumbok
+28142	Pondok Upeh
+28228	Farlim
+28365	Tasek Gelugor
+28446	Sidam
+28453	Amanfro
+28454	Dusa Marreb
+28458	Agona Swedru
+28601	Kavanayen
+28646	Iginene
+28654	Un'goofaaru
+28697	Achiaman
+28704	Jeli
+28730	Pengkalan Hulu
+29138	Mirissa
+29162	Dunkwa-on-Offin
+29201	Kota Sarang Semut
+29393	Wakaf Stan
+29396	El Carmen de Viboral
+29430	Tajar
+29456	Wakaf Bharu
+29465	Alor Star
+29566	Silway Seven
+29881	Kampung Padang Masirat
+29897	Padang Sera
+29909	Pantai Kok
+29965	Perlis Port
+30039	Changlun
+30118	Oran
+30216	Golwane
+30415	Koraf
+30725	Isabela
+30729	Tabala
+30834	Irgalem
+31071	Sagamu
+31182	Battaramulla
+31194	Palimé
+31222	Zamboanga City
+31280	Aplahoue
+31374	Afuje
+31393	Cagayan
+31447	Kpando
+31453	Mizan Teferi
+31633	Davao City
+31656	Lomokankro
+32052	Cotabato City
+32197	Airok
+32478	Hiju
+32642	Tagum
+32920	Atakpame
+32923	Ko Lanta Yai
+33035	Yekepa
+33146	Ban Saladan
+33524	Dassa-Zoume
+33670	Caromatan
+33697	Sub-prefecture of Samoé
+33810	Chalong
+33914	Talat Yai
+34018	Ko Kaeo
+34066	Kamala Beach
+34250	San Juan de Colón
+34287	Ao Nang
+34380	Union Choco
+34402	Marabadiassa
+34417	Santiago
+34538	Ozamiz
+34564	Bacangan
+34625	Nagercoil
+34724	Degehabur
+34739	Yeji
+35017	Tovar Municipality
+35230	Ndele
+35368	Raga
+35397	Las Anod
+35401	Llano Tugri
+35479	Santa Fé
+35591	Adama
+35634	Dipolog City
+35726	Khao Lak
+35936	Casigua-El Cubo
+35947	Yagori
+36114	Bimbilla
+36182	Metehara
+36183	Bedessa
+36191	Coetupo
+36309	Ipetí
+36630	Ca Mau
+36729	El Valle de la Unión
+36769	Mavelikkara
+36876	Karmi Lamido
+37038	Odweine
+37095	Changanassery
+37231	Tolú
+37293	Hargeisa
+37302	Nga Nam
+37377	Soc Trang
+37523	Debre Berhan
+37618	Puerto Princesa City
+37654	Koh Pha Ngan
+37693	Cabuntog
+37697	Vi Thanh
+37707	Surigao City
+37752	Valvettithurai
+37867	Batie
+38005	Thanh pho Tra Vinh
+38080	Kawthaung
+38093	Puerto Limón
+38132	Bodinayakkanur
+38134	Rach Gia
+38177	Agustin Codazzi
+38179	Can Tho
+38226	Karaikudi
+38322	Ocumare
+38368	Getafe
+38400	Nyinbali
+38410	Penal
+38499	Puerto Cruz
+38502	Duong Dong
+38558	Talisay City
+38803	Toledo City
+38819	Long Xuyen
+38858	Kirfin Kasa
+38864	Can Gio
+38885	El Hatillo Municipality
+38890	Canas
+38947	Cao Lanh
+38959	Tilaran
+39020	Thanh Pho Ba Ria
+39081	Bago
+39085	Tan An
+39205	Sum-Ag
+39228	Can Giuoc
+39242	Erigavo
+39315	Prey Chek
+39334	Sre Kan
+39390	Trapeang Montrei
+39393	Iloilo City
+39601	Go Vap
+39689	Tubara
+39739	Victorias City
+39800	Bien Hoa
+39861	Thu Dau Mot
+39904	Ormoc City
+39910	Kaduqli
+40094	Tirupur
+40263	Namakkal
+40293	Tacloban City
+40367	Bargal
+40398	Tay Ninh
+40443	Zeila
+40522	Udhagamandalam
+40570	Komarapalayam
+40722	Dong Xoai
+40824	Vatakara
+40887	Koh Kood
+40954	Kalibo Town
+41006	Thalassery
+41067	Phuc Thanh village
+41076	Phuc Tan village
+41079	Semera
+41099	Lam Ha District
+41105	Udong
+41160	Longvek
+41208	Wereta
+41220	Jadamari
+41243	Da Lat
+41260	Alula
+41298	Gia Nghia
+41406	Addis Zemen
+41429	Boca St. Michiel
+41436	Sint Michiel
+41470	Koupela
+41766	Sen Moronom
+41803	Kratie
+41891	Ayikel
+41896	Kedougou
+41997	Bousse
+42009	Buon Ma Thuot
+42046	En Nahud
+42052	Sedhiou
+42290	Mayabunder
+42311	Ranipet
+42390	Sorsogon City
+42490	Lahij
+42535	Esteli
+42539	Tuy Hoa
+42582	Zinjibar
+42603	Legaspi City
+42630	Kūstī
+42671	Al-Ubayyid
+42810	Inarajan
+42859	Bakadaji
+42867	Choluteca
+42903	Chikkamagaluru
+42925	Albreda
+42934	La Union
+42937	Tumakuru
+42940	Usulutan
+43016	Santa Rita
+43115	Serrekunda
+43142	Geneina
+43150	Song Cau
+43180	Barrigada
+43402	Mueang Samut Prakan
+43411	Umm Keddada
+43461	Al-Fashir
+43505	Poipet
+43506	Amphoe Phra Pradaeng
+43562	Amphoe Aranyaprathet
+43567	Dhale
+43585	Prakanong
+43633	Vadhana
+43872	Bhadravati
+43884	Soufriere
+43890	Nonthaburi
+44004	Ahuachapan
+44016	Lucena City
+44043	Goz Beida
+44156	Ban Bang Dexa
+44207	Gedaref
+44239	Na Mueang
+44262	Thambon Dong Phra Ram
+44328	Ban Mai Khet
+44340	Nadi
+44687	City of Muntinlupa
+44698	Wad Madani
+44857	City of Taguig
+44872	Changwat Sara Buri
+44886	Dhamar
+44947	Mandaluyong
+44950	Pasig
+44977	San Juan City
+45017	Antipolo City
+45046	San Francisco del Monte
+45075	Bagong Pag-asa
+45146	Al Jabin
+45222	Sébikotane
+45311	Mbacké
+45325	Al Hudaydah
+45327	Lopburi
+45368	Olongapo City
+45386	Copán
+45488	Old City Center São Filipe
+45516	Tapachula
+45645	Khashm El Girba
+45651	San Jose
+45694	Buriram
+45752	Sao Domingos
+45787	San Fernando City
+45856	Joao Teves
+45923	Debarwa
+45980	Gualan
+46077	Sibul Springs
+46102	Calheta
+46103	Chainat
+46166	Mabalacat
+46175	Nioro du Sahel
+46182	Soufriere
+46239	Polel Diaoube
+46394	Dahra
+46429	Pont Casse
+46563	Old Goa
+46618	Al Mahwit
+46669	Cruta River
+46735	Palayan
+46747	Agordat
+46793	Tam Ky
+46943	Bahri
+46960	'Amran
+47023	Hajjah
+47259	Huatulco
+47418	Menaka
+47430	Shibam
+47625	Nilombot Golden
+47686	Tagundaing
+47860	Al Hazm
+47907	Machilipatnam
+47945	Al Ghayḑah
+48067	San Pedro Columbia
+48366	Baguio City
+48375	Binabalian Ricor
+48399	Juchitán de Zaragoza
+48402	Narasapuram
+48642	Independence
+48719	Tarrafal de Sao Nicolau
+49156	La Vang
+49260	Tuxtla Gutiérrez
+49319	Saint Petersburg
+49478	Đông Hà
+49604	Sangli
+49684	Matías Romero
+49858	Pudoc West
+49860	Mitla
+50160	Rajahmundry
+50173	Sukhothai Thani
+50192	Salalah
+50341	Oaxaca City
+50535	St John's
+50553	FigTree
+51044	Karad
+51333	San Martín Huamelulpan
+51351	Hijin
+51357	Saint Paul's
+51366	Thakhek
+51413	Manjid
+51517	Dong Hoi
+51528	Wadi Razan
+51545	Wasa'
+51585	Najran
+51628	Palenque/Temp
+51693	Al Awdiyah
+51843	Gwa Twon
+51853	Al-Damir
+51895	Tuguegarao City
+52028	Solapur
+52150	St Croix
+52154	Alabug East
+52227	Chichonal
+52311	Ingapu
+52512	Sta. Fé
+52522	San Pedro Town
+52604	Wadi an-Nāqa
+52634	Lázaro Cárdenas
+52665	Guanica
+52768	Kyeintali Town
+52924	Al Dabbah
+52932	Juana Diaz
+52945	Penuelas
+53040	San German
+53057	San Juan Bautista Tuxtla
+53247	Isabell II
+53481	Abhā
+53484	Comerio
+53600	El Cachón
+53610	Las Marias
+53727	Anasco
+53856	Copper Bank
+53923	San Sebastian
+53934	Rincon
+53945	Ha Tinh
+53972	Maura Number Five
+54051	Rio Grande
+54197	San Cristobal
+54225	Guayacanes, San Pedro de Macoris
+54240	Manati
+54258	Loiza
+54280	St Ann's Bay
+54298	Catano
+54464	Jimani
+54489	Muang Phon-Hong
+54642	San Jose de Ocoa
+54670	Taxco
+54915	Alibag
+55133	Ambajogai
+55434	Prome
+55534	Parli
+56315	Puebla City
+56339	Cotui
+56390	Ocean View
+56567	Amecameca de Juárez
+56848	Thane
+56943	Sa Ne Town
+56963	Juncalito
+56966	Concepción de la Vega
+57050	Borivali
+57274	San Martin Texmelucan
+57436	Tlaxcala City
+57509	Sanghoi
+58077	Volcano Village
+58105	Muang Phonsavan
+58221	Naucalpan
+58290	Pahoa
+58371	Texcoco
+58401	Danzhou
+58433	Xalapa
+58503	Dajabon
+58641	Sabt Al Alaya
+58835	Holualoa
+58864	Ciudad Nicolás Romero
+58924	Acolman
+59078	Adilabad
+59255	Hongsa
+59479	Sosua, Cabarete
+59649	Papaikou
+59684	Ann Town
+59798	Teziutlán
+59946	Monte Cristo
+60069	Chhatrapati Sambhajinagar
+60117	Konark
+60228	Guantanamo Bay
+60299	Daulatabad
+60356	Chandrapur
+60386	Hayma'
+60489	Zamora
+60547	Bisha
+60643	Ellora Caves
+60722	Paauilo
+60888	Honokaa
+60929	Rajni
+61044	Pachuca
+61416	Tekax
+61591	Ban Houayxay
+61592	Punta De Maisi
+61845	Oxkutzcab
+61887	Paradip
+61988	La Piedad
+62206	Yavatmal
+62267	Vieng Xai
+62390	San Martín de Hidalgo
+62506	Chinguetti
+62657	San Miguel de Cozumel
+62774	Mismaloya
+62795	Poza Rica
+62834	Phu Ly
+62959	Nong Khiaw
+63025	Querétaro City
+63232	Hung Yen
+63286	Yawnghwe
+63309	Chichen Itza
+63430	Keokea
+63566	Tecoh
+63606	La Cruz de Huanacaxtle
+63758	Temozón
+63923	X-Can
+63926	Waikapu
+64167	My Hao
+64271	Pindaya
+64301	Ha Long
+64480	Vinh Tuy
+64526	Phu Do
+64538	Guanajuato City
+64556	Yen Hoa
+64593	Mai Dich
+64594	Dich Vong
+64659	Nghia Do
+64902	León
+65040	Hoʻolehua
+65080	Bac Ninh
+65243	Dzidzantún
+65289	Việt Yên District
+65298	Ta'if
+65334	Niu
+65431	Pauoa Valley
+65437	Viet Tri
+65488	Alewa Heights
+65492	Ewa Villages
+65518	Bardai
+65534	Salt Lake
+65582	Halawa
+65688	Mecca
+65722	Ahuimanu
+65750	Kahaluu
+65768	Makaha
+65838	Wahiawa
+65944	Kaaawa
+66005	Thai Nguyen
+66174	Phongsali
+66421	Tuyen Quang
+66486	Lang Son
+66590	Eleele
+66720	Ukwa
+66763	Hanamaulu
+66801	Jinghong
+66904	Kapaa
+67029	Bac Kan
+67041	San Luis Potosí City
+67105	Sao Lourenco
+67113	Se
+67129	Sao Lazaro
+67134	Macao
+67136	Santo Antonio
+67145	Picnic Bay
+67168	Kilauea
+67183	Stanley
+67305	Siu Sai Wan
+67424	Rajkot
+67430	Kota
+67487	Oi Man
+67613	Chittagong
+67665	Tsing Yi
+67700	Abraham's Bay
+67762	Shatin
+67779	Tuenmen
+67795	Lai Chau
+67978	Lao Cai
+68259	Meisha Jiedao
+68302	Kaohsiung City
+68330	Fongshan District
+68342	Dum Dum
+68418	Cao Bang
+68430	Pingtung City
+68467	Bhola District
+68476	Ibra'
+68537	Khardaha
+68548	Longgang District
+68586	Titagarh
+68610	Serampore
+68647	Zacatecas City
+68679	Baidyabati
+68793	Shunde
+68874	El tezal
+68925	Nizwa
+68984	Kanchrapara
+68987	San Jose de las Lajas
+69015	changping
+69099	Yongkang District
+69104	Nancheng Jiedao
+69171	Wanjiang Jiedao
+69303	Mezaira’a
+69475	Kalna
+69489	Ibri
+69555	Bardhaman
+69621	Theinni
+69625	Xinying District
+69736	Kymore
+69769	Nabadwip
+69882	Magura District
+70060	Raniganj
+70113	Sonargaon
+70133	Qiaodong Jiedao
+70138	Loyabad
+70145	Bokaro Steel City
+70167	Asansol
+70194	Jamuria
+70495	Savar Upazila
+70562	Baise City
+70563	Tongi
+70595	Nantou City
+70704	Hazaribagh
+70756	Durango
+70808	Shahbazpur Town
+70826	Wufeng District
+70903	Ruwais
+70956	Nogor Noluakot
+70985	Saham
+70995	Ngabatgyi
+71055	Renukoot
+71078	Si-in
+71089	Buraimi
+71175	Ojitos de Santa Lucía
+71247	Musaffah City
+71373	Mang City
+71397	Medina
+71563	Mount Abu
+71700	Dhulian
+71713	Toufen Township
+71785	Mīrpur Batoro
+71843	Ain Albaraha
+71908	Semaria
+71921	Hatta
+71930	Naogaon
+72008	Khajuraho
+72029	Wulai District
+72123	Jamalpur
+72140	Bade District
+72148	Sanxia District
+72150	Pinglin District
+72179	Yingge District
+72185	Xindian District
+72188	Mahastan
+72226	Shulin District
+72231	Shiding District
+72260	Banqiao District
+72320	Motor City
+72348	Goth Bachu Khān
+72354	Xizhi District
+72380	Neihu District
+72423	Palm Jumeirah
+72494	Gwatar
+72496	Governor's Harbour
+72497	Warisan
+72607	Bhagalpur
+72624	Sanzhi District
+72687	Dhaid
+72692	Shimen District
+72693	Mahoba
+72697	Al Rayyan
+72759	Khor'fakkan
+72762	Sharjah city
+72814	Hofuf
+72823	Ash Shihaniyah
+72867	Hyderābād
+72881	Gangarampur
+73012	Umm Slal Ali
+73232	Az Za'ayin
+73412	San Pedro
+73466	Al Khor
+73485	Mau Aima
+73573	Westwood Lakes
+73616	Rangpur City
+73682	Fountainbleau
+73701	Apodaca
+73718	Ras al-Khaimah
+73735	General Escobedo
+74036	Al Majma'ah
+74203	Hallandale
+74295	Thakurgaon
+74331	Zallaq
+74468	Ghosi
+74469	El Qoseir
+74490	Hamad Town
+74518	Madinat ash Shamal
+74521	Riffa
+74577	Jiyanpur
+74616	Isa Town
+74645	Arroyo Colorado Estates
+74652	Lauderdale by the sea
+74657	Saar
+74769	Qasr-e-Qand
+74834	Lighthouse PT
+74843	Barhalganj
+74920	Buraidah
+74983	Tanai
+75407	Lake Worth
+75438	Sandu
+75593	Janakpur Dham
+75683	Faizabad
+75696	Basti
+75817	Gelyephug
+75820	Bah
+75924	Parral
+75945	Kheragarh
+76005	Dhankuta
+76048	Birgunj
+76049	Jubail
+76090	Darjeeling
+76092	Kalimpong
+76093	Dewa
+76170	Futami
+76185	Fatehpur Sikri
+76212	Shikohabad
+76284	Firozabad
+76325	Asyut
+76340	Moranhat
+76459	Ramgarh
+76495	Chahchekor
+76566	Tazian-e Pain
+76607	Tisauli
+76645	Sekal
+76698	Hoshak
+76719	Nadraala
+76770	Ft. Pierce
+76771	Idri
+76855	Nakhl Takki
+76903	Khairpur
+76964	Bahraich
+76985	Qambar
+76993	Punakha
+77051	Banepa
+77119	Patan
+77139	Butwal
+77201	El Pinar
+77208	St. Pete Beach
+77253	Campo International
+77265	Arguineguín
+77319	Chapali Bhadrakali
+77369	Nanche Bazar
+77377	Kasganj
+77533	Aligarh
+77534	Shahjahanpur
+77611	Sharm el Sheikh
+77620	Guaymas
+77700	Kodari
+77734	Zhangmu
+77737	Walin
+77830	Jan Phyl Village
+77860	Los Abrigos
+77917	El Medano
+77982	Pasighat
+78060	San Sebastián de La Gomera
+78320	Arico
+78325	Vallehermoso
+78355	Delicias
+78639	Bisalpur
+78942	Saint Vincent
+79185	Barkhera
+79186	Sikandrabad
+79231	El Sauzal
+79285	San Cristóbal de La Laguna
+79506	Zella
+79511	Dadri
+79747	Chihuahua City
+79833	Ghaziabad
+79896	Kundarki
+79906	Santa Cruz de La Palma
+79949	Beri
+79951	Dhangadhi
+79986	Pilkhuwa
+80149	Garachiko
+80153	Muradnagar
+80195	Mt. Dora
+80207	Kemri
+80467	Gyangze
+80506	Fasa
+80520	Bagpat
+80576	Mahendranagar
+80783	Nuweiba
+80874	Al Ahmadi
+80935	Mawana
+80941	Silver Springs
+81009	Hun
+81044	Ahmedpur East
+81059	Punta Mujeres
+81148	Mustang
+81170	Mubarak al Kabir
+81347	Sabah Al Salem
+81392	Borazjan
+81411	Al Farwaniyah
+81433	Kaladhungi
+81443	al Haql
+81574	Hawalli
+81587	Al Jahra
+81748	Ramnagar
+81756	Kairana
+81760	Nainital
+81883	Shamli
+81884	Sīrjān
+81898	Pujiang
+81974	Vahdatiyeh
+82234	Dhanote
+82584	Huangshan City
+82909	Helwan
+82993	Fengdu Xian
+83121	Lu Tsi Kau
+83162	Chhipra
+83265	Simikot
+83349	Bahawalpur
+83430	Kerdasa
+83457	Al ‘Abdalī Farms
+83466	Vehari
+83470	Kharpunath
+83629	Rishikesh
+83688	Beni Abbes
+83773	Derj
+83913	Amanzi
+83995	Sangrur
+84102	Chungchow
+84109	10th of Ramadan City
+84180	Petra
+84221	Ābādān
+84262	Toukh
+84305	Chak No 120/15-L
+84373	Ezhou
+84471	Alaqahdari Dishu
+84491	Mian Channu
+84551	Eglin
+84556	Menouf
+84665	Basra
+84770	Khanashin
+84799	Kassassin
+84803	Quweisna
+85107	Tala
+85260	Africatown
+85340	Hatzeva
+85489	El Alamein
+85762	Tarchan
+85864	Tanis
+85898	Yeruham
+85938	Spin Boldak
+85968	Fengjie
+85982	Sinawin
+85995	Zabol
+86013	As Safi
+86039	Badong
+86249	Malsian
+86253	Chamdo
+86257	Al ‘Arīsh
+86348	Karak
+86373	Biyala
+86389	Al Jamālīyah
+86429	Sherbin
+86435	Shaqib al-Salam
+86561	Al Dawahi
+86571	Tel Sheva
+86609	Omer
+86610	Al Zohur
+86624	Rabba
+86626	Jhang Sadar
+86689	Rafah
+86704	Hura
+86734	Abu Qir
+86748	Ofakim
+86766	Ahvāz
+86792	Patish
+86802	Samawah
+86815	Ranen
+86818	Khan Yunis
+86829	Bani Suheila
+86892	Brosh
+86897	Al-Qarara
+86948	as-Samu
+87012	Deir el-Balah
+87015	Shokeda
+87023	Beit HaGadi
+87035	Tushia
+87056	Talmei Bilu
+87085	Beit Kama
+87105	Ein Gedi
+87147	Nir Akiva
+87238	Mefalsim
+87252	Ezbet el-Burg
+87277	Shekef
+87306	Jabalia
+87332	Beit Hanoun
+87363	Beit Lahia
+87377	Ahuzam
+87384	Pashmul
+87388	Bror Hayil
+87404	Khugyani
+87431	Netiv HaAsara
+87475	Lashkar Gah
+87514	Karmei Zur
+87526	Kandahar
+87550	Noga
+87553	Kishk-e Nakhud
+87594	Hukumat-e Nad 'Ali
+87612	Revaha
+87613	Kfar Etzion
+87618	Surif
+87628	Tekoa
+87637	Bat Ayin
+87647	Elazar
+87650	Baba Sahib
+87660	Rosh Tzurim
+87666	Ashquelon
+87776	Lash-e Juwayn
+87783	Madaba
+87810	Har Gilo
+87813	Mevo Beiter
+87824	Qiryat Mal'akhi
+87846	'Alaqahdari Atghar
+87848	Lu'an
+87863	Yinon
+87886	Azrikam
+87894	Kedar
+87901	Bardia
+87937	Hatzor
+87954	Beit Zayit
+87979	Ein Rafa
+87989	Ein Naqquba
+88009	Mevaseret Zion
+88010	Mesilat Zion
+88015	Shahr-e Safa
+88020	Tzelafon
+88021	Tal Shahar
+88028	Abu Ghosh
+88048	Meishar
+88078	Aseret
+88081	Nir Galim
+88083	Kfar Adumim
+88089	Bekoa
+88094	Beit Hanina
+88099	Huldah
+88114	Amarah
+88128	Kabaw
+88147	Bazhong City
+88150	Ben Zakai
+88161	Kiryat Ekron
+88190	Nalut
+88254	Sitria
+88262	Modiin
+88264	Rehovot
+88270	Beitunia
+88277	Psagot
+88292	Kambot
+88388	Wazin
+88407	Irejban
+88431	Wadi Al Seer
+88432	Jadu
+88444	Kullu
+88448	Kokhav HaShahar
+88475	Birzeit
+88477	Rishon LeZiyyon
+88499	Zeitan
+88515	Hukumat-e Shinkai
+88523	Ziarat-e Shah Maqsud
+88536	Kfar Chabad
+88571	Tzafria
+88592	Holon
+88603	Tiji
+88605	Chinar
+88611	Bareket
+88649	Yehud
+88669	Salt
+88767	Giv‘atayim
+88771	Sangin
+88784	Giv‘at Shmuel
+88796	Einat
+88815	Petah Tikva
+88836	Rosh HaAyin
+88869	Qalat
+88878	Barkan
+88915	Etz Efraim
+88941	Kafr Bara
+88950	Neve Yarak
+88971	Adanim
+88981	Du Qal'ah
+89007	Jaljulia
+89009	Elishama
+89018	Yarhiv
+89034	Sdei Hemed
+89035	Mechili
+89054	Ginnot Shomeron
+89055	Taishing
+89060	Yitzhar
+89086	Mizan 'Alaqahdari
+89102	Raanana
+89118	Qalqilyah
+89134	Susa
+89145	Majlesi
+89188	Kedumim
+89212	Bnei Zion
+89255	Tirah
+89275	McLeod Ganj
+89277	Tzur Yitzhak
+89282	Markaz-e Hukumat-e Sultan-e Bakwah
+89305	Yakum
+89315	Washer
+89328	Deir Sharaf
+89335	Manali
+89340	Beit Yehoshua
+89354	Shavei Shomron
+89396	Pathankot
+89414	Jerash
+89427	Qalansawe
+89452	Geulim
+89499	Pardesiyya
+89509	Anu n Lghenm
+89517	Tulkarm
+89546	Ganot Hadar
+89559	Burgata
+89569	Iktaba
+89585	Babaheydar
+89590	Olesh
+89595	Ajloun
+89597	Bat Hefer
+89602	Ain Janna
+89618	Al Mafraq
+89645	Hadar Am
+89659	Beit HaLevi
+89682	HaOgen
+89714	Saint George's Parish
+89715	Zamto Kelay
+89738	Kfar Vitkin
+89753	Magal
+89816	Now Zad
+89859	Baqa al-Gharbiyye
+89872	Maor
+89901	De Narkhel Kelay
+89928	Sde Eliyahu
+89954	Musa Qala
+89977	Gan Shemu’el
+90004	Jenin
+90015	Sodhra
+90019	Hillah
+90028	Jalapa
+90126	Ar'ara
+90130	Bet Shean
+90163	Kafr Qara
+90179	Gomal Kelay
+90185	Kut
+90196	Beit Alfa
+90201	Bosra
+90220	'Alaqahdari Shah Joy
+90225	Binyamina
+90251	Beit Hananya
+90260	Al 'Aziziyah
+90352	Ar Ramtha
+90367	Sayagaz
+90373	Geva
+90380	Ma’yan Tsevi
+90392	Nayak
+90431	Dalia
+90437	Ramat Tsevi
+90448	Midrakh Oz
+90514	Qal'ah-ye Kuhnah
+90519	Daraa
+90545	Ein Ayala
+90550	Nein
+90553	Balfouria
+90596	Yokneam Illit
+90621	Mizra
+90637	Tel Adashim
+90657	Geva Carmel
+90662	Ginegar
+90711	Migdal HaEmeq
+90729	Afikim
+90756	Three Castles
+90757	Khoshamand
+90779	Daburiyya
+90808	Ein Hod
+90813	Ramat Yishai
+90815	Lalamusa
+90825	Tel Katzir
+90837	Suwayda
+90847	Kiryat Tiv'on
+90885	Alonim
+90898	Givat Ela
+90910	'Alaqahdari Gelan
+90918	Alonei Abba
+90952	Basmat Tab'un
+90965	Poria – Neve Oved
+90998	Hahotrim
+91018	Az Zawiyah
+91026	Anar Darah
+91032	Tirat Carmel
+91034	Ibtin
+91040	Al Bayda'
+91042	Jani Khel
+91088	Rumat al-Heib
+91091	Kōtō City
+91121	Adi
+91133	Uzeir
+91138	Hongyuan
+91142	Alaqahdari Sarobi
+91146	Mt. Pleasant
+91187	Shefa-'Amr
+91205	Kiryat Ata
+91211	Demeide
+91236	Muqer
+91256	Kiryat Bialik
+91285	Kiryat Motzkin
+91290	Khakiran
+91292	Afek
+91304	Koranit
+91313	Ginosar
+91333	Khayr Kot
+91361	Sakhnin
+91365	Atzmon
+91366	Birjand
+91374	Kabul
+91414	Nawa
+91432	Sallama
+91459	Omnah
+91488	Ahihud
+91492	Karmiel
+91540	Had Nes
+91564	Yahya Khel
+91621	Abu Snan
+91662	Ster Giyan
+91679	Shavei Tzion
+91682	Hatzor HaGlilit
+91685	Sarfiraz Kala
+91707	Qatzrin
+91710	Evron
+91728	Bar Yohai
+91738	Miranshah
+91765	Nahariya
+91794	Ma'alot-Tarshiha
+91808	Ayelet HaShahar
+91824	Dasht-e Qal'ah
+91832	Omuta
+91846	La Grange
+91864	Avdon
+91880	Alaqahdari Yosuf Khel
+91907	Eilon
+91937	Buin and Miandasht
+91949	Reasi
+91962	Arab al-Aramshe
+91994	ʿAlmā ash-Shaʿb
+92027	Naqoura
+92031	Bint Jbeil
+92051	Quneitra
+92062	Merom Golan
+92082	Sang-e Mashah
+92129	Ziruk Alaqahdari
+92134	Neot Mordechai
+92189	Sde Nehemia
+92193	Nikeh
+92214	Qarah Bagh
+92222	Sperah
+92225	Kajran
+92235	Beit Hillel
+92236	Qana
+92245	Kiryat Shmona
+92301	Muta Khan
+92334	Kihoku
+92385	Ṣurayfā
+92388	Dwah Manday
+92399	Shaykh Amir Kelay
+92433	Shindand
+92437	Abu Ghraib
+92474	Miray
+92499	Khost
+92518	Fallujah
+92567	Deroua
+92575	Nabatiye et Tahta
+92586	Chowney
+92628	Aligoodarz
+92671	Shwak
+92704	'Ali Sher 'Alaqahdari
+92794	Yarmouk
+92832	Jaramana
+92845	Bonggae-dong
+92854	Khulbisat
+92884	Sar-e Tayghan
+92887	Al-Nashabiyah
+92915	Ramak
+92957	Irbin
+92967	Zor Kot
+93003	Chahar Qal'ah
+93010	BungoTakada
+93043	Douma
+93121	Coto de Caza
+93208	Shinagawa City
+93240	Maidan Khulah
+93298	Salam Khel
+93335	Tormay
+93340	Pasaband
+93342	Titan
+93344	Wuleswali Sayyid Karam
+93406	Nili
+93600	Qal'ah-ye Farsi
+93606	Masaki
+93646	Tsamkani
+93660	Bhamdoun
+93716	Tsaperai
+93743	Kalan Deh
+93767	Dujail
+93768	Zahle
+93916	Okak
+93947	Hazro
+93987	Khadir
+94047	'Ali Khel
+94105	Jehangira
+94108	Ajaltoun
+94143	Tulak
+94194	Mira Loma
+94203	Pul-e 'Alam
+94216	Khoshi
+94223	Markaz-e Sayyidabad
+94237	Akora
+94332	Musa Banda
+94428	Risālpur
+94433	Quchanghi
+94534	Arak
+94565	Kotowal
+94629	Ka'i
+94712	Du Lainah
+94758	Hukumati Azrah
+94810	Nahavand
+94820	Samarra
+94832	Pachir wa Agam
+94873	Guzarah
+94877	Muhammad Aghah Wuluswali
+94887	Miran
+94937	Kazhah
+94953	Mama Khel
+94975	Nooriabad
+95000	Xi'an
+95009	Big Bear
+95072	Hafizan
+95121	Injil
+95239	Zindah Jan
+95242	Wuleswali Bihsud
+95245	Ghoriyan
+95252	Chisht-e Sharif
+95254	Herat
+95276	Goshtah
+95315	Obeh
+95317	Muzaffarabad
+95335	Redeyef
+95357	Panjab
+95359	Tamerza
+95369	Al-Qa'im
+95397	Qal'ah-ye Na'im
+95416	Sangar Saray
+95431	Sultanpur-e Ulya
+95477	Jalalabad
+95588	Jalrez
+95606	Touissit
+95654	Bagrami
+95675	Tondabayashi
+95677	Kand Halan
+95679	La'l
+95742	Fayroz Koh
+95823	Dowlatyar
+95834	Qarghah'i
+95853	Palmyra
+95879	Shewah
+95909	Tianshui
+95919	Katalynata ton Plakoton
+95925	Chandal Bai
+95934	Athmuqam
+95936	Sarobi
+95957	Pul-e Sangi
+95961	Akrotiri Village
+95985	Qanavat
+95986	Nurgal
+95993	Tikrit
+96083	Qal'ah-ye Shahi
+96098	Kuhsan
+96144	Episkopi
+96148	Mehtar Lam
+96178	Bar Shinglai
+96205	Surkh Bilandi
+96210	Nara
+96241	Tsowkey
+96249	Panagia Evangelístria
+96264	Kato Polemidia
+96301	Pano Polemidya
+96317	Saint Athanasios
+96329	Ayios Athanasios
+96334	Al-Hamidiyah
+96339	Mandria, Paphos
+96363	Germasogeia
+96386	Zygi
+96387	Nikokleia
+96396	Timi
+96434	Acheleia
+96442	Mari
+96443	Anarita
+96479	Psematismenos
+96481	Mir Bachah Kot
+96490	Fasoula
+96491	Pano Archimandrita
+96499	Foinikas
+96507	Geroskipou
+96524	Agia Marinouda
+96533	Geroskipou Municipality
+96559	Maronas, Cyprus
+96560	Kakogawa
+96562	Mamonia
+96567	Mousere
+96599	Nata
+96601	Agios Georgios
+96617	Ayios Amvrosios
+96628	Shirahama
+96629	Kalakan
+96635	Stavrokonnou
+96644	Zargaran
+96651	Sar Kani
+96654	Dandar
+96655	Marathounta
+96675	Episkopi
+96685	Choirokoitia
+96688	Chloraka
+96692	Hamadan
+96694	Armou
+96696	Rabat-e Sangi-ye Pa'in
+96700	Agios Theodoros, Larnaca
+96708	Trachypedoula
+96725	Mazotos
+96735	Axylou
+96739	Empa
+96741	Alaminos
+96750	Qadis
+96781	Ayios Yeoryios
+96786	Mesogi
+96791	Pano Lefkara
+96799	Tremithousa
+96802	Skarinou
+96806	Vatsiana
+96809	Bamyan
+96822	Kofinou
+96823	Amargheti
+96824	Anafotida
+96839	Tīmurgara
+96844	Softades
+96849	Perivolia
+96854	Aplanta
+96858	Saida
+96863	Fokia
+96869	Metochi
+96871	Istalif
+96881	Kastri
+96885	Wuluswali 'Alingar
+96889	Tala, Cyprus
+96894	Tsada
+96897	Kivisili
+96898	Salamiou
+96905	Vavla
+96910	Lageia
+96912	Menogeia
+96917	Ampelos
+96930	Galana
+96941	Kiti, Cyprus
+96942	Praitori
+96943	Karave
+96944	Mesana
+96970	Qarah Bagh Bazar
+96972	Sabikhan
+96974	Tersefanou
+96975	Chamourio
+96978	Anglisides
+96982	Pentalia
+96985	Metochia
+96986	Sarakiniko
+96993	Koili
+96995	Faleia
+96999	Alethriko
+97004	Agios Nikolaos
+97006	Arminou
+97007	Lemona
+97008	Ora, Cyprus
+97009	Kato Lefkara
+97025	Dromolaxia–Meneou Municipality
+97037	Melini
+97045	Agios Ioannis
+97062	Asadabad
+97069	Dromolaxia
+97075	Bulolah
+97078	Galataria
+97083	Chrysi
+97089	Agioi Vavatsinias
+97106	Peyia
+97114	Odou
+97117	Polemi
+97119	Akoursos
+97120	Stroumpi
+97123	Tuz Khurmatu District
+97124	Statos–Agios Fotios
+97125	Tartus
+97129	Vretsia
+97139	Klavdia
+97141	Vavatsinia
+97143	Ayios Theodhoros
+97153	Alah Say
+97187	Agios Dimitrianos
+97210	Mamountali
+97218	Kannaviou
+97227	Delikipos
+97235	Wutahpur
+97238	Milia, Paphos
+97251	Kornos
+97252	Asprogia
+97259	Giolou
+97266	Ayios Dhimitrios
+97267	Batwār
+97268	Pyrga
+97286	Kalo Chorio, Larnaca
+97288	Fyti
+97322	Pano Arodes
+97341	Miliou
+97346	Qarah Bagh
+97352	Simou
+97357	Pano Akourdaleia
+97361	Agia Anna, Cyprus
+97365	Anadhiou
+97367	Psevdas
+97380	Aradhippou
+97395	Dowlat Shah
+97397	Ghulam Ali
+97411	Mosfiloti
+97412	Kanday
+97430	Sarama
+97433	Evretou
+97442	Anjo
+97468	Terra
+97469	Karbori
+97506	Trimithousa
+97515	Kellia
+97517	Ayia Paraskevi
+97521	Xylofagou
+97535	Skoulli
+97541	Oroklini
+97577	Meladeia
+97584	Melandra
+97594	Manogay
+97598	Peristerona
+97607	Ormideia
+97615	Dangam
+97616	Matala
+97640	Steni
+97641	Vatos
+97647	Androlykou
+97673	Wadi Al 'Uyun
+97685	Mirtos
+97686	Pyla
+97690	Agios Isidoros
+97691	Siyahgird
+97694	Ammoudares
+97701	Nea Mirtos
+97707	Avdellero
+97715	Kopanes
+97716	Nea Anatoli
+97730	Kallithea
+97732	Salamiyah
+97734	Ierapetra
+97740	Potamoi
+97741	Stomio
+97758	Gra Lygia
+97759	Sherwani-ye Bala
+97763	Koutsounari
+97767	Pitsidia
+97768	Agia Fotia Siteias
+97771	Xylotymvou
+97774	Gdochia
+97777	Ksirokamara
+97784	Kalo Nero
+97786	Sivas
+97788	Ferma
+97792	Gavrilis
+97793	Kampos
+97807	Agiasmenos
+97810	Sidqabad
+97814	Agia Fotia Ierapetras
+97823	Vainia
+97826	Neo Kalamaki
+97830	Galini
+97831	Mournies
+97835	Lagkada
+97836	Pelathousa
+97837	Achlia
+97842	Kalamaki
+97846	Riza
+97850	Kaimenos
+97852	Mavros Kolympos
+97858	Kalogeroi
+97861	Petrofani
+97865	Ornias
+97872	Kentri
+97873	Troulloi
+97880	Asmar
+97883	Koutsouras
+97886	Kamilari
+97888	Polis
+97903	Makry Gialos
+97909	Mythoi
+97914	Qashqal
+97916	Analipsi
+97919	Pilalimata
+97920	Latchi
+97929	Pergamos
+97932	Sykia
+97938	Karydi
+97950	Pezoulas
+97952	Perivolakia
+97953	Agios Ioannis Pyrgiotissis
+97954	Anatoli
+97956	Kamara
+97961	Ano Symi
+97965	Aspros Potamos
+97967	Kefala
+97970	Tsikkalaria
+97973	Kato Chorio
+97975	Afrathias
+97980	Makounta
+97981	Kalyvitis
+97982	Agios Georgios Ierapetras
+97986	Moires
+97997	Moni Kalyvianis
+98002	Agios Ioannis
+98003	Schinokapsala
+98005	Ibrahim Khan
+98027	Kalyvia Pyrgiotissis
+98032	Psathi
+98050	Minos
+98052	Flasou
+98059	Athienou
+98063	Makrylia
+98071	Stavros
+98083	Argaka
+98099	Voroi
+98100	Azali
+98102	Flasou
+98106	Metaxochori
+98107	Agios Stefanos
+98126	Tympaki
+98127	Faneromeni
+98142	Pefkoi
+98145	Lithines
+98149	Kalamafka
+98159	Christos
+98164	Stavrochori
+98177	Oreino
+98181	Males
+98184	Monastiraki
+98203	Tengzhou
+98204	Meseleroi
+98207	Kokkinos Pyrgos
+98213	Tremetousia
+98216	Vasiliki
+98224	Ab-e Kamari
+98228	Lapithos
+98250	Selakano
+98257	Prina
+98263	Emparos
+98282	Lakoudia
+98292	Xirokampos
+98294	Kissoi
+98302	Iera Moni Faneromenis
+98317	Yialia
+98336	Lagolio
+98337	Ellinas
+98356	Pacheia Ammos
+98358	Haji Khel
+98361	Klima
+98367	Kalochorafitis
+98377	Lefka
+98392	Bemponas
+98407	Kalo Chorio
+98415	Pyrgos
+98427	Jabal Saraj
+98429	Melisses
+98437	Ayia Marina Chrysochous
+98451	Kavousi
+98461	Istro
+98477	Magarikari
+98503	Hama
+98507	Grigoria
+98533	Nea Dimmata
+98540	Kroustas
+98585	Katharo
+98588	Theologos
+98592	Vathy
+98617	Kamares
+98621	Aglantzia
+98633	Kato Drys
+98653	Kritsa
+98665	Pomos
+98670	Mardati
+98687	Ammoudara
+98737	Gianniou
+98746	Rousa Limni
+98755	Ammoudi
+98764	Ayios Dhometios
+98780	Kalypso
+98789	Damnoni
+98806	Khudaydad Khel
+98807	Lasithi Mesa
+98808	Lefkogeia
+98809	Kalyvos
+98828	Baniyas
+98829	Kokkina Chorafia
+98830	Frangokastello
+98841	Mochlos
+98846	Kampos
+98857	Palaia Taverna
+98859	Chamilo
+98867	Flamouriana
+98869	Tapes
+98875	Myrthianos Plakias
+98879	Schisma Mesa Lakkonion
+98891	Agios Nikolaos
+98894	Margieli
+98896	Plakias
+98900	Jinju
+98902	Choudetsi
+98906	Kakokamotes
+98908	Souda
+98933	Marnellides
+98937	Mirthios
+98947	Foinikas
+98950	Mariou
+98952	Fioretzides
+98956	Lykos
+98968	Exo Lakkonia
+98970	Pissidos
+98989	Sellia
+98991	Livaniana
+98998	Xirokampos
+98999	Adrianos
+99003	Karterides
+99004	Dīr
+99019	Peponides
+99033	Zenia
+99036	Exo Potamoi
+99038	Ano Amygdaloi
+99041	Roussakiana
+99048	Vlachides
+99056	Amygdaloi
+99060	Mesa Potamoi
+99073	Kellia
+99077	Katsikia
+99087	Peza
+99090	Anopolis
+99098	Agios Konstantinos
+99104	Naray
+99110	Bagh-e Maidan
+99116	Keratidia
+99140	Lampini
+99155	Drakos
+99157	Ellinika
+99168	Agia Roumeli
+99176	Paleochora
+99177	Dyo Prinoi
+99185	'Unabah
+99207	Gimhae
+99208	Krassi
+99245	Alones
+99256	Choumeriakos
+99258	Agia Pelagia
+99259	Kalos Lakkos
+99275	Platypodi
+99289	Agios Ioanis Limnon
+99295	Patsos
+99303	Limnes
+99330	Nikithianos
+99333	Al Hoceima
+99339	Stavrakia
+99344	Roumpado
+99356	Myriokefala
+99369	Neapoli
+99372	Arolithi
+99374	Schisma Eloundas
+99381	Fourni
+99388	Kastelli
+99390	Velonado
+99397	Nispitas
+99403	Vilandredo
+99405	Voulismeni
+99423	Kato Elounda
+99429	Elounda
+99433	Epano Elounda
+99444	Maroulou
+99445	Mavrikiano
+99453	Geni
+99459	Latsida
+99469	Charaso
+99470	Kato Pines
+99478	Koumoi
+99480	Vrachasi
+99486	Foteinos
+99487	Asi Gonia
+99493	Epano Pines
+99496	Kartsinianos
+99503	Mountros
+99506	Kalo Chorio
+99512	Kourounes
+99521	Saitoures
+99523	Ampelaki
+99528	Agia Paraskevi
+99554	Goulediana
+99556	Malia
+99557	Ano Kalesia
+99559	Mandol
+99560	Epano Vatheia
+99561	Voros
+99562	Selinari
+99568	Goni Askyfou
+99569	Kato Malaki
+99571	Argyroupoli
+99574	Koxari
+99579	Dories
+99584	Kato Kalesia
+99585	Roustika
+99586	Petres Askyfou
+99590	Kare
+99593	Kato Poros
+99594	Xirolimni
+99598	Perampela
+99600	Agios Ioannis Epano Vatheias
+99601	Selli
+99604	Chavgas
+99605	New Cordell
+99608	Pyrgos Vrachasiou
+99617	Ammoudari
+99619	Oros
+99621	Palailimnos
+99622	Askyfou
+99630	Stalida
+99638	Pano Armenoi
+99640	Karydi
+99645	Agios Georgios Koxaris
+99646	Monopari
+99648	Agios Georgios Armenon
+99649	Myrthios Selliou
+99658	Agios Georgios Agiou Konstantinou
+99659	Zouridi
+99661	Agios Konstantinos
+99662	Kares Askyfou
+99667	Kiraman
+99670	Ain Temouchent
+99678	Agia Varvara
+99682	Knossos
+99683	Timios Stavros
+99687	Plaka
+99688	Skoteino
+99692	Kato Vatheia
+99712	Moni Aretiou
+99715	Epano Sisi
+99716	Ano Valsamonero
+99717	Moni Agiou Ioannou Theologou
+99720	Kaloniktis
+99725	Anopolis
+99727	Elia
+99728	Agios Georgios Methystis
+99735	Armenoi
+99739	Peronides
+99741	Nofalias
+99752	Koutouloufari
+99766	Charkia
+99767	Sisi
+99768	Hersonissos
+99771	Kavrochori
+99772	Piskopiano
+99775	Kounali
+99776	Milatos
+99779	Kastellos
+99789	Moni Chrysoskalitissas
+99792	Gouves
+99793	Makrygennisa
+99795	Kavousi
+99796	Moni Arkadiou
+99801	Epano Loumas
+99808	Loumas
+99814	Bazarak
+99816	Kato Loumas
+99817	Tsampi
+99833	Archontiki
+99835	Agios Antonios
+99838	Kollyvas
+99841	Ozankoy
+99845	Drapanos
+99847	Vrouchas
+99852	Dilakkos
+99853	Agios Andreas
+99858	Valtos
+99859	Paralia Milatou
+99865	Kalivomouris
+99868	Agioi Theodoroi
+99872	Skinias
+99876	Ru-ye Sang
+99877	Prasies
+99879	Koufi
+99883	Vatheianos Kampos
+99887	Amygdalolakkos
+99888	Selles
+99894	Vrachokipos
+99897	Gonia
+99901	Limenas Hersonissou
+99908	Patsopoulos
+99909	Kapediana
+99911	Archaia Eleutherna
+99919	Romanos
+99920	Anogeia
+99922	Somatas
+99925	Gazi
+99928	Pelekita
+99931	Agios Georgios Skinia
+99936	Gournes
+99937	Kato Valsamonero
+99940	Chromonastiri
+99950	Souvlos
+99952	Heraklion
+99955	Episkopi
+99956	Kokkini Chani
+99958	Frantzeskiana Metochia
+99960	Karoti
+99962	Stavromeno
+99965	Edremit
+99971	Eleutherna
+99973	Kato Gouves
+99975	Karteros
+99976	Koudoumalos
+99983	Prinedes
+99986	Finokalia
+99999	Agia Pelagia
+100008	Megalo Metochi
+100012	Amnatos
+100027	Roussospiti
+100028	Vlichadia
+100040	Anissaras
+100041	Skafidaras
+100044	Ammoudara
+100061	Kato Selles
+100066	Lapta
+100067	Myloi
+100076	Kapsaliana
+100088	Agia Eirini
+100095	Mikro Metochi
+100096	Vederoi
+100107	Anogeia Rethymnis
+100108	Roupes
+100116	Agia Triada
+100123	Mesi
+100124	Kyrianna
+100125	Tzitzifia
+100132	Pikris
+100142	Prines
+100150	Linoperamata
+100152	Gallos
+100153	Maroulas
+100162	Tria Monastiria
+100163	Skouloufia
+100171	Giannoudi
+100185	Xiro Chorio
+100186	Plokamiana
+100198	Atsipopoulo
+100202	Agia Paraskevi Rethymnis
+100204	Agios Dimitrios
+100206	Gerani
+100208	Pantanassa
+100213	Loutra
+100218	Petres
+100219	Aligoi
+100220	Agios Dimitrios Rodias
+100229	Adele
+100237	Vathi
+100238	Violi Charaki
+100239	Erfoi
+100243	Pigi
+100247	Bantouriana
+100250	Plaitis
+100256	Jableh
+100257	Elos
+100258	Amygdalokefali
+100260	Pappadiana
+100265	Agna
+100266	Panorama
+100269	Kefali
+100270	Livadia
+100273	Theodoriana
+100276	Louchi
+100278	Ano Viranepiskopi
+100280	Rodia
+100285	Palaiokastro
+100288	Strovles
+100301	Aerinos
+100305	Asteri
+100306	Felesiana
+100307	Skalidiana
+100312	Grevediana
+100313	Pagkalochori
+100314	Viranepiskopi
+100321	Kamiliana
+100322	Adelianos Kampos
+100328	Keramoti
+100330	Chamalevri
+100334	Limni
+100336	Moni Savvathianon
+100345	Vryses
+100346	Agios Nikolaos
+100357	Magnisia
+100359	Lash
+100362	Melidoni
+100370	Pigianos Kampos
+100385	Sfakaki
+100388	Rogdia
+100394	Fodele
+100396	Prinos
+100397	Stavromenos Rethymnis
+100427	Kares Apokorronou
+100429	Plagia
+100431	Vlatos
+100437	Berpathiana
+100442	Skaleta
+100449	Kampos
+100454	Bazar-e Talah
+100460	Tsigkouniana
+100469	Achlada
+100471	Ammoudi
+100473	Kares Karanou
+100493	Marouliana
+100495	Mades
+100496	Lygaria
+100501	Karanos
+100504	Kontoudiana
+100506	Mt Pleasant
+100509	Ramni
+100525	Paralia Fodele
+100534	Arvanitochori
+100535	Melissia
+100545	Maneriana
+100548	Poli
+100549	Sasalos
+100550	Kyriakosellia
+100552	Mesavlia
+100557	Koutsomatados
+100564	Swan Quarter
+100571	Pappadiana
+100573	Kostogiannides
+100575	Agia Pelagia
+100576	Tzortziana
+100578	Ksirokampos
+100584	Ano Sfinari
+100591	Kotsyfiana
+100593	Namwon
+100600	Chiliomoudou
+100603	Agia Marina
+100606	Milia
+100610	Panayia
+100617	Machairoi
+100621	Bali
+100627	Kakopetros
+100628	Mononaftis
+100629	Fri
+100630	Kioliana
+100638	Sirikari
+100652	Sfinari
+100658	Samonas
+100661	Parun
+100662	Sineniana
+100669	Agios Ioannis
+100670	Neo Chorio
+100675	Provarma
+100676	Katsikandariana
+100678	Tsourouniana
+100691	Topolia
+100702	Armenoi
+100724	Kapsaniana
+100725	Stylos
+100741	Aikyrgiannis
+100742	Palestine
+100746	Mouri
+100748	Malathyros
+100752	Tsivaras
+100754	Kalathenes
+100764	Latziana
+100786	Khan Shaykhun
+100789	Farangi
+100819	Almyrida
+100822	Armenochori
+100823	Koukounara
+100844	Kalyves
+100846	Makronas
+100847	Trialonia
+100850	Tsikalaria
+100858	Petaliana
+100865	Voulgaro
+100867	Pollyrinia
+100868	Choudaliana
+100871	Mouladiana
+100873	Papadiana
+100876	Βολικιανά
+100877	Sfakopigadi
+100878	Stamatiana
+100881	Lousakies
+100882	Zachariana
+100888	Livadi
+100892	Choreftiana
+100895	Galouvas
+100898	Kares Kissamou
+100899	Dermiziana
+100914	Fterolakka
+100915	Mazokopania
+100917	Grigoriana
+100929	Charchaliana
+100940	Pervolakia
+100943	Merada
+100945	Pappagiannakides
+100953	Leonariso
+100955	Marediana
+100956	Potamida
+100960	Kera
+100970	Vardia
+100973	Metochi
+100983	Metochi
+100985	Platanos
+100986	Rokka
+100993	Charavgi
+100995	Vardiana
+100997	Kourthiana
+101003	Limeniskos
+101006	Dafni
+101008	Chairethiana
+101013	Kato Palaiokastro
+101015	Kavousi
+101027	Kounoupitsa
+101041	Kallergiana
+101062	Kotsiana
+101074	Kaloudiana
+101077	Ano Vouves
+101079	Gramvousa
+101083	Ano Drapanias
+101092	Faleliana
+101110	Korfalonas
+101111	Agios Antonios Kallergianon
+101113	Kampos Kallergianon
+101116	Drapanias
+101129	Zerviana
+101130	Vrisses
+101141	Kissamos
+101146	Kokkino Metochi
+101148	Lyridiana
+101150	Koleni
+101151	Karefiliana
+101154	Fournados
+101156	Agios Georgios Gramvousis
+101168	Galatas
+101171	Piperiana
+101172	Daratsos
+101206	Phalasarna
+101216	Neo Chorio
+101221	Nopigeia
+101243	Stalos
+101248	Azogyras
+101258	Trachilos
+101263	Chania
+101268	Kalyviani
+101282	Viglia
+101300	Shorsh
+101324	Agia Marina
+101340	Dempla
+101350	Maleme
+101374	Tavronitis
+101394	Haramachida
+101430	Kolymvari
+101488	Batna City
+101496	Ōta-ku
+101501	Duab
+101579	Khinjan
+101613	Linxia
+101643	Doshi
+101682	Pul-e Hisar
+101698	Now Dahanak
+101727	Banu
+101799	Minato
+101807	Cabo Negro
+101834	Chuo
+101840	Barg-e Matal
+101846	Burj Islam
+101891	Qaisar
+101897	Deh-e Salah
+101940	Sar Chakan
+101947	Nakano City
+102033	Masakin
+102048	Katsushika-ku
+102119	Kita-ku
+102174	Agricultural Engineering Town
+102353	Zurrieq
+102390	Bal Chiragh
+102411	'Alaqahdari-ye Almar
+102422	Ghaxaq
+102452	Siggiewi
+102453	Zejtun
+102467	Galanania
+102529	Charchaliana
+102544	Zabbar
+102559	Potamos Antikythiron
+102572	Hamrun
+102577	Xghajra
+102584	Mdina
+102599	Saint Venera
+102609	Birgu
+102618	Port El Kantaoui
+102620	Msida
+102644	Ta' Xbiex
+102678	San Gwann
+102680	Gzira
+102682	Hukumati Dahanah-ye Ghori
+102723	St. Julian's
+102732	Imgarr
+102801	Pul-e Khumri
+102808	Tukzar
+102817	San Pawl il-Bahar
+102822	Raqqa
+102827	Nazarabad
+102835	Mellieha
+102841	Dehi
+102898	Darzab
+102935	Ajin Dojin
+102936	Chilgok
+103001	Ardaheh
+103017	Ghajnsielem
+103028	Hergla
+103064	Kercem
+103083	Xaghra
+103102	Saint Lawrence
+103126	Gharb
+103142	Nahrin
+103178	Zebbug
+103212	Aq Kupruk
+103233	Lindos
+103257	Sozmah Qal'ah
+103369	Baghlan
+103391	Sayad
+103403	East Side
+103413	Kapsali
+103425	Spilies
+103431	Cythera
+103452	Xeroniamata
+103453	Kalamos
+103466	Manitochori
+103497	Strapodi
+103504	Lourantianika
+103520	Pourko
+103536	Livadi
+103537	Ano Livadi
+103561	Katsouni
+103564	Fatsadika
+103573	Drimonas
+103578	Tsikalaria
+103584	Travasarianika
+103585	Kalisperianika
+103596	Kontolianika
+103597	Goudianika
+103603	Kalokairines
+103605	Keramoto
+103616	Alexandrades
+103617	Kas
+103618	Pitsianika
+103624	Agios Ilias
+103630	Karvounades
+103649	Stathianika
+103654	Sabzawār
+103657	Neyshabur
+103663	Archangelos
+103680	Fratsia
+103684	Burkah
+103701	Embonas
+103703	Avlemonas
+103738	Dokana
+103744	Viaradika
+103754	Seonsan
+103758	Piso Pigadi
+103759	Mylopotamos
+103766	Kato Chora
+103767	Araioi
+103773	Mitata
+103779	Drymonari
+103790	Bavers
+103806	Agia Moni
+103812	Palaiopoli
+103820	Aloizianika
+103821	Frilingianika
+103822	Diakofti
+103831	Ain Defla
+103832	Medea
+103837	Aybak
+103846	Aroniadika
+103850	Kampos Palaiopoleos
+103852	Katrisianika
+103866	Al-Hamdaniya District
+103872	Perlengianika
+103874	Kominianika
+103875	Pitsinades
+103914	Lianianika
+103918	Kampos
+103929	Logothetianika
+103941	Kousounari
+103942	Fayzabad
+103971	Trifyllianika
+103974	Potamos
+104047	Sinjar
+104049	Agia Anastasia
+104050	Petrouni
+104057	Agia Pelagia
+104082	Gerakari
+104093	Prongi
+104102	Vouno
+104133	Karavas
+104156	La Duquesa
+104169	Kryoneri Kythiron
+104220	Platia Ammos
+104263	Megalohori
+104273	Tal Afar
+104338	Vothonas
+104351	Messaria
+104363	Keşefli
+104382	Kokkinogeia
+104401	Mianes
+104404	Karterados
+104412	Ialysos
+104437	Ixia
+104446	Fira
+104452	Paliros
+104455	Marmari
+104472	Exo Gialos
+104476	Golmud Town
+104487	Dowlatabad
+104490	Imerovigli
+104503	Agrilia
+104505	Therasia
+104514	Achilleio
+104515	Potamos
+104544	Korogonianika
+104584	Vatheia
+104600	Kapoi
+104605	Medina-Sidonia
+104612	Ernez
+104613	Benamara
+104616	Kyparissos
+104637	Atalaya
+104658	Alika
+104665	Sychalasmata
+104669	Tsikkalia
+104673	Akrogiali
+104680	Velanidia
+104682	Gialia
+104683	Kotrafi
+104684	Kargicak
+104691	Haidong
+104696	Marathos
+104699	Seraj Kola
+104700	Gerolimenas
+104701	Ochia
+104707	Lagia
+104717	Puerto Banus
+104722	San Pedro
+104726	Vathia
+104728	Kalopyrgos
+104736	Mountanistika
+104737	Ano Boularioi
+104744	Kato Boularioi
+104746	Keria
+104755	Leontakis
+104756	Kolaksar
+104765	Kounos
+104770	Şıhlar
+104774	Elaia
+104783	Dimaristika
+104790	Al-Hasakah
+104801	Lagoudies
+104802	Archia
+104805	Kechrianika
+104810	Karavas
+104817	Elafonisos
+104818	Spira
+104822	Kipoula
+104824	Trochalakas
+104832	Afrin
+104838	Pagkia
+104841	Koita
+104846	Nomia
+104852	Kalonioi
+104861	Psio
+104870	Aliabad
+104872	Stavri
+104873	La Heredia
+104875	Ghurayd Gharame
+104887	La Quinta
+104896	Agios Georgios Koitas
+104899	Kokkala
+104912	Zaybak
+104918	Pachianika
+104919	Kato Gardenitsa
+104926	Ano Gardenitsa
+104953	Polemitas
+104958	Mezapos
+104975	Agios Georgios Minas
+104985	Mina
+105002	Astypalaia
+105012	Babol
+105018	Erimos
+105037	Lakkos
+105059	Mesa Chora
+105061	Koutrela
+105077	Briki
+105085	Oludeniz
+105092	Angeiadaki
+105094	Kouloumi
+105106	Vamvaka
+105108	Farkhar
+105134	Kafiona
+105149	Palaiochora
+105171	Tsopakas
+105173	Agia Varvara
+105176	Azaz
+105200	Konakli
+105207	Argilia
+105211	Fragkoulias
+105222	Agios Fokas
+105256	Charouda
+105263	Marmatsouka
+105265	Nikandreio
+105272	Kastella
+105274	Najjar Deh
+105283	Triantafyllia
+105290	Elliniko
+105295	Symi
+105304	Chalikia Vatta
+105307	Foutia
+105310	Taqchah Khanah
+105314	Kotronas
+105321	Gklezi
+105338	Flomochori
+105343	Khanaqah
+105345	Pyrgos Dirou
+105350	Velousi
+105352	Gonea
+105364	Kys
+105368	Riganochora
+105378	Panagitsa
+105381	Kalos
+105390	Kampinares
+105392	Loukadika
+105394	Skaltsotianika
+105400	Charia
+105421	Agios Stefanos
+105427	Ksifias
+105430	Bayralar
+105434	Lira
+105456	Chimara
+105459	Ezbaran
+105461	Dryalia
+105469	Nomia
+105483	Boneh Kenar
+105488	Trochalia
+105490	Lagokoili
+105499	Omales
+105512	Teria
+105513	Afaqi
+105519	Psathadika
+105520	Dehdadi
+105528	Agia Paraskevi
+105532	Areopolis
+105542	Shibirghan
+105546	Talanta
+105559	Provatas
+105561	Sotiras
+105570	Klironomaiika
+105584	Paliochori
+105587	Skala
+105597	Chimtal
+105607	Limeni
+105608	El-Kseur
+105611	Vachos
+105614	Küstülü
+105615	Agios Nikolaos Monemvasias
+105657	Gefyra
+105663	Plytra
+105669	Neo Itilo
+105678	Dowr-e Rabat
+105689	Floka
+105691	Agios Dimitrios Monemvasias
+105719	Ralaki Chalaka
+105721	Karavostasi
+105747	Zefyria
+105762	Agia Kyriaki
+105776	Trypites
+105778	Oitylo
+105780	Velies
+105784	Kelefa
+105795	Mazari Sharif
+105796	Kanava
+105797	Empourios
+105813	Katsaronas
+105825	Germa
+105826	Avramianika
+105863	Pori
+105873	Komia
+105876	Elaiochori
+105884	Kryoneri
+105898	Adamantas
+105903	Beja
+105911	Schinopi
+105917	Abbasabad
+105924	Boutselianika
+105926	Parasporos
+105940	Mikri Schinopi
+105943	Kato Karea
+105954	Chotasia
+105985	Palia Monemvasia
+105987	Klima
+105994	Agios Gerasimos
+105999	Karea
+106009	Tripiti
+106029	Pera Triovasalos
+106030	Mytikas
+106043	Areti
+106045	Plaka
+106046	Agios Ioannis
+106055	Triovasalos
+106056	Kefalos
+106057	Milos
+106070	Plakes
+106087	Fourkovouni
+106111	Mandrakia
+106112	Agios Konstantinos
+106122	Angelona
+106127	Pachena
+106136	Plathiena
+106141	Voudia
+106151	Gytheion
+106159	Çäçe
+106173	Fylakopi
+106176	Firopotamos
+106207	Akre
+106224	Mahabad
+106273	Ayas
+106296	Kalafgan
+106299	Tazehabad Kola
+106303	Turunc
+106349	Seosan City
+106362	Kardamena
+106399	Arkesini
+106407	Caucana
+106416	Goupa - Kara
+106428	Kalofana
+106448	Rachoula
+106452	Kimolos
+106459	Kamari
+106543	Mavri Myti
+106566	La Gangosa
+106587	Charakopio
+106607	Agios Dimitrios
+106623	Lefkes
+106706	Faizabad
+106730	Falanthi
+106749	Katapola
+106760	Rachidi
+106762	Christoulaki
+106766	Khwajah Du Koh
+106773	Kastelopetra
+106776	Qaram Qol
+106780	Pera Rachidi
+106786	Ksylokeratidi
+106838	Nera
+106847	Vounaria
+106849	Heraklia
+106874	Linqing
+106886	Gorgan
+106929	Kelibia
+106946	Petrina
+107026	Agios Georgios
+107039	Khanaqah
+107064	Duhok
+107066	Konyaalti
+107075	Darayim
+107097	Schinoussa
+107133	Geyikbayiri
+107137	Agios Pavlos
+107139	Makra Ammos
+107169	Mesaria
+107176	Bazar-e Tashkan
+107221	Episkopi
+107227	Kardamyli
+107234	Kafou
+107272	Bitsikolaka
+107289	Potamos
+107322	Kakorrevma
+107330	Psili Rachi
+107333	Chranoi
+107345	Aqchah
+107356	Aigiali
+107364	Paralia Tholarion
+107390	Chakaran
+107393	Aşağıkaraman
+107403	Pylos
+107406	Kato Koufonisi
+107438	Kalianeika
+107443	Ramsar
+107453	Qurghan
+107512	Kitries
+107531	Malta
+107536	Platys Gialos Sifnou
+107539	Vlychadia
+107540	Koufonisi
+107545	Vathy
+107550	Pserimos
+107581	Stavropigio
+107586	Kato Doloi
+107588	Doloi
+107596	Plati
+107597	Kalantos
+107600	Ano Doloi
+107606	Kampos
+107609	Chrysopigi
+107614	Vothynoi
+107630	Orovas
+107637	Faros
+107643	Platoma
+107654	Foinikas
+107706	Chora Gaitson
+107708	Kalymnos
+107716	Khandud
+107725	Toumpia
+107730	Kentro
+107749	Anatoliko
+107759	Naghadeh
+107765	Akrogiali
+107767	Argos
+107768	Megali Mantineia
+107770	Voreio
+107781	Üründü
+107782	Eksampela
+107787	Panermos
+107789	Katavati
+107819	Solak
+107826	Avia
+107858	Kryoneri
+107876	Sotirianika
+107878	Kouris
+107879	Agiassos
+107883	Çardak
+107891	Altomira
+107894	Panormos
+107909	Apollonia
+107912	Ano Petali
+107913	Kato Petali
+107919	Kastro
+107925	Vathys
+107952	Charavgi
+107957	Pyrgaki
+107968	Shahran
+107972	Sımandır
+107976	Petrochori
+107989	Artemonas
+108021	Turchi
+108032	Kleido
+108043	Kamari
+108047	Mikri Mantineia
+108070	Kamares
+108074	Dowlatabad
+108081	Trapezonti
+108084	Myrties
+108105	Mardian
+108107	Romanos
+108109	Agia Marina Sifnou
+108118	Pyeongtaek-si
+108134	Pigadia
+108148	Telendos
+108152	Ano Verga
+108153	Kato Verga
+108155	Hilorah
+108159	Koryfasi
+108182	Chahar Bagh
+108189	Baharak
+108204	Pisaski
+108222	Kastraki
+108230	Paralia Vergas
+108243	Troulaki
+108257	Dendra
+108259	Vrisomilos
+108264	Mousga
+108265	Golden Beach
+108280	Arginonta
+108287	Los Alamillos
+108301	Santa Cruz De Marchen
+108315	Kanaki
+108317	Analipsi
+108323	Rizana
+108344	Myrsinochori
+108353	Nerwa Doskiya
+108356	Mikri Vigla
+108373	Agriomata
+108390	Saray
+108406	Anavryti
+108432	Qandhar
+108440	Skalia
+108442	Cherronisos
+108443	Nav Doskiya
+108455	Mangesh
+108459	Pano Galari
+108501	Ano Sangri
+108516	Agioi Pantes
+108517	Mpournias
+108522	Kalami
+108536	Emporeios
+108542	Kanakari
+108554	Asprochoma
+108555	Danakos
+108565	Kato Sagkri
+108567	Filothei
+108573	Ortakent-Yahşi
+108588	Plaka
+108595	Chora
+108597	Gianitsanika
+108600	Damalas
+108607	Filoti
+108611	Al-Qamishli
+108614	Damarionas
+108625	Kallithea
+108626	Ampelofyto
+108627	Sykaraki
+108641	Lygaridia
+108647	Spitakia
+108648	Derelok Devera Niheliya
+108652	Hafiz Moghul
+108653	Agios Fanourios
+108669	Kalolimnos
+108670	Marathopolis
+108672	Vourvouria
+108673	Vivlos
+108689	Maragas
+108691	Kserokampi
+108694	Agios Arsenios
+108698	Laiika
+108710	Agioi Pantes
+108715	Zoodochos Pigi
+108719	Chalkeio
+108745	Profitis Ilias
+108749	Khwajah Ghar
+108752	Mastorakis
+108766	Kato Potamia
+108768	Stylianos
+108775	Rachi
+108781	Mystras
+108782	Mesi Potamia
+108783	Agia Anna
+108788	Ano Potamia
+108796	Katsaraiika
+108797	Nisibis
+108805	Glinado
+108811	Aperathos
+108840	Sparti
+108849	Galanado
+108851	Syracuse
+108875	Koutala
+108887	Moutsouna
+108902	Magoula
+108917	Moni
+108927	Stelida
+108932	Paros
+108989	Azalas
+109002	Afisio
+109010	Melanes
+109046	Chrysafa
+109064	Kourounochori
+109085	Metaxada
+109096	Angidia
+109098	Agios Thalelaios
+109099	Charavgi
+109101	Mersini
+109111	Eğiste
+109138	Donoussa
+109145	Kinidaros
+109162	Flesias
+109175	St. George
+109193	Naxos
+109221	Kladas
+109224	Moni Chrysostomou
+109228	Keramoti
+109231	Hotan
+109252	Palaio Loutro
+109266	Atsipapi
+109312	Eggares
+109323	Galini
+109327	Koronos
+109335	Argokoiliotissa
+109345	Qareh Chal
+109384	Kalotaritissa
+109409	Rustaq
+109412	Skado
+109448	Vagia
+109505	Ramos
+109523	Moni Evangelistrias Serifou
+109542	Lionas
+109546	Ganema
+109554	Koutalas
+109555	Akrotiri
+109575	Megalo Livadi
+109631	Koronis
+109636	Livadi
+109658	Mesi
+109663	Megalo Chorio
+109708	Gourna
+109740	Dasht-e Qal'ah
+109741	Serifos
+109763	Myrisis
+109765	Chilia Vrysi
+109789	Sharanlu
+109812	Tazeh Kand-e Khan Kandi
+109850	Kastri
+109869	Avyssalos
+109872	Kampos
+109917	Agios Ioannis Serifou
+109919	Sanliurfa
+109952	Kastoreio
+109974	Taxiarchis
+109983	Qurijan
+110000	Batifa District
+110038	Panagia Serifou
+110088	Apollonas
+110098	Agia
+110120	Jeres del Marquesado
+110132	Uleila de Campo
+110134	Kentarchos
+110174	Imam Sahib
+110198	Galani
+110204	Georgitsi
+110216	Faraklo
+110220	Moni Taxiarchon Serifou
+110247	Sykamia
+110279	Platys Gialos
+110288	Darkar
+110318	Pingyao County
+110409	Gklekaiika
+110429	Qaranghu Toghai
+110528	Termez
+110580	Logkanikos
+110637	Megali Vrysi
+110752	Ekis
+110772	Moni Strofadon
+110886	Kouzounos
+110908	Spetses
+111038	Ligoneri
+111170	Muleria
+111194	Yengikand-e Khusheh Mehr
+111249	Tazeh Kand-e Khusheh Mehr
+111277	Kosta
+111284	Zavaraq
+111289	Agios Aimilianos
+111297	Kalo Nero
+111312	Yengikand-e Khaneh-ye Barq
+111359	Grigos
+111371	Khaneh-ye Barq-e Jadid
+111380	Kounoupi
+111407	Chinitsa
+111410	Patmos
+111432	Zogeri
+111440	Episkopi
+111444	El Calon
+111546	Dizaj-e Parvaneh
+111561	Skala
+111564	Kaltezes
+111583	Narjabad
+111586	Veligosti
+111587	Klimaki
+111589	El Arroyo Albanchez
+111590	Molos
+111610	Porto Cheli
+111624	Palamidas
+111634	Agios Konstantinos Ydras
+111635	Kouvelia
+111729	La Concepcion
+111733	Petrothalassa
+111753	Vlychos
+111774	Agioi Anargyroi
+111785	Dokos
+111825	Hydra
+111874	Kampos
+111877	Mandraki
+111878	Alfoquia
+111879	Kouverta
+111924	Diskouria
+111944	Zogkaiika
+112066	Karajabad
+112143	Kranidi
+112150	Ravesht-e Kuchek
+112170	Seville
+112203	Ermioni
+112219	Megas Gialos
+112237	Shalilvand
+112263	Huercal Overa
+112308	Avlona
+112314	Taleb Khan
+112323	Doroufi Kranidiou
+112340	Doroufi Koilados
+112348	Urracal
+112354	Chah Ab
+112364	Vari
+112397	Megalopolis
+112431	Kastrougkaina
+112433	Achladitsa
+112455	Kampos Koilados
+112462	Glyfadi
+112490	Aleomantra
+112502	Thermisia
+112508	Kampos Kranidiou
+112509	Koilada
+112517	Pigadia
+112520	Plateia
+112521	Solinari
+112530	Dragogi
+112531	Platis Yialos
+112535	Metochi
+112537	Plepi
+112540	Agios Lazaros
+112546	Akti Ydras
+112548	Paralio Astros
+112552	Psarrou
+112579	Qarqin
+112591	Vlachaiika
+112609	Agrari
+112619	Galissas
+112623	Agios Ioannis Diakoftis
+112635	Ornos
+112639	Elia
+112648	Plintri
+112672	Fashtakeh-Hossein Norouzi Locality
+112680	Paralia Fournon
+112695	Skalado
+112701	Fournoi
+112726	Llano del Espino
+112751	Kanalia
+112757	Kato Vervena
+112802	Samcheok
+112806	Kalafati
+112845	Iliokastro
+112847	Ermoupoli
+112863	Kini
+112868	Linistaina
+112877	Salanti
+112878	Alithini
+112881	Vothonas
+112883	Ano Mera
+112914	Klouvas
+112932	Tegea
+112941	Kakovatos
+112953	Loukaiti
+112983	Saronida Troizinos
+112997	Didyma
+113009	Tourlos
+113079	Agios Stefanos
+113083	Andritsa
+113114	Bandar-e Anzali
+113127	Arroyo Medina
+113134	Bojnourd
+113144	Panormos
+113161	Choulakia
+113195	Koufopoulo
+113214	Ksiropigado
+113216	Andritsaina
+113219	Faros Armenistis
+113242	Agios Sostis
+113243	Iria
+113246	Velanidia
+113256	Chavan-e Sofla
+113260	Pavlia
+113262	Yangpyeong
+113263	Palamari
+113271	Rovia
+113302	Katsigiannaika
+113311	Fanari
+113315	Galatas
+113329	Troezen
+113339	Psari
+113348	Poros
+113354	Agia Sotira
+113369	Karnezaiika
+113400	Karmio
+113403	Ano Karnezaiika
+113404	Agios Georgios Troizinos
+113407	Ano Kalyvia Syrnas
+113409	Pelei
+113419	Syrna
+113437	Tripoli
+113438	Kyani Akti
+113460	Theisoa
+113464	Kanapitsa
+113469	Agios Vasileios
+113474	Heraclea
+113478	Myloi
+113504	Agios Konstantinos Troizinos
+113508	Rado
+113514	Vydi
+113534	Chora
+113540	Spiliotakis
+113542	Elliniko Trikolonon
+113544	Tolo
+113548	Stavropodi
+113551	Skapeti
+113558	Achladokampos
+113567	Kiveri
+113594	Sykies
+113598	Kantia
+113604	Khamyab
+113621	Paralia Asinis
+113632	Matesi
+113648	Psifta
+113660	Metamorfosi Troizinos
+113664	Kougaiika
+113673	Kalamaki
+113681	Vivari
+113684	Kallithea
+113686	Vothiki
+113689	Tinos
+113694	Zervaiika
+113699	Nea Marathea
+113702	Kalloni
+113705	Drepano
+113708	Karatzas
+113755	Mataragka
+113759	Asini
+113771	Taktikoupolis
+113779	Akti Agapis
+113806	Bancalejo
+113808	Agia Paraskevi
+113834	Marathea
+113837	Koutroumpeiika
+113845	Urmia
+113846	Myloi
+113847	Agia Eleni Troizinos
+113864	Los Gazquez
+113870	Stavros
+113873	Stemnitsa
+113878	Balaiika
+113897	Neratzia
+113920	Lefkakia
+113973	Tracheia
+113976	Skafidaki
+113996	Almyros
+114007	Nafplion
+114017	Chelidoni Dafnoulas
+114032	Eksochi
+114044	Adami
+114050	Dryopi
+114064	Hakkari
+114091	Krya Vrysi
+114093	Ano Fanari
+114094	Dichalia
+114106	Timenio
+114125	Asprovrysi
+114139	Methana
+114143	Pyrgiotika
+114146	Nisida
+114173	Paliochora
+114174	Sekoulas
+114178	Cullar
+114189	Zogka
+114211	Panagia
+114214	Dritsaiika
+114219	Elliniko
+114247	Nea Kios
+114253	Dafnoula
+114263	Kapodistrias
+114269	Krestena
+114272	Megalochori
+114275	Ziraki
+114278	Vathy
+114283	Koliaki
+114285	Magoula
+114287	Dimosia
+114295	Kokkinades
+114307	Tourniki
+114324	Arkadiko
+114325	Tiryns
+114326	Megalo Potami
+114345	Kefalari
+114354	Agios Adrianos
+114355	Gianoulaiika
+114356	Chani Merkouri
+114388	Profitis Ilias
+114435	Agios Stefanos Fregkainis
+114456	Metochi
+114457	Nea Tiryntha
+114472	Merkourio
+114480	Fregkaina
+114481	Choutalaiika
+114496	Kypseli
+114514	Lygourio
+114531	Nestani
+114533	Moni Kalamiou
+114542	Urb. Campo Norte
+114543	Kaimeni Chora
+114544	Kokla
+114561	Neo Roeino
+114563	Panagia
+114592	Spileia
+114597	Spanaiika
+114606	Moni Karakala
+114620	Stamataiika
+114624	Argoliko
+114627	Aria
+114633	Agioi Theodoroi Methanon
+114638	Stravi Rachi
+114644	Makrylongos
+114652	Kyparissi
+114671	Mpozionelaiika
+114678	Agrilitsa
+114687	Palaia Loutra
+114711	Laloukas
+114719	Kardaras
+114742	Panorama Epivadrou
+114746	Samiopoula
+114748	Galati
+114749	Panaritis
+114758	Chouni
+114761	Kounoupitsa
+114769	Agios Andreas Asklipeiiou
+114770	Pyrgella
+114786	Argos
+114788	Eğerli
+114791	Epano Epidavros
+114826	Agios Nikolaos Methanon
+114830	Agios Georgios Methanon
+114831	Agia Triada
+114834	Gkatzia
+114843	Palaia Epidavros
+114845	Galanaiika
+114848	Karya
+114858	Sykia
+114869	Kourtaki
+114895	Iraio
+114896	Amarianos
+114897	Agios Georgios Karyas
+114904	Akova
+114911	Apostolos Pavlos
+114931	Olympia
+114935	Velez-Rubio
+114940	Poullakida
+114980	Avanti
+114982	Longkou
+114994	Hera
+115015	Anastasopoulaiika
+115025	Dendra
+115044	Vrousti
+115068	Vergi
+115077	Anyfi
+115078	Aerodromio Koutsopodiou
+115086	Limnonaki
+115091	Manesis
+115096	Keri
+115104	Midea
+115127	Inachos
+115133	Legrena
+115135	Iraion
+115140	Neochori
+115141	Esperides
+115143	Stathaiika
+115170	Agia Aikaterini Koutsopodiou
+115171	Chantakia
+115172	Sounio
+115180	Charakas
+115191	Fernán Núñez
+115194	Kolona
+115199	Neo Iraio
+115208	The Morotes
+115212	Pagondas
+115213	Marathias
+115225	Apelati
+115229	Kalogeriko
+115238	Moni Taksiarchon
+115248	Tristrato
+115257	Nea Epidavros
+115258	Metochi
+115261	Perri
+115267	Kaparelli
+115273	Schinochori
+115274	Spatharaioi
+115286	Arachnaio
+115293	Ampelos
+115303	Amygdalitsa
+115304	Myloi
+115310	Panorama
+115314	Poseidonia
+115316	Lagkadia
+115329	Levidi
+115330	Limni Keriou
+115364	Koutsopodi
+115368	Nea Dimaina
+115373	Börkenek
+115394	Potokaki
+115397	Kampos Skouraiikon
+115402	Sfentourio
+115406	Triantafyllia
+115441	Angistri
+115444	Velez Blanco
+115453	Perdika
+115454	Agios Gerasimos
+115460	Pefkos
+115464	Stimies
+115466	Dimaina
+115474	Limnionas
+115478	Skouraiika
+115482	Nea Poli
+115487	Palaiochori
+115490	Megala Pefka
+115495	Karpovoulos
+115497	Ai Giannis
+115500	Thymari
+115515	Castro Verde Municipality
+115525	Agia Kyriaki
+115526	Ormos Koumaiikon
+115528	Elea
+115530	Kefalovryso
+115552	Pountes
+115561	Aiginitissa
+115582	Chora
+115590	Lyrkeia
+115594	Monastiraki
+115598	Isomata
+115599	Koumaradaioi
+115601	Potami Mesokampou
+115614	Anitsaio
+115621	Scala
+115624	Moni Agias Triados
+115632	Neochori
+115634	Agalas
+115642	Gionides
+115646	Psili Ammos
+115647	Pyrgos
+115651	Kampos Marathokampou
+115655	Koumaiika
+115664	Klima
+115666	Megalochori
+115667	Velanidia
+115670	Ormos Marathokampou
+115677	Frousiouna
+115685	Palaiopyrgos
+115688	Tourkomylonas
+115692	Prosymna
+115693	Portes
+115695	Mesokampos
+115696	Poseidonio
+115698	Vasilikos
+115708	Limnes
+115722	Ai Thanasis
+115751	Ergatikes Katoikies Attikis
+115752	Vlacherna
+115758	Pacheia Rachi
+115759	Orchomenos
+115765	Mavratzaioi
+115772	Kylindras
+115775	Lithakia
+115778	Mycenae
+115781	Sterna
+115784	Palaia Fokaia
+115788	Kouzouli(on)
+115792	Fichti
+115794	Lazarides
+115798	Rizovrachos
+115821	Agios Georgios Latzoiou
+115829	Douka Vrysi
+115833	Agios Konstantinos
+115842	Marathokampos
+115846	Malantreni
+115850	Mytilinioi
+115851	Platanos Vatheos
+115854	Mesogeio
+115855	Synterina
+115858	Laganas
+115870	Charavgi
+115871	Tzikides
+115872	Argyros
+115875	Mporsas
+115877	Agios Ioannis
+115878	Roussis
+115886	Pandroso
+115897	Ano Vasilikos
+115899	Pantokrator
+115913	Kallithea
+115932	Drosia
+115937	Anavyssos
+115946	Thoriko
+115973	Tsiristra
+115974	Zervou
+115983	Alones
+115986	Agiasma
+115988	Palaiokastro
+115993	Platanos
+116000	Pefkakia
+116003	Maliasteka
+116011	Varella
+116012	Sevastaiika
+116022	Kalamaki
+116033	Torre Pacheco
+116037	Markati
+116054	Angelokastro
+116056	Koumarionas
+116065	Xirokastello
+116066	Moraitochori
+116070	Agios Georgios Thorikou
+116071	Agioi Theodoroi
+116072	Kontos
+116073	Nikola
+116080	Eksochi
+116082	Ari
+116083	Agia Triada
+116084	Agia Marina
+116089	Vathy
+116092	Koiliomenos
+116102	Saronida
+116105	Syri
+116109	Kamara Mytilinion
+116115	Ρομίρι
+116119	Kavos
+116149	Sakkoulaiika
+116151	Agia Zoni
+116153	Margaraiika
+116165	Alea
+116168	Paliokamariza
+116175	Kastanea
+116180	Panaitsa
+116181	Lagopodo
+116192	Ormos Agiou Isidorou
+116198	Stefani
+116210	Dimolaki
+116220	Kontaiika
+116221	Mesagros
+116227	Sourides
+116231	Rimpari
+116232	Chonai
+116235	Floka
+116237	Palouki
+116239	Kalliteros
+116242	Machairado
+116243	Ampelokipoi
+116247	Feriza
+116256	Drakaioi
+116261	Kavos Korfou
+116264	Kypseli
+116266	Kosmadaioi
+116267	Kamara Vatheos
+116268	Agia Markella
+116291	Melinado
+116294	Argassi
+116295	Moni Kandilas
+116303	Charvalo
+116308	Plaka Kerateas
+116316	Poggioreale
+116318	Vathy
+116324	Kalpaki
+116326	Fterini
+116327	Agia Marina Mikrolimanou
+116328	Korfos
+116332	Agios Nikolaos Aleas
+116333	Ayía Marína
+116336	Vougiato
+116380	Agios Georgios Kerateas
+116381	Chotoussa
+116383	Kouroutas
+116394	Agios Petros
+116398	Agios Leon
+116400	Manoutso
+116404	Zoodochos Pigi
+116407	Öğütlü
+116408	Kedro
+116418	Panagitsa
+116422	Ilios
+116428	Tzonima
+116429	Kandila
+116432	Leka
+116435	Qeshlaq-e Piazi
+116436	Trechantiera
+116438	Lagkadakia
+116441	Kórthion
+116451	Mitropisi
+116453	Agios Ioannis
+116460	Sakka
+116466	Gimno
+116472	Chamouzas
+116474	Galazio
+116477	Tashkurgan
+116482	Agios Panteleimon
+116484	Khanamir
+116485	Kydoni
+116489	Kalopigado
+116490	Fiolitis
+116492	Asprochorti
+116495	Kokkari
+116503	Ydroussa
+116506	Kampi
+116515	Togani Lakizas
+116518	Agia Paraskevi
+116521	Palaiókastron
+116528	Agioi Pantes
+116533	Panagia
+116535	Limni
+116541	Dervenakia
+116542	Spiliazeza
+116546	Galaro
+116574	Troina
+116575	Dipseliza
+116579	Manolates
+116583	Vourliotes
+116589	Diakopi
+116599	Klenia
+116600	Agios Kirykos
+116605	Skoteini
+116610	Akhi Jahan
+116615	Potami Karlovasiou
+116616	Sarakinado
+116628	Agia Marina
+116635	Margarites
+116639	Gaitani
+116641	Fiumefreddo di Sicilia
+116647	Mpochali
+116649	Karlovasi
+116655	Agios Vlassis
+116657	Loucha
+116670	Sofiko
+116673	Drakas
+116675	Vanato
+116680	Valeontades
+116685	Komi
+116687	Éxo Vouníon
+116697	Stavrinides
+116698	Marathea
+116710	Chatzistamoulides
+116712	Leontio
+116718	Psaraiika
+116719	Agios Vasileios
+116733	Zastano
+116744	Giri
+116745	Avlakia
+116746	Agios Dimitrios
+116783	Niitsu
+116785	Vryses
+116791	Kalipado
+116795	Skoulikado
+116799	Kampos Vourlioton
+116800	Sasá
+116802	Ampelos
+116803	Ekso Chora
+116811	Kontakaiika
+116820	Pefka
+116830	Akrotiri
+116836	Kiourkati
+116841	Agios Ilias
+116851	Keratea
+116854	Agios Dimitrios Kropias
+116859	Tsafleika
+116861	Agios Konstantinos
+116869	Ano Daskaleio
+116870	Gibellina
+116875	Archaia Nemea
+116883	Agios Dimitrios
+116885	Daras
+116893	Livadaki
+116895	Petalides
+116902	Kallithea
+116905	Chiliomodi
+116921	Kato Gerakari
+116924	Platani
+116927	Aladinón
+116931	Agios Nikolaos
+116933	Tragaki
+116953	Koutsomodi
+116965	Pigadakia
+116974	Planos
+116975	Limontaiika
+116999	Athikia
+117004	Maries
+117006	Ryto
+117021	Meso Gerakari
+117027	Fanosi
+117028	Kypseli
+117036	Mati
+117038	Agia Marina
+117043	Nemea
+117048	Ano Gerakari
+117050	Elies Daskaleiou
+117071	Archaies Kleones
+117094	Tsichleika
+117100	Agios Ioannis Amaliados
+117104	Daskaleio
+117106	Galatas
+117108	Alonia
+117112	Neromylos
+117120	Maristra
+117127	Koutalas
+117136	Katastari
+117142	Gapyeong County
+117155	Metochi
+117164	Dionysos Kerateas
+117178	Drosia
+117213	Ano Almyri
+117215	Lafka
+117216	Pefkali
+117223	Psarou
+117232	Nea Almyri
+117235	Katakali
+117249	Kurgan-Tyube
+117250	Arakoukia
+117251	Chóra
+117260	Vlasaiika
+117266	Moni Kakis Thalassis
+117272	Kastelia
+117275	Moni Metamorfoseos Sotiros Kouvara
+117276	Ntrassa
+117285	Kaki Thalassa
+117301	Kokkosi
+117302	Fragkolimano
+117305	Aidonia
+117312	Alikanas
+117318	Voula
+117326	Siderona
+117332	Mapsos
+117341	Aydin
+117343	Karteri
+117350	Alamannos
+117358	Amygdalia
+117364	Anafonitria
+117375	Kato Almyri
+117384	Spathovouni
+117388	Petri
+117389	Galataki
+117435	Koutsi
+117440	Orthonies
+117442	Kitsi
+117470	Thymeli
+117514	Batsi
+117515	Kusadasi
+117543	Glyfada
+117552	Lefka
+117565	Loutra Oraias Elenis
+117578	Psari
+117585	Kastania
+117586	Mikros Machalas
+117588	Kionia
+117631	Banos y Mendigo
+117660	Koroni
+117665	Agia Thekli
+117675	Stymphalia
+117698	Volimes
+117702	Ano Volimes
+117703	Kalentzi
+117710	Drosopigi
+117712	Solomos
+117735	Agia Paraskevi
+117739	Mpekianika
+117748	Kolones
+117767	Veliniatika
+117770	Skinaria
+117771	Ksylokeriza
+117773	Chalkeio
+117777	Louzi
+117781	Mikro Nisi
+117806	Markopoulo Mesogaias
+117808	Kehries
+117814	Gavrio
+117821	Aroania
+117829	Peristeria
+117842	Asprokampos
+117854	Dafni
+117855	Anev
+117858	Kourtali
+117865	Kato Drimós
+117866	Kalianoi
+117869	Deh Khwahan
+117883	Porto Rafti
+117887	Maroudi
+117893	Mosia
+117897	Thymariona
+117906	Kastraki
+117915	Agia Triada Markopoulou
+117924	Soulinari
+117938	Askos
+117945	Examilia
+117950	Agios Dimitrios
+117956	Kyllini
+117970	Varvara
+117988	Elies
+117989	Perani
+117991	Mojo Alcantara
+118035	Dimitrani
+118036	Kavos
+118059	Pinar de Campoverde
+118063	Khasabad
+118068	Kanakia
+118072	Mesino
+118081	Kato Examilia
+118089	Dafni Examilion
+118099	Ancient Corinth
+118101	Stimanga
+118109	Alimos
+118120	Agios Kosmas
+118125	Kyras Vrysi
+118131	Isthmia
+118145	Panorama
+118148	Bozikas
+118169	Vilia
+118189	Korithi
+118203	Moni Vlachernon
+118210	Archaia Feneos
+118211	Titani
+118223	Ikaros
+118230	Aianteio
+118234	Kefalari
+118262	Palaio Kalamaki
+118265	Paradeisos
+118306	Agioi Theodoroi
+118309	Mermingiés
+118310	Old Faliron
+118315	Gefyra Isthmou
+118340	Agia Marina
+118341	Archaio Limani
+118371	Lechaio
+118378	Selinia
+118393	Zevgolatio
+118395	Goura
+118407	Karellas
+118417	Kyllini
+118438	Gonoussa
+118444	Ellinochori
+118458	Assos
+118462	Corinth
+118464	Perigiali
+118515	Kynosoura
+118539	Paradeisi
+118550	Zireia
+118551	Vavoulas
+118552	Kato Assos
+118554	Moschato
+118557	Vochaiko
+118567	Spithari
+118574	Drapetsona
+118587	Kallithea
+118590	Dafni
+118595	Ampelakia
+118596	Feneos
+118609	Kaisario
+118613	Canada de San Pedro
+118624	Tarsina
+118640	Eirini
+118644	Los Altos
+118656	Sines Municipality
+118667	Steno
+118677	Evangelistria
+118686	Vrachati
+118687	Poullitsa
+118695	Klimenti
+118697	Agios Ioannis Spaton
+118705	Kallithea Loutrakiou
+118717	Spata
+118733	Keratsini
+118739	Kryoneri
+118744	Vlitikos Stathmos
+118756	Salamina
+118772	Orihuela Costa
+118782	Krines
+118787	Sataiika
+118803	Nikaia
+118827	Kineta
+118833	Acropolis
+118852	Kokkoni
+118854	Tavros
+118855	Kaesong
+118877	Asteroskopeio
+118896	Stikas
+118899	Elliniko Salaminas
+118905	Agia Triada Megaron
+118909	Pachi
+118915	Zografos
+118917	Velo
+118937	Steno
+118946	Loutraki
+118957	Manna
+118966	San Miguel
+118975	Velina
+119004	Sicyon
+119041	Nerantza
+119053	Korydallos
+119070	Yialou
+119081	Papagou
+119083	Souli
+119088	Leontario
+119104	Ano Trikala
+119116	Foinikas
+119142	Panariti
+119144	Kato Tarsos
+119162	Agia Kyriaki Spaton
+119165	Trikala
+119171	Lakka Kalogirou
+119177	Megara
+119200	Kato Synoikia Trikalon
+119214	Mesi Synoikia Trikalon
+119219	Mpatsi
+119220	Ano Tarsos
+119222	Etos Steko
+119252	Stylia
+119257	Pikermi
+119259	Dourvationa
+119265	Koumintri
+119296	Pallini
+119298	Megalos Valtos
+119307	Neo Psychiko
+119332	Valtsaiika
+119342	Moni Agiou Ierotheou
+119361	Skaramagkas
+119375	Laliotis
+119376	Pasio
+119378	Kiato
+119400	Karya
+119405	Peristeri
+119420	Throfari
+119444	Galatsi
+119461	Mikros Valtos
+119464	Rafina
+119477	Skaloma
+119486	Pisia
+119491	Kokkinia
+119506	Alcara li Fusi
+119514	Rethi
+119522	Gerakas
+119530	Chalandri
+119531	Drafi
+119547	Kato Diminio
+119558	Anthousa
+119588	Nea Chalkidona
+119589	Caserío San Bartolomé
+119590	Vlychada
+119611	Sigeritsa
+119621	Dendro
+119622	Zemeno
+119629	Perachora
+119634	Moni Panachrantou
+119636	Sarantapicho
+119643	Diminio
+119654	Limni Vouliagmenis
+119686	Nea Liosia
+119709	Paralia
+119711	Sofiana
+119716	Chartsianika
+119720	Nea Ionia
+119738	Thalero
+119759	Sparta
+119780	Ntaou Pentelis
+119787	Qal'ah-ye Kuf
+119790	Elefsina
+119801	Schinos
+119811	Neos Voutzas
+119816	Pellini
+119823	Diodia
+119825	Spartinaiika
+119830	Riza
+119877	Xanthochori
+119887	Melissi
+119893	Marmari
+119900	Sterna
+119939	Marousi
+119953	Georgantaiika
+119971	Valtos
+119978	Irakleio
+120001	Agia Sotira
+120029	Kamatero
+120033	Langadaiika
+120045	Vamvakes
+120047	Amfithea
+120053	Mavrolimni
+120062	Geliniatika
+120081	El Raso
+120085	Nea Penteli
+120090	Asprokampos
+120096	Aspropyrgos
+120107	Sykea
+120124	Mertikaiika
+120132	Kariotika Karyas
+120133	Kallithea
+120143	Quesada
+120151	Skalosia
+120154	Metamorfosi
+120209	Alkyona
+120215	Nees Vrysoules
+120225	Aigeirouses
+120243	Evrostina
+120272	Korfiotissa
+120290	Kifissia
+120322	Chelydoreo
+120329	Xylokastro
+120338	Loumpa
+120359	Magoula
+120396	Ano Alepochori
+120430	Acharnes
+120432	Nea Zoi
+120437	Ano Pitsa
+120444	Veniza
+120480	Kariotika Kamariou
+120481	Neos Pontos
+120484	Pyrgos
+120490	Nea Makri
+120494	Alepochori
+120547	Fares
+120571	Kamari
+120575	Rapentosa
+120591	Ano Loutro
+120632	Agios Charalampos Mandras
+120685	Elliniko
+120686	Kato Loutro
+120691	Aegae
+120710	Fyli
+120743	Koumarias
+120756	Agios Sotiras
+120792	Kato Pitsa
+120799	Psatha
+120809	Ekali
+120820	Gamand
+120873	Agios Panteleimon Marathóna
+120878	Skoupaiika
+120895	Rodopoli
+120903	Ano Aigialos
+120924	Mentourgiannika
+120937	Rozena
+120987	Moiraiika
+120990	Palaiochori
+120998	Vranas
+121015	Agios Georgios Mandras
+121016	Varympompi
+121018	Lykoporia
+121037	Minia
+121047	Thrakomakedones
+121050	Petalou
+121057	Lygia
+121060	Derveni
+121082	Stomio
+121124	Sarantapichiotika
+121130	Thea
+121165	Miepherkeim
+121185	Theriano
+121196	Ampelos
+121199	Mavra Litharia
+121207	Kokolata Argostoliou
+121248	Schinias
+121251	Agia Paraskevi Vilion
+121256	Kryo Pigadi
+121287	Oasis (La Marina)
+121295	Dresthena
+121299	Kompothekrata
+121326	Aigeira
+121352	Kaminia
+121414	Pournari
+121415	Marathon
+121416	Porto Germeno
+121425	Poros
+121435	Pefkofyto
+121441	Akrata
+121445	Tsoukalaiika
+121465	Parnitha
+121498	Krathi
+121525	Agios Nektarios Vilion
+121530	Vrachnaiika
+121537	Agios Konstantinos Vilion
+121543	Limni Marathonos
+121566	Araxos
+121570	Oinoi
+121608	Vilia
+121609	Drosopigi
+121619	Kato Souli
+121649	Murghab
+121654	Profitis Ilias
+121665	Monodendri
+121677	Kosmothea
+121688	Zoodochos Pigi
+121699	Dotia
+121707	Lefka
+121728	Vothonas
+121750	Nea Stira
+121769	Argostoli
+121770	Kokkinovrachos
+121775	Kouvelles
+121791	Rogitika
+121834	Ano Souli
+121837	Mintilogli
+121861	Chantziliako
+121874	Mikroni
+121876	Emporeios
+121889	Stathmos Afidnon
+121895	Krini
+121905	Moni Osiou Meletiou
+121907	Agia Marina Grammatikou
+121918	Venetico
+121964	Paralia
+122005	Lixouri
+122013	Komi
+122019	Grammatiko
+122030	Afidnes
+122033	Agia Triada Afidnon
+122059	Lilikas
+122070	Nekta
+122075	Diliso
+122078	Aghios Ioanis
+122080	Viri
+122088	Gridia
+122111	Gkraikas
+122142	Moni Panagias Varnava
+122144	Plataies
+122170	Polydendri
+122196	Erythres
+122244	Chaliotata
+122281	Piryi
+122285	Eptapitta
+122288	Grigoris
+122311	Verino
+122330	Agia Paraskevi Varnava
+122367	Mikrochori
+122370	Kalamoti
+122372	Gökdepe
+122382	Toumpa
+122387	Patrika
+122391	Moni Agiou Ioannou Theologou
+122404	Malakasa
+122414	Lakka
+122416	Nenita
+122422	Flatsia
+122435	Vokaria
+122448	Sfendali
+122454	Mertidi
+122455	Myrovrysi
+122460	Vouno
+122473	Sesi
+122477	Pátrai
+122481	Alsos
+122485	Olimbi
+122491	Mageiras
+122498	Aigio
+122499	Dimitropoulo
+122503	Agios Ioannis Varnava
+122512	Ardabil
+122513	Crevillent
+122534	Sami
+122537	Digeliotika
+122539	Kini
+122540	Avlonas
+122543	Armolia
+122570	Agioi Anargyroi Kapandritiou
+122572	Doukanaiika
+122579	Gildir
+122586	Ano Doukanaiika
+122599	Agios Konstantinos
+122604	Paghidha
+122618	Mesta
+122640	Άγιοι Δημήτριος και Παντελεήμων
+122653	Kataraktis
+122683	Agia Varvara Oropou
+122694	Nerantzies
+122698	Ekso Didyma
+122702	Rododafni
+122722	Kleidi
+122747	Merikounda
+122757	Mesa Dhidhima
+122764	Agios Thomas
+122765	Apsrochori
+122780	Aghios Emilianos
+122793	Milesi
+122798	Selianitika
+122800	Monolia
+122801	Alacati
+122834	Kalamos
+122835	Mirmigi
+122840	Neo Levisi
+122848	Elata
+122857	Paralia Agias Foteinis
+122861	Voudotopos
+122867	Mpafi
+122871	Limenas
+122890	Agioi Apostoloi
+122892	Yulin
+122906	Kalimasia
+122915	Longos
+122918	Tholopotami
+122921	Rio
+122930	Kerameia
+122933	Vesa
+122949	Platani
+123003	Nea Politeia
+123005	Sykamino
+123006	Aghia Ermioni
+123014	Thespiae
+123017	Oropos
+123027	Aktaio
+123051	Neochori
+123055	Sklavia
+123078	Plaka
+123094	Kallithea
+123096	Katifori
+123101	Oinofyta
+123116	Thymiana
+123128	Vavili
+123133	Kamari
+123149	Neo Sykamino
+123163	Agios Athanasios Oropou
+123170	Aghios Georgios Sikousis
+123173	Nea Palatia
+123174	Skala Oropou
+123185	Karfas
+123189	Drepano
+123200	Platania Oropou
+123206	Oinoi
+123211	Kampos Oropou
+123215	Agia Aikaterini
+123228	Kyani Akti
+123229	Thebes
+123230	Arachovitika
+123232	Kato Rodini
+123250	Zyfias
+123253	Psathopyrgos
+123254	Vasileoniko
+123259	Kato Arachovitika
+123274	Agios Konstantinos Oropou
+123276	Lithi
+123282	Lefkonia
+123289	Chalkoutsi
+123304	Chalkios
+123308	Ververato
+123339	Dilesi
+123356	Limenas Lithiou
+123410	Dafnonas
+123416	Canada del Trigo
+123435	Lalodhendra
+123436	Plaka Dilesi
+123451	Schimatari
+123557	Agios Isidoros
+123598	Aliartos
+123623	Trizonia
+123627	Messolonghi
+123653	Spilia
+123654	Nea Moni
+123658	Agia Paraskevi
+123664	Chania
+123665	Avghonima
+123690	Paralia Avlidos
+123698	Galaxidi
+123699	Glyfada
+123701	Agios Dimitrios
+123712	Ildir
+123768	Galazia Nera
+123778	Kalochori - Panteichi
+123808	Karies
+123815	Nafpaktos
+123828	Amarynthos
+123844	Magoula
+123887	Koukaki
+123895	Faros
+123917	Malakonta
+123924	Eretria
+123941	Anavatos
+123959	Vathy
+123975	Ano Vatheia
+124001	Neochori
+124005	Maymay
+124010	Vrontados
+124034	Ritsona
+124043	Magoula
+124051	Katochi
+124055	Izmir
+124076	Panorama
+124080	Paralia Vatheos
+124098	Dafnochori
+124127	Metochi
+124128	Desfina
+124132	Paradeisi
+124169	Agios Nikolaos
+124173	Aipos
+124209	Kallithea
+124224	Vasiliko
+124238	Platania
+124276	Lafysti
+124286	Itea
+124318	Iliki
+124339	Livadeia
+124340	Anoia
+124345	Mastro
+124350	Aitoliko
+124352	Nea Lampsakos
+124354	Sidirounta
+124358	Monòver
+124360	Metamorfosi
+124361	Agia Triada Makrinous
+124379	Mikro Vathy
+124382	Gymno
+124393	Fylla
+124406	Nusay
+124407	Moni Agiou Georgiou Arma
+124500	Afrati
+124505	Lesini
+124523	Kypseli
+124524	Gerontas
+124534	Perachori
+124563	Cordaleo
+124564	Akraiphiai
+124570	Metaxas
+124573	Kazanaiika
+124582	Fiskardo
+124612	Kamari
+124618	Katavasi
+124625	Potamoula Mesolοngiou
+124626	Chalcis
+124628	Managros
+124629	Pandoukios
+124632	Sykiada
+124634	Xirovrysi
+124674	Tsiligiannaiika
+124680	Koskinas
+124702	Klima
+124706	Gyrismata
+124707	Agioi Apostoloi
+124711	Chori
+124712	Limnia
+124719	Diefcha
+124721	Gouria
+124728	Aghrelopos
+124733	Makrinou
+124735	Limnos
+124753	Zemeno
+124760	Skariotis
+124762	Lagkada
+124768	Palaiokastro
+124778	Arachova
+124829	Kronia
+124832	Palaioxari
+124833	Volissos
+124834	Drosia
+124837	Mesarista
+124842	Pentalofo
+124851	Kato Makrinou
+124856	Pityous
+124881	Dhelfini
+124901	Golémion
+124902	Orchomenos
+124909	Palaioplatanos
+124913	Anthidona
+124922	Chaeronea
+124939	Kourtelaiika
+124941	Palaiochori
+124962	Aigues
+124994	Kapsorachi
+124995	Skroponeria
+124997	Aghios Isidhoros
+125002	Pirama
+125003	St. Helena
+125005	Varka
+125009	Akres
+125016	Sariwon
+125022	Kipouries
+125048	Aspalathrokampos Oinousson
+125053	Saranti
+125064	Pyrgia
+125074	Ano Metapa
+125075	Kampos
+125081	Oinousses
+125087	Kalyvia Livadiou
+125121	katafygio
+125127	Fita
+125132	Nea Potamia
+125142	Parparia
+125145	Nea Artaki
+125148	Giatseika
+125157	Paliozevgaro
+125158	Kastro Oinousson
+125167	Mataragka
+125173	Ezousa
+125190	Ano Zevgaraki
+125194	Agia Marina
+125195	Agios Andreas
+125202	Pispilounta
+125203	Loleika
+125206	Tripes
+125209	Grammatikou
+125214	Amfissa
+125217	Papadates
+125222	Kato Kerasovo
+125224	Kardamyla
+125230	Gavalou
+125261	Dafnias
+125272	Seta
+125317	Kijəbə
+125339	Zevgaraki
+125352	Kato Seta
+125354	Kamaretsaiika
+125361	Rachi
+125374	Agios Georgios Kleisorrevmaton
+125377	Psara
+125388	Bresiako
+125391	Trichonion
+125394	Kleisorrevmata
+125399	Marmaro
+125403	Spartounda
+125407	Melanios
+125417	Lysimacheia
+125428	La Hoya
+125439	Chalandhra
+125491	Khoy
+125516	Vlychada
+125529	Afrodhisia
+125534	Keramos
+125554	Metalleio Tsoukkas
+125564	Naghos
+125568	Limbadi
+125609	Agio Gala
+125614	Ghisonas
+125627	Larymna
+125629	Angelokastro
+125630	Evora
+125631	Metalleia
+125632	Kosmados
+125660	Kourounia
+125665	Martino
+125668	Agia Marina
+125669	Kastos
+125678	Nenitouria
+125702	Kampia
+125709	Lagonisi
+125710	Leptopoda
+125740	Eghrighoros
+125746	Stathmos Angelokastrou
+125780	Viki
+125783	Ampelos
+125798	Rigani
+125823	Agia Paraskevi Tithoreas
+125829	Panaitolio
+125854	Tithorea
+125864	Kyrtoni
+125867	Lefka
+125870	Agiasmata
+125871	Strongylaiika
+125878	Exarchos
+125893	Paralia Amadon
+125912	ano chora
+125920	Agios Nikolaos Niras
+125940	Agios Ioannis Riganas
+125951	Vareia
+125964	Bouzi
+125977	Yiannouzi
+126005	Lefkochori
+126014	Pantanassa
+126018	Dogri
+126037	Kainourgio
+126045	Eleftheria
+126047	Katalyma
+126058	Platanias
+126075	Nea Avorani
+126078	Velouchi
+126082	Sfaka
+126090	Kato Tragana
+126095	Proskynas
+126104	Platanos Kalyvion
+126125	Dokimio
+126141	Paravola
+126157	Gouriotissa
+126186	Agios Georgios Palaiokaryas
+126195	Kalyvia
+126204	Neromanna
+126210	Tragana
+126220	Tragana
+126223	Evgiros
+126240	Agrinio
+126241	Loustra
+126242	Fterolakka
+126243	Kalamos
+126245	Agia Varvara Paravolas
+126252	Malesina
+126261	Syvota
+126269	Agios Georgios Kalyvion
+126272	Kallithea
+126278	Afrato
+126306	St Louis
+126308	Kontaraina
+126311	Elateia
+126314	Vasiliki
+126317	Marantochori
+126327	Efkalyptos
+126331	Kamaroula
+126340	Palaiokarya
+126351	Mikrovivos
+126356	Kryo Nero
+126364	Ponti Agiou Petrou
+126399	Agios Konstantinos
+126406	Kalapodi
+126415	Stekoula
+126449	Agios Nikolaos Trichonidos
+126450	Makra Logka
+126451	Kyparissi
+126458	Amfiklia
+126460	Mikros Gialos
+126461	Panagitsa
+126485	Poros
+126497	Ano Vlochos
+126503	Kyra Vgena
+126507	Calpe
+126513	Schinos
+126527	Megali Chora
+126535	Diamantaiika
+126536	Kələxan
+126538	Episkopi
+126553	Agios Ioannis Peristeriou
+126559	Peristeri
+126600	Lekouna
+126610	Atalanti
+126618	Spartias
+126620	Agia Trada
+126622	Theologos
+126643	Triantaiika
+126649	Fterno
+126660	Stathmos Amfikleias
+126661	Octhia
+126669	Prosilia
+126676	Zeli
+126679	Kakavas
+126684	Ano Kalyvia
+126740	Athani
+126743	Agios Petros
+126745	Palirroia
+126797	Katochori
+126801	Stratos
+126804	Laspes
+126813	Elaiofyto
+126817	Mytikas
+126821	Syvros
+126830	Agia Varvara
+126843	Neapolis
+126845	Skala
+126865	Strigania
+126866	Desimi
+126873	Elâzığ
+126891	Liagkaiika
+126894	Alonia
+126922	Limni
+126966	Pyrgi
+126971	Vlycho
+126977	Megaplatanos
+126981	Dragano
+126986	Panochori
+127017	Kypseli
+127027	Nikolis
+127031	Alatro
+127032	Skoutera
+127043	Kato Lampiri
+127048	Charadiatika
+127067	Agia Paraskevi
+127085	Zevgaraki Skouterás
+127087	Agios Ilias
+127089	Kaloskopi
+127110	Geni
+127134	Ellinikon
+127135	Nishon District
+127137	Manasi
+127170	Steno
+127171	Spolaita
+127176	Xylikoi
+127184	Belém Tower
+127198	Ryaki
+127227	Agios Christoforos
+127228	Varkoulia
+127247	Skoutesiada
+127253	Lampiri
+127267	Stathmos Mpralou
+127272	Kallithea
+127278	Neochori
+127285	Kandila
+127307	Ft. Washington
+127309	San Vito sullo Ionio
+127316	Drimea
+127323	Lepenou
+127325	Matsouki
+127329	Goulemi
+127342	Komilio
+127345	Nydri
+127351	Livanates
+127365	Agnanti
+127366	Tithronio
+127384	Linda a Velha
+127385	Rachi
+127388	Stamatogiannaiika
+127396	The Sea Ranch
+127405	Xirakia
+127436	Palaiochori
+127445	Chortata
+127447	Sitomena
+127471	Mesokomi
+127472	Regkini
+127473	Perigiali
+127512	Raina
+127542	Bralos
+127550	Vafkeri
+127552	Kallidromo
+127574	Egklouvi
+127603	Agia Varvara Sargiadas
+127608	Ano Bralos
+127613	Pournara
+127647	Malevros
+127650	Nea Pavliani
+127654	Lagkadi
+127667	Palaiokaria
+127680	Nampo
+127681	Kastraki
+127689	Kerasia
+127693	Tsiknaiika
+127695	Prodromos
+127701	Pavliani
+127708	Oeta
+127713	Platystoma
+127717	Melidoni
+127723	Rivio
+127726	Campo Pequeno, Lisbon, Portugal
+127730	Arkitsa
+127731	Ammokampos
+127733	Kalypso
+127745	Prousos
+127747	Nea Agnanti
+127748	Ano Esochoria
+127752	Kokkinolongos
+127762	Agios Nikolaos Arkitsas
+127767	Skamnos
+127769	Agia Aikaterini Arkitsas
+127782	Kastania
+127787	Kollyvata
+127792	Alexandros
+127807	Fragkoskala
+127809	Komnina
+127813	Karya
+127815	Mendenitsa
+127820	Skopia
+127835	Dafni
+127845	Tsounaiika
+127859	Pili
+127873	Agios Konstantinos
+127878	Exantheia
+127883	Kalamitsi
+127900	Karya
+127908	Kastanoula
+127909	Karavidia
+127911	Nikiana
+127941	Longos
+127942	Stalettì
+127943	Eleftherochori
+127947	Potamoula Trichonidos
+127959	Esochoria
+127995	Agios Charalampos
+127996	Kyparissos
+128003	Stournara
+128005	Pigadisanoi
+128011	Sargiada
+128014	Episkopos
+128026	Drymonas
+128027	Anatoli
+128033	Koumaritsi
+128049	Akti
+128062	Agia Deftera
+128063	Andronaiika
+128069	Pinakochori
+128081	Neochori Agiou Konstantinou
+128093	Anavra
+128101	Lazarata
+128105	Marinos
+128106	Mavromiti
+128108	Kamena Vourla
+128117	Kelanitis
+128125	Katouna
+128130	Pentakorfo
+128133	Cape Roca
+128140	Agia Paraskevi Pentakorfou
+128146	Spanochori
+128154	Aspropyrgos
+128156	Asprogerakata
+128175	Xàbia
+128186	Asproneri
+128222	Kavallos
+128223	Lygia
+128236	Kellakia
+128237	Kolokythia
+128239	Agios Nikitas
+128254	Vrysoula
+128267	Delfino
+128284	Kainourgio
+128295	Lentini
+128299	Dermati
+128310	Avlakies
+128321	Krikello
+128327	Argyria
+128335	Stavrochori
+128344	Neochori
+128346	Kariotes
+128347	Chalvantzaiika
+128348	Ano Damasta
+128350	Skalitina
+128359	Thermopylae
+128401	Lüshunkou
+128404	City of Saint Peters
+128410	Agios Serafeim
+128414	Kato Damasta
+128428	Kato Karitsa
+128430	Karitsa
+128433	Marmara
+128434	Lapato
+128442	Irakleia
+128444	Dyo Vouna
+128446	Stavros
+128463	Agia Aikaterini
+128471	Chelidona
+128487	Kalavros
+128496	Skarfia
+128497	Molos
+128498	Ano Vardates
+128508	Ano Agios Vlasios
+128526	Neo Thronio
+128538	Pyrgos
+128545	Apolpaina
+128547	Kato Agios Vlasios
+128556	Agia Triada
+128581	Kalligoni
+128585	Platanos Ampelion
+128595	Ampelia
+128620	Platanos
+128621	Aniada
+128635	Tsoukalades
+128653	Krapsi
+128658	Kyriakochori
+128660	Neo Krikello
+128680	Fryni
+128681	Megalo Chorio
+128692	Moschochori
+128697	Mikro Chorio
+128698	Karamanaiika
+128709	Lefkada
+128711	Kavos
+128713	Gavros
+128721	Perivoli
+128755	Peristeri
+128765	Gardiki
+128778	Kokkinias
+128780	Gregolimano
+128785	Zakaiika
+128786	Drosiniatika
+128788	Ampelia
+128789	Nikolitsi
+128792	Agios Georgios Lichados
+128803	Bayanhot
+128805	Chouni
+128823	Ptelea
+128830	Koureleika
+128850	Kampos
+128888	Vamvakies
+128892	Palaiochori
+128897	Loutra Gialtron
+128899	Lichada
+128903	Palaiochori Tymfristou
+128909	Frantzis
+128926	Palaiochoria
+128927	Anthili
+128932	Vainari
+128933	Rio
+128937	Mpasdounaiika
+128944	Kedra
+128946	Pougkakia
+128947	Agia Vlacherna
+128960	Ilia
+128980	Ydromylos
+128982	Skiadaiika
+128986	Komma
+128992	Loutra Aidipsou
+128993	Kostalexis
+128996	Mastoraiika
+128999	Vlachikos
+129003	Agia Paraskevi Parakampylion
+129005	Polylofo
+129007	Lakomata
+129024	Mesochori
+129030	Dilofo
+129045	Moyzilo
+129047	Kakouliouraiika
+129051	Gialtra
+129055	Agia Triada Gounari
+129056	Kapnochori
+129061	Lychno
+129062	Agalianos
+129086	Neochori Pougkakiou
+129108	Moni Agiou Georgiou
+129115	Kompotades
+129116	Vasilina
+129125	Klafsi
+129130	Agios Nikolaos
+129131	Ano Kampia
+129133	Nostimo
+129145	Milia
+129150	Drepano
+129151	Agios Georgios Gialtron
+129155	Ypati
+129163	Kouvela
+129167	Fidakia
+129171	Agios Andreas
+129175	Kanalia
+129180	Charavgi
+129182	Drosia
+129192	Psilovrachos
+129200	Charama
+129203	Paidoupoli
+129204	Argyrochori
+129210	Platanias
+129212	Ftilia
+129219	Loutra
+129225	Paralia Agiou Nikolaou
+129235	Ano Kallithea
+129240	Edipsos
+129244	Myriki
+129248	Voutyro
+129249	Amalota
+129261	Panorama
+129271	Fournoi
+129273	Paralia Rachon
+129274	Syka
+129276	Platanias
+129284	Kato Kanalia
+129285	Petarades
+129288	Mexiates
+129309	Ano Fteri
+129312	Maounis
+129313	Paralia Achinou
+129317	Bingoel
+129323	Kallithea
+129331	Rododafni
+129332	Pitsi
+129333	Varka
+129343	Achladi
+129344	Playa d'en Bossa
+129346	Stefani
+129349	Roditsa
+129355	Karavomylos
+129368	Raches
+129370	Chania Kampion
+129380	Koutsoufliani
+129381	Nea Ypati
+129396	Loutra Ypatis
+129399	Achinos
+129413	Megali Vrysi
+129419	Agios Nikolaos
+129421	Koutsouro
+129426	Washington D.C.
+129432	Vasilika
+129433	Agia Marina
+129437	Stavros
+129446	Agios Sostis
+129458	Kato Kampia
+129460	Melissia
+129477	Lamia
+129478	Palaiovracha
+129480	Mesampelia
+129482	Ladikou
+129497	Fteri
+129501	Amouri
+129513	Agia Paraskevi Lamieon
+129522	Plakes
+129529	Kato Kallithea
+129535	Koryschades
+129543	Magoula
+129547	Kloni
+129548	Agios
+129553	Vigla
+129568	Vasiliki
+129573	Agios Nikolaos Varvaras
+129576	Lefka
+129585	Yardimli
+129594	Gorianades
+129599	Ibiza Town
+129602	Anoigmata
+129603	Lefkada
+129607	Tymfristos
+129638	Ano Kalesmeno
+129640	Karpenisi
+129649	Avlaki
+129653	Karya
+129674	Vonitsa
+129676	Leianokladi
+129705	Stilís
+129716	Skepasti
+129722	Aktio
+129738	Dytiko Papparousi
+129740	Tysons Corner
+129749	Nea Spartia
+129761	Rodonia
+129767	Mesaia Kapsi
+129775	Brentwood
+129778	Papparousi
+129787	Anydro
+129792	San Jose
+129807	Liasiki
+129810	Mesopotamia
+129850	Nea Kamarina
+129854	Itia
+129855	Paralia Pelasgias
+129858	Megali Kapsi
+129866	Palaiokerasia
+129875	Agiokampos
+129883	Spartia
+129884	Agrilia
+129891	Zilefto
+129898	Monastiraki
+129916	Ptelea
+129945	Neochoraki
+129987	Vitoli
+129988	Kalesmeno
+129989	Papadeika
+130012	Lygaria
+130031	Yaydzhy
+130049	Makrakomi
+130051	Velouchi
+130062	Limani Vathykoilou
+130079	Pagoni
+130084	Paliouri
+130092	Merkada
+130100	Kastri
+130107	Makri
+130108	Mavrilo
+130114	Agios Georgios
+130121	Pelasgia
+130142	Vathykoilo
+130200	Neraida
+130203	Glyfa
+130225	Stirfaka
+130226	Istiaia
+130238	Tsouka
+130244	Preveza
+130270	Drymaria
+130285	Palaiochori Lamieon
+130288	San Rafael
+130309	Neochori Tymfristou
+130334	Velesi
+130361	Grammeni
+130375	Myloi
+130413	Asprokampos
+130436	Platystomo
+130441	Loutra Platystomou
+130455	Archani
+130468	Stenoma
+130470	Litoselo
+130489	Fanos
+130503	Plomari
+130509	Divri
+130538	Kyparissonas
+130622	Palaiokastro
+130682	Longitsi
+130701	Agia Triada
+130750	Dikastro
+130760	Agios Charalampos
+130773	Giannitsou
+130789	Ano Chorio
+130792	Pavlopoulo
+130814	Agioi Theodoroi
+130824	Moschokarya
+130829	Trilofo
+130839	Kalamaki
+130872	Gavriani
+130882	Perivlepto
+130898	Gouves
+130916	Pappadia
+130928	Achilleio
+130942	Rovoliari
+130950	Agia Paraskevi
+130968	Agios Fokas
+130999	Avlonas
+131002	Petralona
+131041	Koronisia
+131046	Asvesti
+131049	Agios Dimitrios Achilleiou
+131060	Pitsiota
+131130	Vatera
+131136	Charamida
+131176	Agios Stefanos
+131177	Leichoura
+131209	Chochlia
+131234	Agios Ioannis
+131253	Neos Palamas
+131255	Palamas
+131262	Agioi Apostoloi Pteleou
+131277	Agios Georgios Domokou
+131282	Agrilia Kratigou
+131283	Dulles
+131319	Palaia Giannitsou
+131324	Loutro
+131343	Koromilea
+131362	Neochori
+131365	Makrolivado
+131369	Pigadi
+131406	Ano Charamida
+131440	Xyniada
+131444	Karavotsaki
+131456	Cape St. Claire
+131486	Melitaia
+131504	Stavros
+131576	Praya
+131585	Agia Marina
+131590	Pteleos
+131611	Agia Paraskevi
+131641	Ampeliko
+131660	Fyliadona
+131736	Perivoli
+131787	Vrynaina
+131804	Pligoni
+131820	Pappas
+131825	Taksiarches
+131851	Mytikas
+131856	Palaioskamia
+131878	Anavra
+131880	Turkmenabat
+131897	Drymonas
+131909	Apomero
+131918	Metalleio
+131937	Kokkotoi
+131942	Nea Makrisi
+131966	Karyes
+131973	Kalogeriko
+132048	Psathotopi
+132054	Platanos
+132061	Vigla
+132069	Aneza
+132078	Makryrrachi
+132089	Mesochori
+132094	Kleisto
+132169	Panagia
+132176	Polydroso
+132219	Polydendri
+132252	Omvriaki
+132265	Agia Triada Sourpis
+132266	Agios Georgios Glykorrizou
+132275	Kofoi
+132279	Sourpi
+132281	Alonia
+132284	Agios Nikolaos
+132290	Gavria
+132299	Lefka
+132338	Portinatx
+132356	Tavari
+132366	Qayah Bashi-ye Bozorg
+132381	Ntipi
+132409	Rachi
+132426	Limini
+132438	Ippeio
+132488	Ano Agoriani
+132495	Janan Lu
+132505	Thanasaiika
+132511	Mantasia
+132532	Nies
+132539	Kontarolakka
+132556	Strongyli
+132567	Kalovatos
+132569	Domokos
+132579	Glykorrizo
+132588	Syngouneika
+132617	Keramates
+132671	Marpounta
+132691	Vathypedo
+132698	Əbrəqunus
+132704	Kostakioi
+132707	Plisioi
+132720	Agia Triada
+132735	Vouzi
+132744	Agioi Anargyroi
+132782	Kakovatos
+132793	Moni Genisseos Theotokou
+132799	Mavrolongos
+132802	Agios Spyridon
+132803	Kirkizates
+132806	Lampou Myloi
+132834	Patitiri
+132840	Achladies
+132844	Gerakli
+132857	Thavmako
+132898	Alonnisos
+132909	Velesiotes
+132919	Dokimia
+132920	Votsi
+132939	Eleousa
+132940	Wonsan
+132952	Ekkara
+132961	Tazakend
+132991	Pournari
+133012	Agra
+133041	Chalkiades
+133045	Arta
+133058	Gavrakia
+133066	Skiathos
+133076	Neos Platanos
+133108	Kalamia
+133142	Amaliapoli
+133150	Rokka
+133162	Neochoraki
+133172	Marathovouni
+133201	Neraida
+133205	Achladia
+133209	Agios Georgios Promyriou
+133213	Pyrgi Thermis
+133218	Vlacherna
+133252	Chorostasi
+133300	Thermí
+133310	Skamnia
+133321	Almyros
+133333	Isomata
+133367	Anthotopos
+133372	Efxeinoupoli
+133376	Grammenitsa
+133416	Agios Petros
+133425	Petroto
+133428	Vrysoules
+133456	Agrapidia
+133474	Petrilia
+133479	Steni Vala
+133490	Agios Ioannis Efxeinoupoleos
+133507	Loutra Chanopoulou
+133527	Gaios
+133578	Anthiro
+133589	Vardali
+133594	Kalamakia
+133602	Chanopoulo
+133609	Chidira
+133624	Sofiada
+133625	Filippiada
+133631	Krokio
+133650	Paralia Almyrou
+133655	Belvedere di Spinello
+133657	Skala Kallonis
+133676	Nakhchivan
+133693	Zarkadaiika
+133710	Mistegna
+133711	Sigri
+133712	Mourtero
+133714	Grimpovo
+133799	Progonoi
+133805	Kampi
+133826	Shut
+133832	Argilochori
+133883	Dafni
+133885	Ano Mavrolofos
+133910	Ampelia
+133932	Nees Kydonies
+133956	Kitsaioi
+133962	Mavrolofos
+133964	Mamalaiika
+133982	Korfalaki
+134047	Antissa
+134079	Moucha
+134105	Pantanassa
+134122	Neo Monastiri
+134160	Kedros
+134172	Roumania
+134173	Elatos
+134203	Anemotia
+134204	Pyongsong
+134212	Anogeiata
+134215	Perdika
+134225	Ayía Paraskeví
+134235	Korfovouni
+134242	Ydroilektrikos Stathmos Lourou
+134250	Fylaki
+134291	Petroto
+134299	Karvasaras
+134348	Belokomiti
+134366	Longa
+134380	Karitsa
+134393	Skalochori
+134421	Vrysoula
+134427	Mega Revma
+134432	Agia Marina
+134488	Agia Paraskevi Karitsis
+134523	Dryonas
+134542	Lygeri
+134558	Gerakas
+134581	Lampero
+134583	Ammotopos
+134590	Rafina
+134593	Afyssos
+134613	Neochori
+134645	Pedace
+134710	Potistika
+134743	Agios Athanasios
+134745	Cavatha
+134775	Alfarb
+134792	Eleftherochori
+134811	Parga
+134912	Skoutaros
+134915	Sykies
+134923	Zervochia
+134926	Aravsa
+134937	Farsala
+134938	Platania
+134949	Koropi
+134988	Neraida
+135042	Pistiana
+135049	Seriziana
+135059	Agios Dimitrios Neochoriou
+135061	Fylakti
+135095	Kallithea
+135096	Neochori
+135098	Kala Nera
+135099	Pezoula
+135119	Stavrodromi
+135125	Ammos
+135128	Kalyvia Pezoulas
+135130	Perivlepto
+135135	Tsardaki
+135161	Kato Gatzea
+135184	Kalyvia Fylaktis
+135190	Agios Dimitrios Perivleptou
+135214	Argyraiika
+135224	Agios Athanasios
+135228	Polyzaiika
+135237	Kalantzaiika
+135265	Kokolaiika
+135274	Moni Koronis
+135299	Moschato
+135300	Megali Vrysi
+135302	Aivali
+135308	Ano Gatzea
+135329	Agia Triada
+135360	Koutsodimos
+135379	Rodavgi
+135399	Petras
+135403	Milies
+135424	Agios Nikolaos
+135431	Dyo Revmata
+135445	Prosilia
+135464	Kokkina
+135466	Kryoneri
+135505	Vyzitsa
+135509	Aerino
+135533	Pinakates
+135550	Plaka
+135561	Karavostasi
+135564	ses Salines
+135583	Propan
+135598	Kerasia
+135631	Mesenikolas
+135646	Agios Georgios Nileias
+135656	Kubatli
+135667	Palaiochori Botsari
+135687	Nevropoli
+135702	Rachovitsa
+135757	Faneromeni
+135768	Morfovouni
+135781	Soumesi
+135788	Kampos
+135841	Razia
+135851	Argennos
+135853	Kapnoi
+135863	Sykaminea
+135867	Alepochori Botsari
+135879	Sykaminea
+135885	Vounistra
+135916	Lepetymnos
+135921	Karditsa
+135926	San Vincenzo La Costa
+135951	Montserrat
+135972	Iolkos
+135975	Potamia
+135977	Platanakia
+135991	Kardamos
+136008	Perdika
+136009	Agios Georgios Feron
+136043	Skala Sykamineas
+136087	Neftcala
+136092	Kouklesi
+136095	Lagens
+136104	Mylopotamos
+136108	Spartera
+136109	Palaiochori
+136111	Nea Ionia
+136114	Ano Volos
+136117	Rapsaioi
+136127	Romanos
+136128	Skoupa
+136135	Anakasia
+136146	Velestino
+136155	Fraxos
+136203	Dragotina
+136216	Agios Onoufrios
+136248	Tsiapalaiika
+136265	Tsagkarada
+136267	Kakkavos
+136277	Palaiochori
+136288	Kavos
+136312	Sioni
+136320	Kritika
+136331	Neochori
+136345	Kato Mousiotitsa
+136347	Gardenos
+136374	Derviziana
+136375	Jebrail
+136380	Qivraq
+136418	Dafnoti
+136424	Makrinitsa
+136425	Chloi
+136449	Mesoura
+136470	Damouchari
+136476	Palaiokastro
+136490	Sahbuz
+136496	Profítis Ilías
+136503	Mikro Perivolaki
+136511	Sistrouni
+136515	Meligos
+136530	Vitalades
+136538	Bankə
+136542	Livadi
+136543	Agios Christoforos Sklivanis
+136546	Terovo
+136561	Georganoi
+136562	Potamia
+136570	Ano Mousiotitsa
+136580	Koulouraiika
+136586	Nea Mousiotitsa
+136603	Sklivani
+136641	Stavros
+136652	Martini
+136654	Zoodochos Pigi Platanoussis
+136664	Platanoussa
+136678	Perivoli
+136679	Varlaam
+136691	Chani Terovou
+136706	Balas
+136708	Agios Georgios Sklivanis
+136712	Monodendro
+136715	Porti
+136720	Lefkimmi
+136726	Agrokípi
+136741	Rachi
+136748	Ardosi
+136749	Chora
+136757	Smyrtia
+136761	Marathias
+136762	Kampos
+136765	Agios Georgios Argyradon
+136772	Rizomylos
+136782	Vouliasta
+136784	Vadistra
+136790	Mouzaki
+136869	Argyrades
+136878	Dafni
+136882	Bestia
+136895	Agia Triada
+136897	Lepadi
+136908	Profitis Ilias Sklivanis
+136915	Elafos
+136917	Roumanades
+136925	Molos
+136944	Kolaiika
+136951	Pentolakkos
+136954	Agios Nikolaos
+136984	Monolithi
+136989	Xirovouni
+137004	Moukovina
+137016	Notos
+137046	Kato Zotiko
+137082	Badamlı
+137088	Vardas
+137090	Melia
+137114	Petriti
+137119	Vasilatika
+137122	Agia Paraskevi Melias
+137134	Kouspades
+137136	Achladies
+137153	Korakades
+137157	Chlomos
+137173	Zotiko
+137177	Chalikounas
+137181	Ano Achladies
+137187	Agios Georgios Monolithiou
+137190	Mpoukaris
+137198	Agios Dimitrios
+137203	Pigadia
+137205	Plaka
+137208	Pesta
+137233	Chlomatiana
+137245	Stefanovikeio
+137249	Lagkiotissa
+137253	Kerasia
+137267	Analipsi Lippas
+137275	Kato Spilaio
+137276	Myrodafni
+137277	Vragkaniotika
+137289	Vargiades
+137358	Psaras
+137374	Lippa
+137377	Agios Andreas
+137383	Kato Lippa
+137415	Palaiomochousti
+137420	Kopani
+137442	Vasaiika
+137443	Perdika
+137446	Vounoreia
+137469	Katamachi
+137476	Zalouchos
+137533	Moraitika
+137567	Pallikari
+137572	Ravenia
+137592	Plaisia
+137598	Kanneta
+137601	Kalentzi
+137608	Son Verí
+137625	Koritiani
+137629	Assos
+137646	Kakolakkos
+137647	Artopoula
+137653	Episkopiana
+137655	Agios Mathaios
+137657	Platania
+137681	Megali Rachi
+137687	Megala Kalyvia
+137691	Pilogranitsa
+137707	San Nicolò Gerrei
+137717	Kanalia
+137736	S'Arenal
+137752	Skala
+137755	Karaulbazar
+137759	Kato Asprochori
+137766	Fraxos
+137780	Patero
+137791	Igoumenitsa
+137793	Pardalitsa
+137799	Kryfovo
+137800	Paramonas
+137818	Nistora
+137829	Theriakisi
+137841	Raftanaioi
+137857	Rouga
+137868	Strongyli
+137894	Fortosi
+137896	Agios Ioannis Peristeron
+137900	Glinos
+137916	Kato Kryfovo
+137925	Mylokopio
+137950	Agia Kyriaki
+137994	Lazaina
+138014	Aetorrachi
+138020	Valanidia
+138030	Manoliasa
+138034	Melingoi
+138036	Kostitsi
+138039	Ano Pavliana
+138058	Agia Kyriaki
+138061	Pramanta
+138065	Tsopela
+138073	Kato Pavliana
+138081	Les Meravelles
+138096	Profitis Ilias Valanidiás
+138102	Anthochori Dodonis
+138114	Boulmou
+138130	Ampelochori
+138139	Avgo
+138164	Tyria
+138175	Dafnata
+138184	Argyromylos
+138213	Pentati
+138216	Agia Triada Melingon
+138238	Chalidiata
+138273	Baousioi
+138278	Molyvadia
+138292	Kato Garouna
+138304	Episkopiko
+138310	Manteio
+138317	Illetes
+138346	Dodoni
+138347	Veneto
+138351	Agios Nikolaos
+138356	Benitses
+138368	Bagaioi
+138374	Loutro
+138376	Koumaria
+138383	Ano Garouna
+138385	Paliouri
+138387	Aghios Gordios
+138392	Doğubeyazıt
+138407	Lozana
+138430	Elliniko
+138432	Dramesioi
+138465	Palaiochora
+138479	Venterikos
+138484	Michalitsi
+138502	Serviana
+138504	Vereniki
+138516	Vaptistis
+138520	Trikala
+138524	Agioi Deka
+138526	Christoi
+138528	Kerasia
+138534	Kamara
+138550	Alepochori
+138556	Dodonoupoli
+138574	Kardamatika
+138596	Taksiarchis
+138608	Gastouri
+138624	Agia Anastasia
+138638	Eleftherochori
+138651	Kato Vereniki
+138662	Seniko
+138665	Sinarades
+138666	Mystras
+138693	Ampeleia
+138704	Kynopiastes
+138714	Neo Bizani
+138724	Kastellanoi Mesis
+138751	Agios Prokopios
+138758	Kedros
+138759	Kouramades
+138777	Prosilio
+138783	Kastro
+138784	Keramidi
+138786	Dichouni
+138792	Kamari
+138793	Koilada
+138800	Dovla
+138804	Filothei
+138806	Petrovouni
+138816	Polygyros
+138818	Zoodochos Pigi Agias Anastasias
+138822	Kyparissia
+138827	Mouzakaioi
+138844	Mikrochori
+138848	Soulaiika
+138856	Estavromenos
+138867	Eleftheres
+138871	Koloniati
+138872	Apostoloi
+138877	es Capdellà
+138889	Pikoulatika
+138899	Domolessa
+138901	Kalafationes
+138912	Goritsa
+138917	Psina
+138928	Potistika
+138929	Berko
+138956	Viros
+138959	Avramis
+138967	Fteri
+138968	Kalarites
+138970	Varypatades
+138975	Charokopi
+138979	Fteri
+138990	Pontikonisi
+139008	Neokaisareia
+139012	Chioniasa
+139018	Koutselio
+139027	Palaiochori Sirakou
+139039	Kostaniani
+139042	Agios Georgios Virou
+139045	Chrysiida
+139059	Platanos
+139063	Kosmira
+139076	Pelekas
+139077	Perdikorrachi
+139080	Kastania
+139084	Glyfada
+139094	Dragopsa
+139101	Radovizi
+139103	Mpastouni
+139130	Moni Yperagias Theotokou Myrtidion
+139140	Agios Onoufrios
+139144	Karadimas
+139153	Bafra
+139157	Zalongo
+139165	Pedini
+139211	Zorgianni
+139215	Fizuli
+139240	Plakoto
+139248	Laliza
+139265	Kokkinogeia
+139280	Kompitsi
+139288	Kanali
+139298	Goulas
+139305	Dafnoula
+139309	Agia Triada
+139315	Rachoula
+139319	Vatos
+139325	Koutsochero
+139328	Zarko
+139337	Kokkini
+139341	Lyngos
+139359	Agios Vlasios
+139364	Granitsa
+139372	Platania
+139391	Kotomista
+139411	Mandra
+139415	Agios Ioannis
+139416	Alepou
+139423	Kato Zalongo
+139474	Iliokali
+139481	Gerakari
+139489	Terpsithea
+139510	Vasilika Agiou Ioannou
+139522	Afra
+139534	Katsikas
+139556	Potamos
+139563	Evropouloi
+139574	Neochoropoulo
+139585	Asvestochori
+139593	Anatoliki
+139600	Drosochori
+139603	Kourkoulaiika
+139612	Larissa
+139614	Lykostani
+139642	Vathypedo
+139643	Kastritsa
+139646	Giannades
+139661	Kouramaditika
+139667	Polylofo
+139701	Zevgari
+139708	Anatoli
+139729	Agios Christoforos
+139739	Lachin
+139742	Polydoro
+139765	Temploni
+139768	Kontsika
+139771	Kato Neochoropoulo
+139774	Kyra Chrysikou
+139799	Achouria
+139800	Vasiliki
+139808	Kato Marmara
+139814	Marmaro
+139827	Kontokali
+139837	Krapsi
+139839	Peratis
+139843	Vrosina
+139848	Driskos
+139863	Vageniti
+139865	Spileon
+139886	Lazareto
+139896	Kanakades
+139899	Synoikismos Prosfygon
+139925	Petsali
+139928	Velissarios
+139943	Kourenta
+139953	Gouvia
+139962	Agios Georgios Vrosinas
+139976	Amygdalia
+139989	Marmara
+139992	Grammeno
+139996	Stavraki
+139997	Tsiflikopoulo
+140027	Lofiskos
+140033	s'Esgleieta
+140038	Longades
+140060	Kipoi Mazias
+140079	Port de Sagunt
+140081	Delvinakopoulo
+140086	Limni
+140087	Ioannina
+140088	Poulades
+140097	Petralona
+140104	Anargyroi
+140107	Seltsana
+140110	Penteli
+140111	Ammos
+140141	Giannouli
+140146	Gkrimpovo
+140150	Lerousko
+140158	Voutsaras
+140161	Liapades
+140179	Olympiada
+140181	Palaiokastritsa
+140196	Gefyra
+140244	Kalochori
+140248	Kardamitsia
+140249	Felekas
+140284	Nisos Ioanninon
+140286	Lakones
+140287	Vrysoula
+140306	Papathanatika
+140321	Megali Gotista
+140323	Kokkinochoma
+140332	Krini
+140357	Agios Vasileios
+140368	Eksochi
+140372	Turşsu
+140384	Lefkothea
+140403	Makrades
+140413	Doukades
+140415	Ligkiades
+140418	Mikri Gotista
+140427	Amfithea
+140431	Zoodochos
+140432	Vounoplagia
+140437	Vistonas
+140438	Dasochori
+140452	Asprochoma
+140457	Perama
+140481	Ipsos
+140499	Agios Minas
+140503	Paliouri
+140505	Agios Ioannis
+140510	Kryovrisi
+140511	Mpaltouma
+140512	Agia Anna
+140547	Skripero
+140561	Analipsi
+140570	Ekklisochori
+140591	Vatonies
+140597	Koulouri
+140605	Kalambaka
+140614	Prinylas
+140616	Ampelakia
+140618	Klimatia
+140619	Riza
+140624	Rizo
+140626	Kato Agios Markos
+140631	Eleousa
+140639	Mikro Gardiki
+140640	Troumpettas
+140644	Batza
+140647	Pagoi
+140648	Rodotopi
+140665	Pyrgi
+140680	Kastellanoi Agiou Georgiou
+140688	Pilida
+140701	Cala Ratjada
+140716	Karyofyto
+140734	Megalo Gardiki
+140736	Soulopoulo
+140758	Agios Georgios Pagon
+140763	Kerasia
+140785	Sioutsos
+140786	Sokraki
+140787	Kastraki
+140798	Mikro Soulopoulo
+140809	Kastri Megalou Peristeriou
+140810	Agios Georgios Armenadon
+140812	Potamia
+140823	Falanna
+140828	Krya
+140842	Agros
+140849	Megalo Peristeri
+140852	Manatades
+140860	Choroepiskopoi
+140885	Palaiochori
+140886	Afionas
+140890	Granitsopoula
+140893	Agios Athanasios
+140905	Nisaki
+140907	Agia Marina
+140909	Zygos
+140911	Voutansaioi
+140940	Milies
+140948	Apolysoi
+140950	Dafni
+140951	Katavolos
+140979	Miliotades
+140981	Dafnofyto
+140989	Karyes
+140993	Valaneio
+140994	Demati
+140996	Drosato
+141015	Anthochori
+141017	Raiko
+141026	Kentroma
+141027	Gavrades
+141038	Karitsa
+141044	Afionitika
+141047	Agia Varvara Dematiou
+141066	Rachoula
+141069	Agios Georgios Dematiou
+141074	Despotiko
+141076	Kavalleraina
+141091	Ano Lapsista
+141092	Mesaria
+141096	Mikro Peristeri
+141100	Klimatia
+141101	Kournorrachi
+141105	Kyprianades
+141113	Marines el Viejo
+141117	Amfithea
+141127	Kavallari
+141130	Gimari
+141135	Arillas Kavvadadon
+141136	Kalami
+141146	Saoulatika
+141160	Strinylas
+141162	Giarakari
+141168	Kranoula
+141176	Bəhramtəpə
+141183	Kavvadades
+141197	Lykostomo
+141200	Neochori
+141201	Agioi Douloi
+141207	Plagia
+141216	Kopsochilades
+141218	Velika
+141220	Episkopi
+141221	Tampouria
+141222	Rachtades
+141226	Arillas Magouladon
+141227	Agioi Apostoloi
+141233	Foteino
+141235	Porta
+141250	Melivoia
+141251	Viggla
+141252	Petaleia
+141253	Sarakinatika
+141254	Kato Lapsista
+141265	Analipsi
+141290	Neo Gerakari
+141295	Agios Stefanos Avlioton
+141296	Agia Paraskevi
+141298	Tritsi
+141300	Zitsa
+141303	Mengoulas
+141310	Kokkini
+141312	Ksanthates
+141317	Droseri
+141322	Nymphes
+141323	Sakellariko
+141330	Magoulades
+141331	Kastri Evrimenon
+141335	Eriva
+141363	Kokkokylas
+141366	Episkepsis
+141369	Melissi
+141373	Anilio
+141375	Poulimates
+141376	Agnitsini
+141382	Pigi
+141383	Liapi
+141411	Kato Aetopetra
+141412	Agia Paraskevi
+141413	Siolades
+141419	Tsoukalio
+141422	Ampelia
+141423	Peritheia
+141436	Kremithas
+141437	Garnades
+141438	Agia Pelagia
+141446	Anthrakitis
+141455	Soller
+141456	Itea
+141458	Agrafoi
+141472	Agios Stefanos Sinion
+141476	Ampelos
+141480	Vasilopoulo
+141483	Karyotiko
+141488	Votonosi
+141489	Lithino
+141491	Odunpazari
+141506	Aetopetra
+141512	Platonas
+141524	Mathraki
+141527	Trimodi
+141534	Agios Georgios Kassiopis
+141544	Petra
+141551	Kouknikades
+141560	Ieromnimi
+141565	Lafki
+141575	Antipernoi
+141576	Kato Lavdani
+141581	Lazaratika
+141587	Kavallouri
+141588	Asfaka
+141598	Agios Panteleimonas
+141606	Sfakera
+141608	Avliotes
+141617	Priftiatika
+141630	Chrysovitsa
+141632	Vrachleri
+141638	Protopappas
+141660	Kaloutas
+141685	Anapaftiria
+141687	Katarraktis
+141688	Psachnia
+141714	Mega Ydri
+141715	Roda Karousadon
+141720	Strongyli Agiou Panteleimona
+141722	Agios Ioannis Karousadon
+141724	Peroulades
+141726	Loutses
+141727	Dikorfo
+141728	Roda
+141732	Imerolia
+141738	Petsali
+141744	Krinias
+141751	Agios Martinos
+141761	Dipotamo
+141765	Sidari
+141769	Metamorfosi
+141771	Manassis
+141774	Agios Stefanos Episkepseos
+141777	Riliatika
+141792	Vouni
+141800	Tristeno
+141803	Acharavi
+141817	Novyy Karanlug
+141818	Astrakeri
+141847	Agios Ilias
+141848	Apraos
+141853	Vasilika Peritheias
+141865	Riachovo
+141914	Perouli
+141916	Pithos
+141918	Agia Marina Delvinakiou
+141921	Vristovo
+141981	Mazaraki
+141984	Greveniti
+141994	Gavrisioi
+142018	Karniaris
+142020	Ligopsa
+142055	Tepebasi
+142072	Lavdani
+142079	Vatatades
+142123	Kouklioi
+142201	Doliani
+142211	Asprangeli
+142216	Leptokarya
+142229	Vlachatano
+142253	Elati
+142268	Paidonia
+142282	Areti
+142283	Chrysorrachi
+142289	Fragkades
+142312	Ararat
+142329	Dimokori
+142353	Ano Parakalamos
+142355	Evangelismos
+142365	Tenedos
+142388	Kastani
+142415	Vrontismeni
+142419	Psilokastro
+142431	Evangelismos
+142451	Port d'Alcudia
+142490	Repetista
+142492	Kirikkale
+142525	Kastanonas
+142546	Gairo
+142578	Leshnicë e Sipërme
+142584	Negrades
+142597	Moschomantsa
+142599	Milia
+142619	Dilofo
+142637	Flampourari
+142647	Vroscopos
+142650	Stavrodromi Parakalamou
+142654	Stratinitsa
+142671	Mavronoros
+142728	Bolaiika
+142739	Negades
+142752	Parakalamos
+142770	Kipoi
+142791	Makrino
+142825	Dilakko
+142831	Charavgi
+142845	Sitaria
+142876	Koukouli
+142883	Elatochori
+142908	Cala en Porter
+142915	Vitsa
+142924	Myrina
+142926	Mudros
+142988	Peristeri
+142994	Ano Pedina
+142996	Kato Pedina
+143009	Ahmedbeyli
+143011	Zagorohoria
+143036	Monodendri
+143078	Kerasovo
+143082	Kryoneri
+143105	Kalpaki
+143111	Halfeli Municipality
+143112	Kapesovo
+143130	Dhrovjan
+143136	Agios Georgios Dolianon
+143242	Vradeto
+143266	Sidirodromikos Stathmos Rapsanis
+143270	Ktismata
+143275	Neochori
+143322	Elafotopos
+143348	Doliana
+143374	Tsepelovo
+143386	Kalyvia Elafotopou
+143429	Hoşhaber Municipality
+143433	Kato Ravenia
+143498	Khojaly District
+143507	Zavrocho
+143525	Limni
+143573	Santo Tomas
+143589	Hamhung
+143672	Mavropoulo
+143707	Cala en Bosch
+143715	Springfield Township
+143745	Agios Nikolaos Paliouriou
+143760	Ksyna
+143763	Teriachi
+143779	Saatli
+143833	Delvinaki
+143834	Stavrodromi Teriachiou
+143836	Aristi
+143865	Laino Castello
+143877	Vovousa
+143892	Sirvan
+143915	Askeran
+143928	Sardes
+143930	Ano Ravenia
+143933	Mesovouni
+143960	Paliouri
+143969	Frama
+144005	Vissani
+144019	Nea Skioni
+144042	Agios Minas
+144079	Farangi
+144124	Delvine
+144125	Mavrovouni
+144131	Argyrochori
+144133	Vikos
+144144	Maple Shade Township
+144158	Agia Paraskevi
+144297	Poseidi
+144363	Papigko
+144365	Mikro Papigko
+144374	Roupsia
+144375	Panorama
+144378	Mpoulamatsia
+144380	Pontikates
+144386	Flámbouro
+144389	Geroplatanos
+144392	Moles Kalyves
+144396	Porto Koufo
+144397	Kalandra
+144400	Oreino
+144425	Laista
+144432	Xirovalto
+144441	Agios Kosmas
+144458	Kleidonia
+144527	Iliochori
+144562	Lefkes
+144631	Toroni
+144636	Castellon
+144665	Oraiokastro
+144677	Pefkochori
+144725	Agdam
+144728	Dolo
+144738	Kalamitsi
+144795	Destenika
+144827	Skala Fourkas
+144837	Vrysochori
+144904	Plaka
+144906	Pogoniani
+144917	Fourka
+144943	Bala-Cynwyd
+144958	Kallithea
+144972	Vasiliko
+145001	Kefalovryso
+145004	Kassandrino
+145065	Polychrono
+145123	Kato Meropi
+145142	Styladario
+145155	Hattusa
+145158	Azapiko
+145162	Mkhch'yan
+145188	Galini Neou Marmara
+145207	Paralia Skotinas
+145240	Distrato
+145243	Palaiopyrgos
+145260	Meropi
+145266	Kassandra Pallas
+145299	Kyzyltepa
+145337	Armata
+145343	Stavroskiadio
+145360	Pigadaki
+145362	Evdos
+145367	Kryopigi
+145393	Siviri
+145409	Kakolakkos
+145415	Sykia
+145416	Qazımǝmmǝd
+145430	Pades
+145437	Mazi
+145459	Paralia Sykias
+145464	Palaioselli
+145487	Agia Kyriaki
+145547	Kassandreia
+145551	Konitsa
+145588	Benicassim
+145596	Ağcabǝdi
+145600	Elani
+145609	San Giovanni a Piro
+145623	Valti
+145642	Lefki Peristera
+145644	Aidonochori
+145675	Saray
+145683	Elefthero
+145699	Iliorrachi
+145718	Solina
+145729	Soure Municipality
+145758	Drymades
+145776	Molyvdoskepastos
+145809	Melissopetra
+145863	Hindarx
+145889	Pigi
+145960	Kallithea
+145967	Porto Carras
+145977	Platania
+146018	İnegöl
+146041	Imeri Elia
+146048	Kalovrysi
+146135	Kavasila
+146201	Nikanor
+146262	Sarti
+146275	Sani
+146295	Neos Marmaras
+146327	Eksochi
+146339	Muğan
+146342	Afytos
+146396	Litochoro
+146397	Sinuiju
+146519	Trapeza
+146582	Fterrë
+146681	Parthenonas
+146689	Syndendro
+146704	Monastiri
+146731	Pyxaria
+146748	Pournia
+146752	Zolak'ar
+146757	Molista
+146809	Ganadio
+146850	Hoktember
+146881	Nea Fokaia
+146884	Jizzakh
+147028	Iljas
+147048	Agia Paraskevi
+147071	Elia
+147106	Agia Varvara
+147142	Figueira da Foz Municipality
+147272	Quzanlı
+147288	Pyrgos
+147297	Fourka
+147299	Ağveran
+147320	Amarantos
+147445	Sǝngǝçal
+147495	Castrignano de' Greci
+147517	Zouzouli
+147726	Kastaniani
+147730	Yildirim
+147804	Nea Potidaia
+147807	Nea Potidaia
+147905	Üçköşe
+147960	Fteroti
+148036	Portes
+148073	Drosopigi
+148090	Lagkada
+148106	Pyrsogianni
+148124	Nilufer
+148149	Diaporos
+148196	Zǝrdab
+148243	Nikiti
+148247	Eptachori
+148252	Galini Agiou Nikolaou
+148368	Metamorfosi
+148435	Permet
+148493	Paralia Vatopediou
+148499	Theotokos
+148509	Plagia
+148528	Vourmpiani
+148548	Kefalochori
+148558	Nisi
+148585	Oxya
+148599	Osios Arsenios
+148609	Nea Moudania
+148652	Paralia Portarias
+148660	Moio della Civitella
+148695	Agios Nikolaos
+148727	Paralia Dionysiou
+148737	Papa Aloni
+148740	Alcossebre
+148744	Mouries
+148751	Psakoudia
+148760	Bǝyimli
+148812	Kzyl-Kiya
+148819	Vatopedio
+148849	Agios Mamas
+148856	Asimochori
+148877	Flogita
+148883	Schoinia
+148899	Nea Sermyli
+148940	Nea Plagia
+148989	Paralia Katerinis
+149000	Paralia Gerakinis
+149007	Chionades
+149034	Katerini
+149056	Paralia Neas Triglias
+149059	Gorgopotamos
+149104	Dionysiou
+149114	Chrysi
+149159	Şaban
+149168	Sozopoli
+149170	Metochi Neon Plagion
+149192	Yerakini
+149215	Elaionas
+149219	Covilha
+149256	Portaria
+149294	Zografou
+149298	Kalyves Polygyrou
+149308	Arum
+149319	Şebinkarahisar
+149327	Kypseli
+149368	Olynthus
+149401	Ayia Kyriaki
+149417	Ormylia
+149428	Kerben
+149439	Pefkofyto
+149444	Salonikiou
+149452	Plikati
+149515	Kozani
+149581	Nor Hachyn
+149655	Oluklu
+149704	Aetomilitsa
+149739	Nea Kallikrateia
+149750	Tokat Province
+149760	Vatopedi
+149880	Aragats
+149944	Metagkitsi
+149969	Agios Panteleimon
+150008	Nea Tenedos
+150016	Limani Ammoulianis
+150018	Güneyköy
+150051	Nea Silata
+150084	Agioi Theodoroi
+150100	Ammouliani
+150116	Ouranoupoli
+150134	Pirgadikia
+150136	Patelidas
+150195	Elaiochoria
+150207	Erseke
+150256	Agios Pavlos
+150264	Tǝrtǝr
+150273	Kürdǝmir
+150281	Nea Kotyli
+150317	Simantra
+150349	Nea Irakleia
+150364	Kelli
+150375	Lagka
+150416	Assa
+150432	Kerasona
+150434	Vrachos
+150437	Pyrgos Chiliadous
+150473	Skala Neon Rodon
+150489	Rodokipos
+150508	Peñíscola
+150514	Spilios
+150562	Agios Ilias
+150565	Metochi Agiou Pavlou
+150585	Nea Gonia
+150591	Kastanofyto
+150617	Trypiti
+150622	Ksiropotamo
+150641	Develiki
+150645	Petropoulaki
+150647	Zirǝ
+150674	Agios Ioannis Prodromos
+150691	Plana
+150703	Anthiro
+150705	Petralona
+150721	Ano Perivoli
+150745	Vrastama
+150781	Güzdǝk
+150801	Bǝrdǝ
+150827	Polygyros
+150836	Kırdamı
+150843	Koumitsa
+150860	Niki
+150869	Teggiano
+150881	Velos
+150882	Craco
+150907	Nea Roda
+150950	Zevgostasi
+150999	Nireas
+151014	Nostimo
+151036	Pefkos
+151072	Lakkoma
+151073	Gramos
+151086	Neochoraki
+151090	Limani Ierissou
+151125	Prinochori
+151126	Dialekto
+151148	Melanthio
+151154	Gomati
+151172	Gürgan
+151173	Krini
+151178	Ierissos
+151300	Spilaia
+151305	Qobu
+151324	Asprokklisia
+151370	Muzhak
+151423	Agios Nikolaos Vogatsikou
+151429	Nestorio
+151459	Vogatsiko
+151466	Votani
+151532	Aşağı Ağcakǝnd
+151546	Bakikhanov
+151553	Krya Nera
+151559	Yayikli
+151594	Leivadotopi
+151619	Ammoudara
+151644	Taksiarchis
+151657	Asproneri
+151667	Vavdos
+151670	Amiradzhan
+151702	Nicaea
+151710	Kato Scholari
+151711	Lakkomata
+151720	Omorfokklisia
+151722	Ampelochori
+151739	Hayravank'
+151740	Hökməli
+151799	Neo Kostarazi
+151806	Stena
+151817	Agia Anna
+151832	Palaiokastro
+151836	Kremasto
+151863	Fengzhen
+151878	Ypsilo
+151893	Gavradia
+151906	Diastavrosi Palaiokastrou
+151944	Baladjary
+151951	Megali Panagia
+151982	Lachanokipoi
+151994	Xirdalan
+152009	Avgi
+152045	Binǝ
+152076	Militsa
+152084	Pentavryso
+152104	Germas
+152144	Sant'Angelo a Fasanella
+152147	Kranochori
+152170	Galarinos
+152187	Trilofo
+152209	Ptelea
+152216	Chamartin
+152236	Balaxanı
+152264	Mesovracho
+152270	Ágios Pródromos
+152272	Ampelokipoi
+152277	Binǝqǝdi
+152282	Kato Ptelea
+152324	Galatista
+152336	Kryoneri
+152340	Trilofos
+152361	Artyom
+152397	Margilan
+152402	Playiárion
+152411	Ammos
+152451	Agia Anastasia
+152463	Chionato
+152485	Tsakoni
+152489	Kiourktsoglou
+152490	Zarndzha
+152510	Voorhees Township
+152543	Dispilio
+152607	Onani
+152613	Kalochori
+152617	Krepeni
+152626	Arnaia
+152628	Vergina
+152641	Chiliodendro
+152653	Dipotamia
+152661	Poreia
+152706	Mǝrdǝkan
+152708	Palaiochori
+152738	Yuxarı Daşkǝsǝn
+152811	Ano Karyotes
+152844	Agia Triada
+152848	Agios Nikolaos Korisou
+152858	Geroplatanos
+152860	Maniakoi
+152865	Palaiochora
+152874	Pallinostountes
+152885	Mesopotamia
+152892	Vendreshë e Madhe
+152914	Corovode
+152923	Korisos
+152927	Kolokynthou
+152931	Riza
+152932	Pteria
+152946	Sana
+152950	Nea Lefki
+152981	Neochori
+153016	Kato Pteria
+153030	Mavrochori
+153036	Doumpia
+153048	Stratoni
+153061	Ptolemaida
+153066	Bulair
+153089	Oinoi
+153127	Komninades
+153133	Ucar
+153164	Lithia
+153168	Lefki
+153176	Polykarpi
+153218	Daşkǝsǝn
+153234	Agia Kyriaki
+153264	Stratoniki
+153278	Kokand
+153298	Alunitdağ
+153309	Stageira
+153364	Mǝrǝzǝ
+153380	Polyanemo
+153393	Klisoura
+153394	Koromilia
+153411	Radesh
+153448	Chloi
+153457	Variko
+153485	Foteini
+153491	Aral
+153494	Ceyranbatan
+153528	Agia Paraskevi
+153542	Stanos
+153549	Stavropotamos
+153567	Triadi
+153571	Krimni
+153576	Thermi
+153599	Kürdǝxanı
+153637	Braçanj
+153651	Capri city
+153670	Verga
+153683	Turbohove
+153751	Galateia
+153776	Aposkepos
+153780	Marathoussa
+153859	Vasileiada
+153860	Bilgǝh
+153874	Metamorfosi
+153952	Varvara
+153964	Ağsu
+153968	Olympiada
+153969	Gǝdǝbǝy
+153973	Kefalari
+153982	Zagklivéri
+153984	Corat
+154077	Águeda Municipality
+154082	Qızılhacılı
+154088	Melissotopos
+154103	Ieropigi
+154140	Dendrochori
+154167	Kalamaria
+154191	Gökçeyazı
+154194	Toichio
+154197	Paralia Astridos
+154209	Lechovo
+154210	Psili Ammos
+154285	Astris
+154304	Sumqayit
+154342	El Escorial
+154348	Sandy City
+154356	Olympiada
+154381	Polykeraso
+154397	Sidirochori
+154411	Rosogkremos
+154465	Pylaia
+154502	Livadi
+154539	Anargyroi
+154577	Skidia
+154589	Alyki
+154600	Thymonia
+154654	Oxya
+154659	Chortiatis
+154678	Romagnano al Monte
+154686	Chrysi Akti Varvaras
+154701	Potos
+154729	Mǝdrǝsǝ
+154734	Asprogeia
+154760	Pelargos
+154807	Perikopi
+154843	Qazanbulaq
+154855	Kranionas
+154899	Sklithro
+154904	Vyssinia
+154910	Limnochori
+154925	Hacı Zeynalabdin
+154933	Neos Oikismos
+154949	Filotas
+154976	Gerakarou
+154988	Limenaria
+155003	Mavrokampos
+155065	Şamaxı
+155144	Collado Villalba
+155154	Agios Antonios
+155163	Langadhíkia
+155181	Valtonera
+155183	Krystallopigi
+155190	Vorénos
+155235	Salın
+155242	Antigonos
+155258	Thessaloniki
+155284	Kalochórion
+155307	Skala Marion
+155338	Nymfaio
+155357	Levaia
+155359	Paradeisos
+155364	Chalara
+155417	Agrapidies
+155425	Sykies, Thessaloniki
+155504	Ampelokipoi, Thessaloniki
+155596	Spitákia
+155599	Pefka
+155601	Menemeni
+155625	Theologos
+155634	Pedino
+155659	Aetos
+155692	Rodonas
+155759	Koinyra
+155785	Polichni
+155839	Stavroupoli
+155862	Sindos
+155863	Vatochori
+155868	Kastro
+155883	Ádendron
+155936	Makrochori
+155940	Fanos
+155955	Sotiras
+156030	Loudias
+156071	Vegora
+156076	Lake Shasta
+156212	Aybasti
+156234	Araplí
+156237	Efkarpia
+156272	Drosopigi
+156277	Amyntaio
+156289	Ksino Nero
+156309	Maries
+156320	Filyro
+156328	Maniaki
+156357	Kotas
+156368	Kallirachi
+156377	Dǝlimǝmmǝdli
+156431	Analipsi
+156445	Triantafillia
+156478	Springfield Township
+156483	Cava de' Tirreni
+156514	Ano Ydroussa
+156551	Lefki
+156577	Melas
+156632	Nea Vrasna
+156633	Flampouro
+156645	Skala Kallirachis
+156742	Farangi
+156772	New York
+156790	Ano Melas
+156791	Anchialos
+156796	Kavalári
+156826	Sotiras
+156853	Polypotamo
+156893	İnstitut
+156941	Mikros Prinos
+156953	Ydroussa
+156992	Agios Panteleimonas
+157002	Atrapos
+157003	Megalos Prinos
+157009	Prasino
+157078	Skala Sotiros
+157079	Petres
+157082	Chrysi Ammoudia
+157116	Panagia
+157123	Oraiokastro
+157254	Loutra Eleftheron
+157310	Kolchiki
+157340	Oxya
+157346	Tropaiouchos
+157360	Prinos
+157369	Trigono
+157379	Vrontero
+157463	Mikrolimni
+157487	Leptokaryes
+157544	Kleidi
+157583	Baywood
+157588	Cerja
+157617	Kariani
+157622	Nea Mesimvria
+157649	Perasma
+157677	Megas Aleksandros
+157698	Basqal
+157719	Rachoni
+157730	Kolchikó
+157735	Irakleio
+157770	Antartiko
+157793	Ormos Prinou
+157811	Agios Vartholomaios
+157819	Karyes
+157829	Pella
+157862	Paralia Myrtofytou
+157867	Skopia
+157874	Logkari
+157902	Nǝbiağalı
+157937	Paralia Ofryniou
+157962	Vevi
+157992	Withboiling
+158023	Makryammos
+158045	Vigla
+158115	Akti Neon Kerdylion
+158121	Stathmos Vevis
+158126	Çinarlı
+158133	Orfanio
+158149	Pyli
+158154	Alona
+158164	Koufalia
+158171	Thassos
+158184	Simos Ioannidis
+158189	Nisteri
+158224	Limani
+158241	Skala Rachoniou
+158250	Florina
+158254	Ammochori
+158258	Sykia
+158259	Glyfada
+158297	Andijan
+158327	İsmayıllı
+158357	Pisoderi
+158371	Kelli
+158373	Qarayeri
+158406	Agios Achillios
+158423	Akropotamos
+158431	Lefkonas
+158455	Balaiika
+158457	Sitaria
+158471	Mesonisi
+158526	Nea Kerdylia
+158529	Paralia Elaiochoriou
+158539	Lofoi
+158563	Ofrynio
+158597	Kallithea
+158635	Galipsos
+158639	Kucove
+158690	Armenochori
+158692	Edessa
+158699	Palaistra
+158791	Alpaslan
+158812	Neo Agionerion
+158826	Folia
+158836	Agia Marina
+158850	Macka
+158852	Nea Amfipoli
+158857	Koula
+158863	Gölbeyli
+158910	Platy
+158912	Kokkinochori
+158924	Akritas
+158946	Agios Athanasios
+158955	Proti
+158975	Baiae
+158984	Agios Athanasios
+158993	Aguiar da Beira Municipality
+159020	Muxtariyyət
+159057	Şuraabad
+159068	Elaiochori
+159156	Amphipolis
+159165	Myrtofyto
+159191	Mileonas
+159195	Tripotamos
+159216	Kladorrachi
+159240	Neochoraki
+159265	Şǝmkir
+159273	Psarades
+159290	Panteleimon
+159296	Podochori
+159305	Mesolakkia
+159316	Bakaiika
+159363	Meliti
+159384	Itea
+159391	Laimos
+159439	Nea Peramos
+159441	Papagiannis
+159443	Agios Germanos
+159493	Nea Santa
+159494	Mikrokampos
+159495	Oliveira de Azeméis
+159527	Aidonochori
+159528	Sidirochori
+159576	Ano Kleines
+159590	Lahıc
+159592	Ichlemer
+159598	Eleftheres
+159613	Nea Mesolakkia
+159614	Platanotopos
+159634	Randolph Township
+159656	Kato Kleines
+159661	Lagkadi
+159698	Apovathra
+159714	Karavangelis
+159744	Anthofyto
+159761	Kastanochori
+159793	Zorlanae
+159798	Oreskeia
+159802	Keramoti
+159807	Kratero
+159810	Dafni
+159817	Xylokeratea
+159841	Altıağac
+159848	Gallikos
+159856	Conza della Campania
+159882	Parorio
+159888	Ano Kalliniki
+159906	Pikrolimni
+159918	Achlada
+159925	Marina
+159933	Dǝlilǝr
+159934	Efkarpia
+159941	Melissa
+159955	Ano Achlada
+159962	Kato Kalliniki
+159982	Domatia
+159995	Mesoropi
+160024	Skopos
+160049	Peristerion
+160080	Agios Andreas
+160087	Nea Fyli
+160094	Ethniko
+160096	Palaiokomi
+160097	Melissokomeio
+160116	Pyrgochori
+160139	Mesia
+160151	Avli
+160161	Neo Sirakio
+160167	Pap
+160187	Axiochorion
+160193	Chaidefto
+160232	Chinabad
+160235	Polypetron
+160237	Zervochori
+160245	Lefkotopos
+160256	Polyplatano
+160274	Monastiraki
+160287	Agia Paraskevi
+160295	Choumniko
+160300	Eksochi
+160302	Perinthos
+160316	Pyrgotos
+160350	Sitochori
+160376	Mesia
+160412	Agios Dimitrios
+160414	Chrysokastro
+160416	Mesochori
+160419	Tragilos
+160433	Palia Avli
+160461	Castellana Grotte
+160474	Mavroneri
+160515	Kipia
+160519	Vakoufi
+160529	Kampanis
+160550	Mikro Souli
+160552	Neos Kafkasos
+160581	Paralia Agiasmatos
+160589	Apsalos
+160596	Figueira de Castelo Rodrigo Municipality
+160638	Mavrothalassa
+160642	Mesokampos
+160654	Ivira
+160666	Therma
+160672	Fanarion
+160691	Evropos
+160706	Panagia
+160732	Chrysopetra
+160745	Gerakonas
+160764	Filyria
+160772	Kokartza
+160795	Patriki
+160797	Aspros
+160802	Myrkinos
+160834	Ano Apostoloi
+160835	Zǝyǝm
+160860	Palaio Tsifliki
+160870	Nigrita
+160875	Mesoi Apostoloi
+160884	Piges
+160888	Nea Karya
+160896	Mylos
+160929	Agiasma
+160934	Kato Apostoloi
+160938	Xızı
+160948	Niki
+160951	Omalo
+160974	Pedinon
+160995	Laodikinon
+161030	Mavrolofos
+161052	Eleftheroupoli
+161060	Ano Chortokopi
+161097	Terpni
+161101	Kato Koryfi
+161191	Achinos
+161192	Rodolivos
+161202	Leipsydrio
+161205	Neo Gynaikokastron
+161237	Chersotopi
+161262	Draviskos
+161319	Lefkochori
+161321	Aloros
+161324	Monastiraki
+161330	Kokkinochoma
+161376	Pentalofon
+161377	Morra De Sanctis
+161403	Xifiani
+161404	Ryzia
+161405	Akropotamia
+161406	Chortokopi
+161423	Flampouro
+161459	Nikokleia
+161467	Amisiana
+161472	Chrysochori
+161513	Toumpa
+161534	Chinaz
+161560	Andretta
+161566	Agios Syllas
+161608	Kavala
+161629	Valtotopi
+161645	Megaplatanos
+161653	Kolchis
+161659	Lushnje
+161683	Mesianon
+161688	Palaiochori
+161701	Proti
+161728	Kampochori
+161732	Domiros
+161736	Qovlar
+161737	Antifilippoi
+161738	Goumenissa
+161744	Palaio Gynaikokastro
+161762	Nikisiani
+161776	Aspri Ammos
+161804	Agia Paraskevi
+161815	Myrrini
+161818	Stathis
+161827	Erateino
+161854	Orma
+161855	Leventochori
+161912	Vergi
+161917	Griva
+161920	Melanthion
+161921	Xirolakkos
+161941	Limnotopos
+161962	Kato Potamia
+161965	Georgiani
+161972	Sisamia
+161994	Sitaria
+162032	Dafnochorion
+162033	Kristoni
+162061	Pethelinos
+162068	Gorgopi
+162084	Nea Karvali
+162085	Turnasuyu
+162135	Amygdaleonas
+162250	Erekli
+162255	Ano Potamia
+162273	Piperies
+162286	Loutraki
+162291	Dato
+162297	Pontolivado
+162322	Aridaea
+162325	Iliokomi
+162350	Sant'Angelo a Scala
+162366	Angista
+162383	Exaplatanos
+162418	Kotyli
+162421	Chalkero
+162422	Nea Komi
+162423	Kastaneri
+162431	Lygaria
+162451	Kyriakaiika
+162459	Kormista
+162481	Dimitra
+162487	Gabala
+162491	Sevaston
+162525	Ano Pontolivado
+162554	Altinordu
+162556	Triantafyllia
+162559	Karpi
+162562	Polystylo
+162574	Dimitritsi
+162575	Paralimnio
+162586	Chrysoupoli
+162590	Axioupolis
+162606	Peponia
+162612	Theodosia
+162616	Isoma
+162617	Nea Kavala
+162621	Petropigi
+162642	Nea Mpafra
+162645	Lefki
+162651	Koronouda
+162659	Lykostomo
+162707	Milea
+162712	Vaptistis
+162725	Kefalochori
+162728	Kilkis
+162730	Nea Petra
+162731	Argyroupolis
+162740	Valtotopi
+162761	Polykastro
+162764	Dorothea
+162768	Krinida
+162772	Gravouna
+162788	Chorigi
+162846	Konstantia
+162851	Sosandra
+162872	Tholos
+162890	Perni
+162905	Ellinikon
+162906	Agia Eleni
+162941	Ano Lefki
+162966	Ano Psychiko
+162973	Mesorrachi
+163004	Livadia
+163006	Kouvouklia
+163023	Stathmos Angistas
+163026	Port Lagos
+163028	Ampeloi
+163033	Rizochori
+163036	Palaia Kavala
+163038	Megali Vrysi
+163088	Vafiochori
+163104	Eptalofos
+163122	Mesokomi
+163156	Zygos
+163158	Ekali
+163171	Krinides
+163188	Kalokastro
+163210	Metallikon
+163255	Konstantinato
+163260	Rizana
+163283	Skoutari
+163287	Zarkadia
+163338	Kato Kamila
+163353	Variko
+163373	Dipotamos
+163376	Torre Le Nocelle
+163387	Toumpa
+163388	Neos Skopos
+163401	Gerontas
+163405	Kryoneri
+163411	Filippoi
+163417	Livadochori
+163421	Zacharato
+163427	Gazoros
+163434	Kastanies
+163438	Santa Maria a Vico
+163483	Neochori
+163485	Garefeio
+163496	Voreino
+163505	Symvoli
+163526	Prodromos
+163536	Latomeio
+163538	Lydia
+163572	Nea Zichni
+163574	Nurafshon
+163597	Elešec
+163651	Filoteia
+163685	Ano Symvoli
+163690	Kryoneri Makrychoriou
+163694	Lightstreet
+163702	Stavrochorion
+163748	Pefkodasos
+163772	Terpyllos
+163791	Makrychori
+163802	Mandili
+163807	Strymoniko
+163823	Platania
+163825	Novaci Municipality
+163848	Valtoudi
+163858	Agios Christoforos
+163905	Plagiochorion
+164002	Anavryto
+164025	Pentapoli
+164043	Koryfes
+164091	Neochori
+164118	Elafochori
+164151	Foustani
+164175	Damaskinia
+164194	Ano Kamila
+164196	Nikites
+164206	Avramylia
+164220	Chryso
+164222	Sfelinos
+164233	Kato Mitrousi
+164268	Monovrysi
+164272	Chotolibos
+164288	Dafnoudi
+164312	Krini
+164325	Iliolousto
+164348	Dialekto
+164365	Evrenos
+164372	Kranochori
+164376	Alistrati
+164422	Platania
+164449	Eklekto
+164462	Stegno
+164483	Provatas
+164500	Siguenza
+164517	Koupa
+164518	Mikro Dasos
+164531	Metaxochorion
+164539	Anastasia
+164542	Vounochori
+164558	Michalitsi
+164572	Parochthion
+164575	Kastro
+164593	Eleftherochori
+164594	Dysvato
+164614	Kokkinia
+164615	Efkarpia
+164618	Siliviri
+164633	San Leucio del Sannio
+164662	Kalolivadon
+164675	Koromilia
+164734	Siyǝzǝn
+164758	Metalla
+164763	Fanos
+164782	Polynero
+164834	Limnia
+164840	Archangelos
+164847	Agiochori
+164848	Agios Kosmas
+164854	Paradeisos
+164894	Sykia
+164904	Vamvakia
+164924	Koiladion
+164931	Triada
+164933	Serres
+164942	Emmanouil Pappas
+164945	Zevgolatio
+164960	Soultogiannaiika
+164965	Perichora
+164990	Aigeiros
+165018	Pontokerasea
+165026	Melissourgeio
+165035	Cherso
+165036	Sant'Agata de' Goti
+165038	Cheimadion
+165044	Agriani
+165067	Freixo de Espada à Cinta Municipality
+165079	Megali Sterna
+165086	Skopia
+165107	Qazax
+165135	Itea
+165140	Skra
+165141	Neo Souli
+165143	Doganis
+165159	Aetochori
+165162	Vurğun
+165220	Platamonas
+165259	Roditis
+165262	Kala Dendra
+165271	Agios Ioannis
+165307	Lefkonas
+165318	Eptamyloi
+165333	Agio Pnevma
+165356	Oinoussa
+165371	Notia
+165391	Öğürlü
+165398	Evzonoi
+165408	Gerakarion
+165412	Skopos
+165418	Chamilo
+165430	Iliofoton
+165455	Spourgitis
+165480	Kikidio
+165493	Fyska
+165520	Lykostomo
+165538	Cheimarros
+165553	Luz i Madh
+165554	Agios Antonios
+165610	Nea Tyroloi
+165624	Ano Polysito
+165631	Kalindria
+165655	Mylochorion
+165729	Komotini
+165736	Metamorfosis
+165762	Ağstafa
+165769	Mali Vlaj
+165770	Yangiabad
+165787	Apice
+165795	Kato Christos
+165797	Agia Kyriaki
+165808	Grigoro
+165832	Dipotamos
+165837	Idomene
+165852	Divounion
+165860	Chionochori
+165905	Velochori
+165911	Kato Metochi
+165916	Akarpo
+165947	Iasmos
+165970	Skotoussa
+165976	Antigoneia
+166034	Karperi
+166097	Selero
+166109	Lithotopos
+166158	Lefkopetra
+166162	Palatiano
+166180	Agios Markos
+166194	Simantra
+166214	Filia
+166268	Elaionas
+166305	Ammoudia
+166331	Stylari
+166332	Psomotopi
+166351	Kato Theodoraki
+166352	Akritas
+166356	Vathi
+166415	Melenikitsi
+166528	Monolithi
+166539	Drama
+166608	Palaiokastro
+166616	Kechrokampos
+166621	Koryfi
+166629	Ano Theodoraki
+166671	Marmaras
+166677	Lekani
+166681	Gefyroudi
+166705	Ariano Irpino
+166749	Shpatë
+166756	Korona
+166765	Peso da Régua Municipality
+166771	Dasochori
+166815	Kentrikon
+166832	Drosaton
+166879	Chrysopigi
+167078	Doirani
+167091	Gavra
+167100	Vamvakofyto
+167102	Valtero
+167125	Koryfoudi
+167127	Chrysochorafa
+167155	Matosinhos Municipality
+167156	Irakleia
+167157	Tripotamos
+167218	Marco de Canaveses
+167222	Aksu
+167226	Caiatia
+167228	Mavroplagia
+167259	Roda de Berà
+167330	Amaranta
+167368	Petrades
+167391	Şǝki
+167449	Ksirotopos
+167473	Oreini
+167479	Kamaroto
+167592	Dǝvǝçi
+167628	Simonas
+167680	Agios Charalampos
+167687	Limnochori
+167730	Pontismeno
+167794	Kato Ampelia
+167802	Koimisi
+167804	Stavrodromi
+167938	Neo Myriofyton
+167965	Kerkini
+167979	Chortero
+168054	Myriofyton
+168075	Riva
+168080	Monastiraki
+168164	Odigitria
+168219	Vathylakkos
+168301	Sidirokastro
+168320	Kallirroi
+168338	Vernon
+168356	Gonimo
+168392	Theodoreio
+168395	Parapotamos
+168419	Vevcani
+168454	Koyunpınar
+168476	Sidirochori
+168525	Megalochori
+168637	Livadia
+168655	Alexandra
+168668	Mouries
+168677	Strymonochori
+168697	Qeha
+168704	Fragneto l'Abate
+168803	Charopo
+168820	Neochori Kerkinis
+168821	Rodopoli
+168841	Anatoli
+168863	Omalo
+168867	Thrakiko
+168868	Mandraki
+168871	Stathmos Mourion
+168872	Stathmos
+168952	Grebllesh
+168965	Thermopigi
+169004	Agia Paraskevi
+169011	Faia Petra
+169017	Akritochori
+169030	Schistolithos
+169073	Neo Petritsi
+169103	Ano Vyroneia
+169120	Kavallaris
+169130	Kastanoussa
+169142	Picall
+169155	Loutra
+169233	Kato Poroia
+169237	Daias
+169304	Kalochori
+169323	Damjan-Fortuz
+169331	Ano Poroia
+169359	Sat'khe
+169363	Ilkadim
+169370	Bathorë
+169469	Kapnofyto
+169473	Platanakia
+169536	Ano Vrontou
+169589	Makrinitsa
+169596	Palaio Lithoto
+169726	Belcista
+169918	Karydochori
+169924	Spigno Saturnia
+170053	Achladochori
+170193	el Prat de Llobregat
+170348	Krivogastani
+170366	Vairano Patenora
+170386	Arslanbap
+170669	Babrru
+171022	Shëngjin i Vogël
+171082	Agkistro
+171188	Kazret'i
+171282	Khiva
+171469	Petrich
+171531	Selitë Mali
+171732	Akhalk'alak'i
+172313	Diliska
+172397	Prata Sannita
+172528	T'amarisi
+172550	Bastar i Mesëm
+172565	Ledyard Center
+172686	Cornwall-on-Hudson
+172748	Machatia
+172907	Zall-Mner
+173179	Dedop'listsqaro
+173261	Capriati a Volturno
+173273	el Canyet
+173532	Centar Zupa
+173563	el Masnou
+173614	Mner i Siperm
+173651	Əliabad
+173892	Bulqize
+173988	Konce
+174444	Kicevo
+174506	Barbera Del Valles
+174708	Sarp'i
+175199	Karabogaz
+175281	T'et'ri Tsqaro
+175540	Urgench
+175611	Tor San Lorenzo
+175622	Izvor
+176296	el Bruc
+176370	Khelvach'auri
+176503	Sogle
+176711	K'eda
+177149	Bistrica
+177242	Brichmulla
+177250	Fontana Liri
+177422	Kapinovo
+177675	Cresnevo
+177715	Lac
+177819	Akhalts'ikhe
+177868	Papradiste
+177978	Kastanies
+178094	Nezilovo
+178141	Caska
+178165	Tabakhmela
+178694	Kardanakhi
+179198	Tsqnet'i
+179241	Roa de Duero
+179657	Kucha
+179697	Vilanova de Segriá
+179768	Sart'ichala
+179869	Gorno Jabolciste
+179925	Ch'ak'vi
+179944	Balakǝn
+179947	Dolno Jabolciste
+180107	Bakurianis Andeziti
+180495	Tarco
+180622	Ostia Antica
+180628	Montorio nei Frentani
+180701	Pehcevo
+180816	Stambolovo Municipality
+180837	Rreshen
+181202	Martqop'i
+181730	el Brull
+181741	Santa Cristina de Aro
+182041	K'obulet'i
+182072	Andalyp
+182102	Vrapciste
+182168	Killingly
+182394	Rosendale
+182508	Och'khamuri
+182742	Tamarit de Llitera
+182779	Blace
+182829	Camarassa
+183080	Zojz
+183155	Tsinandali
+183156	Middleboro
+183448	Salitkha
+183481	Shemok'medi
+183527	Broad Brook
+183530	Lait'uri
+183594	Kočani
+183737	Studenicani
+183757	Ozurget'i
+183854	Kurdghelauri
+183896	la Baronia de Rialb
+183920	Mal i Jushit
+183972	Lecce nei Marsi
+184003	Campton Hills
+184054	Petrovec
+184116	Roccaspinalveti
+184251	Gualter
+184284	La Bisbal
+184404	Qvareli
+184421	Sopiste
+184679	K'vishkhet'i
+185427	Probistip
+185648	Zelezara
+185795	Ch'okhatauri
+185915	Bërdicë e Mesme
+185979	Arachinovo
+185996	Stajkovci
+186048	Bërdicë e Sipërme
+186396	Puke
+186708	Kučkovo
+186793	Sinemorec
+186860	San Vicenç de Torelló
+186901	Brzak
+186980	Nikistane
+186997	Shkoder
+186998	Vakuf
+187020	Bagdat'i
+187230	Matani
+187275	St. Bonaventure
+187439	Dushet'i
+187544	Magliano de' Marsi
+187781	Dobrosane
+187817	Dovezance
+187944	Massa d'Albe
+187985	Kučevište
+187988	T'ianet'i
+187996	Ropalce
+188080	Pobožje
+188179	Bas
+188441	Boriç i Vogël
+188485	Rila Monastery
+188558	Boriç i Madh
+188657	Sant Marti d'Empuries
+188673	Urë e Shtrenjtë
+188717	Opila
+188780	Omaraj
+188983	Casalbordino
+189147	Mlado Nagoričane
+189255	Psaca
+189616	T'erjola
+189718	Tlminci
+189804	Ginovci
+189930	Radueva Maala
+189991	Krume
+190003	Milutinci
+190019	Staro Nagorichane
+190034	Dlabocica
+190088	Bzhetë-Makaj
+190089	Radibus
+190276	Petralica
+190277	Khetagurovo
+190291	Brdaci
+190390	Krklja
+190416	Klisurska Maala
+190564	Calcata
+190661	Kosarci
+190736	Ts'khinvali
+190749	Koplik i Sipërm
+190795	Milocovci
+190833	Kaçanik
+190960	Dojakova Maala
+190983	Krivi Kamen
+191105	Roccamontepiano
+191473	Pescosansonesco
+191491	Hamilton
+191733	Mongrony
+191763	Arcos de la Llana
+192005	Lomas de Campos
+192189	German
+192616	SantAndréa-di-Bozio
+192640	Chiat'ura
+193497	Marina di Montalto
+193854	Bukarevac
+193856	Sach'khere
+193918	Peralta – Azkoien
+194325	L’Aquila
+194429	Bilace
+194626	Bukovce
+195245	Rajnice
+195293	Gjakova
+195352	Torrevecchia Teatina
+195437	Sumulice
+195512	Sumulice
+195780	West Somerville
+195798	Murillo El Cuende
+197864	Bujanovc
+198013	Buceljevo
+198169	Orsantia
+198310	Amélie-les-Bains
+198551	Malisheva
+198716	Pirveli Otobaia
+199244	Isola del Gran Sasso
+199283	Gergebil'
+199359	Les Escaldes
+199723	Ch'khorotsqu
+200506	La Massana
+200535	Littleton
+200984	Bordes de Envalira
+201302	West Bloomfield
+201474	Sangüesa
+201619	Boule-dAmont
+202193	Klašnjice
+202462	Panevlje
+202468	Elna
+203044	Glavska
+203562	Poggio-dOletta
+203693	Ts'ageri
+203991	Pos'yet
+204153	Torricella Sicura
+204156	Peja
+204589	Puente La Reina – Gares
+204804	Bobovišta
+204975	Ach'igvara
+205235	Sunny Beach
+205549	Vielha e Mijaran
+205759	O Cebreiro
+205841	Untsukul'
+205874	Och'amch'ire
+205917	Saint Vlas
+206464	Gelli
+206484	Vrangel'
+206742	Itum-Kale
+206790	Igai
+206984	Fontecha De La Peña
+207275	Riosmenudos De La Peña
+207925	Ashil'ta
+208283	Milan
+208642	Mekhel'ta
+209415	Majac
+209441	Mok'vi
+209794	Orcoyen
+210106	Rozaje
+210409	Tkuarchal
+210529	Varcha
+210545	Krpejce
+210554	Arakich'i
+210716	Vitoria-Gasteiz
+210823	Beli Osam
+211057	Bioci
+211192	Lantarón
+211320	Ollo
+211429	Brión
+211665	Voyenno-Antonovskoye
+212024	Jaurrieta
+212042	Kosovska Mitrovica
+212134	Chlou
+212197	Liaoyuan
+212479	Troyan Municipality
+212671	Alsasua – Altsasu
+213078	Podujevo
+213776	Gulrip'shi
+214272	P'arnaut'i
+214441	Guberevac
+214530	Valverde
+214722	Namyang Workers' District
+215933	Saint-Pé-dArdet
+216241	Caminino
+216701	Sukhumi
+217001	Kambelevci
+217059	Roncesvaux
+217317	Pontecentesimo
+217501	Žirče
+217884	Fiastra
+217991	Gorčinci
+218090	Kungrad
+218647	Zalužnje
+219163	Newcastle
+219478	Veliko Tarnovo
+219571	Beintza-Labaien
+219677	Mačina
+219999	Berkovici
+220021	Donja Lokošnica
+220310	Gudaut'a
+220531	Gornja Lokošnica
+220651	Bolshoy Kamen
+220959	Mt. Morris
+221096	Serzhen'-Yurt
+221262	Civitella d'Arna
+221332	Baćica
+222348	Zabljak
+222513	Pitsunda
+222845	Preslav
+223310	Quryq
+223421	Caso
+223640	Bijakovici
+223694	Mallavia
+223707	Achandara
+225002	At'idzt'a
+225339	Saints Constantine and Helena
+226214	Geüs-dOloron
+226478	El'brus
+226483	Kolkhida
+226537	Aksakovo Municipality
+226552	Santa Eulalia
+226559	Bekova
+227128	Allande
+227258	Odvracenica
+227308	Le Cap D'Agde
+227465	Osmakova
+227660	Golden Sands
+227724	Tiodže
+227996	Turkestan
+228040	Langreo
+228120	Province of Macerata
+228256	Orconera
+228300	Plužine
+228549	Batashyurt
+228720	Donostia / San Sebastian
+228787	Villeneuve les beziers
+229341	Engel-Yurt
+229645	Plan-dAups-Sainte-Baume
+229951	El'khotovo
+230019	Zhangaözen
+230328	Mijoska
+230383	A Pontenova
+230540	Cangas de Onis
+230797	Artyom
+230833	Kholodnaia-Rech'ka
+231588	Vol'no-Nadezhdinskoye
+231736	Mirca
+231882	Gant'iadi
+231976	Castro Urdiales
+231979	Siroki Brijeg
+232377	Arriondas
+232480	Montecatini
+232517	P'skhu
+233064	Scheggia e Pascelupo
+233909	Baltchik
+234958	Kiparisovo Dva
+235156	Veli Drvenik
+235378	Baziege
+235414	Drajinac
+236191	Belja
+236877	Urvan'
+237072	Tuleš
+237247	Nal'chik
+237487	Mečji Do
+237671	Foca
+238304	Cavriglia
+238348	Iesi
+239258	Razdol'noye
+239569	Stublica
+239718	Kastel Stafilic
+239758	St Chamas
+240003	Cajnice
+240228	Adil'-Yangiyurt
+240406	Chegem Pervyy
+240874	Osija
+241163	Zhetibay
+241248	Počekovina
+241375	Chilik
+241419	Ömirzaq
+241505	Malva Nuova Squarcia
+241812	Verkhniy Naur
+241816	Džajići
+241849	Saint-Georges-dOrques
+242116	Sistov
+242234	Nadterechnoye
+242713	Lukomir
+242816	Golenci
+243265	Bratskoye
+243543	Gornji Bogovići
+243901	Gvardeyskoye
+243918	Montopoli in Val d'Arno
+244042	Maćija
+244070	Kopaci
+244156	Metikoš
+244360	Samovit
+244501	Mangghyshlaq
+245245	Schela Pietrosani
+245359	Belforte all'Isauro
+245429	Pavlodol'skaya
+245603	Cercelani
+246205	Magura
+246237	Les Baux de Provence
+246301	Ol'ga
+246343	Tervel Municipality
+246351	Brojnići
+246750	Oplanići
+247000	Muynak
+247279	Grenade-sur-l’Adour
+247360	Hadrovići
+247512	Castelnau-d’Estrétefonds
+247532	Držanlije
+247897	Miločaj
+248530	Poggio a Caiano
+248583	Žunovnica
+249485	Šuica
+249574	Linova
+249671	Jilin City
+249753	Rousse
+250009	Novonikol'sk
+250166	Baluga
+250529	Maiolo
+250591	Buggiano
+250784	Montecatini Terme
+251277	Mrkovići
+251550	Poggio Chiesanuova
+251668	Montegiardino
+251682	Massa e Cozzile
+251709	Saint-Michel-lObservatoire
+251859	Yining
+252183	Bras-dAsse
+252274	Castelvittorio
+252944	Skrte
+253138	Korićna
+253569	Sv. Filipi i Jakov
+253762	Labastide-dArmagnac
+253805	Mahala Višnjica
+253819	Mišević
+254032	Dražev Dol
+254063	Komsomol'skiy
+254428	Voljavče
+254430	Oreachova
+254792	Whitchurch–Stouffville
+254863	Pobrđe Orahovo
+255180	Velika Daljegošta
+256076	Lještansko
+256511	Turtucaia
+256552	Sukosan
+256720	St Laurent des Arbres
+256987	Santarcangelo di Romagna
+257121	Spanchova
+257716	Ust'-Dzheguta
+257802	Cisano sul Neva
+258041	Contis
+258103	Babine Gornje
+258256	Žedanjsko
+258347	Kembuchi
+258490	Laudun-lArdoise
+258694	Gatteo
+258745	Nasino
+259493	Karin
+259605	Tičići
+260158	Riccò del Golfo di Spezia
+260269	Arsen'yev
+260507	Grigor'yevka
+260523	Follo
+260788	Milici
+260897	Voljavica
+261078	Obljaj
+261108	Fiumalbo
+261163	Constanța
+261200	Bila
+261344	Piazza al Serchio
+262125	Calarasi
+262223	Ol'ginka
+263734	Shimokawa
+263951	Napanee
+264948	Castiglione Chiavarese
+265181	Sipovo
+265805	Sekovici
+266137	Lama Mocogno
+266911	Jošje
+266919	Saint-Marcel-dArdèche
+267039	Setoushi
+267907	Bratačić
+268199	Agen-dAveyron
+268245	Rudnaya Pristan'
+268499	San Colombano Certénoli
+269348	Cengio
+269526	Penne-dAgenais
+270178	Banovići
+270347	Simeiz
+270440	Castelmagno
+270833	Mrkonjic Grad
+271153	St. Johnsbury
+271233	Khorol
+271270	Clairvaux-dAveyron
+271648	Castelnovo ne' Monti
+271742	Boascic
+272825	Miljanovci
+273218	Monteveglio
+273297	San Lazzaro di Savena
+273503	Piuka
+273668	Medicina
+274207	Ponijevo
+274284	Knezevo
+274794	Sabareni
+274928	Puy-lÉvêque
+275022	Drinic
+275194	Khodz'
+275425	Massandra
+275502	Tul'skiy
+275561	Bistarac Donji
+275578	Veli Losinj
+275875	Cransac
+276100	Mogosoaia
+276603	Fiorano Modenese
+276670	Elva
+276877	Baūtīno
+278168	Monchiero
+278308	Mel'gunovka
+279641	Spassk-Dal'niy
+279892	Teslic
+280470	Kotor Varos
+281713	Lesignano de' Bagni
+283886	Varano de' Melegari
+284386	Reggio Emilia
+284788	Brnjičani
+285066	Neive
+286305	Kostolac
+286405	Kisiljevo
+286542	Celinac
+286550	Kamen'-Rybolov
+287082	Brallo di Pregola
+287963	Gornji Hrgovi
+288203	Rybach’e
+289284	Masi Torello
+289890	New Belgrade
+289978	Luserna San Giovanni
+290074	Kerep
+290397	Tresigallo
+290680	Montegrosso d'Asti
+291936	Il'skiy
+292383	Mačvanski Pričinović
+293015	Ostra Luka
+293242	Brodac
+293945	Mezhdurech’e
+294493	Saint-André-dAllas
+294982	Godiasco
+295214	Koshekhabl'
+295273	Pelagicevo
+295276	Lozovoye
+295632	Laktasi
+295800	Rocca Susella
+296522	Targoviste
+297156	Kalenderovci Gornji
+297466	Donji Zabar
+297614	Ariano nel Polesine
+298165	Zasavica I
+298513	Cres (town)
+299243	Naka-tombetsu
+299691	Savignac-de-lIsle
+299766	Riva presso Chieri
+300052	Yablonovsky
+300622	Montebello della Battaglia
+301066	Casei Gerola
+301154	Aykavan
+301347	Pragelato
+301374	Borgonovo Val Tidone
+301671	Komsomol'skoye
+302184	Stary Krym
+302293	Rivarolo del Re ed Uniti
+302490	Orasje
+303195	Indjija
+303655	Saint-Martin-lAstier
+303812	Samac
+303830	Saint-Louis-en-l’Isle
+304613	St. Andrews
+304832	Bressana Bottarone
+305223	Gornje Kolibe
+305571	Alpe d'Huez
+306137	Mar'yanskaya
+306517	Milhac-d’Auberoche
+306545	Primorskiy
+306614	Krušedol Selo
+306909	Virgilio
+306949	Almese
+307422	Zinasco
+307754	Krasna Zorka
+308158	Saint-Jean-dAtaux
+308259	Gradiska
+309204	Razac-sur-lIsle
+309311	Saint-Antoine-lAbbaye
+309748	Dubica
+309995	Djeletovci
+310001	Leinì
+310034	Marsac-sur-lIsle
+310151	Léguillac-de-lAuche
+310205	Chatal De Saint George
+310569	Pescarolo ed Uniti
+310819	Dysart et al
+311375	Taman'
+311485	Ust'-Labinsk
+311514	Garshino
+311639	Lac Brome
+311652	San Maurizio Canavese
+311800	Saint-Sorlin-dArves
+311911	Kamenitz
+312059	Kuril'sk
+312305	Saint Egreve
+312437	Cirié
+312530	Orlyanka
+312596	Sarliac-sur-lIsle
+312707	Saint-Pantaly-dAns
+312831	Ilyichovo
+312849	Château-lÉvêque
+312918	Sainte-Eulalie-dAns
+312934	Kamenolomnya
+313151	Casalbuttano ed Uniti
+313665	Ryzdvyany
+313736	Campulung Muscel
+313864	Gradina Donja
+314891	Piove di Sacco
+314947	Yedy Kuyu
+315054	Mazzè
+315070	Frunze
+315783	Solnechnodol'sk
+316242	Komsomol'skiy
+316350	Ripalta Cremasca
+316558	Ronco all'Adige
+316723	Grand Bay–Westfield
+317270	Gul'kevichi
+317761	Izobil'nyy
+318014	Saint-Pierre-dAllevard
+318218	Corgnac-sur-lIsle
+318514	L'Ile Perrot
+318837	Lagan
+318845	Krasnosel'skiy
+319151	Mali Bač
+319773	Sarkand
+319995	Trambacche Di Veggiano
+320162	Pont-Canavese
+320307	Il'ich
+320714	Saint-Etienne
+320740	Mira
+320830	Galati
+321189	Mar'yanovka
+321413	Molaly
+321435	Bassone
+321448	Val d'Isère
+321505	Montreal West
+321747	Saint-Germain-lHerm
+321914	Semennoye
+322131	Boffalora sopra Ticino
+322506	Rodano
+322730	Giurgiulesti
+322806	Marcallo con Casone
+322910	Dalya
+323162	Spinea
+323269	Stari trg ob Kolpi
+323316	Dollard-des-Ormeaux
+323369	Arcugnano
+323486	Deskova vas
+323760	Montecchio Maggiore
+323885	Banja loka
+323955	Municipality of Kostel
+323972	Montreal
+323988	Belle Plagne
+324279	Chenac-Saint-Seurin-dUzet
+324306	Jelenja vas
+324343	Mount Royal
+324847	Robecchetto con Induno
+324917	Gombos
+325045	Jesolo
+325144	La Tour-dAuvergne
+325201	Borgoricco
+325408	Cavaion Veronese
+325582	Dragovanja vas
+325969	Cusano Milanino
+326048	Jerneja vas
+326340	Zarnesti
+326496	Marcon
+326539	Čudno selo
+326797	Rhêmes-Notre-Dame
+327091	Le Mont-Dore
+327102	Dolenja vas pri Črnomlju
+327418	Râşnov
+327472	Cazzago San Martino
+327706	Gavardo
+328270	San Dorligo della Valle
+328375	Crosa
+328390	Vaprio d'Agogna
+328589	Caldogno
+328721	Andorno Micca
+328937	Bioglio
+329093	Antigonish Nova Scotia
+329785	Montreal East
+329826	Saint-Symphorien-dOzon
+330206	Toscolano-Maderno
+330364	Fontaneto d'Agogna
+330496	Semic
+330558	Usmate Velate
+330600	Brasov
+330996	St Peters
+331145	Trivero
+331203	LIsle-dEspagnac
+331392	Klinja vas
+331412	Verrès
+331600	Fagnano Olona
+332544	Tezze sul Brenta
+332594	Iga vas
+332658	Cavaria con Premezzo
+333046	Focşani
+333403	Hrib–Loški Potok
+333461	Weedon
+333786	Stari trg pri Ložu
+333819	Ponzano Veneto
+334102	Castelletto sopra Ticino
+334218	Breda di Piave
+334237	Monrupino
+334254	Lugumerci
+334327	Emarèse
+334338	Vertemate con Minoprio
+334363	Brissogne
+334564	Loria
+335152	Podturn pri Dolenjskih Toplicah
+335434	Tavernole sul Mella
+335570	Caprino Bergamasco
+335606	Duino-Aurisina
+335620	Châtillon
+335656	Jurna vas
+335878	Suhor pri Dolenjskih Toplicah
+335885	Timișoara
+336313	Sodrazica
+336382	Qazaly
+336476	Prè-Saint-Didier
+336769	Krajna vas
+336969	San Maurizio d'Opaglio
+337360	Straza
+337466	Sveti Gregor
+337605	Roisan
+337733	Brlog - part
+337888	Endine Gaiano
+338190	Šmihel pod Nanosom
+338293	Brlog - part
+338338	Črni Potok pri Velikih Laščah
+338723	Antey-Saint-André
+339098	Varallo Sesia
+339587	Iki-Burul
+339752	Tomislavci
+339844	Črneča vas
+340079	Les Martres-dArtière
+340138	Amherst Nova Scotia
+340160	Bugdanja Vas
+340240	LArbresle
+340691	Valmadrera
+340737	Dečja vas pri Zagradcu
+340775	Lutrško selo
+340778	Ayteke Bi
+341053	Ternovskaya
+341559	Cocquio-Trevisago
+341682	Fogliano Redipuglia
+341804	Sfantu Gheorghe
+341839	Cerete
+341899	Bušeča vas
+341976	Curis-au-Mont-dOr
+341986	Artmanja vas
+342252	Nago–Torbole
+342613	Dečja vas
+342615	Smarjeta
+342681	Medvedivka
+342751	Rima San Giuseppe
+342814	Le Château-d’Oléron
+342885	Dobruška vas
+342892	Oltre il Colle
+343414	Dolnja Stara vas
+343490	Isola dei Pescatori
+343758	Skocjan
+343842	Laveno-Mombello
+344251	Le Bois-dOingt
+344357	Piancogno
+344450	San Fior
+344501	Chamonix
+344673	Artiža vas
+344689	Godega di Sant'Urbano
+344717	Sempeter pri Gorici
+344751	Oliveto Lario
+344861	Mala vas pri Grosupljem
+344890	Boga vas
+344953	St-Hippolyte
+344998	Bogaraš
+345349	Sveti Vrh
+345373	Dizzasco
+345403	Saint-Laurent-dOingt
+345469	Ol'ginskaya
+345598	Dolga Njiva pri Šentlovrencu
+345894	Yani Kapu
+345895	Selo pri Radohovi vasi
+346083	Dolenja vas pri Temenici
+346088	Arnovo selo
+346459	Campione d'Italia
+346866	Sentrupert na Dolenjskem
+346912	Velika Stara vas
+347189	Skofljica
+347273	Stavroleushkovskaya
+347299	Dednja vas
+347571	Dolenja vas pri Polici
+347922	Bosentino
+347988	Gorenja vas pri Polici
+348910	Les Carroz d'Araches
+349135	Budna vas
+349558	Bizeljska vas
+349625	Smartno pri Litiji
+349628	Ziri
+351173	Beura-Cardezza
+351209	Saviore dell'Adamello
+351826	Berzo Demo
+351941	Neuf Eglise
+352307	Albaredo per San Marco
+352895	Fontenille-Saint-Martin-dEntraigues
+352916	Sveti Ožbolt
+353083	Sveta Barbara
+353206	Bognanco
+353483	Caderzone
+353592	Colico
+353681	Zavrh pod Šmarno goro
+353685	Depala vas
+353913	Moravce
+354335	Gravedona
+354626	Saint-Pierre-dExideuil
+354848	La Faye
+355108	Piateda
+355383	Chies d'Alpago
+355616	Menges
+355673	Lukovica
+355725	Yashkul'
+355920	Poggiridenti
+356633	San Michele all'Adige
+356856	Gabrje pod Špilkom
+357227	Villa di Tirano
+357358	Ussel-dAllier
+357663	Saint-Sauveur-dAunis
+357726	Dolenja vas
+357795	Šentjur pri Celju
+358058	Zelezniki
+358144	Smarje pri Jelsah
+358151	Sion
+358569	Il'inka
+358849	Sencur
+359010	Oneşti
+359292	Lipovec pri Škofji vasi
+359620	Podlog v Savinjski dolini
+359720	Šmiklavž pri Škofji vasi
+359881	Arshan'
+360055	Altrei
+360068	Slatina v Rožni dolini
+360340	Sveti Djurdj
+360355	Castellavazzo
+360661	Šmartno v Rožni dolini
+360803	Chornomorsk
+361392	Poljcane
+361502	Recica ob Savinji
+361591	Neumarkt
+361715	Truden
+362000	Montan
+362112	LAiguillon-sur-Mer
+362152	Smartno ob Paki
+362668	Auer
+362982	Malé
+363003	Saint-Michel-en-lHerm
+363027	Luce
+363044	Falcade
+363308	Trzic
+363518	Lom pod Storžičem
+363718	Vrhole pri Slovenskih Konjicah
+363908	Sostanj
+363966	Zrece
+364247	Cibiana di Cadore
+364295	Zavrc
+364337	Loška gora pri Zrečah
+364415	Sredisce ob Dravi
+364770	Kidricevo
+364850	Mihovci pri Veliki Nedelji
+365032	Ormoz
+365113	Deutschnofen
+365132	Gorisnica
+365323	Vodo di Cadore
+365331	Solcava
+365447	Kungota
+365588	Welschnofen
+365824	Borca di Cadore
+365878	Qaraton
+366358	Šentilj pod Turjakom
+366373	Race
+366380	Marjeta na Dravskem polju
+366426	Laurein
+366568	Arzier-Le Muids
+366657	San Vito di Cadore
+366743	Starse
+366759	Sauris
+366925	Tiers
+366991	Crna na Koroskem
+367086	Chateau-d'Oex
+367100	Sal'sk
+367444	Coulonges-sur-lAutize
+367448	Sveti Tomaz
+367519	Étoy
+367877	Spodnje Hoce
+368122	Miklavz na Dravskem Polju
+368141	Malborghetto Valbruna
+368295	Stefan Voda
+368553	Mezica
+368594	Razkrizje
+368697	Cimislia
+368791	Écublens
+368860	Terlan
+369048	Jenesien
+369181	Échandens
+369288	Ravne na Koroskem
+369297	Nals
+369378	Écoteaux
+369432	Épalinges
+369498	Bukovska vas
+369577	Corvara
+369689	Martell
+369697	Sëlva
+369797	Crensovci
+369846	Auronzo di Cadore
+369950	Santa Cristina Val Gardena
+370018	Tisens
+370046	Kastelruth
+370176	Bacau
+370203	Krizevci pri Ljutomeru
+370432	Urtijëi
+370614	Verzej
+370767	Gargazon
+370806	St. Pankraz
+370820	Cheseaux-sur-Lausanne
+370859	Mölten
+370931	Comelico Superiore
+370968	Bleiburg
+371231	Waidbruck
+371250	Stilfs
+371505	Étagnières
+371648	Vöran
+371795	Écublens
+371836	Lajen
+371902	Burgstall
+372224	Latsch
+372261	St Stefan im Gailtal
+372405	Laas
+372468	Prad am Stilfser Joch
+372562	Schluderbach
+372644	Goldrain
+372732	Klagenfurt
+372761	Turnisce
+372826	Schlanders
+372901	Villanders
+372947	Tscherms
+373243	Căușeni
+373324	Klausen
+373353	Sarnthein
+373354	Échallens
+373427	Taufers im Münstertal
+373473	Hafling
+373546	Naturns
+373550	Éclépens
+373580	Sveta Ana v Slovenskih Goricah
+373786	Marling
+373830	Tisina
+373889	Shirochanskoye
+373914	Bazoges en Pareds
+374146	Schluderns
+374255	Beiuș
+374276	Feldthurns
+374314	Proulxville
+374366	LAiguillon-sur-Vie
+374386	Glurns
+374574	Matten bei Interlaken
+374599	Nevel'sk
+374635	Algund
+374653	Šentilj
+374817	Saint-Marc-des-Carrieres
+374842	Partschins
+374944	Mals
+374961	Schenna
+375154	Angles-sur-lAnglin
+375212	Apace
+375452	Sexten
+375818	Brixen
+376057	Mareo
+376331	Toblach
+376455	Innichen
+376723	Niederdorf
+376763	Vahrn
+376886	Épendes
+376977	Lüsen
+377322	Épendes
+377471	Welsberg-Taisten
+377548	Olang
+377941	Natz-Schabs
+378165	Gurzelen
+378307	Leibnitz, Styria
+378558	St. Lorenzen
+378799	Percha
+378879	Mühlbach
+378920	Rogasovci
+378959	Bruneck
+378973	Rodeneck-Rodengo
+379336	Kiens
+379378	Graun im Vinschgau
+379503	St. Leonhard in Passeier
+379532	Pfalzen
+379942	St. Antoni
+379984	Salovci
+380154	Terenten
+380182	Hincesti
+380207	Moos in Passeier
+380208	Tighina
+381092	Shabel'sk
+381429	Ratschings
+381781	Freienfeld
+381947	Kagal'nitskaya
+382411	Saint-Raymond-de-Portneuf
+382417	Mühlwald
+382477	Sterzing
+382922	Bilosarays'ka Kosa
+383059	Sand in Taufers
+383529	Piatra Neamt
+383910	Muri bei Bern
+385198	Solden
+385651	Nelson
+385695	Saint Thomas de Montmagny
+386192	Baile Felix
+386426	Saint-Benin-dAzy
+386679	Brenner
+386944	GrandCombe-Châteleu
+388114	Heiligenblut am Großglockner
+388122	Prettau
+388232	Argenton-lÉglise
+388256	Jouet-sur-lAubois
+388461	Lucerne
+388656	Guessing
+388687	Uspenovka
+388965	Balyqshy
+389225	Syedove
+389848	Shyrokine
+389922	St Michael im Lungau
+389936	St Wolfgang
+390144	Starodubovka
+390547	Neustift
+391187	L'Islet
+391732	Berestovoye
+391747	Straseni
+392170	Grigoriopol
+392394	Staryy Krym
+392821	Iași
+393046	Primorskoye
+393472	Novobessergenevka
+393534	Olginskaya
+394120	Verkhniy Tokmak
+394128	Pfaeffikon
+394912	Aqqystau
+395701	Bayshonas
+396459	Calarasi
+397299	Bol'shaya Martynovka
+398233	Faye-dAnjou
+398556	Pollau
+398711	Schwende District
+398864	Sovetskoye
+399098	Primorskoye
+400064	Orlyans’ke
+400605	St Johann im Pongau
+401151	Pfaeffikon
+401214	Zurich
+401342	Ste. Anne de la Pocatière
+401763	Maloyanysol'
+402268	Teufen AR
+402780	DesMoines
+403080	Kins'ki Rozdory
+403445	Novomlinovka
+403551	St. Gallen
+403599	Oberegg District
+404267	Brain-sur-lAuthion
+404291	L’Isle-sur-le-Doubs
+404836	Kuznetsovo-Mykhaylivka
+405112	Chapayevka
+405526	Cecerleg
+406218	Kamianka-Dniprovska
+406456	Telenesti
+406817	Tracadie–Sheila
+407628	Campulung Moldovenesc
+408013	Chubarivka
+408277	Crevans
+408353	Penthievre
+410832	Loerrach
+411439	Le Lion-dAngers
+411533	Kotelnikowo
+411554	Novoyuryivka
+411950	Singerei
+411988	Ulyanivs'ke
+412117	Bad Goisern am Hallstättersee
+412150	Ust'-Donetskiy
+412611	Tavriyske
+412868	Schlatt TG
+412905	Novozlatopil'
+413059	Sainte-Gemmes-dAndigné
+413207	Huliaipole
+413729	Le Bourg-dIré
+414559	Blagodatnoye
+414561	Mokroyelanchyk
+414750	Yegorovka
+414862	Otis Orchards
+415456	Tugyl
+415914	Vladimirovka
+416153	Uliastai
+416527	Botoșani
+416581	Grugé-lHôpital
+416638	Staromayorske
+416982	Saint Blasien
+417223	St. Gilgen
+417332	Rîbnița
+417502	Bushel
+418040	Berkh
+418294	Saint-Denis-dAnjou
+418476	Biloyarivka
+418989	Novyy Svit
+419321	Soldanesti
+419698	Temirovka
+419761	Olenovka
+419976	Novoamvrosiyivs'ke
+420753	Radauti
+420764	Vzmor'ye
+420777	Altay
+420855	Horbachevo-Mykhaylivka
+420945	Münstertal, Black Forest
+421283	Vradiivka
+421378	Saint-Denis-de-lHôtel
+421776	Berëzovoye
+422071	Novyy Komar
+422414	Larino
+422503	Floresti
+423078	Hruz'ko-Lomivka
+423101	Nußdorf (Chiemgau)
+423104	Kryvyi Rih
+423170	Ulaanbaatar
+423325	Paradsasvar
+423810	Bollschweil Priory
+423948	Ilovays'k
+423986	Le Val-dAjol
+424809	Marinka
+424898	Vilniansk
+424924	Riscani
+425010	Au (Schwarzwald)
+425349	Malye Derbety
+425391	Biryukove
+425689	Kamennyy Most
+425996	Troyits'ko-Khartsyz'k
+426072	Oktyabr'skiy
+427096	Staromikhaylivka
+427180	Messkirch
+427192	Bogatyr'
+427232	Freiburg im Breisgau
+427509	Konstantinopol'
+427661	Krasnogorovka
+428974	Breisach
+429294	Avgustinovka
+429545	Khartsyzsk
+429626	Pervomaisk
+430055	Furtwangen im Schwarzwald
+430315	Gornyak
+430419	Petro-Mikhaylovka
+431329	Krepenskiy
+431346	Miusinsk
+431739	Tsukurino
+432147	Biberach an der Riss
+432345	Ukrainsk
+432381	Gurivka
+432423	Ivanovka
+434032	Savran'
+434128	Yasinovka
+434539	Novopavlovka
+435081	Kirovskoye
+435375	Zhdanovka
+436236	Kamiane
+436647	Sabatinovka
+436648	Val-dIzé
+437539	Iskrovka
+437565	Tatsinskiy
+438123	Korsun'
+438279	Bashtino
+438310	Vasyl'kivka
+439103	Verkhnetoretskoye
+439258	Shalanki
+439447	Velyki Beregy
+439491	Ryadove
+439638	Bayanhushuu
+439704	Villeneuve-lArchevêque
+439966	Udachnoye
+440055	Donduseni
+440082	Ivanovka
+440537	Iosipovka
+440664	Koson'
+442029	Unterschleissheim
+442306	Saint-Dié
+442350	Peschanyy Brod
+442461	Izvarino
+443568	Malonikolayevka
+443598	Volosskoye
+443806	Uglegorsk
+443909	Fukersberg
+444268	Chernukhino
+444331	Adamovka
+444595	Niu-York
+445279	Saksahan'
+446063	Iosipovka
+446175	Nikolayevka
+446414	Lethbridge, Morley's Siding, Brooklyn, Charleston, Jamestown, Portland, Winter Brook and Sweet Bay
+447187	Ocnita
+447195	Chervonoivanovka
+447697	Bayrachki
+447986	Zahattya
+448210	Slavyanka
+448366	Gol'movskiy
+448388	Lutugino
+448398	Zavodskoy
+448475	Belitskoye
+448609	Krems
+448741	Blaubeuren Abbey
+449155	Velyka Dobron’
+449280	Georgiyevka
+449435	Terekty
+449513	Zaytsevo
+449939	Vrubovskiy
+450126	Dzhulinka
+450224	Mohyliv-Podilskyi
+450225	Taroms'ke
+450317	Luganskoye
+450736	Schaerding
+450857	DHuison-Longueville
+450940	Ushant
+450990	Glodosy
+451315	Rakoshino
+451417	Dobropillia
+451536	Alchevs'k
+452389	Percé
+452580	Novosvetlovka
+452672	Beloye
+453233	Neuburg am Inn
+453437	Brianka
+453605	Novyy Starodub
+454109	Deliatyn
+454381	Vapniarka
+454466	La Chapelle-dAndaine
+455103	Borovkovka
+455173	Svaliava
+455650	Novaya Dacha
+455788	Châteauneuf-dIlle-et-Vilaine
+455856	Mezherich
+456042	Kalinovo
+456509	Kurilovka
+456981	Zymohiria
+457024	Aleksandrovsk
+459035	Saint-Georges-dAnnebecq
+459183	Novodonetskoye
+459224	Mont-Saint-Michel
+459279	Kirovsk
+459645	St-Malo
+459675	Chervona Kam”yanka
+460003	Manyava
+460112	Spasskoye
+460227	Popel'naste
+460350	Altan Emel
+460825	Oleksandriia
+460957	Heidenheim
+461294	Saint Bernhard
+461653	Zolotoye
+461759	Slov”yanoserbs'k
+462435	Turi Remety
+462496	Trois-Fontaines-lAbbaye
+462701	Znamianka
+463371	Ottynia
+463425	Esslingen am Neckar
+463454	Gorskoye
+463565	Yasinovatka
+463815	Rodnikovka
+463947	Krymskoye
+463984	Shabel'kovka
+464034	Borodayivka
+464052	Kökpekti
+464771	Akkol'
+464774	Yasnogorka
+465143	La Lucerne-dOutremer
+465634	Nizhnetëploye
+466072	Vinne
+466167	Kosovka
+466338	Athis-de-lOrne
+466854	Emba
+466887	Shirokiy
+467368	Vasil'yevka
+467463	Slavs'ke
+467924	Blyznyuky
+468042	Orlik
+468119	Nikolayevka
+468199	Seversk
+468379	Ivanovka
+468398	Mlinok
+469101	Svetlogorskoye
+469234	Velykyi Bereznyi
+469292	Abtsgmuend
+469401	Voronovo
+469545	Raygorodok
+469628	Mironovka
+469844	Deriyivka
+470016	Tukhlya
+470161	Serebryanka
+470234	Chugynka
+470357	Belogorovka
+470491	Metëlkino
+470834	Wœrth
+471015	Karaul
+471063	Ol'khovatka
+471290	Soloshino
+471390	Glinsk
+471587	Velikaya Chernigovka
+471630	Novoaydar
+471641	Grebenuv
+471990	Sovetskaya Gavan'
+472059	Aydar-Nikolayevka
+472415	Roissy-Charles de Gaulle
+472681	Ozëra
+472744	Luchki
+473131	Lyashkovka
+473150	Pryvillya
+473489	Obluch'ye
+473584	Torskoye
+473763	Samarskoe
+474730	Prishib
+474772	Podorozhnoye
+475016	Aÿ
+475042	Gorodyshche
+475062	East Aldergrove
+475086	Oktyabr'skiy
+475143	Abbotsford British Columbia
+475176	Strba
+475300	Yarovaya
+475517	Kobelyachek
+475649	Novoselovka
+476029	Krasnoye
+476094	Kolyadovka
+476409	Shandrigolovo
+476440	Lychkovo
+476921	Bad Bergzaben
+476948	Verkhneye Sinevodnoye
+477094	Mayachka
+477457	Crèvecœur-en-Auge
+477725	Chernetchina
+477737	Chapayevka
+477760	Peschanoye
+477886	El'ton
+478055	Brno-Chrlice
+478112	Pressagny-lOrgueilleux
+478141	Bayan Tohoi
+478362	Stary Smokovec
+478506	Shul'hynka
+478653	Breusovka
+478689	Brno-Tuřany
+478751	Kobeliaky
+479313	Brno-Starý Lískovec
+479455	Brno-Bohunice
+479484	Shakhtersk
+479542	Nedogarki
+479675	St Clement
+479694	Brno-South
+479715	Brno-Bosonohy
+479736	Brno-Slatina
+479972	Brno-Černovice
+479989	Ryasskoye
+480012	Brno-Nový Lískovec
+480042	Reichenbach am Regen
+480109	Maksimovka
+480239	Tin'ki
+480349	Shevchenkovo
+480420	Brno-střed
+480430	Kapitalovka
+480459	Brno-Kohoutovice
+480539	Brno-Židenice
+480602	Landau
+480661	Mont-lÉvêque
+480871	Kul'dur
+480943	Brno-Vinohrady
+480963	Brno-Žebětín
+480965	Brno-Líšeň
+481039	Brno-Jundrov
+481178	Ülkennaryn
+481243	Brno-Žabovřesky
+481293	Dzhangala
+481469	Krasnorichens'ke
+481488	Brno-Komín
+481578	Brno-Maloměřice a Obřany
+481702	Brno-Královo Pole
+481756	Brno-Bystrc
+481849	Riverview
+481941	Vinnytsia
+482037	Butenki
+482138	Brno-Kníničky
+482285	Brno-Medlánky
+482295	Semikozovka
+482300	Kustolovo-Kushchi
+482377	Ville Bagot
+482395	Protopopovka
+482435	Bashtechki
+482778	Brno-Řečkovice a Mokrá Hora
+483207	Brno-Ivanovice
+483282	Peski-Rad'kovskiye
+483382	Drabinovka
+483504	Brno-Jehnice
+483713	Brno-Ořešín
+483739	Starobil's'k
+484039	Brno-Útěchov
+484260	Pronozovka
+484472	Mikhaylovka
+484724	Vysne Ruzbachy
+484734	Ustimovka
+484960	Mozoleyevka
+485014	Zachepilovka
+485154	Stepanki
+485158	Pitres
+485336	Klimovka
+485454	Manzheliya
+485483	Rudenkovka
+485648	Georgīevka
+486002	Pustovoytovo
+486315	Verkhnyaya Manuylovka
+486327	Velykots'k
+486339	Pirogi
+486454	Lannaya
+486465	Zazdrist’
+487099	Chapayeve
+487136	Frunzevka
+487164	Roskoshnyy
+487173	Brovarki
+487243	Andreyevka
+487299	Chervona Sloboda
+487507	Rothenburg upon Tauber
+487600	Zhovnino
+487874	Fëdorovka
+487920	Dmitrovka
+487982	Stavishche
+488009	Kun'ye
+488202	Alekseyevka
+488432	Vesëlaya Dolina
+488588	Verkhne-Lannaya
+488901	Zhuravlikha
+489048	Pisarevka
+489086	Zhänibek
+489102	Kamen
+489521	Gorby
+489703	Zvíkov Castle
+490034	Kolomyychikha
+490147	Vasyutintsy
+490187	Popovka
+490360	Velikiye Krynki
+490364	Mont St
+490435	Seleshchina
+490481	St Peter Port
+490834	Golovach
+491075	Verbki
+491186	Bazilevshchina
+491210	Belogorskīy
+491311	Fëdorovka
+491347	Lipovoye
+491525	Darkhan
+491545	Sukhorabovka
+491665	Ploskoye
+492088	Sudiyevka
+492239	Gonfreville-lOrcher
+492259	Chornyi Ostriv
+492555	Krivaya Ruda
+492687	Khalturino
+492805	Irkliyev
+492874	Machekhi
+492896	Ustimovka
+493138	Koshmanovka
+493440	Andreyevka
+493524	Varvarovka
+493620	Asūbulaq
+493735	Dem'yanovka
+493822	Ostap'ye
+493876	Mel'niki
+494161	Staroverovka
+494271	Vasil'yevka
+494432	Zdar
+494454	Qike
+494519	Krut'ki
+494543	Ocheretovatoye
+495020	Suprunovka
+495123	Maksimovka
+495156	Belyaki
+495331	Pogrebnyaki
+495358	Belukhovka
+495361	Nyzhnya Duvanka
+495448	Rakita
+495719	Vesëlyy Podol
+495968	Volokhov Yar
+496070	Obolon'
+496072	Den'gi
+496083	Abazovka
+496332	Kovalëvka
+496420	Balakleya
+496826	Gryakovo
+496987	Zhanga Buqtyrma
+497042	Gmina Chełmiec
+497052	Veshenskaya
+497354	Vasil'yevka
+497416	Bushevo
+497470	Pomoryany
+497504	Radionovka
+497539	Zhovtnevoye
+497689	Malaya Buromka
+497842	Zabaykal'sk
+497996	Goroshino
+498036	Maupertus
+498144	Kurilovka
+498186	Takhtaulovo
+498196	Erbach im Odenwald
+498516	Bogdanovka
+498532	Podol
+498572	Kupiansk-Vuzlovyi
+498607	Dmitrovka
+498708	Zhuki
+498803	Krasnogorovka
+499048	Ognevka
+499211	Qaratöbe
+499432	Biloluts'k
+499471	Hostka
+499506	Malaya Ol'shanka
+499555	Runovshchina
+499685	Chutovka
+499881	Petrovka
+500011	Äūezov
+500185	Saint Anne
+500330	Pervorosiyskiy
+500603	Krestitelevo
+500754	Sternberk
+500769	Novoivanovka
+501008	Zyryanovsk
+501063	Pokrovs'ke
+501371	Bogodukhovka
+501443	Navaria
+501574	Mosty
+501712	Starokostiantyniv
+501851	Wertheim am Main
+501916	Vishnyaki
+502024	Redange
+502367	Krotovshchina
+502588	Khil'kovka
+502709	Chaykovshchina
+502920	Leplyavo
+502948	Staraya Vodolaga
+503170	Novoavramovka
+503501	Karaganda
+503505	Bobritsa
+503580	Lebyazh'ye
+503791	Velikoseletskoye
+503857	Kovray
+503887	Zarog
+503942	Maleevsk
+504095	Lukom'ye
+504268	Iskrovka
+504271	Miloradovo
+504276	Balyasnoye
+504528	Raspaseyevka
+504589	Bazaliyevka
+504721	Filenkovo
+504864	Yares'ki
+505050	Tavolzhanka
+505096	Rüdesheim an der Nahe
+505431	Fryštát
+505499	Gmina Zakliczyn
+505595	Bereznyaki
+505630	Ol'khovka
+505711	Ustivitsa
+505713	Pokrovskaya Bagachka
+505729	Verguny
+505864	Matyashevka
+505966	Slobodka
+506040	Pechenegi
+506196	Molodezhnyy
+506206	Prishib
+506317	Petrovtsy
+506640	Denisovka
+507292	Rohan'
+507534	Boykovshchina
+507579	Troyits'ke
+507823	Roven'ki
+507859	Krupoderintsy
+508199	Mikhnovtsy
+508204	Mirovka
+508210	Artemovka
+508219	Novoiavorivsk
+508304	Novachikha
+508682	Iskovtsy
+508822	Lyubotyn
+508902	Kraluv Dvur
+508969	Baranovka
+509112	Vyazivok
+509156	Kibintsy
+509280	Karlstadt am Main
+509604	Mikhayliki
+509649	Orekhovka
+509686	Ingelheim
+509706	Oskemen
+509783	Solonitsa
+509816	Makeyevka
+510341	Lohr a. Main
+510507	Derevki
+510646	Nekhayki
+510878	Perervantsy
+511239	Peski
+511385	Ovsyuki
+511463	Sharovka
+511493	Kovalevka
+511653	Bat'ki
+511758	Vysshiy Bulatets
+512051	Dubrovka
+512347	Tashan'
+512855	Velykyy Burluk
+512860	Krakow
+513129	Novaki
+513240	Pawęzów
+513252	Staryy Saltiv
+513368	Litvyaki
+513431	Stayki
+513433	New Town
+513757	Lazorki
+513813	Old Town
+513928	Savintsy
+514051	Gubskoye
+514058	El'ban
+514178	Popovka
+514335	Kalaydintsy
+514440	Snitin
+514587	Erdenebulgan
+514721	Gmina Zabierzów
+514766	Deykalovka
+515076	Borki
+515086	Parkhomovka
+515381	Belūsovka
+515514	Hanau
+515624	Shramkovka
+515661	Glūbokoe
+515763	Rus'ka Lozova
+515837	Kuzemin
+515997	Novoalekseevka
+516182	Khoroshki
+516381	Saint Goarshausen
+516855	Kovalëvka
+516917	Mul'ta
+517055	Zuyivtsi
+517398	Lyutenskiye Budishcha
+517518	Chapaev
+517624	Kononovka
+517630	Ternovaya
+517711	Tarasovka
+517772	Rossoh'
+517887	Kulazhintsy
+518053	Weidhausen
+518066	Bilyy Kolodyaz'
+518226	Liptsy
+518293	Lyuten'ka
+518381	Deymanovka
+518404	Voron'ki
+518714	Voronkov
+518740	Ergun
+518813	Rashevka
+518864	Bad Homburg
+518902	Gmina Polska Cerekiew
+519240	Ostapovka
+519266	Prudyanka
+519483	Veselinovka
+519514	Gmina Opatowiec
+519525	Havre-St-Pierre
+519588	Hope
+519599	Tarasovka
+519609	Altay
+519634	Gmina Pawłowiczki
+519837	Arqalyk
+520055	Zhympīty
+520086	Teplovka
+520088	Swiebodzin
+520271	Iskovtsy
+520361	Ülbi
+520512	Khar'kovtsy
+520677	Khodosovka
+520681	Ust'-Koksa
+520693	Berëzovaya Luka
+520910	Smotriki
+520918	Ol'khovatka
+520990	Sankt Vith
+520991	Khar'kovtsy
+521018	Gmina Cisek
+521406	Vovchans'k
+521458	Sosnovka
+521702	Volchanskiye Khutora
+521720	Vishenki
+521740	Fontaine-lÉtalon
+521867	Strelech'ye
+521958	Chernetchina
+521959	Saint Nicolas Les Arras
+522199	Berezan'
+522215	Kamyshi
+522241	Sasinovka
+522380	Berëzovaya Rudka
+522672	Ruchki
+522898	Gil'tsy
+523025	Kozacha Lopan'
+523441	Gmina Czarnocin
+523527	Lądek Zdrój
+523724	Vel'bovka
+523727	Gmina Narol
+523986	Amel
+524066	Yasnogorodka
+524356	Kirikovka
+524368	Davydovka
+524631	Hadiach
+524664	Veprik
+524673	Petrovka-Romenskaya
+524817	Camblain-lAbbé
+525079	Chupakhovka
+525101	Gmina Złota
+525337	Biała Prudnicka
+525487	Luxulyan
+525981	Krasnoznamenka
+526188	Büllingen
+526226	Nekhayevskiy
+526360	Bobrik
+526459	Little Berlin
+526698	Oberwiesenthal
+526804	Gmina Księżpol
+526935	Malmedy
+527153	Gmina Połaniec
+527154	Komsomol'skoye
+527606	Sars-et-Rosieres
+527638	Oktyabr'skiy
+527645	Ignat'yevo
+527685	Lutsenki
+527784	Rozbishevka
+527815	Armstrong British Columbia
+527823	Rymarovka
+527947	Pogarshchina
+528034	Tsepki
+528136	Suqin
+528154	Maslova Pristan'
+528222	Yablunovka
+528391	Montreuil-sur-Mer
+528609	Linovitsa
+528762	Höhöö
+529121	Sviridovka
+529286	Trostyanets'
+529313	Belogor'ye
+529501	Belogor'ye
+529680	Gmina Michałów
+529842	Popovka
+530656	Ailette
+530755	Gmina Wodzisław
+531125	Saint-Séverin-en-Condroz
+531504	Gmina Rachanie
+531556	Novaya Shūl'ba
+531668	Sinevka
+531741	Vorzel'
+532086	Ūst'-Talovka
+532390	Nemishaieve
+532769	Alihe
+533367	Degtyari
+533531	Klavdiyevo-Tarasove
+533637	Jirsko 1. dil
+533659	Giessen
+533802	Gmina Szydłów
+534257	Novyy Bykiv
+534341	Gmina Gnojno
+534504	Gmina Kije
+534624	Pukhovka
+534717	Zubrinka
+535128	Brná
+535144	Boromlya
+535469	Bogdanovka
+535539	Shemonaīkha
+535627	Janske Lazne
+535645	Ust'-Ulagan
+535869	Gmina Koszęcin
+536049	Gmina Jędrzejów
+536440	Vorob'yëvka
+536482	Budennoye
+536705	Gmina Bogoria
+536808	Mezhirichi
+537450	Makiivka
+537728	Severo-Kuril'sk
+537776	Dul'durga
+538162	La Chapelle-dArmentières
+538189	Petit-Enghien
+538721	Zulpich
+538822	St Helens
+538948	Mezhirich
+539304	Zavorichi
+539911	Borodūlīkha
+540445	Homberg (Ohm)
+540981	Kikvidze
+541172	Bobrovytsya
+541221	Gmina Morawica
+541248	Mortyq
+541281	Muzhich'ye
+541536	Kalita
+541623	Gmina Modliborzyce
+541913	Erlbach-Kirchberg
+542085	Mesen
+542835	Gmina Strzelin
+543115	Gmina Łubniany
+543120	Saint Egidien
+544195	Korovintsy
+544222	Marburg
+544804	Ol'shana
+544959	Brighton
+545129	Sint-Gertrudis-Pede
+545457	Ixelles-Elsene
+545591	Nedryhayliv
+545889	Gmina Wojciechowice
+545961	Swidnica
+546363	Volodymyr
+546461	Gmina Sadowie
+546502	Fenevichi
+546580	Woluwe-Saint-Pierre - Sint-Pieters-Woluwe
+546776	Ichnya
+547088	Sint-Agatha-Berchem
+547337	Bezdrik
+547381	Schaarbeek
+547696	Laken
+547803	Parafiyevka
+547862	Gmina Marcinowice
+548136	Gmina Borów
+548633	Gmina Domaniów
+549441	Gmina Uchanie
+549592	Bodle Street Green
+550209	Gmina Bolków
+550699	Ust'-Kan
+550827	Cologne
+550990	Dmitrovka
+551270	Mykolayivka
+551593	Stepanovka
+551637	Yelan'
+551667	Ostër
+552091	Bishop's Waltham
+552185	Talalayivka
+552326	Münchhausen am Christenberg
+552404	Gmina Pawłów
+553981	Tërny
+555140	Houthem
+555629	Gmina Żmudź
+555903	Myropillya
+555926	Deptovka
+556121	Mohrytsya
+556154	Homberg (Efze)
+556841	Gmina Józefów nad Wisłą
+557028	Gmina Kostomłoty
+557047	Orannoye
+557212	Mukhor-Shibir'
+557239	Ghent
+557463	Mrin
+557642	Kopti
+558811	Khotin'
+558902	Krūgloozernoe
+558956	Rep'yëvka
+559340	Gmina Sienno
+559345	Gmina Przedbórz
+559790	Novokhopyorsk
+559828	Khorosheye Ozero
+559916	Chingirlau
+560122	Malyy Sambor
+560180	Wroclaw
+560564	Kamenka
+560566	Gmina Lwówek Śląski
+560826	Pliski
+561182	Rossosh
+562191	Gmina Stąporków
+562206	Dubov”yazivka
+562632	Bilopillya
+562647	Gmina Opole Lubelskie
+562946	Vlodrop-station
+563291	Selsted
+563464	Sol'-Iletsk
+563827	Aksay
+564280	Ozinki
+564841	Gmina Miękinia
+564929	Nikol'sk
+564992	Gmina Końskie
+565287	Podlipnoye
+565348	Buryn'
+565384	Larkhill
+565919	Bruges
+566075	Oboyan'
+566474	Olishëvka
+566630	Fedorovka
+567315	Komarovka
+567420	Pristen'
+568412	Moridaga
+569058	Wooton St Lawrence
+569077	Gmina Sawin
+569129	Petrovsk-Zabaykal'skiy
+569346	Wuelfrath
+570038	Bochechki
+570277	Stary Oskol
+570445	Gmina Sokolniki
+570820	Terhole
+571157	Gmina Rusiec
+571418	Vysokoye
+571599	Putyvl'
+571636	Bol'shoye Soldatskoye
+571730	Heist-aan-Zee
+572004	Gmina Ludwin
+572989	Gmina Lututów
+573172	Ivanovka
+573175	Birchington
+573562	Walton on Thames
+573994	Molesey
+574193	Sut-Khol'
+574231	Piotrkow Trybunalski
+574309	Pakul'
+574484	Litvinovichi
+575060	Börili
+575144	Staines-upon-Thames
+575424	Gmina Widawa
+575484	Il'inka
+575555	Flushing
+575934	's-Heerenhoek
+576012	Gmina Policzna
+576576	's-Heer Abtskerke
+576753	Gmina Krośnice
+576861	Gmina Grabica
+576909	Halle
+577040	Engel's
+577145	Rechka Vydrino
+577255	's-Heer Arendskerke
+577409	Elephant and Castle
+577672	's-Heer Hendrikskinderen
+577712	Gmina Moszczenica
+577799	Gmina Grabów nad Prosną
+577814	Karil'skoye
+577825	Gmina Sędziejowice
+577892	Gmina Potworów
+577965	Topol'noye
+578091	Gmina Jedlińsk
+578126	Baykal'sk
+578308	Guelders
+578391	Pont-y-clun
+578479	Sosnytsya
+578495	Gmina Jemielno
+578795	Henley on Thames
+579045	Krasnyy Oktyabr'
+579061	Camden
+579298	Gorniy
+579835	El'-Bazhi
+580057	Khokhol'skiy
+580133	Ryl'sk
+581031	Khalyavin
+581065	Gmina Rzeczyca
+581223	Kur'ya
+582057	Kamen’-Kashirskiy
+582235	L'govskiy
+582632	Penclawdd
+582690	Sednëv
+582756	Novaya Usman'
+583079	Enfield
+583083	Gmina Błaszki
+583282	Dokūchaevka
+583803	Berezovyy
+584973	Lyubech
+585535	Pereleshinskiy
+585661	Il'ka
+585771	Nohoval
+585801	Gmina Sadkowice
+585844	Ponornitsa
+586861	Gmina Lutomiersk
+586886	Wijk en Aalburg
+586999	Novoyegor'yevskoye
+587262	Inishannon
+587270	Smyach
+587405	Tsiolkovsky
+587469	Lodz
+587635	Voronezh
+587660	Avdiivka
+587730	Castlecove
+587772	's-Gravendeel
+588196	Brahin
+588445	Gmina Nowogród Bobrzański
+588602	Crossbarry
+588673	Gmina Nowosolna
+588709	Newnham on Severn
+588998	Shil'da
+589526	Westend
+589902	Ertil'
+590008	Konyshevka
+590303	Gmina Gołuchów
+591076	Bishop's Stortford
+591239	Aston Blank
+591414	St Davids
+591608	Gmina Piaski
+591748	Blistova
+591830	Horodnya
+591905	Gmina Poddębice
+592207	Schloss Holte
+592316	Gmina Chynów
+592445	Carrigtohill
+592479	Gmina Kawęczyn
+592635	Ramon'
+592801	Gmina Lipno
+593000	Swindon Village
+593087	Model Village
+593443	Novyye Borovichi
+593657	Loyew
+593833	Ballyvourney
+593871	Bishop's Cleeve
+593880	Yampil'
+593914	Gmina Parzęczew
+594019	Gmina Czermin
+594118	Gmina Mycielin
+594140	Bol'shaya Rechka
+595025	Gmina Puszcza Mariańska
+595178	Rylane
+595554	Akkol'
+595647	Barford St John
+596301	Pugachev
+596765	Novyye Yarylovichi
+596830	Gmina Żabia Wola
+596882	Chuykivka
+597046	Jozefina
+597161	Aqsū
+597214	Vol'sk
+597302	Usman'
+597405	Khutir-Mykhailivskyi
+597577	Staraya Belokurikha
+597880	Gmina Książ Wielkopolski
+597900	Dobryanka
+598162	Turov
+598183	Gmina Piątek
+598232	Hay-on-wye
+598436	Rathcormack
+598752	Ballinacourty
+598807	Gmina Dąbie
+598875	Gmina Śrem
+599384	Gmina Władysławów
+599420	Hamelin
+599540	Lowicz
+599893	Gneeveguilla
+599976	Yul'yevka
+600024	Il'inka
+600126	Ust'-Kalmanka
+600224	Dmitriyev-Lgovsky
+600376	Pyetrykaw
+600449	Kalinkavichy
+600478	Gmina Leśna Podlaska
+600826	Gmina Brodnica
+600888	Gmina Brwinów
+601065	Ivanava
+601157	Milltown
+601560	Llangrannog
+601651	Tramore
+601940	Shul'gin Log
+602164	Aoluguya
+602365	Ust'-Isha
+602595	Drahichyn
+602702	Zhetikara
+602844	Katwijk
+603046	Currans
+603230	Seroki Wies
+603233	Antopol'
+603353	Kozhan-Gorodok
+603446	Loenen
+603746	Zhytkavichy
+603765	Mikashevichi
+603838	Zaboklik
+603843	Chernavchitsy
+603951	Kolpny
+604316	Kilmeadan
+604391	Calslagen
+604520	's-Graveland
+604824	Krasnogorskīy
+604887	Gmina Świebodzin
+604960	Gmina Chodów
+605043	Vasilevichi
+605114	Atameken
+605440	Znob-Novhorods'ke
+605943	Gmina Osiek Mały
+607233	Motol'
+607431	Kopatkevichi
+607464	Gmina Brochów
+608119	Gremyach
+608161	Tyul'gan
+608292	Gmina Babiak
+608363	Oktyabr'skoye
+608642	Clonmel
+608749	Semīozernoe
+608810	Kilfinane
+608889	Carrigbyrne
+609173	Hanover
+609190	Vysokoye
+609380	Caher
+609897	Słochy-Annopolskie
+609967	Ust'-Charyshskaya Pristan'
+610164	Maloarkhangel'sk
+610169	Kamyanyets
+610369	Poznan
+611304	Homyel
+611597	Aqsū
+611652	Burgdorf, Hanover
+611678	Gmina Duszniki
+611711	Gmina Lwówek
+611772	Kinver
+611797	Verkhne-Katunskoye
+611834	Kushmurun
+612030	Gmina Mała Wieś
+612101	Velsen
+612178	Nurzec
+612563	Beloozersk
+613363	Bestöbe
+613607	Dmitrovsk-Orlovskiy
+614036	Telekhany
+614046	Balkashīno
+614094	Sosnovyy Bor
+614162	Gotsk
+614204	Sosnovo-Ozerskoye
+614295	Trostan'
+614701	Kostyukovka
+614871	Līsakovsk
+614900	Bugul'deyka
+615260	Kamenyuki
+615459	Khal'ch
+615527	Yervilton
+615802	Lokot'
+616259	Gmina Kiszkowo
+617592	Svyetlahorsk
+617593	Makīnsk
+617871	Gmina Sadowne
+617947	Nekhachëvo
+618181	Semyachka
+618471	Qarasū
+618639	Zonal'noye
+618646	Tal-y-llyn
+618827	Norton under Cannock
+618899	de Wijk
+619059	Gmina Ciechanowiec
+619233	Dereham
+619260	Newtown Linford
+619497	Clonegall
+619756	Tel'ma
+619848	Ust'-Karsk
+619989	Pont Dolanog
+619998	Gmina Bądkowo
+620096	Ivatsevichy
+620555	Kizil'skoye
+621060	Ardon'
+621654	Kings Lynn
+621661	Usolye-Sibirskoye
+621899	Kossovo
+621997	Ploskoye
+622735	Coolkenno
+622922	Templetouhy
+623008	Salihorsk
+623254	Czyżew-Osada
+623282	Lyuban'
+623506	Parichi
+623607	Burton-on-Trent
+623650	Ust'-Ordynskiy
+623689	Verkhov'ye
+623756	De Stolpen
+623784	Gmina Ryczywół
+623849	't Haantje
+624018	Kondol'
+624222	Ust'-Bol'sheretsk
+624654	Zav'yalovo
+624761	Gmina Wyszki
+625267	Milltown Malbay
+625391	Privolzh'ye
+626137	Gmina Siemiątkowo
+626252	Sulęcin
+626597	2e Valthermond
+626751	Zalegoshch'
+626877	Hlusk
+626880	Gmina Rojewo
+627050	Ūspenka
+627652	Verden an der Aller
+627749	Yarovoy
+627855	Zbiki
+627910	Ypecolsga
+627937	Ardcroney
+627955	Lahinch
+628098	Shchūchīnsk
+628126	Porozovo
+628237	Cloghjordan
+628502	Corrofin
+628669	Jabłonka
+629077	Belinsky
+629241	Oryol
+629352	Novosil'
+629561	Jonkerslân
+630218	Newcastle-under-Lyme
+630516	Gmina Szubin
+630620	Torun
+630672	Lebedyan'
+631475	Lyakhavichy
+631777	Pentrefoelas
+632106	Schwedt
+632228	Klyetsk
+632231	Petropavlovsk-Kamchatskiy
+633055	Lytsewierrum
+633274	Gmina Zławieś Wielka
+633454	Gmina Banie
+633710	Easterwierrum
+633741	Rotenburg (Wümme)
+633794	Britswert
+633884	Hinnaard
+634086	Iens
+634376	Karma
+634476	Huthwaite
+634506	Bialystok
+634547	Sevastopol'
+634628	Easterlittens
+634941	Nikolayevsk-on-Amur
+634951	Babruysk
+635046	Zel'va
+635145	Wergea
+635151	Kapyl
+635194	Gmina Dzierzgowo
+635294	Bears
+635306	Vawkavysk
+635335	Dovsk
+635654	Oktyabr'sk
+635695	Bursol'
+636328	Dobrun'
+636364	Soughton
+636738	Gmina Bielice
+636849	Kūybyshevskīy
+636863	Gmina Sicienko
+636941	Zatobyl
+637009	Chernitskiy
+637316	Myshkovichi
+637410	Snov
+637451	Nyasvizh
+637590	Kinel'
+637607	Gal'bshtadt
+638159	Lebyazh'ye
+638338	Betws yn Rhos
+638344	Furbogh
+638452	Barna
+638529	Yel'tsovka
+638611	St Asaph
+638618	Bol'shaya Ryazan'
+638661	Arkhangel'skoye
+638813	Krasnosel'skiy
+638827	Gmina Dobrcz
+638991	Kirawsk
+639201	Pullough
+639245	Finkum
+639267	Ellesmere Port
+639273	Il'ichevo
+639441	Ros'
+639483	Gmina Bobrowo
+639683	Saumalkol'
+639785	Akkol
+639875	Gmina Kalisz Pomorski
+640059	Wetsinge
+640099	Asipovichy
+640416	Mosborough
+640505	Staroyur'yevo
+640661	Ginnum
+640719	Clooniffe
+640752	Bayunovo
+640804	Pruszcz Pomorski
+640908	Ertis
+641072	Aalsum
+641303	Net'inka
+641537	Sutton
+641543	Kastsyukovichy
+641683	Hantumerútbuorren
+641920	Kachar
+642116	Metropolitan Borough of Wirral
+642803	Yelizovo
+642951	Zhigulevsk
+643092	Khotsimsk
+643125	Gmina Świecie
+643181	Ust'-Barguzin
+643208	Masty
+643390	Gon'ba
+643662	Bogatyr'
+643697	Shatsk
+643977	Zol'noye
+644023	Kinsealy
+644231	Chern'
+644246	Ust'yanka
+644434	Dzyatlava
+645041	Goniadz
+645095	Klichaw
+645288	Clonboy
+645290	Biskupie
+645497	Mar''ina Horka
+645529	Gmina Jeżewo
+645533	Fulshaw Cross
+645793	Bykhaw
+645868	Rush
+645879	Mullingar
+645881	Pravdinskiy
+645999	Pukhovichi
+646093	Lenīngradskoe
+646097	Cloonbur
+646205	Gmina Okonek
+646273	Zhelezīnka
+646876	Karelichy
+647020	Cherykaw
+647269	Sibirskoye
+647525	Skidel'
+647603	Stade
+647610	Navahrudak
+647638	Leenane
+647682	Zheludok
+647688	Dyatkovo
+647696	Rudensk
+647884	Klimavichy
+647917	Glennamaddy
+648006	Negoreloye
+648334	Star'
+648625	Kishkenekol'
+648656	Talshyq
+648678	Fedorovka
+650096	Ft Saskatchewan
+650309	Chervyen'
+650366	Gmina Purda
+650375	Sliwice
+650390	Highlake
+650553	Teren'ga
+650638	Nikol'sk
+650710	Ozëry
+650767	Berëzovka
+650883	Sarai
+650947	Welton, East Yorkshire
+651049	Dashkovka
+651111	Arsen'yevo
+651146	Samokhvalovichi
+651194	Love Clough
+651280	Hull
+651439	Komsomolets
+652109	Mezhisyatki
+652439	Kamen'-na-Obi
+652797	Kassel'skiy
+652880	Swinley Priory
+652887	Poplavy
+652903	Chavusi
+653198	Gorbovichi
+653209	Bytosh'
+653293	Tal'menka
+653352	Gmina Konarzyny
+653413	Yepifan'
+653706	Ust-abakan
+653781	Byerazino
+653797	Ozertso
+654027	Pogost
+654179	Buynichi
+654550	Biryul'ka
+654789	Verkhneural'sk
+654845	Sergeevka
+654986	Ivenets
+655016	Krasnousol'skiy
+655346	Burrishoole
+655482	Carrowbeg
+655574	Mogilev
+655717	Prokopyevsk
+656203	Bellananagh
+656397	Cloondaff
+656485	Kolodishchi
+656558	Carrick on Shannon
+656654	Bilton in Ainsty
+656756	Roslavl'
+656873	Morozovy Borki
+656935	Bansin
+657092	Rakov
+657265	Knyazhitsy
+657270	Lipniūnai
+657370	Mostok
+657485	Saint Michaelisdonn
+657558	Polyk'vichi
+657575	Krasnozerskoye
+657674	Kiselyovsk
+657805	Byalynichy
+657837	Gmina Kolno
+657888	Cloghbrack
+658113	Shchyokino
+658140	Sloboda
+658224	Zelënyy Bor
+658309	Zuławka Sztumska
+658360	Killashandra
+658545	Smalyavichy
+658864	Kozel'sk
+658901	Lenīnskoe
+659008	Butlers Bridge
+659185	Summerbridge
+659195	Lake Niegocin
+659196	Nikol'skoye-na-Cheremshane
+659447	Golovchin
+659566	Ostroshitskiy Gorodok
+659703	Cregneash
+659806	North Yorks
+660245	Greifswald
+660247	Valozhyn
+660326	Cartrongilbert
+660347	Gmina Studzienice
+660382	Gmina Bakałarzewo
+660448	Lisewo
+660491	Zhodzina
+660762	Termon
+660929	Geranony
+661008	Cherepet'
+661216	Doohamlet
+661284	Newtown
+661398	Kimil'tey
+661536	Mullaghroe
+661711	Novoul'yanovsk
+661812	Komsenichi
+661848	Elblag
+661877	Voranava
+661909	Radoshkovichi
+662110	Barrack
+662337	Karagaylinskiy
+662344	Barranagh East
+662355	Barranagh West
+662379	Ust'-Uda
+662644	Drum
+662853	Cross East
+662922	Gmina Przywidz
+663018	Rinanagh
+663076	Cross Common
+663105	Toorglass
+663158	Cross
+663181	Binghamstown
+663227	Gmina Stężyca
+663234	Lahoysk
+663266	Muings
+663276	Corclogh
+663385	Emlybeg
+663408	Shklow
+663595	Rinnashinnagh
+663776	Oktyabr'skiy
+663799	Borisov
+663968	Solov'yëvsk
+664017	Shanaghy
+664049	Emlycass
+664111	Ardowen
+664221	Krasnoye
+664306	Nedingė
+664418	Varėna I
+664482	Kruhlaye
+664614	Gol'shany
+664647	Ballyglass
+664653	Staroye Terizmorgo
+664675	Gladree
+664738	Peremyshl'
+664994	Gortbrack
+665155	Lyambir'
+665272	Guryevsk
+665281	Lublewo
+665850	Staroshaygovo
+665891	Gmina Malechowo
+665977	Krevo
+666113	Maladzyechna
+666120	Boruny
+666145	Buedelsdorf
+666182	Babriškis
+666193	Atyur'yevo
+666197	Kopys'
+666291	Gmina Chmielno
+666663	Jasien
+666710	Gmina Sierakowice
+666748	Artyomovsk
+666820	Venyov
+666842	Gdansk
+666948	Zembin
+667231	Sūsnikai
+667560	7th Manor House
+667793	Arkhangel'skoye
+667861	Oktyabr'skoye
+667918	Cold Lake South
+667940	Ilya
+667965	Ashmyany
+667982	Zales'ye
+668046	Pleshchenitsy
+668369	Uvel'skiy
+668393	Komsomol'skiy
+668453	Yuzhnoural'sk
+668618	Linevo
+668783	Gražiškiai
+668919	Baran'
+668956	Smarhon'
+668999	Gmina Potęgowo
+669123	Mosal'sk
+669152	Vilyeyka
+669205	Dovol'noye
+669503	Smīrnovo
+669575	Andreevka
+669728	Marton-in-Cleveland
+669814	Thornaby
+670298	Naroch'
+670531	Yel'nya
+670559	Aukštadvaris
+670752	Marske
+670799	Gmina Łęczyce
+670810	Tsil'na
+671107	Astravyets
+671211	Gmina Główczyce
+671229	Yel'niki
+671318	Mezhëvo
+671349	Ryazan
+671401	Sherbakul'
+671575	Afanas'yeva
+671596	Langeness
+671815	Vilkaviškis
+672129	Gmina Wicko
+672268	Cape Arkona
+672547	Mil'kovo
+672699	Nizov'ye
+672840	Vishnevo
+672885	Krivichi
+673054	Polotnyanyy Zavod
+673238	Begoml'
+673538	Nikola Lenivets
+673746	Leba
+673884	Yermish'
+673886	Ten'gushevo
+673968	Gur'yevsk
+674112	Laesoe
+674176	Zaural'skiy
+674287	Ozherel'ye
+674819	Yetkul'
+674955	Lifford
+675016	Buivydžiai
+675120	Alatyr'
+675292	Svir'
+675408	Ozyory
+675465	Yuryuzan'
+675569	Kuz'minskoye
+675638	Ažulauke
+675771	Bol'shakovo
+675794	Lyepyel'
+675855	Verkhnyaya Tula
+676200	Al'met'yevsk
+676239	Būlaevo
+676246	Doocharry
+676251	Bazarnye Mataki
+676295	Naroch'
+676329	Isil'kul'
+676728	Saint Johnstown
+676743	Ust'-Katav
+676826	Kol'tsovo
+676862	Al'menevo
+677163	Mar'yanovka
+677205	Blaydon
+677260	Yelat'ma
+677290	Medyn'
+677437	Chebarkul'
+677639	Ob'
+677708	Kop'yevo
+677802	Londonderry
+677963	Raisemenovskoe
+678039	Lesnoye
+678072	Andriuškoniai
+678136	Bol'shoye Ignatovo
+678163	List auf Sylt
+678170	Liozna
+678233	Zhukovo
+678235	Dzhalil'
+678251	Kincaslough
+678444	Rathmelton
+678556	Byeshankovichy
+678819	Gus-Zheleznyy
+678900	Sct. Bothulf
+678940	Ardab'yevo
+679113	Min'yar
+679653	Mežionys
+679701	Kushnarenkovo
+679945	Meldžiūnai
+680083	Mikhnevo
+680162	Naujasodžiai
+680268	Carrowkeel
+680605	Skærbæk
+680931	Carrickart
+680962	Ushachy
+681212	Vitebsk
+681331	Crocknamurleog
+681337	Nikol'skoye
+681547	Petrashyunyay
+681586	Shchuch'ye
+681603	Vyazma
+682282	Ballintoy
+682481	Tauragė
+682538	Fakse
+682671	Būdviečiai
+682906	Lebyazh'ye
+683289	Aviliai
+683412	Shumilina
+683639	Kolyvan'
+683810	Tommerup
+683868	L'vovskiy
+684181	Velet'ma
+684458	Šilutė
+684743	Shchuch'ye
+684784	Chistopol'
+684827	Sharkowshchyna
+684834	Gor'kovskoye
+685041	Yegor'yevsk
+685267	Taujenai
+685531	Bol'shiye Kaybitsy
+686279	Vozhd' Proletariata
+686549	Glemmingebro
+686751	Beloozyorsky
+686803	Haradok
+687161	Katauskai
+687162	Il'inskiy Pogost
+687226	Vejen Municipality
+687383	Polatsk
+687626	Gessie villastad
+687717	Volodarskiy
+687826	Przheval'skoye
+688227	Navapolatsk
+688284	Uvil'dy
+688767	Pajūrė
+688827	Pil'na
+689033	Chastoozer'ye
+689101	Ust'-Tarka
+689116	Disna
+689923	Oktyabrsky
+690000	Gus'-Khrustal'nyy
+690212	Miyory
+690564	Severobaykalsk
+690670	Braslaw
+690707	Brøndby
+690723	Stolbishche
+691116	Glostrup Municipality
+691177	Roshal'
+691282	Nazar’yevo
+691369	Urshel'skiy
+691399	Hvessinge
+691412	Rødovre Municipality
+692215	Juodeikiai
+692484	Ballerup Municipality
+692488	Panevezys
+692616	Naberezhnye Chelny
+692733	Smorumnedre
+692857	Gentofte Municipality
+693042	Tisul'
+693058	Aviliai
+693094	Techa
+693438	Vyerkhnyadzvinsk
+693537	Pavlovsky Posad
+693549	Bol'shoye Murashkino
+693654	Elektrostal
+693697	Kazan’
+693719	Old Virum
+693762	Pinigėliai
+694026	Berdyuzh'ye
+694107	Dal'neye Konstantinovo
+694316	Radviliškis
+694454	Belozërskoye
+694572	Vasil'yevo
+694784	Kupiškis
+694811	Karaidel'
+695118	Indrica
+695376	Tsivil'sk
+695388	Allerød Municipality
+696097	Jaunsvente Manor
+696123	Rasony
+696183	Agidel
+696243	Plungė
+696293	Korolyov
+696666	Medikoniai
+696809	Viešvėnai
+696984	Bol'sheust'ikinskoye
+697060	Vol'ginskiy
+697096	Dolgoprudny
+697240	Kargapol'ye
+697398	Zaozyorny
+697727	Sheremet'yevskiy
+697833	Telšiai
+698164	Poselok Turisticheskogo pansionata Klyazminskoe vodohranilische
+698549	Krasnyy Bogatyr'
+698601	Bo'ness
+698684	Nevel
+698737	Petrashyunyay
+698792	Kuryanovo
+699002	Elsinore
+699142	Stromyn'
+699381	Krīvāni
+699683	Novye Lapsary
+699851	Knyazh'i Gory
+700212	Bol'sherech'ye
+700309	Nudol'
+700374	Krasnyy Oktyabr'
+700398	Pamyat' Parizhskoy Kommuny
+700616	Klippans bruk
+700652	Krasnyy Oktyabr'
+700749	Viby J
+700811	Svarinči
+700890	Vasil'sursk
+700914	Ust'-Bagaryak
+701026	Rubene
+701423	Aarhus
+701425	Gellerup
+701558	Kozul'ka
+701727	Yemel'yanovo
+701750	Magistral'nyy
+702185	Silavēveri
+702401	Biržai
+702432	Slāte
+702732	Oktyabr'skiy
+703055	Ust'-Kamchatsk
+703167	Dedenevo
+703807	Gailīši
+704067	Abatskiy
+704164	Kun'ya
+704222	Tsentral'nyy
+704314	Höryda
+704401	Kol'chugino
+704679	Mažeikiai
+704680	Naujoji Akmenė
+704713	Adžūni
+704751	Brodaiži
+704867	Nizhny Novgorod
+704914	Koz'modem'yansk
+705080	St Andrews
+705222	Novosokol'niki
+705423	Baravaja
+705809	Novosinkovo
+706283	Bolshoye Kozino
+706311	Kamensk-Uralsky
+706431	Grenå
+706579	Bol'sheorlovskiy
+706592	Suzdal
+706781	Orud'yevo
+706954	Isle of Mull
+707332	Omutinskiy
+707586	Zyuzel'skiy
+707589	Novozaimka
+707635	Balakhna
+707656	Struer Municipality
+707736	Kilmaluaig
+707826	Sysert'
+707942	Kilmoluaig
+708082	Oktyabr'skiy
+708230	Kingclaven/Stanley
+708650	Mel'nikovo
+709098	Sēlpils
+709388	Lielmediševa
+709762	Bol'shoye Sorokino
+709799	Zavolzh'ye
+709807	Gailumi
+709880	Semënovka
+710008	Andreapol'
+710094	Pilcene
+710129	Nerl'
+710745	Paran'ga
+711024	Martuzāni
+711113	Boda glasbruk
+711189	Pereslavl'-Zalesskiy
+711245	Samus'
+711260	Rudiņeva
+711265	Bol'shaya Brembola
+711461	Chaykovsky
+711476	Kristinki
+711773	Semyonov
+711802	Zav'yalovo
+711837	Ust'-Kut
+711927	Bolgotovo
+711948	Krišjāni
+711960	Jaunbozava
+711991	Liepkalns
+712249	Krasnogorodskoye
+712328	Nikol'skoye
+712335	Yantal'
+712338	Chul'man
+712462	Tver'
+712468	Bisert'
+712484	Galvari
+712569	Nizhneigrinskoye
+712618	Vaxjo
+712654	Skrea strand
+712883	Marupe
+712931	Rubāni
+713160	Idrāni
+713227	Kil'mez'
+713231	Sedel'nikovo
+713243	Bol'shiye Uki
+713399	Kapūne
+713504	Il'inskoye
+713524	Vel'ye
+713538	Il'inskoye-Khovanskoye
+713569	Iset'
+713575	Isle of Barra
+713683	Bergi
+713894	Petrovskoye
+713918	Vasil'yevskiy Mokh
+714067	Komsomol'sk
+714151	Ayat'
+714188	Vejgaard
+714204	Rekava
+714255	Nerl'
+714532	Adazi
+714752	Porech'ye-Rybnoye
+715016	Dubļeva
+715042	Likhoslavl'
+715200	Sokol'skoye
+715393	Aabybro
+715526	Vetluzhsky
+715540	Krustakrogi
+715646	Yakshur-Bod'ya
+715650	Vilyaka
+715999	Jaunķempji
+716269	Leont'yevskoye
+716374	Novoural'sk
+716457	Newmachar
+716547	Ugale
+716564	Ūdrupji
+716577	Arkul'
+716875	Tegul'det
+716901	Marevo
+717046	Launkalns
+717361	Artyomovskiy
+717409	Ust'-Kishert'
+717639	Lode
+717844	Lebyazh'ye
+717847	Zavrazh'ye
+717980	Mārsnēņi
+718035	Smiltenes Muiža
+718123	Velikooktyabr'skiy
+718194	Crask of Aigas
+718208	Isle of Benbecula
+718342	Uren'
+718357	Troyelga
+718458	Poddor'ye
+718487	Murmuiža
+718649	Ar'ya
+718659	Nev'yansk
+718789	Roya
+719104	Ziemeris
+719626	Vyshny Volochyok
+719682	Pissen
+719776	Achterneed
+719785	Birzuļi
+720265	Debesy
+720452	Shakhun'ya
+720621	Ust'-Ishim
+720875	Bol'shoye Selo
+720935	Gammel Skagen
+720953	Bershet'
+721239	Tigil'
+721334	Novoizborsk
+722114	Tõlliste Parish
+722133	Aucupis
+722290	Sudislavl'
+722294	Ocher
+722365	Makar'yev
+722790	Ural'skiy
+722842	Miavag
+722969	Zimogor'ye
+723107	Torgu Parish
+723260	Ust'-Ilimsk
+723371	Ust'-Ilimsk
+723382	Ust'-Kachka
+723410	Verkhoshizhem'ye
+724458	Lys'va
+724596	Palupera Parish
+724616	Sol'tsy
+724976	Seredka
+725579	Meeksi Parish
+726038	Strugi Krasnye
+726394	Kotel'nich
+726764	Kärla Parish
+727033	Krasnouralsk
+727142	Shar'ya
+727211	Mäksa Parish
+727551	Tähtvere Parish
+728391	Parfen'yevo
+728494	Poshekhon'ye
+728772	Novgorod
+729291	Il'inskiy
+729751	Nykyrka
+730220	Ves'yegonsk
+730391	Parabel'
+730401	Saare Parish
+730679	Imavere Parish
+731010	Klepp stasjon
+731692	Verkhotur'ye
+731707	Afanas'yevo
+731823	Ridala Parish
+732411	Raikküla Parish
+732447	Ugleural'skiy
+732586	Kareda Parish
+732610	Yus'va
+732677	Nevlunghavn
+733153	Grødem
+734453	Iisaku Parish
+734486	Nissi Parish
+734928	Kernu Parish
+735346	Koigi Parish
+735380	Sos'va
+736156	Illuka Parish
+736657	Budogoshch'
+737083	Maidla Parish
+737619	Lyuban'
+737777	Slangsvold
+737877	Vaivara Parish
+738090	Rae Parish
+738572	Usol'ye
+738857	Jõelähtme Parish
+739521	Stava
+739699	Pikalyovo
+739700	Upplands Vasby
+740537	Kochevo
+740768	Ust'ye
+740870	Ul'yanovka
+741167	Ust'-Luga
+741175	Arman'
+741187	Prokovsino
+741436	Nikol'skoye
+741451	Kopor'ye
+741700	Vinterbro
+741853	Krasnotur'insk
+742260	Ust'-Izhora
+742617	Rudsgrendi
+742925	Petergof
+742976	Sosnovy Bor
+743452	Shlissel'burg
+743614	Lebyazh'ye
+743736	Tot'ma
+743874	Porkala
+744061	Lundermoen
+744213	Belozersk
+744855	Borgen
+745011	Kuz'molovskiy
+745325	Syas'stroy
+745394	Halhjem
+745508	Severouralsk
+746059	Molodëzhnoye
+746467	Krokeidet
+746505	Nordvik
+746839	Vardoe
+747086	Il'ichëvo
+747462	Pargas
+747573	Eidsvoll Verk
+748031	Tolkis
+748060	Nissbacka
+748231	Dem'yanovo
+748449	Lahnajarvi
+748515	Sipoo
+748903	Cherdyn'
+749410	Mogenpört
+749670	Loviisa
+749701	Nurmijärvi
+749917	Jarvenpaa
+750508	Virolahden Kirkonkylä
+751904	Kondrat'yevo
+751989	Hyvinkää
+752344	Stamneshella
+752632	Ivdel'
+752802	Kimonkyla
+753134	Lal'sk
+753169	Verkhovazh'ye
+753645	Haapakimola
+753793	Mertie
+753847	Sorskog
+754105	Rumpunen
+754693	Podporozh'ye
+755220	Nuyyama
+755376	Korkea-aho
+755671	Voznesen'ye
+755782	Koski
+755933	Priozersk
+756139	Parola
+756226	Velsk
+756412	Oktyabr'skiy
+756528	Lærdal
+756711	Il'insko-Podomskoye
+756863	Ust'-Omchug
+757012	Ust'-Shonosha
+757197	Iso Evo
+757685	Huuhtasenkylä
+757938	Vannsätter
+757939	Marmaverken
+758022	Yerbogachën
+758473	Sol'vychegodsk
+759350	Old Ulvila
+759673	Huuhkala
+759874	Kargopol'
+759881	Kuhmalahti
+759987	Lakhdenpokh'ya
+760204	Øravíkarlíð
+760753	Vyl'gort
+760863	Norddalsfjord
+761143	Ust'-Kulom
+761731	Kaskiinkylä
+761882	Shal'skiy
+761980	Vereide
+762210	Lom
+762617	Yanis'yarvi
+763176	Rastinniemi
+763961	Paasiniemi
+764222	Järventausta
+764405	Skála
+764564	Heinäskylä
+764662	Skálabotnur
+764858	Ust'-Vym'
+765168	Store Standal
+765239	Haldórsvík
+765541	Kukkaroniemi
+765617	Hattervig
+765775	Mikun'
+765827	Ytyk-Kyuyël'
+766639	Oktyabr'skoye
+766673	Kuusa
+766677	Gransjosvedjan
+766982	Os i Østerdalen
+767830	Anttila
+767872	Shun'ga
+768262	Timpersunti
+768361	Brekken
+768428	Fagerhaug
+769552	Kukko
+769896	Tienhaara
+770013	Dvinskoy Bereznik
+770157	Rennebu
+770470	Medvezh'yegorsk
+770755	Rantatoivala
+771283	Sivakkavaara
+772217	Yläkoli
+772457	Engan
+773063	Purala
+773602	Okskoski
+774055	Oravais
+774069	Råbygda
+774968	Vik
+774974	Hirvilax
+775116	Vikhammer
+775253	Penninginranta
+776217	Lövö
+776366	Melandsjøen
+776517	Pedersore
+776577	Knarrlagsund
+777057	Þykkvibaer
+777126	Hvolsvollur
+777262	Chibukak
+777324	Kirkjubaejarklaustur
+777567	Grindavik
+777647	Thorlakshofn
+777721	Ylikannus
+777734	Tihilä
+777981	Beryozovo
+777996	Talvivaara Mining Company
+778061	Å
+778133	Njardvik
+778195	Reykjanesbaer
+778216	Hveragerdi
+778225	Keflavik
+778506	Alasydänmaa
+778559	Hafnarfjordur
+778565	Gardur
+778579	Borg in Grimsnes
+778588	Sunnan
+778664	Garðabaer
+778697	Alftanes
+778776	Kopavogur
+778787	Laugaras
+778925	Reykjavik
+779029	Mosfellsbaer
+779319	Junno
+779381	Pussila
+779467	Hofn
+779492	Saranpaul'
+779698	Pihkala
+779816	Vuorna
+780088	Rimpilä
+780149	Knuutila
+780161	Venetheitto
+780509	Arkhangelsk
+780885	Djupivogur
+780980	Tiikkajanvaara
+781040	Jorm
+781126	Puokiovaara
+781194	Stapi
+781299	Raatevaara
+781354	Stodvarfjordur
+781532	Olafsvik
+781631	Grundarfjordur
+781718	Kem'
+781776	Gravvik
+781845	Reydarfjordur
+781909	Korpi
+781913	Jokikokko
+781941	Eskifjordur
+781943	Stykkisholmur
+781987	Stekenjokk
+782010	Budardalur
+782174	Délı̨ne
+782195	Bordeyri
+782240	Harju
+782288	Glommerstrask
+782651	Reykholar
+782794	Brjanslaekur
+782834	Varmahlid
+782898	Patreksfjordur
+782914	Siurua
+783024	Blonduos
+783075	Bildudalur
+783119	Holmavik
+783155	Holar
+783172	Jokikylä
+783181	Svalbardseyri
+783186	Sauðarkrokur
+783209	Vopnafjordur
+783270	Horse village
+783365	Skagastrond
+783410	Mezen'
+783489	Thingeyri
+783518	Kynsijärvi
+783530	Hofsos
+783573	Alavojakkala
+783609	Alapaakkola
+783642	Arskogssandur
+783663	Grenvik
+783695	Dalvik
+783708	Hrisey
+783713	Palokivalo
+783873	Bakkafjordur
+783876	Sudavik
+783916	Nissi
+783958	Olafsfjordur
+783966	Isafjordur
+784007	Novy Urengoy
+784104	Sudureyri
+784132	Koivu
+784158	Siglufjordur
+784171	Bolungarvik
+784227	Peräposio
+784298	Hedenäset
+784357	Piittisvaara
+784516	Kutop'yugan
+784572	Liikanen
+784592	Jäkkvik
+784700	Raufarhofn
+784809	Grimsey
+784972	Sirkka
+785043	Nampa
+785159	Salmijärvi
+785358	Perttausjoki
+785495	Sørarnøy
+785536	Ruokorova
+785851	Kiuru
+785943	Naryan-Mar
+785949	Akkastugurna
+785952	Keräntöjärvi
+786058	Å
+786128	Nel'min Nos
+786202	Lompola
+786251	Rørvika
+786466	Ivalon-Matti
+786484	Laukvik
+786541	Hergot
+786773	Klakksjorda
+786841	Aiddejavrre
+786948	Nellimö
+787120	Å
+787157	Å
+787245	Vangsvik
+787272	Polyarny
+787307	Finnfjordbotn
+787444	Noril'sk
+787465	Šuoššjávri
+787551	Kentan
+787593	Karasjok
+787776	Váljohka
+787986	Gandvika
+788052	Polmak
+788140	Nesseby
+788148	Varangerbotn
+788151	Meskelva
+788182	Nuortit Sieida
+788216	Børselv
+788220	Indre Billefjord
+788224	Indre Sandvik
+788232	Ytre Billefjord
+788253	Sær'vegied'di
+788259	Leirpollen
+788275	Olderfjord
+788293	Indre Brenna
+788308	Klubbo
+788346	Veines
+788353	Trollfjorden
+788356	Litlefjord
+788358	Langfjordnes
+788363	Repvåg
+788371	Snefjord
+788406	Havøysund
+788432	Belush'ya Guba

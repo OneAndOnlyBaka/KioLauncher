@@ -1,0 +1,4718 @@
+9	Puerto Argentino
+11	Veintiocho de Noviembre
+230	Zeehhan
+320	Bariloche
+385	Palmerston Norte
+406	Piedra del Aguila
+435	Picun Leufu
+473	Nueva Plymouth
+480	Ciudad de General Roca
+499	Ciudad de Neuquén
+673	Loncopue
+687	Adolfo Gonzales Chaves
+788	Guatrache
+789	Santa Barbara
+799	El Huecu
+808	Piguee
+853	Rincón de los Sauces
+911	Macachin
+926	Edimburgo de los Siete Mares
+1029	Salliquelo
+1074	Ciudad de Santa Rosa
+1081	Mar del Tuyu
+1109	Catrilo
+1148	San Carlos de Bolivar
+1229	Pehuajo
+1264	San Javier de Loncomilla
+1268	Chascomus
+1363	Territorio de Jervis Bay
+1461	Adelaida
+1546	Abayubá
+1553	Gregorio de Laferrere
+1725	Veinticinco de Agosto
+1899	Puerto Elizabeth
+1915	Ciudad del Cabo
+1945	Sídney
+1970	Villa Alegre de Paine
+1986	Uitenhage
+2023	18 de Julio
+2033	Melincue
+2127	Santiago de Chile
+2238	Ciudad de Río Cuarto
+2246	Villa de Fray Bentos
+2254	San Martin
+2345	Bisho
+2476	Puerto Augusta
+2549	Colon
+2578	Ciudad de Cockburn
+2619	San Agustin
+2741	Ciudad de Santa Fe
+2769	Rincón Norte
+2785	Santa Lucia
+2786	Ciudad de San Juan
+2929	Federacion
+2958	Santana do Livramento
+2976	Malanzan
+3013	Villa San Agustin
+3042	La Brava
+3047	Dean Funes
+3080	San Cristobal
+3102	San Jose de Jachal
+3148	Patquia
+3213	Curuzu Cuatia
+3216	San Francisco del Chanar
+3392	Ciudad de La Rioja
+3515	Sanogasta
+3768	San Fernando del Valle de Catamarca
+3773	Anatuya
+3789	San Blas de los Sauces
+3795	Concepcion
+3799	San Jose
+3927	Gobernador Virasoro
+3929	Mburucuya
+3949	Costa Dorada
+3957	Concepcion de la Sierra
+4027	Santa Silvina
+4036	Ciudad de Santiago del Estero
+4133	Logan
+4252	Ciudad de Corrientes
+4256	Ciudad de Resistencia
+4300	Juan de Ayolas
+4396	Makalle
+4474	Famailla
+4508	Camboriú
+4515	Hlatikulu
+4563	Santa Rosa Misiones
+4610	Santa María de Fe
+4620	Antidia de Matiauda
+4627	Teniente Primero Domingo Robledo
+4684	Itapuá Poty
+4722	General Jose de San Martin
+4788	Colonia Carlos Antonio López
+4852	San Francisco del Sur
+4876	Johannesburgo
+4885	Ciudad de Formosa
+5011	Mahikeng
+5038	Ybytymi
+5051	Pirane
+5086	Cedrales
+5118	Foz de Iguazu
+5123	Colonia Repatriación
+5176	Colonia Doctor Juan León Mallorquín
+5196	Hugo Stroessner
+5203	Ex Pastoreo
+5263	Nanawua
+5334	Cecilio Baez
+5341	Xai Xai
+5346	Tolanaro
+5401	Cerrillos
+5429	Colonia Felipe Matiauda
+5450	Ciudad de Salta
+5634	Colonia General Elizardo Aquino
+5686	Palpala
+5735	San Pedro de Ycuamandyyu
+5742	Salto del Guaira
+6259	Río de Janeiro
+6276	Cabo Frío
+6379	Río Claro
+6464	Punta Porá
+6593	Nueva Friburgo
+6599	Numea
+6668	Bella Vista Norte
+6716	Yacuíba
+7051	Villa Montes
+7151	Nuku'alofa
+7153	São João del-Rei
+7207	Kone
+7287	We
+7719	Puerto Louis
+7758	Riviere du Rempart
+7860	Mayor Pablo Lagerenza
+8519	Port Vila
+8783	Islay
+8938	Tiwanaku
+9226	Huancane
+9252	Brasilia
+9263	Isla de Taquili
+9398	Gurué
+9434	San Juan de Marcona
+9455	Saila
+9509	Moçâmedes
+9650	Provincia de Nazca
+9711	Distrito de Andapa
+9778	Rurre
+9837	Tafuna
+9901	Ta'u
+10196	Satupa`itea
+10232	Villa Tupac Amaru
+10459	San Juan de Capillas
+10618	Kani-Keli
+10655	Boueni
+10932	Cuito
+11048	José Gálvez
+11091	Isla oeste
+11161	El Callao
+11837	Amboim
+12396	Río Branco
+12953	Puerto Moresby
+13022	Antiguo asentamiento de Fale
+14014	Likisa
+14178	Pueblo de Atafu
+14247	Fongafale (atolón de Funafuti)
+14438	Baucau
+16505	Aldea Savave
+17104	Uige
+17391	Aldea Asau
+18356	Aldea Tanrake
+20691	Dar es-Salam
+22106	Aldea Toga
+22198	Yakarta
+22252	Zanzíbar
+22259	Sion
+22320	Aldea Kulia
+22591	El Parco
+22960	Jenaro Herrera
+23217	Kinsasa
+23267	Chagaymina
+23473	Corrientes Trompeteros
+23525	Ambrosio Maldonado
+23760	Buyumbura
+23805	Provincia de Bandundu
+23842	El Guabo
+23883	Hacienda Tendales
+23893	Manaos
+23942	Limón
+24104	General Villamil
+24289	Ingenio San Carlos
+24300	Río Upano
+24319	Satélite
+24609	Ruhengeri
+24823	San Miguel de Salcedo
+24832	San Francisco
+25154	Kismaayo
+25267	Carapungo
+25467	Santo Tomé
+25575	Chontahuasi
+25622	Alizo
+25649	Olmedo Perdomo Franco
+25813	Buale
+25883	Singapur
+26090	Santo Antonio
+26181	Añisok
+26202	San José de Isnos
+26217	London
+26241	Mogadiscio
+26305	Malaca
+26341	Benbam
+26522	Jambalo
+26524	Jawahar
+26570	Ebolowa
+26577	Ciberjaya
+26618	Pueblo de Tobi
+26806	Santiago de Cali
+26846	Kuala Kubu Bharu
+26927	San Luis de Cubarral
+26957	Mbaiki
+26966	Saint-Georges-de-l'Oyapock
+27023	Duala
+27046	Huddur
+27065	Malé
+27125	Girardot
+27238	Kerteh
+27290	Pleebo
+27415	San Pedro
+27507	Dos Quebradas
+27620	Cayena
+27891	Medio Baudó
+28007	Mankessim
+28120	Pueblo de Sonsorol
+28172	Abiyán
+28282	Municipio de San Luis de Palenque
+28451	Oduponkpehe
+28458	Agona Swedru
+28536	Awoshie
+28654	Ungoofaaru
+28753	Municipio Pore
+28872	Groninga
+29006	Nueva Ámsterdam
+29089	Nueva Nicaría
+29162	Dunkwa-on-Offin
+29350	Joló
+29396	El Carmen de Viboral
+29639	Avka
+29657	Ciudad de Mutis
+29703	Nueva Ámsterdam
+29856	Ciudad de Benín
+29904	Cotonú
+29917	Surala
+30015	Tsevie
+30193	Porto Novo
+30834	Irgalem
+30890	Galkayo
+30995	Yamusukro
+31182	Battaramulla
+31213	Estado de Angaur
+31280	Aplahoue
+31638	Sámal
+32066	Sultán Kudarat
+32320	Ngaundere
+32455	Ibadán
+32521	Nsuatre
+32642	Tágum
+32712	Aldea Ngchesar
+32787	Pueblo de Melekeok
+32913	Aldea Imeong
+33109	Kandingilán
+33213	Santa Ana del Táchira
+33291	Jima
+33309	Don Carlos de Maramag
+33429	Quebrada del Rosario
+33489	Wenchi
+33524	Dassa-Zoume
+34086	Segu
+34140	Cabuya
+34168	Lantapán
+34266	Boca de Cupé
+34481	Baiima
+34739	Yeji
+34896	Cerro de Plata
+34901	Sumílao
+34909	Cerro Iglesias
+34911	Cerro Iglesias
+35033	Jiménez de Misamis
+35118	Maluko
+35230	Ndele
+35376	Quinteño
+35397	Laascanood
+35408	Cagayán de Oro
+35575	Bella Vista
+35594	Sortova
+35601	Sonadora
+35634	Dipólog
+35716	Clavería de Jamán
+35792	Jamán
+35810	El Espavé
+35934	Babagasag
+35936	Casigua-El Cubo
+36114	Bimbilla
+36183	Bedessa
+36228	Nueva Arraiján
+36335	Sokode
+36355	Panamá
+36406	Addis Abeba
+36462	Boca del Guásimo
+36539	Cabadbarán
+36549	Ustupu
+36630	Ca Mau
+36660	Achutupo Número 2
+36737	Quezón
+36875	Harar Jugol
+36895	Las Margaritas
+36909	Cantilán
+36955	Ciudad de Colón
+36967	San Isidro de El General
+37015	Lai
+37201	Odienne
+37293	Hargeisa
+37302	Nga Nam
+37377	Soc Trang
+37430	Ortíz
+37523	Debre Berhan
+37557	Taganaán
+37648	Dapa de Siargao
+37697	Vi Thanh
+37731	Granada
+37752	Valvettithurai
+37867	Batie
+37931	San Juan de Los Morros
+37976	Boorama
+37986	Cochín
+38005	Thanh pho Tra Vinh
+38080	Kawthaung
+38134	Rach Gia
+38179	Can Tho
+38322	Ocumare
+38410	Penal
+38455	Singampuneri
+38499	Puerto de La Cruz
+38550	Ben Tre
+38575	Vinh Long
+38576	Tejerias
+38638	Iskušuban
+38698	Ciudad de Cebú
+38749	Vung Tau
+38772	Sansanné-Mango
+38773	My Tho
+38819	Long Xuyen
+38840	Cartagena de Indias
+38885	Municipio El Hatillo
+38898	Nuestra Señora del Rosario de Baruta
+38947	Cao Lanh
+39020	Thanh Pho Ba Ria
+39081	Bago
+39085	Tan An
+39229	Ciudad de Sihanoukville
+39339	Bacólod
+39340	Puerto España
+39440	Kuthanallur
+39461	Talísay
+39613	Ciudad Ho Chi Minh
+39614	Santa Bárbara
+39782	Phan Thiet
+39800	Bien Hoa
+39804	San Juan de Nicaragua
+39814	Pizote
+39833	Diebougou
+39858	Perinthalmanna
+39861	Thu Dau Mot
+40069	Leo
+40124	Dese
+40185	Po
+40365	Boosaaso
+40398	Tay Ninh
+40443	Zeila
+40615	Provincia de Bilirán
+40623	Ġandala
+40674	Hounde
+40722	Gjong Xoai
+40770	Nom Pen
+40774	Phan Rang-Thap Cham
+40781	Asayita
+40815	Yibuti
+40824	Vatakara
+40954	Pueblo de Calivo
+41006	Thalassery
+41018	Nandaimé
+41105	Ciudad de Udong
+41157	Cananor
+41160	Lovek
+41178	Culión
+41243	Da Lat
+41275	Villa Carlos Fonseca
+41290	Corón
+41298	Gia Nghia
+41398	Yamena
+41470	Koupela
+41621	Reo
+41667	Uagadugú
+41772	Dedougou
+41803	Kratie
+41819	Catarmán
+41822	La Granja
+41896	Kedougou
+41899	Sulya
+41923	Romblón
+41931	Ziniare
+41947	Gondar
+41987	Gayeri
+41997	Bousse
+42009	Buon Ma Thuot
+42046	En Nahud
+42052	Sedhiou
+42061	Er Rahad
+42128	Adén
+42211	Ciudad de Pailín
+42296	Mangalore
+42376	Madippakkam
+42378	Villa Nueva
+42395	Bogande
+42474	Pinamalayán
+42490	Lahij
+42509	Hosakote
+42539	Tuy Hoa
+42551	Ciudad de Battambang
+42582	Zinyibar
+42609	Madavaram
+42652	Mulukuku
+42779	Groenlandia
+42896	Moca
+42905	Nauján
+42938	La Sabana
+42972	Ciudad de Siem Riep
+43050	Calapán
+43068	Shringeri
+43118	Segú
+43191	Agaña
+43382	Sisofón
+43458	Wiwilí de Nueva Segovia
+43567	Ad Dali
+43775	Hosdurga
+43884	Soufriere
+44148	Aldea El Tizatillo
+44165	Aldea Yaguacire Centro
+44207	Gadarif
+44379	Caserío El Lolo
+44412	Adua
+44416	Puttaparti
+44480	Tillaberi
+44483	Calambá
+44556	Cabúyao
+44584	Puerto Champerico
+44650	Ayutthaya
+44698	Wad Madani
+44886	Damar
+44947	Mandalúyong
+45035	Cosalapa
+45041	Colonia Jesús
+45043	Ciudad de Guatemala
+45059	Ciudad Quezon
+45146	Al Jabín
+45252	Rodríguez
+45325	Al Hudaydah
+45326	Santa Catarina Ixtaguacán
+45350	San José del Monte
+45363	Santa María
+45368	Olóngapo
+45552	Pachalun
+45619	Balíuag
+45651	Pueblo San Jose
+45739	Nuevo Victoria
+45850	México
+45874	Iturbide
+45923	Debarwa
+45982	Quang Ngai
+46054	Aquiles Serdón
+46055	Selibaby
+46102	Calheta
+46155	Tarral
+46182	Soufriere
+46261	Acapeteahua
+46410	Sanaá
+46429	Pont Casse
+46563	Goa Vieja
+46599	Marib
+46615	Costa Rica
+46618	Al Mahwit
+46644	Cabanatúan
+46661	Panaji
+46735	Palayan
+46747	Agordat
+46759	Jartum
+46793	Tam Ky
+46870	Ourossogui
+46886	Pinada de Arriba
+46919	Delicias
+46937	Omdurmán
+46943	Jartum Norte
+46960	Amrán
+47023	Hajjah
+47063	San Luis del Príncipe
+47070	Colonia Central
+47170	Cantón Nuevo León
+47202	Apango
+47238	Puerto Cortés
+47259	Huatulco
+47266	La Herradura
+47339	Angel Albino Corzo
+47376	Rosales de Pangasinán
+47418	Menaca
+47501	San Bartolomé Loxícha
+47512	Urdaneta de Pangasinán
+47535	Colonia la Tigrilla
+47599	Saint Louis
+47627	Rincón Bamba
+47642	Dagupán
+47652	Binalonán
+47679	San Manuel de Pangasinán
+47689	San Vicente Yogondoy
+47694	Santa Cruz Ozoltepec
+47727	Ozolotepec
+47734	Suchixtepec
+47737	Mixtepec
+47741	El Morro
+47743	Guivini
+47762	Pozorrubio de Pangasinán
+47772	Agno de Pangasinán
+47789	Jocotepec
+47807	Lapaguía
+47808	San José Río Verde
+47818	La Palma
+47826	Río Hondo
+47845	Alaminos de Pangasinán
+47860	Al Hazm
+47897	Río Hondo
+47939	Salinas
+47945	Al Ghayzah
+47978	Yaitepec
+47984	Rosario de La Unión
+48004	Juquila
+48080	Yogovana
+48082	Pujiltic
+48092	Santa Rita
+48114	Santa Cruz Tepenixtlahuaca
+48126	Coatlán
+48162	Santa Rosa de Lima
+48181	Santiago Tetepac
+48193	Amatlán
+48231	Pinotepa
+48234	Santiago Tepextla
+48284	Tapanatepec
+48336	Tetepelcingo
+48448	San Juan Colbrado
+48450	Santiago Yogana
+48452	Hué
+48472	Cuajinicuilapa de Santa Maria
+48522	Nutio
+48594	El Caracol
+48640	Zenzontepec
+48698	San José Camotinchán
+48719	Tarrafal de San Nicolás
+48776	Laollaga
+48871	Nema
+48873	La Siberia
+48879	Kifa
+48926	Zocoteaca
+48937	Amoltepec
+48955	Ocotlán
+49112	Echagüe
+49147	Chimalapa
+49156	La Vang
+49174	Florencio Villarreal
+49191	San Vicente Lachixlo
+49219	Yucutindoo
+49247	Ocotlán
+49260	Tuxtla Gutiérrez
+49287	La Ventosa
+49319	San Petersburgo
+49321	Tombuctú
+49439	Rangún
+49450	Alto
+49454	Nizaconejo
+49466	Santa Catarina Cuananá
+49473	Tapanco
+49478	Dong Ha
+49589	Acapulco
+49736	Atotonilco de Horcasitas
+49739	El Bajo
+49741	Jizán
+49768	Cahuacuá
+49846	Tacahua
+49860	Mitla
+49906	Cauayán
+49913	San Juan Juquila
+49933	Sadah
+49944	Camotlán
+49977	Cabatuán
+49997	Playa del Carrizal
+50030	San Raymundo Jalpam
+50184	San Agustín de las Juntas
+50192	Salalá
+50223	Parroquia de San Pablo
+50240	Xoxocotlan
+50243	Mazatlán
+50363	Ciudad Melchor de Mencos
+50371	Jitotol de Zaragoza
+50385	Ticuá
+50393	Sarabia
+50487	Santiago Altitlán
+50535	Saint John's
+50601	Simijovel
+50646	Xagacía
+50661	Pueblo Nuevo Solistahuacán
+50683	San Cristóbal Chichicaxtepec
+50730	La Laguna
+50801	Poblado 12
+50827	Santa Cruz Tierra Negra
+50846	Piñas
+50874	Santa Marí Tiltepec
+50902	Asunción
+50922	Santiago Xuchilquitongo
+50934	San Andrés Yatumi
+50941	Belmopán
+50982	La Trinidad
+51117	Quezón
+51258	Santa María de Ilocos
+51280	San José Numi
+51332	Santa Ana Yaremi
+51357	Saint Paul's
+51366	Thakhek
+51374	Aloapam
+51412	Cabagán
+51424	Yozononi
+51434	San Miguel Abejones
+51517	Dong Hoi
+51585	Najrán
+51598	Ciudad de Belice
+51610	San Antonio
+51628	Ruinas de Palenque
+51633	Yucuita
+51738	Chilpancingo de los Bravo
+51739	Ignacio Allende Primera Sección
+51776	El Barrio
+51859	Francisco Santa María
+51885	San Agustín Tenango
+51911	Caparroso
+51944	Las Delicias
+51960	Zihuatanejo
+52002	Santa María Natiyitas
+52011	Estación Chontalpa
+52042	Guadalupe Morelos
+52058	Calicanto
+52139	San Miguel Adentro
+52146	Santiago Teotongo
+52150	Santa Cruz
+52163	Cayo Corker
+52172	Mártir de Cuilapan
+52200	Chicoacan
+52204	Guadalupe de Ramírez
+52219	Chicozapotes
+52227	Chichonal
+52239	Yacuna
+52247	Saucitlán
+52300	Huajuápam
+52329	Aquiles Serdán
+52335	Francisco Santamaría
+52344	Tacache
+52360	Quetzalapa
+52369	Las Raices
+52370	Aquiles Serdán
+52459	Tierra Colorada Primera Sección
+52481	La Unión
+52486	Huapacal Segunda Sección
+52513	Villa Parrilla
+52533	Paso de la Mina Primera Sección
+52561	Huapacal Primera Sección
+52569	Tres Bocas Segunda Sección
+52571	Mexcala
+52618	Zanapa Segunda Sección
+52621	San Lorenzo Villahermosa
+52637	Paso de la Mina Segunda Sección
+52645	Cueyamecalco Villa de Zaragoza
+52661	Santa Marta
+52711	Cumuapa
+52739	San Juan Chiquihuitlán
+52769	El Bordonal
+52846	Medellín y Piqua Primera Sección
+52856	Mazatlán
+52873	Santo Domingo
+52910	Acachapa y Colmena Primera Sección
+52924	Al Dabbah
+52933	Saloya Tercera Sección
+52948	Ojitlán
+52993	Mazín Chico
+53002	Jalapa de Díaz
+53011	Villa José Azueta
+53044	Río Seco Tercera Sección
+53048	Nuakchot
+53161	Benito Juárez
+53217	Calico Primera Sección
+53232	Ixcatlán
+53233	Tierras Peleadas
+53300	Santa Rosa de Lima Dos
+53331	Pueblo West End
+53336	San Nicolás de Ilocos
+53338	La Arena Quinta Sección
+53339	General José María Morelos y Pavon
+53345	Pueblo Blowing Point
+53349	El Santuario
+53354	La Conquista Campesina
+53391	Los Cayos
+53392	Pueblo South Hill
+53424	Pueblo Sandy Ground
+53436	Pueblo North Hill
+53445	El Barrio
+53483	El Valle
+53484	Comerio
+53492	Terreno Pedregoso
+53522	Lado Norte
+53538	Pueblo East End
+53546	Yáquimo
+53569	Villa Aldama
+53581	Tecolma Segunda Sección
+53582	Cuautla
+53600	El Cachón
+53627	Puerto de Isla
+53674	Nuevo Pescadito
+53702	Fond-des-Blancs
+53738	Tepecoa
+53769	Catipan
+53780	Atzingo
+53802	Occidente
+53930	Oriente Segunda Sección
+53941	Carlota Amalia
+53942	Rivera Alta Tercera Sección
+53945	Ha Tinh
+54019	San Francisco Altepexi
+54033	Canóvanas
+54140	Tlacotepec de Porfirio Díaz
+54151	Ocho Ríos
+54421	Bahía Montego
+54446	San Pedro Cuayuca de Andrade
+54489	Muang Phon-Hong
+54499	San Miguel Eloxochitlán
+54508	Axochiapa
+54634	Puerto Príncipe
+54673	San Antonio de Guerra
+54676	San Sebastián Puctla
+54719	Otzolotepec
+54763	San Juan Evangelista Zacapala
+54765	Tepalcingo de Hidalgo
+54768	Angel R. Cabadas
+54781	Santa María
+54786	Izúcar
+54794	Lagunas
+54814	Necoxtla
+54823	Higüey
+54915	Alibag
+54975	Coxcatlán
+54981	Tlacoyalco
+55011	Las Piedras
+55059	San José Tlacuitlalpan
+55075	San Pedro
+55091	Santa María
+55103	San Cristóbal Tepeojuma
+55106	Mixtequilla
+55124	Coatetelco Centro
+55193	Tezonteopan
+55206	Santa María Xoyatla
+55247	San Marcos
+55277	Loma el Rosario
+55312	San Bartolo Cohuecan
+55351	San Simón
+55376	San Francisco Xochitiopan
+55412	Tepeyahualco Cuauhtémoc
+55431	San Salvador
+55471	Coapan
+55485	Amecac
+55488	San Agustín del Palmar
+55505	San Juan
+55517	Alseseca
+55534	Parli
+55639	San Miguel
+55642	San Miguel Xaltepec
+55643	Yautepec de Zaragoza
+55644	Santa Catarina
+55716	San Félix
+55721	Ignacio Guitérrez
+55795	Santa Catarina Cuapiaxtla
+55916	Buena Vista del Monte
+56097	San Juan Acatzingo
+56132	Acatlán
+56196	San Nicolás del Monte
+56199	Chocaman
+56201	San Martín
+56211	San Esteban Cuecuecuantitla
+56216	Morelos
+56262	San EstebanTepetlixpa
+56300	Temascaltepec
+56309	Amozoc
+56312	Boriguma
+56315	Puebla de Zaragoza
+56360	San Francisco Tepexoxica
+56428	Santiago Xalitzintla
+56442	Atenco
+56447	San Juan B. Cuautlancingo
+56461	Purga
+56491	Pueblo la Resurrección
+56531	Colonia Manuel Gonzalez
+56541	San Martín Otzoloapan
+56556	Tecuitlapa
+56567	Amecameca de Juárez
+56595	Jobo Viejo
+56631	Hincha
+56641	San Lorenzo
+56659	San Mateo Almomoloha
+56687	Santa Inés
+56743	Xoxtla
+56762	Santo Toribio Xicotzinco
+56799	Nuevo Santo Tomás
+56822	San Martín
+56913	Los Reyes Acatlixhuayán
+56947	San Nicolás Tetelco
+56962	Michac
+56963	Juncalito
+56966	Concepción de La Vega
+56991	Melaque
+57005	Huitzilzingo
+57032	Ixtayopan
+57057	San José el Contadero
+57102	San Francisco
+57105	SanJuan
+57137	Municipio de Metepec
+57149	Delegación Xochimilco
+57293	Toluca de Lerdo
+57303	SantaMaría
+57332	Delegación Tlalpan
+57391	Cópitero
+57406	Santa Catarina
+57413	Iztapaluca
+57431	Cerro Colorado de Ocampo
+57480	San Juan
+57518	Manzana de la Mora
+57642	Delegación Iztapalapa
+57670	Huixquilucan
+57709	Ciudad Cardel
+57790	San Isidro Xaltepec
+57802	Coltzingo
+57884	Nezahualcóyotl
+57885	Santa María
+57906	San Dionisio
+57937	Ciudad de Apizaco
+57951	Villa Cuauhtémoc Otzolotepec
+57952	San Vicente Chicoloapan
+57955	La Magdalena Chichicaspa
+57959	Las Trojés
+58006	Ciudad de México
+58027	Villa Atltzayanca de Hidalgo
+58047	Delegación Miguel Hidalgo
+58066	Mitepec
+58067	San Miguel Mimlapan
+58075	San Francisco Chimapla
+58105	Muang Phonsavan
+58143	Dzibalchen
+58148	Ex-Hacienda Mextepec
+58163	Curungueo
+58229	Barranca Seca
+58280	Xochimanca
+58286	Sanctorum
+58319	San Miguel
+58325	Santiago Tingambato
+58371	Texcoco
+58386	San Jeránimo Amanalco
+58403	Ecatepec
+58416	Carona
+58433	Xalapa
+58471	Tlanepantla de baz
+58489	Adolfo López Mateos
+58516	Tirípetio
+58535	Peribán
+58590	San Andrés Tlanehuayocan
+58728	Konchén
+58729	San Andrés
+58745	San Marcos
+58793	Colonia Temextla
+58828	Puerto Sudán
+58850	Keaau
+58852	San Francisco
+58878	Coacalco
+58924	Acolman de Nezahualcóyotl
+58930	Xometla
+58972	Coacotzintla
+58993	San Nicolás Oxtotipac
+59014	Teyahualco
+59017	El Peñón
+59042	Xcupil-cacab
+59080	San Mateo Tecalco
+59138	Voladores
+59171	Tonanitla
+59255	Hongsa
+59291	Tenextatiloyan
+59317	Las Joyas
+59324	Lagunillas
+59387	San Bartolo
+59456	Hopelchen
+59461	Sanata Lucía
+59478	San Andres Jaltenco
+59502	Cabo Haitiano
+59529	San Luis Tecuhautitlán
+59543	Santa Ana Tlachiahualpa
+59549	China
+59576	Reyes Acozac
+59649	Papaikou
+59674	San Felipe de Puerto Plata
+59712	Thanh Hoa
+59839	Barrio de Cuapancingo
+59988	Tixcacal
+60083	Villa de Tezoatepec
+60106	Tangancícuaro
+60171	Santo Tomas
+60230	Temascalcingo de José María Velazco
+60352	Vicente Guerrero
+60356	Chandrapur
+60386	Hayma
+60410	Tinun
+60422	Barrio de Jicolapa
+60492	Primera Sección
+60520	Huaquilpan
+60541	Segunda Sección
+60557	Bolonchen
+60622	Ciudad de Cuetzalan
+60706	Santiago Tulantepec de Lugo Guerrero
+60722	Paauilo
+60749	Puerta del Salto
+60754	San Juan Tizahuapán
+60798	Taxco
+60826	Caxhuacan
+60858	El Chacón
+60888	Honokaa
+60893	Tulancingo de Bravo
+60904	Ahuehuetilla
+60911	Santa Gertrudis
+60986	Santiago Tlapacoyan
+60991	Kalaxuxni
+60995	Cítala
+61071	Santiago Tepepa
+61109	La Purisima del Zapóte
+61183	Camelia
+61188	San Francisco
+61324	San Bartolo
+61332	Coxquíhui
+61345	Tepetitlan
+61498	Ozocalpan
+61501	Polotitlán
+61515	Capilla del Cerrito
+61529	Poxo de Oro
+61569	Hawi
+61603	Progreso de Alvaro Obregon
+61643	Ninh Binh
+61698	Bhubaneshwar
+61734	Rancho de Guadalupe
+61753	Catarina Uno
+61843	Sahcabchén
+61853	La Magdalena de Araceo
+61962	San Lorenzo y Anexo
+61981	San Pedro
+61988	Municipio La Piedad
+62096	Huanimaro
+62136	Tlactlapilco
+62213	Boxtho
+62246	Guayabos
+62288	Mamithi
+62290	Petlacotla
+62329	Casas Caídas
+62347	Ex- Hacienda de Ocotza
+62358	San Vicente de la Labor Vieja
+62385	Nam Dinh
+62390	San Martín de Hidalgo
+62412	Ex Hacienda de Espejo
+62469	El Mirador
+62506	Chingueti
+62516	Aztlán
+62569	El Saúz
+62588	Cobá
+62689	San Nicolás Atecoxco
+62710	Villagran
+62717	Xoxoteco
+62774	Mismaloya
+62795	Poza Rica
+62812	Caltimacan
+62821	Corregidora
+62834	Phu Ly
+62906	Plan de Los Mangos
+62936	Calcehtoc
+62998	El Vicarlo
+63006	Banzha
+63037	Tupataro
+63093	Santa Rosa de Lima
+63120	Colonia el Blanco
+63131	Kilómetro Doce
+63223	Santa Cruz de Juventino Rosas
+63232	Hung Yen
+63240	Kopoma
+63262	El Capulín
+63269	Tenaxcalzingo
+63287	Rincón del Centeno
+63293	Tlacote
+63294	Frank País
+63299	Santa Teresa Coahuila
+63380	Santa María del Palmar
+63457	Rancho la Tinaja
+63509	San Pedro Piedra Gorda
+63549	Zimapan
+63560	Santa Rosa Jauregui
+63566	Tecoh
+63581	Magio Fario Altamirano
+63605	El Ranchito
+63686	Ilmatlán
+63794	Kilómetro 15
+63836	Capilla de Guadalupe. JAL
+63859	Xochiatipan de Castillo
+63880	Lototla
+63926	Waikapu
+64032	Los Medranos
+64049	Santa Cruz
+64090	Santa Fe de Guadalupe
+64108	Tunkas
+64120	De Reynosa
+64158	Haiku
+64240	Mesa de Santa Lucía
+64266	Nuadibú
+64277	Tizcacal Opichen
+64297	Pueblo Matthew
+64345	Ixculculla
+64371	Cruz del Palmar
+64376	La Mata de Tepamachoco
+64386	Chicontepec de Tejeda
+64481	San Jose Iturbide
+64566	Hanói
+64736	Las Duraznos
+64760	Tixkunchell
+64774	Candelaria
+64827	Misión de Palmas
+64916	Union de San Antonio
+64933	Jaltocan
+65028	Sebastián
+65035	Sisal Puerto
+65080	Bac Ninh
+65087	Dongragarh
+65123	Nyaung U
+65141	Trinidad García de la Cadena
+65225	Carmen
+65298	Taif
+65331	Progreso de Castro
+65437	Viet Tri
+65445	Son La
+65467	Waimanalo Beach
+65492	Ewa Villages
+65510	Makakilo City
+65518	Bardai
+65582	Halawa
+65592	Aiea
+65620	Nanakuli
+65643	Tampacan
+65688	La Meca
+65722	Ahuimanu
+65750	Kahaluu
+65768	Makaha
+65785	Makaha Valley
+65838	Wahiawa
+65891	La Chona
+65919	El Coxcatlán
+66005	Thai Nguyen
+66010	Tancanhuitz de Santos
+66174	Phongsali
+66242	Lequeitío
+66265	Los Nogales
+66421	Tuyen Quang
+66486	Lang Son
+66624	Kalaheo
+66627	Omao
+66677	Ruíz
+66776	Cardenas
+66786	Tamuin
+66806	Reforma el Alto
+66848	San Pedro Ixcatan
+66860	Santa María Gallardo
+66924	Mahuaves
+67030	San José de García
+67134	Macao
+67168	Kilauea
+67194	Tepezala
+67256	Cd Madero
+67430	Kota
+67613	Chittagong
+67682	Huejucar
+67700	Bahía de Abraham
+67795	Lai Chau
+67806	Ciudad del Maiz
+67820	Estación de Adames
+67839	Hacienda la Quemada
+67978	Laos
+68117	Bahía Masons
+68169	Calcuta
+68360	Mexico Libre
+68418	Cao Bang
+68440	Taoudeni
+68476	Ibra
+68527	San Cristóbal
+68552	Ricardo Flores Magon
+68560	Úrsulo Galván
+68574	Zuérate
+68616	Cerro del Coronel
+68629	La Viga
+68680	Tamanrasset
+68799	Ciudad Ocampo
+68817	Chandernagor
+68845	Gómez Farías
+68925	Nizwa
+68958	Pozos de Gamboa
+69079	Labor de Santa Barbara
+69151	Playa de Baracoa
+69153	Gomez Farias
+69187	Guadalupe Trujillo
+69235	Pueblo Clarence
+69255	Cantón
+69284	La Habana
+69356	La Noria
+69722	Raymundo Sánchez
+69734	Pueblo de Caña
+69736	Kymore
+69910	La Noria
+70014	Mascate
+70110	Puerto Nelson
+70138	Loyabad
+70170	Dajla
+70205	Daca
+70269	Graseros
+70422	Colonia Francisco García Salinas
+70660	Aldea Nueva Zhongxing
+70787	Daltonganj
+70803	Cieneguillas
+70804	Pueblo Cockburn
+70864	Punto Negro
+70867	Asuán
+70883	Um Dreiga
+70903	Ruwais
+70962	Hidalgo
+71021	San Lucas de Abajo
+71081	Purísima
+71089	Al Buraimi
+71149	Villa Cardenas
+71150	Cuauhtemoc
+71175	Ojitos de Santa Lucía
+71196	La Ascensión
+71210	Tarabillas
+71342	Colorada
+71366	Ciudad Guadalupe Victoria
+71371	Abu Dabi
+71395	Koderma
+71397	Medina
+71404	Ocotán
+71480	San José Avino
+71511	Cayo Hueso
+71533	El Molino de Sataya
+71542	Ashok Nagar
+71585	Concepcion del Oro
+71660	Villamoras
+71669	Isla Tarama
+71715	Riad
+71737	Santa María de Otaez
+71824	Tabolato
+71841	Ciudad de Yilan
+71870	Carbonéras
+71911	Cofradía de la Estancia
+71921	Hatta
+72008	Khajuraho
+72069	Patos
+72079	La Hacienda
+72099	El Ranchito
+72123	Jamalpur
+72176	Estación Chimaneco
+72179	Yingge Districto
+72262	El Barrancón
+72333	Taipéi
+72339	Nasáu
+72345	Nueva Taipéi
+72354	Hsichih
+72375	Dubái
+72387	Cayo Largo
+72388	Ampliación San Germán
+72391	El Zapotillo
+72553	Topía
+72634	Higuerillas
+72687	Adh Dhaid
+72690	Derramadero
+72697	Ar Rayyan
+72734	Benarés
+72762	Sarja
+72789	Ejido Venustiano Carranza
+72814	Hofuf
+72823	Ash Shihaniyah
+72874	Las Mieleras
+72882	Ajmán
+72969	Allahabad
+73012	Umm Salal Ali
+73047	Ejido Emiliano Zapata
+73112	Los Angeles
+73209	Umm Al Quwain
+73213	Santa Fé
+73217	Gomez Palacio
+73232	Az Za'ayin
+73333	El Nio
+73340	El Gallo
+73362	Tamiapa
+73411	Leyva Solano
+73442	Mayran
+73466	Municipio de Jor
+73485	Mau Aima
+73500	Lúxor
+73567	Pueblo Alice
+73573	Westwood Lakes
+73640	San Pedro de Las Colonias
+73667	La Pequeña Habana
+73719	Marta
+73753	Luisiana
+73773	Ejido Playa Segunda
+73832	Jiménez Uno
+73869	Ejido Lequeitio
+73878	Ejido Cinco de Mayo
+73931	Margen Derecho
+73963	Arcinas
+74018	Ejido Antonio Rosales
+74053	Taxtes
+74087	Guanacevi
+74134	San Miguel Zapotitlan
+74165	Migueras
+74195	Carricitos
+74338	Nag Hammadi
+74374	Los Aldama
+74398	Santa María
+74468	Ghosi
+74490	Madinat Hamad
+74518	Madinat ash Shamal
+74521	Riffa
+74522	Cabo Bojador
+74577	Jiyanpur
+74616	Madinat 'Isa
+74630	Álamo
+74645	Arroyo Colorado Estates
+74746	Río Hondo
+74843	Barhalganj
+74948	Sebastián
+74981	Boca de Ratones
+75009	El Canutillo
+75045	Baroten
+75063	Hasi Hatas
+75069	El Fuerte de Montes Claros
+75194	Púshkar
+75314	Cabo Coral
+75421	Roca Alta
+75549	Isla las Viejas
+75611	Esmara
+75731	Juraré
+75806	El Oro
+75820	Bah
+75894	Sinahuiza
+75918	El Sahuaral
+75921	Ciudad Frontera
+75936	Mochidaco
+75965	Mocorua
+76005	Dhankuta
+76030	Octaviano López
+76049	Jubail
+76081	Alamos
+76093	Dewa
+76130	El Paredoncito
+76188	Playa del Aaiun
+76245	Villa Juarez
+76266	El Aaiún
+76337	Bandar Abbás
+76414	Río
+76469	Hurgada
+76540	Santa María del Buáraje
+76568	Rosario
+76598	Santa Rosalia
+76636	Río Bravo
+76674	Ejido Primero de Mayo
+76771	Idri
+76776	Pilar de Conchos
+76788	Ejido Francisco Javier Mina
+76796	Timbu
+76892	Hail
+76906	Anna María
+76968	Cocorit
+76989	Conchos
+76993	Distrito de Punakha
+77070	Gustavo Díaz Ordaz
+77106	Tinduf
+77119	Patan
+77139	Butwal
+77140	Puerto San Bartolomé
+77158	Katmandú
+77230	Villa Las Esperanzas
+77265	Arguineguín
+77266	Playa del Inglés
+77272	Ciudad de Wuyishan
+77321	Playa de Tarajalillo
+77377	Kasganj
+77395	Sebastián
+77486	Ciudad Sabinas
+77602	Carrizal de Ingenio
+77603	Santa Lucía de Tirajana
+77611	Sharm el-Sheij
+77620	Guaymas
+77716	Taft Southwest
+77830	Jan Phyl Village
+77860	Los Abrigos
+77892	Badaun
+77928	Morro Jable
+78060	San Sebastián de La Gomera
+78095	La Cruz
+78320	Arico
+78325	Vallehermoso
+78355	Delicias
+78463	Rosales
+78501	Puerto Santiago
+78639	Bisalpur
+78687	Presidio de Río Grande
+78968	Cárdenas
+79032	Cabo Cañaveral
+79118	Paramo
+79185	Barkhera
+79212	Ónavas
+79231	El Sauzal
+79285	San Cristóbal de La Laguna
+79386	Valle Guerra
+79493	Vicente Guerrero
+79712	Nueva Delhi
+79718	Rosita
+79761	Villa y Puerto de Tazacorte
+79833	Ghaziabad
+79896	Kundarki
+79906	Santa Cruz de La Palma
+80115	Bachiniva
+80153	Muradnagar
+80207	Kemri
+80295	Ejido La Quemada
+80743	Oscar Soto Maynez
+80874	Al Ahmadi
+80935	Mawana
+80987	Villa Pesquería
+81009	Hun
+81044	Ahmedpur East
+81059	Punta Mujeres
+81148	Mustang
+81170	Mubarak al Kabir
+81180	San Pedro Madera
+81332	Shigatse
+81363	Timimún
+81411	Al Farwaniyah
+81453	San Pedro de La Cueva
+81513	El-Fayum
+81542	Acuña
+81574	Hawalli
+81587	Al Jahra
+81628	Nicolas Bravo
+81664	Del Río
+81674	Ciudad de Kuwait
+81756	Kairana
+81832	Heroica Ciudad de Ures
+81972	San León
+81982	San Miguel de Horcacitas
+81998	Zahedán
+82016	Gonzáles
+82454	Gerónimo
+82510	Nacori Chico
+82728	Anáhuac
+82812	Moctezuma
+83018	Ningbó
+83059	San Agustín
+83220	Nueva Orleans
+83265	Simikot
+83349	Bahawalpur
+83362	Nueva Iberia
+83379	Guiza
+83519	El Cairo
+83688	Beni Abbes
+83693	Gadamés
+83787	Benjamin Hill
+83913	Amanzi
+84075	Kermán
+84109	Ciudad del Ramadon 10
+84221	Abadán
+84471	Alaqahdari Dishu
+84482	Bandar Jomeiny
+84493	Jorramchar
+84556	Menouf
+84622	Belle Fontaine
+84665	Basora
+84770	Khan Neshin
+84847	González
+84909	Ismailía
+85073	Chengdú
+85082	Depalpur
+85309	Adjdabía
+85340	Hatzeva
+85489	El Alamein
+85864	Tanis
+85898	Yeruham
+85938	Spin Boldak
+86015	El Mansura
+86071	Nasiriya
+86110	Plan Nacional Agrario
+86170	Jutogh Cantonment
+86253	Chamdo
+86257	El Arish
+86307	Gorja
+86435	Shaqib al-Salam
+86442	Alejandría
+86579	Be'er Sheva
+86611	Puerto Saíd
+86626	Jhang Sadar
+86734	Abukir
+86818	Jan Yunís
+86829	Bani Suheila
+86831	Ojo de Samalayuca
+86913	Kapurthala
+87005	Damieta
+87238	Mefalsim
+87271	Esauira
+87277	Shekef
+87300	Sederot
+87315	Hebrón
+87332	Bait Hanun
+87384	Pashmul
+87404	Khugyani
+87431	Netiv HaAsara
+87475	Lashkar Gah
+87526	Kandahar
+87553	Kishk-e Nakhud
+87579	Marrakech
+87594	Hukumat-e Nad 'Ali
+87613	Kfar Etzion
+87650	Baba Sahib
+87660	Rosh Tzurim
+87747	Belén
+87776	Lash-e Juwayn
+87810	Har Gilo
+87824	Qiryat Mal'aji
+87846	'Alaqahdari Atghar
+87930	Jerusalén
+87933	Betania (Lázaro)
+87985	Asdod
+88009	Mevaseret Sion
+88015	Shahr-e Safa
+88161	Kiryat Ekron
+88186	Jericó
+88190	Nalut
+88264	Rejovot
+88270	Beitunia
+88277	Psagot
+88278	Ramala
+88348	Ness Tziona
+88352	Er-Rachidía
+88406	Uargla
+88433	Ammán
+88444	Kullu
+88448	Kokhav HaShahar
+88464	Joaquín
+88475	Birzeit
+88477	Rishon LeZion
+88515	Hukumat-e Shinkai
+88523	Ziarat-e Shah Maqsud
+88536	Kfar Chabad
+88592	Jolón
+88605	Chinar
+88626	Ejido Alberto Oviedo Mota
+88631	Nayaf
+88649	Yehud
+88729	Nankín
+88771	Sangin
+88779	Guadalupe
+88796	Einat
+88815	Petaj Tikva
+88834	Valle de Guadalupe
+88869	Qalat
+88886	De León
+88900	Bengasi
+88981	Du Qal'ah
+88992	Ramat Hasharon
+89046	Yol Cantonment
+89060	Yitzhar
+89070	Garián
+89086	Mizan 'Alaqahdari
+89134	Susa
+89217	Siquem
+89254	Río Vista
+89278	Ricardo Mazón Guerrero
+89282	Markaz-e Hukumat-e Sultan-e Bakwah
+89305	Yakum
+89315	Washer
+89354	Shavei Shomron
+89362	Bhalwai
+89396	Pathankot
+89414	Jerash
+89471	Safí
+89517	Tulkarem
+89544	Ejido Lagunitas
+89607	Beni Melal
+89665	Estación Delta
+89715	Zamto Kelay
+89717	Lázaro Cárdenas
+89722	Farāh
+89725	Misrata
+89816	Now Zad
+89859	Baqa al-Gharbiyye
+89881	Lázaro Cárdenas
+89899	Chuari Khas
+89901	De Narkhel Kelay
+89939	Jesús Sanzón Flores
+89954	Musa Qal'ah
+90026	Ejido Michoacán de Ocampo
+90115	Ghardaia
+90130	Beit She'an
+90163	Kafr Qara
+90179	Gomal Kelay
+90185	Kut
+90196	Beit Alfa
+90220	'Alaqahdari Shah Joy
+90225	Binyamina
+90238	Rumorosa
+90260	Al Aziziyah
+90367	Sayagaz
+90392	Nayak
+90467	Zaragoza
+90492	Base de la Fuerza Aérea Robins
+90514	Qal'ah-ye Kuhnah
+90517	Jacumba
+90519	Dara
+90550	Naín
+90605	Al Jums
+90629	Isfahán
+90711	Migdal HaEmek
+90728	Colonia Francisco Santa Ana Peralta
+90729	Afikim
+90757	Khoshamand
+90779	Daburiyya
+90781	Ciudad Carmel
+90808	Ein Hod
+90811	Nazaret
+90815	Lála Musa
+90837	Suwayda
+90910	'Alaqahdari Gelan
+91018	Zawiyah
+91026	Anar Darah
+91040	Al Bayda
+91042	Jani Khel
+91061	Derna
+91142	Alaqahdari Sarobi
+91145	Tiberíades
+91147	El Cajón
+91235	San José
+91236	Muqer
+91290	Khakiran
+91292	Afek
+91333	Khayr Kot
+91361	Sajnin
+91418	Trípoli
+91459	Omnah
+91541	Zuara
+91555	Jenifra
+91564	Yahya Khel
+91642	Bet Jan
+91649	Rosh Piná
+91662	Ster Giyan
+91682	Hatzor HaGlilit
+91685	Sarfiraz Kala
+91738	Miranshah
+91765	Nahariya
+91824	Dasht-e Qal'ah
+91880	Alaqahdari Yosuf Khel
+91941	Julián
+91949	Reasi
+92027	Naqoura
+92051	Cuneitre
+92082	Sang-e Mashah
+92129	Ziruk Alaqahdari
+92148	Kibutz Shamir
+92167	Sharán
+92193	Nikeh
+92214	Qarah Bagh
+92222	Sperah
+92225	Kajran
+92236	Qana
+92245	Kiryat Shemona
+92301	Muta Khan
+92336	El-Yadida
+92368	Tiro
+92388	Dwah Manday
+92399	Shaykh Amir Kelay
+92433	Shindand
+92437	Abu Ghraib
+92474	Miray
+92499	Khost
+92503	Bagdad
+92518	Faluya
+92575	Nabatiye et Tahta
+92586	Chowney
+92671	Shwak
+92698	Azrú
+92704	'Ali Sher 'Alaqahdari
+92854	Khulbisat
+92883	Jeju
+92884	Sar-e Tayghan
+92886	Damasco
+92915	Ramak
+92967	Zor Kot
+93003	Chahar Qal'ah
+93005	Gazni
+93012	Sidón
+93121	Coto de Caza
+93240	Maidan Khulah
+93298	Salam Khel
+93335	Tormay
+93340	Pasaband
+93342	Titán
+93344	Wuleswali Sayyid Karam
+93406	Nili
+93409	Río Verde
+93504	Baquba
+93600	Qal'ah-ye Farsi
+93636	Lagouat
+93646	Tsamkani
+93716	Tsaperai
+93743	Kalan Deh
+93768	Zahle
+93776	Kitakyūshū
+93854	Gabes
+93855	Gobo
+93901	West Compton
+93916	Okak
+93987	Khadir
+94047	'Ali Khel
+94049	Águila
+94070	El Meghaier
+94108	Ajaltoun
+94143	Tulak
+94166	Debdú
+94194	Mira Loma
+94203	Pul-e Alam
+94216	Khoshi
+94223	Markaz-e Sayyidabad
+94294	Santa Mónica
+94303	Este de Los Ángeles
+94328	Fez
+94393	Los Ángeles
+94433	Quchanghi
+94534	Arak
+94565	Kotowal
+94613	Biblos
+94629	Ka'i
+94712	Du Lainah
+94758	Hukumati Azrah
+94806	Ciénega Springs
+94832	Pachir wa Agam
+94873	Guzarah
+94877	Muhammad Aghah Wuluswali
+94887	Miran
+94925	El Río
+94937	Kazhah
+94953	Mama Khel
+95000	Xi'an
+95072	Hafizan
+95121	Injil
+95166	Chebica
+95239	Zindah Jan
+95242	Wuleswali Bihsud
+95245	Ghoriyan
+95252	Chisht-e Sharif
+95276	Goshtah
+95315	Obeh
+95317	Muzaffarabad
+95357	Panjab
+95369	Al-Kaim
+95395	Carpintería
+95397	Qal'ah-ye Na'im
+95416	Sangar Saray
+95431	Sultanpur-e Ulya
+95457	Santa Bárbara
+95477	Jalalabad
+95484	Oulad Djellal
+95494	Trípoli
+95588	Jalrez
+95654	Bagrami
+95679	La'l
+95742	Fayroz Koh
+95823	Dowlatyar
+95834	Qarghah'i
+95853	Palmira
+95879	Shewah
+95925	Chandal Bai
+95936	Sarobi
+95957	Pul-e Sangi
+95986	Nurgal
+95993	Tikrit
+96083	Qal'ah-ye Shahi
+96098	Kuhsan
+96117	Belén
+96148	Mehtar Lam
+96205	Surkh Bilandi
+96210	Nara
+96235	Kōbe
+96241	Tsowkey
+96299	La Fayette
+96456	Los Álamos
+96481	Mir Bachah Kot
+96595	Pafos
+96629	Kalakan
+96644	Zargaran
+96651	Sar Kani
+96654	Dandar
+96696	Rabat-e Sangi-ye Pa'in
+96750	Qadis
+96809	Bamyan
+96858	Saida
+96871	Istalif
+96885	Wuluswali 'Alingar
+96970	Qarah Bagh Bazar
+97062	Asadabad
+97075	Bulolah
+97082	Tremecén
+97125	Tartús
+97153	Alah Say
+97219	Base de la Fuerza Aérea Edwards
+97235	Wutahpur
+97240	Berkan
+97250	Lárnaca
+97346	Qarah Bagh
+97395	Dowlat Shah
+97397	Ghulam Ali
+97410	Santa María
+97412	Kanday
+97469	Karbori
+97594	Manogay
+97615	Dangam
+97691	Siyahgird
+97759	Sherwani-ye Bala
+97799	Kioto
+97810	Sidkabad
+97880	Asmar
+97914	Qashqal
+98005	Ibrahim Khan
+98224	Ab-e Kamari
+98306	Busán
+98358	Haji Khel
+98503	Hama
+98733	Xauen
+98801	Halabdscha
+98806	Khudaydad Khel
+98891	Aghios Nicolaos
+98914	Axdir
+99010	Sitía
+99104	Naray
+99110	Bagh-e Maidan
+99185	'Unabah
+99333	Villa Alhucemas
+99345	Jemis del Sahel
+99559	Mandol
+99667	Kiraman
+99670	Ain Temouchent
+99814	Bazarak
+99841	Kazafani
+99876	Ru-ye Sang
+99952	Heraklion
+99965	Edremit
+100281	Rétino
+100359	Lash
+100454	Bazar-e Talah
+100484	Muaskar
+100661	Parun
+100725	Stilos
+100755	Jenchela
+100920	Arcila
+101263	La Canea
+101501	Duab
+101508	Solimania
+101552	Tetuán
+101579	Khinjan
+101589	Rayy
+101643	Doshi
+101682	Pul-e Hisar
+101698	Now Dahanak
+101703	El Paso de Robles
+101727	Banu
+101840	Barg-e Matal
+101863	Kairuán
+101891	Qaisar
+101895	Tokio
+101897	Deh-e Salah
+101911	Teherán
+101927	Orán
+101940	Sar Chakan
+102066	Relizán
+102163	Tánger
+102342	Susa
+102353	Zurrieq
+102390	Bal Chiragh
+102411	'Alaqahdari-ye Almar
+102422	Ghaxaq
+102452	Siggiewi
+102453	Zejtun
+102538	Umm el Bawaqui
+102544	Zabbar
+102572	Hamrun
+102577	Xghajra
+102584	Mdina
+102589	Los Álamos
+102609	Birgu
+102623	Pieta
+102644	Ta' Xbiex
+102678	San Gwann
+102680	Gzira
+102682	Hukumati Dahanah-ye Ghori
+102723	San Julián
+102731	Maymanah
+102732	Imgarr
+102801	Pul-e Khumri
+102808	Tukzar
+102817	San Pawl il-Bahar
+102822	Raqqa
+102835	Mellieha
+102841	Dehi
+102860	Santa Clara
+102898	Darzab
+102966	Chimayó
+103017	Ghajnsielem
+103059	San José
+103064	Kercem
+103083	Xaghra
+103126	Gharb
+103135	Hernández
+103142	Nahrin
+103178	Zebbug
+103212	Aq Kupruk
+103233	Lindos
+103257	Sozmah Qal'ah
+103268	Piñón
+103369	Baghlan
+103391	Sayad
+103554	Los Caños
+103575	Setif
+103615	Alepo
+103634	Antioquía
+103657	Nishapur
+103673	Lake City
+103684	Burkah
+103831	Ain Defla
+103832	Medea
+103837	Aibak
+103856	Qazvín
+103925	Suk Aharas
+103942	Fayzabad
+104047	Sinjar
+104213	Constantina
+104259	Bouira
+104437	Ixia
+104439	Chiclana
+104487	Dowlatabad
+104507	Rodas
+104605	Medina-Sidonia
+104739	Urbanización Marbella Este
+104790	Hasaka
+104836	Southwest City
+104870	Aliabad
+104875	Ghurayd Gharame
+104898	Cádiz
+104905	Manbiy
+104912	Zaybak
+105063	Sarí
+105072	Torreblanca del Sur
+105085	Oludeniz
+105108	Farkhar
+105170	Nueva Madrid
+105175	Alejandreta
+105204	Puerto de Santa María
+105237	Monterrey
+105262	San Joaquín
+105266	Middlesborough
+105310	Taqchah Khanah
+105343	Khanaqah
+105513	Afaqi
+105520	Dehdadi
+105542	Shibirgán
+105597	Chimtal
+105633	Málaga
+105666	Costa Ballena
+105678	Dowr-e Rabat
+105795	Mazār-e Šarīf
+105816	Tizi Uzú
+105903	Beja
+105928	Qundūz
+105952	Argel
+106057	Milo
+106158	Bugía
+106159	Çäçe
+106163	Balj
+106224	Mahabad
+106296	Kalafgan
+106643	El Borge
+106689	Túnez
+106692	La Goleta
+106706	Faizabad
+106708	Yiyel
+106729	Álora
+106763	Pantelaria
+106766	Khwajah Du Koh
+106776	Qaram Qol
+106798	El Retamar
+106938	Rodalquilar
+107039	Khanaqah
+107064	Dahuk
+107075	Darayim
+107176	Bazar-e Tashkan
+107336	Ratón
+107341	Pájaro
+107345	Aqchah
+107390	Chakaran
+107440	Tarso
+107443	Ramsar
+107453	Qurghan
+107716	Khandud
+107826	Abia
+107968	Shahran
+108074	Dowlatabad
+108105	Mardian
+108182	Chahar Bagh
+108189	Baharak
+108287	Los Alamillos
+108652	Hafiz Moghul
+108674	Los Baños
+108749	Khwajah Ghar
+108781	Mistra
+108840	Esparta
+108951	San Martín
+109231	Ciudad de Jotán
+109334	La Zubia
+109409	Rustaq
+109471	Mojácar Playa
+109573	Mojácar
+109740	Dasht-e Qal'ah
+110174	Imam Sahib
+110318	Pingyao
+110326	Senés
+110429	Qaranghu Toghai
+110528	Termez
+110659	Tocón de Illora
+110708	Hampden-Sydney
+111035	Las Herrerías
+111047	Bizerta
+111062	Lapeza
+111538	Cala Pañizo
+111716	Alcalá de Guadaíra
+111730	Berajín
+111734	San José
+111781	Aljarafe
+111989	Álamo
+112124	Chesterfield
+112263	Huércal Overa
+112354	Chah Ab
+112579	Qarqin
+112581	El Cerrogordo
+112852	Miconos
+112860	Ogarite
+112947	Inchon
+113064	Esenguli
+113148	Yantái
+113266	Khorog
+113465	Mileto
+113530	St. Paul
+113604	Khamyab
+113845	Urmía
+113980	Seúl
+114064	Hakkari
+114139	Methana
+114275	Ziraki
+114325	Tirinto
+114527	Pacífica
+114542	Urbanización Campo Norte
+114786	Argos
+114935	Vélez-Rubio
+115172	Sunión
+115191	Fernán Núñez
+115421	Babadaijan
+115692	Prosimna
+115816	Fuente Álamo
+116042	Del Río
+116086	Egina
+116320	Adiyaman
+116477	Tashkurgán
+116507	San Ramón
+117043	Nemea
+117341	Aydin
+117426	Álamo
+117515	Kusadasi
+117688	Tiburón
+117842	Asprokampos
+117855	Aenew
+117869	Deh Khwahan
+118059	Pinar de Campoverde
+118168	Hierápolis
+118325	Isla Favignana
+118371	Lequeo
+118462	Corintia
+118495	El Pireo
+118574	Drapetsona
+118587	Kallithea
+118588	Asjabad
+118855	Kaesong
+119004	Sición
+119036	Atenas
+119177	Megara
+119204	St. James
+119246	Guadalupe de Maciascoque
+119296	Pallini
+119431	Ribera de Molina
+119432	Ribera de Molina
+119479	Martínez
+119755	Cefalú
+119787	Qal'ah-ye Kuf
+119870	Coto Ríos
+120029	Kamatero
+120061	Urbanización Doña Pepa
+120166	Las Ánimas
+120247	Jalach
+120331	Benijófar
+120458	Formentera del Segura
+120710	Filí
+120810	Regio de Calabria
+120871	Joyambaz
+121235	Tíndaris
+121415	Maratón
+121425	Poros
+121550	Río Vista
+121655	St. Meinrad
+122477	Patrás
+123229	Tebas
+123275	Zahínos
+123377	Upper Falls
+123397	St. Clair
+123611	Quíos
+123698	Galaxidi
+123828	Amarinto
+123862	San Vicente del Raspeig
+123924	Eretria
+123930	San Juan de Alicante
+124005	Maymay
+124055	Esmirna
+124253	Campello
+124406	Nusay
+124626	Calcis
+124646	Monte Río
+124773	Delfos
+124778	Arájova
+124902	Orcómeno
+124927	Florín
+124962	Aguas de Busot
+125003	St. Helena
+125016	Sariwon
+125081	Oinousses
+125178	El Espartal
+125276	Barrio de Segorb
+125375	Jijona
+125395	Scott AFB
+125478	Aýna
+125796	Alfaz del Pi
+125936	St. Martins
+126057	Torremanzanas
+126306	San Luis
+126393	Altea la Vieja
+126406	Kalapodi
+126428	Grizzly Flat
+126463	La Sarga
+126507	Calpe
+126587	Callosa de Ensarriá
+126815	Nuestra Señora del Pilar
+126863	Usak
+126870	Benifato
+127092	Campo de Mirra
+127103	Río Linda
+127184	Torre de Belém
+127215	Benejama
+127282	Costa de Estoril
+127345	Nidrí
+127360	Barrio Alto de Lisboa
+127366	Titronio
+127529	Lisboa
+127575	Base de la Fuerza Aérea Whiteman
+127680	Nampo
+127804	Benimasot
+127815	Mendenitsa
+127974	Bocairente
+127975	Alqueria de Aznar
+128015	Santa Maria dos Olivais
+128129	Muro de Alcoy
+128133	Cabo de la Roca
+128175	Jávea
+128191	St. Charles
+128198	Fontanares
+128383	Fuente la Higuera
+128401	Port Arthur
+128627	Ráfol de Almúnia
+128636	Onteniente
+128742	Benisoda
+128743	Adzaneta de Albaida
+128874	Silver Hill
+128876	El Verger
+128918	Bélgida
+128934	Bailey's Crossroads
+129164	Báoding
+129240	Edepso
+129298	Ayelo de Malferit
+129299	Castellón de Rugat
+129300	Ayelo de Rugat
+129344	Playa d'en Bossa
+129376	Sant Jordi De Ses Salines
+129585	Yardimli
+129688	Ollería
+129689	Lugar Nuevo de San Jerónimo
+129690	Almiserat
+129691	Castellonet
+129775	Brentwood
+129792	San Jose de la Atalaya
+129934	Luchente
+129935	Alfahuir
+129937	Alquería de la Condesa
+130121	Pelasgia
+130154	Benigánim
+130155	Cuatretonda
+130156	Bellreguart
+130210	Culfa
+130244	Preveza
+130288	San Rafael de Sa Creu
+130304	Benirredrá
+130387	Alcudia de Crespins
+130388	Gandía
+130389	Daimuz
+130576	San Antonio
+130630	Cerdá
+130663	Santa Eulalia del Río
+130728	Játiva
+130886	Playa de Gandía
+131044	Río Grande
+131071	Barcheta
+131072	Bárig
+131073	Jeresa
+131304	Simat de Valldigna
+131323	Pionyang
+131336	San Carlos
+131454	Whitesboro
+131456	Cape St. Claire
+131554	Énova
+131598	San Miguel de Balansat
+131773	Cárcer
+131774	Benegida
+131775	Alcántara de Júcar
+131776	Señera
+131878	Anavra
+131939	San Juan Bautista
+131959	Crotona
+131972	Puerto de San Miguel
+132001	Gabarda
+132002	Puebla Larga
+132225	Sumacárcel
+132333	Mitilene
+132338	Portinatx
+132445	Alberique
+132491	Pérgamo
+132502	Carcagente
+132561	Waverly City
+132777	Tianjín
+132882	Alcira
+132883	Corbera de Alcira
+132940	Wonsan
+132961	Tazakend
+133045	Arta
+133344	Benicull
+133399	Guadasuar
+133450	St. George
+133454	Shawneeland
+133487	St. Marys
+133526	Alcudia de Carlet
+133560	Poliña de Júcar
+133676	Najchivén
+134204	Pyongsong
+134440	Deanew
+134454	Limón
+134774	Llombay
+134776	Almusafes
+134795	Benifayó
+134937	Farsalia
+135015	Casas del Rio
+135496	Real de Montroy
+135656	Qubadli
+135890	Paula
+135896	Picasent
+135921	Karditsa
+136087	Neftcala
+136305	Bethlehem, condado de Harrison
+136375	Jebrail
+136380	Kivraq
+136490	Sahbuz
+136848	Picaña
+136892	Torrente
+137147	Alacuás
+137283	Aldaya
+137288	Molinos Dalgurrea
+137333	Kasgar
+137467	Cuart de Poblet
+137599	Cala Viñas
+137608	Son Verí
+137734	Tabernes Blanques
+137736	El Arenal
+137755	Karaulbazar
+137924	Porreras
+138081	Les Meravelles
+138202	Foyos
+138346	Dodoni
+138380	Ribarroja
+138499	Sharur
+138520	Trikala
+138683	La Eliana
+138729	Villamarchante
+138730	Palma de Mallorca
+138877	es Capdellà
+138893	San Telmo
+139133	Puebla de Vallbona
+139179	Benaguacil
+139215	Fizuli
+139446	Puzol
+139558	Corfú
+139619	Liria
+139730	Monte Ruin
+139739	Lacin
+139890	Balikesir
+139977	Samarkanda
+140033	s'Esgleieta
+140079	Puerto de Sagunto
+140087	Ioánina
+140315	Canet de Berenguer
+140544	Albalat de Taronchers
+140569	Santa Margarita
+140660	St. Bernice
+141005	Cuart de les Valls
+141059	Cuartell
+141143	Barrio-mar
+141250	Melivoia
+141374	Susa
+141494	Indianápolis
+141498	St. Joseph
+141520	Bujará
+141679	Algar de Palancia
+141817	Novyy Karanlug
+141837	Valle la Verja
+141845	Puerto de Sóller
+141907	Santa María de Leuca
+142032	Moncofar
+142122	Pozorrubio de Santiago
+142166	Berro del Calejo
+142204	Binibeca Vell
+142238	La Vall d'Uixo
+142340	Azuebar
+142539	San Luis
+142562	Chovar
+142928	Saranda
+142949	Grao
+142961	Villacarlos
+143055	Mónaco
+143130	Dhrovjan
+143417	Pekín
+143434	Torre Solí Nou
+143446	Bejis
+143498	Joyalí
+143552	Jerica
+143589	Hamhung
+143707	Cala en Bosch
+143715	Municipio de Springfield
+143754	Alayor
+143779	Saatli
+143808	Bechi
+143892	Sirvan
+143915	Askerán
+144035	Almazora
+144068	Glen Dale
+144124	Delvina
+144139	Filadelfia
+144144	Municipio de Maple Shade
+144334	Pavias
+144574	Ferrerias
+144629	Luc Villos
+144725	Agdam
+144853	Ayodar
+144867	Ciudadela
+144878	Cala en Blanes
+145155	Hattusas
+145159	Krasnovodsk
+145323	Montan
+145415	Sykia
+145416	Haciqabul
+145588	Benicásim
+145596	Agdzhabedi
+145613	Pasarón de la Vera
+145730	San Juan de Moro
+145849	Alcora
+145876	Municipio de Edgewater Park
+145960	Kallithea
+145994	Gjirokastra
+146119	Navoi
+146227	Orpesa
+146326	Municipio de Lakewood
+146396	Litochoro
+146448	Municipio de Bensalem
+146464	Cuacos de Yuste
+146622	Villafames
+146682	Municipio de Abington
+146773	Ulyanovo
+146884	Djizaks
+147130	Masia de Fabra Lloma
+147367	Echmiadzin
+147558	Ereván
+147944	Villahermosa del Rio
+148001	Coímbra
+148387	Hamilton Square
+148435	Permet
+148809	Provincia de Bayburt
+149067	Odate
+149088	Cádiz
+149235	Khodjent
+149310	Municipio de Colts Neck
+149368	Olinto
+149441	Tepelena
+149515	Kozani
+149530	Alcala de Chivert
+149552	Arganda del Rey
+149685	Cuevas de Vinroma
+149750	Provincia de Tokat
+149811	Masia de Toni
+149902	Beaverdale-Lloydell
+150207	Erseke
+150264	Terter
+150307	West Point
+150393	Albocacer
+150508	Peñíscola
+150714	Lorenzo de Tormes
+150801	Bərdə
+150827	Polígiros
+150841	Bakú
+150958	Ferganá
+151130	Municipio de Middletown
+151214	Montegrande del Colmenar
+151305	Qobu
+151362	Galípoli
+151696	Municipio de East Brunswick
+151702	Nicea
+151740	Hökmali
+152253	Tarento
+152269	El Ladrillar
+152351	Vlore
+152365	Vinaroz
+152425	Perú
+152482	Municipio de Kennedy
+152510	Municipio de Voorhees
+152621	Nuevo Brunswick
+152628	Vergina
+152771	Gulistan
+152825	Río Dell
+152914	Corovode
+152995	San Jorge
+153141	Chert
+153218	Yukhary-Dashkesan
+153309	Estagira
+153364	Qobustan
+153488	Sota Albo
+153494	Ceyranbatan
+153497	St. Marys
+153651	Ciudad de Capri
+153788	Alguer
+153806	Berlín
+153887	Azuqueca
+153964	Agsu
+153969	Kyadabek
+153984	Corat
+154342	El Escorial
+154490	San Rafael del Rio
+154841	Korce
+154925	Hacı Zeynalabdin
+155144	Collado Villalba
+155201	Stansbury Park
+155258	Salónica
+155390	Agdas
+155458	Goeycay
+155509	Neápolis
+155785	Polichni
+155787	Municipio de Whitehall
+156103	Gandja
+156478	Municipio de Springfield
+156772	Nueva York
+156939	Herbes
+157480	Pompeya
+157578	Lagkadas
+157583	Baywood
+157829	Pela
+157886	Mingacevir
+157902	Samux
+157904	Izmit
+158250	Florina
+158297	Andiján
+158639	Kuchova
+158975	Bayas
+159054	Quioque
+159067	Roquetas
+159156	Anfípolis
+159265	Shamkhor
+159304	Beceite
+159384	Itea
+159495	Oliveira de Azeméis
+159674	Alejandrópolis
+159725	Nápoles
+159732	Buscando a Magarzo
+159841	Altiagach
+160167	Pap
+160186	Perelló
+160201	Belmonte de San José
+160419	Trágilo
+160697	Pskent
+160811	La Granja de San Ildefonso
+160938	Xizi
+160954	Cherta
+161009	Nueva Rochelle
+161105	Paúls
+161360	la Fresneda
+161608	Kavala
+161659	Lushnja
+161720	Jalal-Abad
+161825	Horta de San Juan
+161863	Chengdé
+162534	Prat de Compte
+162680	Berrueco
+162718	Arens de Lledó
+162733	L'Hospitalet de l'Infant
+162839	Namangán
+162986	Trebisonda
+163087	Miami Playa
+163164	Estambul
+163574	Nurafshon
+163613	Caseras
+163614	Tivisa
+163694	Lightstreet
+163825	Municipio de Novaci
+163918	Pekin
+164011	Benisanet
+164063	Melque
+164560	Oguz
+164883	Mora de Ebro
+164972	Montroig
+165107	Qazax
+165287	Mora la Nueva
+165288	Guiamets
+165289	Capsanes
+165290	Arboset
+165695	Villalba de los Arcos
+165696	Torre de Fontaubella
+165697	Vilanova de Escornalbou
+165698	Montbrio de Tarragona
+165699	Viñols y Archs
+165717	Ocrida
+165762	Agstafa
+165770	Yangiabod
+166012	Pedraza de la Sierra
+166078	García
+166079	Masroig
+166080	Argentera
+166081	Riudecañas
+166082	Ruidoms
+166421	Oporto
+166467	Bellmunt de Ciurana
+166468	Dosaiguas
+166705	Ariano Irpino
+166766	Molá
+166789	Mieza de la Ribera
+166854	Fatarella
+166855	Borjas del Campo
+166856	Catllar
+166857	la Riera
+167029	Pallaresos
+167038	Castellvell
+167072	Pobla de Montornés
+167113	Comarruga
+167186	Pobla de Masaluca
+167188	Torre del Español
+167189	Pobla de Mafumet
+167218	Marco de Canaveses
+167222	Ciudad de Aksu
+167247	Kavaja
+167560	Aleixar
+167561	Morell
+167562	Garidells
+167563	Vespella
+167733	Vilallonga
+167844	La Selva del Campo
+167893	Vilella Baja
+167894	Vilella Alta
+167895	Torroja
+167896	Rourell
+168248	Masó
+168249	Bellvey
+168394	Pereña de la Ribera
+168416	Sadajlo
+168419	Vevcani
+168580	Ribarroja de Ebro
+168582	Albiol
+168583	Milá
+168584	Albiñana
+168804	San Pedro de Ribas
+168880	Taskent
+168900	Cornudella
+168924	Sotos de Sepúlveda
+168929	Febró
+168930	Bráfim
+168931	Masllorens
+168932	Arbós
+169196	Bisbal de Falset
+169266	Montreal
+169267	Rodoñá
+169268	Bisbal del Panadés
+169269	Llorens del Panadés
+169270	Bañeras
+169271	Canyellas
+169514	Golden's Bridge
+169646	Capafons
+169647	San Jaime dels Domenys
+169726	Belcista
+169978	Bobera
+170287	Vilavert
+170288	Aiguamurcia
+170289	Begas
+170290	San Clemente de Llobregat
+170297	LaSalle
+170386	Arslanbob
+170586	Granadella
+170587	Avinyonet
+170588	Torrellas de Llobregat
+170669	Babrru
+170756	Hospitalet de Llobregat
+170888	Mayals
+170890	San Cugat Sasgarrigas
+171016	Mequinenza
+171091	Montblanch
+171228	Torms
+171229	Vilosell
+171231	Torrellas de Foix
+171232	Viloví
+171233	Santa Fe del Panadés
+171234	San Feliú de Llobregat
+171282	Jiva
+171376	Kibray
+171431	Napoleón
+171493	Espluga de Francolí
+171605	Cabra del Campo
+171606	Puigdalba
+171996	Granja de Escarpe
+171999	Albi
+172001	Pla del Panadés
+172232	Sant Sadurni d'Anoia
+172343	Bajo de Llobregat
+172417	Torrebeses
+172422	Papiol
+172687	Sarreal
+172727	San Andrés de la Barca
+172804	Albagés
+172806	Castellví de Rosanés
+173103	San Quintin de Mediona
+173143	Xacmaz
+173218	Serós
+173219	Cogull
+173223	Santa Perpètua
+173225	San Lorenzo de Hortons
+173311	Senant
+173333	Sant Cugat
+173383	Valparaíso
+173399	Torrente de Cinca
+173442	Castelbisbal
+173532	Centar Zupa
+173667	Forés
+173669	Moncada i Reixac
+173892	Bulkiza
+173936	San Esteban Sasroviras
+173988	Konce
+174020	Espluga Calva
+174036	Miranda del Duero
+174079	Madán
+174126	Omellons
+174128	las Pilas
+174129	Premiá de Dalt
+174278	Vilassar del Mar
+174365	Kruya
+174444	Kicevo
+174535	Floresta
+174537	Cabrera de Igualada
+174538	Vallbona
+174540	Santa María de Martorellas de Arriba
+174740	Suñé
+174931	Pasanant
+174990	Puigvert de Lèrida
+174991	Savallá del Condado
+174993	San Quirico de Tarrasa
+174994	Santa Perpetua de Moguda
+174996	Vallromanas
+175202	Mollet del Vallés
+175431	Artesa de Lérida
+175432	Puig-Grós
+175434	Nalech
+175435	San Martín de Tous
+175438	Polinyá
+175540	Urgench
+175576	Vilanova Del Valles
+175802	Vallfogona de Riucorp
+175874	Alcarrás
+175876	Albatarrech
+175880	Caldas de Estrach
+176178	San Vicente de Mont-Alt
+176295	Bellmunt
+176299	Dosríus
+176420	Velilla de Cinca
+176511	Porto Vecchio
+176725	Montornès
+176727	Odena
+176807	San Pol de Mar
+177151	Calumet
+177186	Grañena de Cervera
+177192	Llissá de Munt
+177193	Canovellas
+177196	San Acisclo de Vallalta
+177197	San Cipriano de Vallalta
+177294	Signagi
+177483	Pineda
+177626	Sidamunt
+177627	Mollerusa
+177628	Rellinás
+177630	Llinás
+177631	Santa Susana
+177715	Lach
+177819	Ajaltsije
+177855	Batum
+178082	Palau de Anglesola
+178083	Vilagrasa
+178086	Villalba Saserra
+178141	Caska
+178327	Koyori
+178484	Osso
+178492	Torreserona
+178495	San Vicente de Castellet
+178498	San Antonio de Vilamajor
+178701	Majinyauri
+178837	Ibars de Urgel
+178924	Poal
+178925	San Martín Sasgayolas
+178926	Guardiola
+178930	San Pedro de Vilamajor
+179084	San Celoni
+179123	Tiflis
+179172	Roselló
+179227	Benavent de Lérida
+179313	Torrelameo
+179314	Liñola
+179319	San Feliu de Codinas
+179462	Vencillón
+179488	San Esteban de Palautordera
+179630	Fuliola
+179845	El Figaró
+179917	Fogás de Tordera
+179944	Belokani
+180055	Tarroja
+180056	Salavinera
+180057	San Quirico Safaja
+180060	Fogás de Monclús
+180425	San Fructuoso de Bages
+180426	Castelltersol
+180701	Pehcevo
+180781	Puigvert de Agramunt
+180783	Iborra
+180784	Castellfullit de Riubregós
+180837	Rreshen
+181101	Sampedor
+181109	Guisona
+181111	Riells
+181114	Vidreras
+181141	Lezhe
+181344	Chŏngjin
+181422	masoteras
+181501	Altorricón
+181510	Tsagveri
+181569	Braganza
+181673	Shengjin
+181739	Riudarenas
+181741	Santa Cristina de Aro
+181742	Playa de Aro
+181776	Castillo de Aro
+182036	Algayón
+182056	Caldas de Malavella
+182102	Vrapciste
+182135	Dasoguz
+182270	Miskheta
+182276	Cícero
+182304	Bordshomi
+182676	Espinelvas
+182677	Santa Coloma de Farnés
+182679	San Andrés Salou
+182742	Tamarite de Litera
+182976	Vilovi de Oñar
+183019	Castillonroy
+183136	Roma
+183285	Bruñola
+183332	La Guardia
+183356	Vaticano
+183395	San Esteban de Litera
+183418	Alcampell
+183435	Naruya
+183527	Broad Brook
+183534	Sant Damai
+183651	Baldellou
+183709	Llambillas
+183737	Studenicani
+183757	Ozurgueti
+184054	Petrovec
+184277	San Feliu Saserra
+184421	Sopiste
+184511	Tibur
+184632	Puigreig
+184769	Azanúy
+184981	San Gregorio
+184984	Madremaña
+184985	Corsá
+185180	Navés
+185279	Estopiñán del Castillo
+185291	Jashuri
+185351	Oya
+185367	Ullestret
+185481	Sitramina
+185587	Fontanillas
+185709	Prats de Llusanés
+185714	Sarriá de Ter
+185716	Juyá
+185717	San Martivell
+185719	Rupiá
+185792	Alins del Monte
+185854	Parlabá
+185979	Arachinovo
+186124	San Martín del Bas
+186127	Canet de Adri
+186128	Celrá
+186201	Caserras del Castillo
+186259	San Esteban
+186396	Puka
+186454	Tuy
+186501	Ullá
+186516	la Ametlla
+186517	Sagás
+186519	San baudilio de Llusanés
+186522	San Juan de Mollet
+186594	El Puig
+186939	Aviá
+186940	Olbán
+186943	Palol de Rebardit
+186944	San Jordi Desvalls
+186946	Flassá
+186995	Antenza
+186997	Shkoder
+187271	la Tallada
+187275	St. Bonaventure
+187352	San Agustín de Llusanés
+187354	Viladesens
+187355	Colomés
+187740	San Quirico de Besora
+187747	Garrigolas
+187914	Benabarre
+188020	Ramallosa
+188081	Tolva
+188135	Montesquíu
+188137	Bañolas
+188157	Porqueras
+188258	Mieras
+188268	Vidrá
+188277	Drivasto
+188341	Egea de los Caballeros
+188353	Litera
+188485	Monasterio de Rila
+188508	San Miguel de Campmajor
+188509	Fontcuberta
+188883	las Llosas
+188935	Puente de Montañana
+188954	Acebedo del Río
+188962	La Bola
+189020	Luzás
+189107	Báscara
+189134	Montañana
+189179	La Graña
+189280	Esponellá
+189306	Ajamil de Cameros
+189427	Santa Marina de Frojanes
+189431	Alquezar
+189437	Castell del Areny
+189593	Viana del Bollo
+189610	Frojanes
+189693	Crespiá
+189991	Krume
+190005	Arnuide
+190019	Staro Nagorichane
+190085	San Ferreol
+190381	Grijoá
+190463	La Cañiza
+190473	Orgañá
+190624	La Manchica
+190629	Valdomar
+190886	Tortellá
+190887	Salas de Llierca
+190905	San Félix de Baños
+190927	Guardiola de Berga
+191299	Pobla de Segur
+191336	La Vega
+191405	Bagá
+191476	Rajín
+191541	Arén
+191580	Arnoya
+191650	Rosas
+191763	Arcos de la Llana
+191776	Vall de Bas
+192005	Lomas de Campos
+192067	Dobrovnitsa
+192229	La Costa
+192330	Liguerre de Cinca
+192353	Santa Eulalia de Gallego
+192864	La Peña
+192896	Cilbarrena
+193064	Golema Tsrtsoriya
+193077	Camprodón
+193251	Planolas
+193423	la Roca
+193506	Joni
+193871	Murillo de Gallego
+193884	El Port de la Selva
+194539	Isla del Giglio
+194574	la Seu d'Urgell
+194659	Sobrarbe
+194880	Requejo
+195208	Isóbol
+195293	Gjakove
+195608	Lles
+195618	Cetiña
+195915	Sangenjo
+196182	San Miguel de Otero
+196239	El Pont de Suert
+196474	Ainsa
+196827	El Mazo
+196918	La Lanzada
+197022	La Barra
+197220	Sandianes
+197385	Rialb
+197419	San Juan de Sobreira
+197433	Maranges
+197486	Guils de Cerdaña
+197898	Balikci
+198003	Villavega de Castrillo
+198048	Janovas
+198120	San Feliu
+198454	San Salvador del Río
+198772	Rozavales
+198958	El Grove
+199153	Sahelices del Río
+199251	Laspuna
+199311	Oyón
+199359	Escaldes-Engordany
+199619	Tirvia
+199867	Colliure
+199905	Moreda de Álava
+200024	Baños de Ebro
+200232	Liri
+200292	Lagoa
+200381	La Madalena
+200506	La Massana
+200509	Vio
+200587	Paso difusion de Magarzo
+200600	Villabuena de Álava
+201071	Lanciego
+201276	Barriobusto
+201282	Yécora
+201302	Municipio de West Bloomfield
+201328	Elvillar
+201474	Sangüesa
+201491	Olivan
+201538	Viñaspre
+201585	Sarvise
+201899	Vilafranca de Conflent
+201925	Àreu
+201987	Labastida
+202026	Cripan
+202060	Oros Bajo
+202193	Klašnjice
+202246	La Ferreira
+202468	Elna
+202734	Viu
+202916	San Esteban de Ribas de Miño
+202921	Gavin
+203335	Esterri de Aneu
+203374	Salinillas de Buradón
+203640	Peñacerrada
+203647	Tavascán
+203928	Payueta
+203987	La Broza
+204156	Peja
+204438	Faido
+204479	Santa Cruz de Campezo
+204499	San Román de Campezo
+204558	Estella
+204581	Priština
+204587	Portilla
+205101	La Estrada
+205369	Sofía
+205374	Perpiñán
+205405	Corres
+205549	Viella Mitg Arán
+205596	Marquínez
+205759	O Cebreiro
+206038	Comunión
+206363	Arlucea
+206481	Apellániz
+206613	las Bordas
+206790	Igai
+206831	Hecho
+206845	Maestu
+206964	Leciñana del Camino
+207002	San Vicente de Arana
+207199	Canfranc Estación
+207201	Arrés
+207240	Puentelarrá
+207308	Virgala Mayor
+207335	Cicujano
+207404	Alecha
+207464	Ullíbarri Arana
+207607	Oquina
+207722	La Puebla de Arganzon
+207945	Sallent de Gallego
+208010	Saint Thomas
+208155	Bergüenda
+208168	Azáceta
+208191	Róitegui
+208232	Izarza
+208356	Bosost
+208775	Ullíbarri de los Olleros
+208789	Onraita
+208870	Satrejas
+209055	Anúcita
+209076	Salinas de Añana
+209177	Castillo
+209189	Puertomarín
+209221	Subijana de Álava
+209292	Eguileta
+209394	Berrosteguieta
+209427	San Lorenzo
+209431	Redin
+209476	Guereñu
+209477	Erenchun
+209483	Hijona
+209542	Izcue
+209543	Olaz
+209544	Orbaiz
+209590	Arazuri
+209637	Nanclares de la Oca
+209639	Mendioroz
+209640	Ollávarre
+209646	Gámiz
+209674	Eguileor
+209738	Gardélegui
+209794	Orcoyen
+209853	Burlada
+209873	Aberásturi
+209878	Villanueva
+209911	Ibiricu
+209913	Gomecha
+209920	Opacua
+209933	Aríñez
+209935	Atiega
+209938	Arrízala
+209974	Arechavaleta
+210067	Acilu
+210081	Villava
+210098	Víllodas
+210106	Rozaje
+210145	Azanza
+210146	Artica
+210147	Eransus
+210148	Elcoaz
+210282	Langarica
+210294	Chinchetru
+210325	Escota
+210369	Ocariz
+210395	Zuazo de Vitoria
+210431	Alegría
+210444	Loza
+210459	Tokmak
+210461	Arcaya
+210475	Ascarza
+210520	Najodka
+210526	Gáceta
+210567	Azoz
+210584	Artaza
+210592	Barron
+210619	Trespuentes
+210641	Ezquerecocha
+210693	Gaceo
+210705	Elburgo
+210716	Vitoria
+210749	Aprícano
+210750	Ulzurrun
+210751	Olza
+210753	Zabaldica
+210754	Zunzarren
+210842	Vicuña
+210848	Arcaute
+210859	Salvatierra
+210900	Cerio
+210907	Crispijana
+210922	Guinea
+210925	Señorío de Zuasti
+210960	Ali
+210968	Berrioplano
+211013	Valcobero
+211020	Larragueta
+211074	Ilárraza
+211084	Bertamiráns
+211114	Asteguieta
+211115	Matauco
+211117	Cárcamo
+211192	Lantarón
+211202	Mezquia
+211204	Eguilaz
+211230	San Román de San Millán
+211236	Sigirey
+211320	Ollo
+211321	Ilzarbe
+211322	Anoz
+211323	Iroz
+211439	Argómaniz
+211522	Zuazo
+211526	Biskek
+211531	Orol
+211551	Zurbano
+211553	Ciordia
+211569	Zuazo de San Millán
+211579	Montsegur
+211594	Jócano
+211629	Junguitu
+211678	Albéniz
+211692	Ordoñana
+211710	Palas del Rey
+211732	Mártioda
+211733	Arbulo
+211774	Bileca
+211775	Abechuco
+211824	Sarasa
+211903	Gamarra Mayor
+211925	Ullibarri Viña
+211955	Astúlez
+211969	Audícana
+212018	Gamarra Menor
+212019	Unanua
+212020	Torrano
+212021	Ochovi
+212022	Cildoz
+212023	Uriz
+212024	Jaurrieta
+212042	Mitrovica
+212171	Echávarri
+212177	Olave
+212198	Hueto Abajo
+212227	Búfalo
+212240	Mendíjur
+212286	Antezana
+212295	Aranguiz
+212375	Hueto Arriba
+212398	Uztárroz
+212433	Guevara
+212671	Alsasua
+212700	Ecay
+212701	Erroz
+212702	Ardaiz
+212703	Oroz-Betelu
+212704	Abaurrea Alta
+212861	Retana
+212900	Finisterre
+212953	Mendívil
+212958	Larumbe
+213007	Garayo
+213015	Narvaja
+213051	Zuazu
+213071	Gulina
+213102	Aspuru
+213158	Echarren
+213218	Amárita
+213249	Villanueva de Araquil
+213284	Miñano Menor
+213285	Miñano Mayor
+213286	Arróyabe
+213287	Zuazo de Gamboa
+213288	Irurzun
+213289	Eguaras
+213290	Ostiz
+213292	Aincioa
+213293	Abaurrea Baja
+213515	Nanclares de Ganboa
+213529	Dragomán
+213547	Lacunza
+213550	Andagoya
+213556	Echeverri
+213559	Apérregui
+213598	Eguiarreta
+213659	Domaiquia
+213720	Abornícano
+213835	Luquiano
+213868	La Ameijenda
+213893	Záitegui
+213894	Ripa
+213895	Esnoz
+213896	Garayoa
+214013	Luco
+214116	Ullíbarri-Gamboa
+214121	Madoz
+214132	Elguea
+214343	Zarranz
+214381	Abecia
+214402	Zarréu
+214437	Turfán
+214533	Erro
+214534	Arive
+214623	Vitoriano
+214632	Echegarate
+214821	Murguía
+214838	Ondátegui
+214904	Belunza
+214916	Amézaga
+214934	Navarrete
+215044	Gopegui
+215077	Zárate
+215112	Sarría
+215123	Aya
+215183	Astiz
+215185	Urriza
+215186	Oscotz
+215187	Beunza
+215188	Urrizola
+215189	Egozcue
+215190	Iragui
+215325	Echalecu
+215330	Ursuarán
+215341	Délica
+215470	Acosta
+215489	Udave
+215506	Arrietas
+215541	Cegama
+215544	Marquina
+215554	Unzá
+215608	Gújuli
+215622	Majachkalá
+215630	Villarreal
+215676	Aránzazu
+215771	Zuloagas
+215825	Arizu
+215826	Eugui
+215827	Cilveti
+215828	Espinal-Auzperri
+215829	Burguete
+215830	Orbaiceta
+215903	Artómaña
+215995	Oyardo
+216024	Salinas de Léniz
+216040	Yaben
+216166	Ichaso
+216192	Araoz
+216211	Ugarán
+216266	Orduña
+216283	Maulanda
+216335	Uzquiano
+216396	Erviti
+216442	Muguiro
+216443	Arruiz
+216445	Jaunsaras
+216446	Ilarregui
+216447	Alcoz
+216448	Ventas de Arraiz
+216449	Lanz
+216504	Lecumberri
+216536	Marín
+216587	Bolívar
+216588	Zarimuz
+216668	San Martín
+216686	Errazquin
+216701	Sujumi
+216788	Aldaz
+216821	Echarri
+216871	Idiazábal
+216887	Ceráin
+216907	Oroquieta
+216939	Inza
+217011	Urréjola
+217058	Elzaburu
+217059	Roncesvalles
+217127	Arenaza
+217165	Goronaeta
+217174	Escoriaza
+217210	Bríncola
+217245	Lecesarri
+217325	Arcarazo
+217389	Uztegui
+217439	Aozaraza
+217447	Astóbiza
+217484	Olaberría
+217603	Apózaga
+217615	San Saturnino
+217643	Mendeica
+217660	Lazcano
+217672	Oñate
+217716	Ochandiano
+217717	Azcoaga
+217792	Lazcaumendi
+217798	Arechavaleta
+217802	La Campiña
+217896	Zaldivia
+217908	Arriba
+218002	Huici
+218014	Guellano
+218033	Vladicáucaso
+218047	Uncella
+218070	Alaguir
+218092	Ormáiztegui
+218098	Aréjola
+218104	Galarza
+218201	Olaeta
+218204	Abalcisqueta
+218225	Siracusa
+218226	Amézqueta
+218271	Gaviria
+218292	Bedayo
+218326	Atallo
+218376	Beasáin
+218459	Gaínza
+218471	Alegría
+218475	Legazpia
+218710	Arriarán
+218711	Lejarzo
+218783	Fajilde
+218810	Santa Águeda Guesalíbar
+218843	Mondragón
+218851	Alzaga
+218853	Ganzaga
+218932	Anteparaluceta
+218977	Asís
+219014	Nuestra Señora del Rosario de Ugarte
+219038	Menoyo
+219048	Isasondo
+219058	Baliarráin
+219069	Olábezar
+219080	Garagarza
+219094	Urepele
+219158	Ichaso
+219332	Quejana
+219376	Respaldiza
+219399	Orendáin
+219449	Ezquioga
+219473	Undúrraga
+219478	Veliko Tarnovo
+219566	Arzuaga
+219568	Leiza
+219569	Ezcurra
+219570	Erasun
+219571	Beinza-Labayen
+219788	Zumárraga
+219802	Beótegui
+219885	Sojo
+219961	Oreja
+219989	Icazteguieta
+219999	Berkovici
+220041	Aldude
+220068	Menagaray
+220082	Anzuola
+220148	Plaza de Olzerin-Mendi e Ibarguen
+220172	Alzo de Arriba
+220206	Zuaza
+220207	Ocerinmendi
+220209	Alzusta
+220210	Urquiola
+220211	Urroz de Santesteban
+220212	Valcarlos
+220258	Arrázola
+220279	Alegría de Oria
+220331	Lizarza
+220345	Costera
+220392	Muxía
+220394	Ezterenzubi
+220451	Alzo de Abajo
+220526	Machinventa
+220550	Auzochiquía
+220555	Arnegi
+220679	Sojoguti
+220728	Anguiozar
+220761	Retes de Tudela
+220774	Vergara
+220854	Bengoechea
+220855	Villaro
+220856	Lamindano
+220859	Oiz
+220860	Ascarraga
+220943	Aguinaga
+220954	Combarro
+221012	Hyerès
+221050	Arceniega
+221144	Berástegui
+221151	Tolón
+221199	Banka
+221213	Gaceta
+221265	Lasaga
+221294	Behorlegi
+221314	Albístur
+221363	Urús-Martán
+221385	Campo Ibarra
+221394	San Agustín
+221411	Mendibe
+221430	San Antón
+221475	Guezala
+221476	Vildósola
+221477	Castillo-Elejabeitia
+221478	Arosteguieta
+221479	Echano
+221480	Santesteban
+221481	Oteiza
+221482	Echaide de Elizondo
+221553	Urquizu
+221591	Lekunberri
+221607	San Mamed de Piedrafita
+221623	Belaunza
+221650	Elgueta
+221712	Oronoz-Mugaire
+221747	Aizpurucho
+221754	Vidania
+221766	Elduayen
+221773	Arrayoz
+221842	Bandol AOC
+221850	Goyaz
+221875	Llodio
+221911	Berriozabal-Arabios
+221929	Aintzila
+221990	Lecároz
+222049	Shalí
+222063	Santa Lucía de Ezama
+222154	Aracaldo
+222155	Santa Lucia
+222156	Izurza
+222157	Mendraca
+222204	Ahatsa-Altzieta-Bazkazane
+222348	Zabljak
+222387	Los Mártires
+222441	Lasa
+222449	Aránzazu
+222487	Hozta
+222593	Aller
+222652	Olavarri
+222667	Teverga
+222701	Uharte-Garazi
+222716	Régil
+222723	Donazaharre
+222796	Yurre
+222798	Orozqueta
+222802	Guerediaga
+222804	Olacueta
+222805	Bérriz
+222806	Zaldívar
+222808	Sumbilla
+222845	Preslav
+222852	Duzunaritze-Sarrasketa
+222935	Anhauze
+222967	Azkarate
+222989	Izpura
+223038	Alquiza
+223049	Placencia de las Armas
+223094	Arizcun
+223133	Baigorri
+223198	Llano de Zaldu
+223205	Azcoitia
+223213	Buztintze-Iriberri
+223255	Ardón
+223304	La Allonca
+223387	Convento de la Vera Cruz de las Mercedarias Misioneras
+223421	Caso
+223456	San Juan de Berbíquez
+223457	Miravalles
+223458	Urquizu
+223460	Yurreta
+223463	Andicona
+223464	Eizaga
+223466	Azpilcueta
+223467	Urrasun de Azpilcueta
+223468	Bozate de Arizcun
+223536	Narbona
+223769	Lakarra
+223856	Beslán
+223859	San Miguel
+223897	Donaixti-Ibarre
+223980	Aranaz
+224006	San Lorenzo
+224029	Jatsu
+224076	Cizúrquil
+224132	Valmaseda
+224133	Sanchósolo
+224134	Recalde
+224135	Zollo-Elejalde
+224136	Marquio
+224138	Gandarias
+224139	Orobio
+224141	Goitana
+224142	Verano
+224255	Gamarte
+224314	San Esteban Goiburu
+224381	Ainhize-Monjolose
+224515	Bunuze
+224530	Soravilla
+224625	Articuza
+224643	Larzabale-Arroze-Zibitze
+224650	San Pedro de Idotorbe
+224719	Elgóibar
+224721	Murtaza
+224737	Carcasona
+224770	Zarátamo
+224772	Vedía
+224773	San Ignacio
+224774	Amorebieta-Echano
+224778	Guerena
+224907	Paoaga
+224990	Usánsolo
+225006	Aguinaga
+225019	Magás
+225069	Mauleón
+225085	Phagola
+225106	Yanci
+225111	Alzola
+225304	Galdácano
+225366	San Miguel de Ayastia
+225437	Beci
+225442	Amézola
+225443	Bequea
+225444	Gumucio
+225445	Esturo
+225489	Echalar
+225505	Suhuskune
+225557	San Pedro
+225586	Jutsi
+225602	Alzola
+225620	Bengoeche
+225625	Aya
+225655	Mercez
+225707	San Pedro de Boroa
+225732	Cestona
+225778	La Peña
+225806	Orzaize
+225809	Ereñozu
+225822	Chávarri
+225910	Alonsótegui
+225924	Laviana
+226017	Iráuregui
+226139	Mieres del Camino
+226144	San Pedro de Galdames
+226147	Ibárruri
+226148	Ajurias
+226149	Cenarruza
+226150	Echevarría
+226151	Lesaca
+226205	San Nicolás de Lastur
+226226	Tărgovište
+226258	Landibarre
+226265	Almatý
+226267	Garagarza
+226294	Arrona
+226314	Santuchu
+226407	Izura-Azme
+226410	Aizarnazábal
+226448	Irisarri
+226471	Arhantsusi
+226548	Labarrieta
+226628	Larrabezúa
+226699	Chester-Chester Depot
+226702	El Regato
+226750	Las Barrietas Altas
+226868	Alday
+226869	Santa María de Lezama
+226870	Arechalde
+226873	Goicolegea
+226876	Ordorica
+226879	Totorica
+226880	Guerricaiz
+226882	Guerrica
+226884	Marquina-Jeméin
+226885	Marquina
+226886	Alcayaga
+226929	Ría
+226940	Urdax
+226955	Lasarte-Oria
+227071	Usúrbil
+227199	Aguinaga
+227241	Iciar
+227251	Ergobi
+227345	Arrona-Estación
+227347	Uharte-Hiri
+227383	Oiquina
+227438	Meagas
+227446	Sarikola
+227490	Iholdi
+227559	Gastelu
+227560	Izarza
+227561	La Cruz
+227562	Goitiolza
+227563	Astorecas
+227564	Esquerica
+227565	Besánguiz
+227568	Elejalde
+227569	Malax
+227570	Alzate
+227598	Carrica
+227632	Zarauz
+227644	La Arboleda
+227724	Tiodže
+227751	El Entrego
+227756	San Miguel de Artadi
+227760	Ergoyen
+227797	Ciaño
+227890	Iturrioz
+227923	Alcibar
+227924	Larribarre-Sorhapürü
+227933	Argún
+227949	Ostankoa
+227996	Turkestán
+228004	Zumaya
+228020	Sangróniz
+228040	Langreo
+228041	Deva
+228091	Marsella
+228120	Provincia de Macerata
+228133	Oyarzun
+228148	Ugaldecho
+228216	Arcocha
+228219	Campanchu
+228220	Aulestia
+228270	El Faedo de Belmonte
+228303	Armendaritze
+228344	Azquizu
+228362	Guetaria
+228376	San Prudencio
+228388	Arenas de Cabrales
+228442	Aeropuerto de Bilbao
+228457	Loyola
+228481	Motrico
+228558	Poo de Cabrales
+228562	Heleta
+228577	Igueldo
+228606	La Baiuca
+228687	Rentería
+228689	Grozni
+228713	Sara
+228720	San Sebastián
+228835	Alza
+228842	Pasajes
+228853	Luhuso
+228892	Astrabudúa
+228893	San Mamés
+228894	Elochelerri
+228895	Fica
+228896	Meacaur de Morga
+228897	Meacáur de Morga
+228898	Rigoitia
+228901	Gorocica
+228904	Navárniz
+228905	Merica
+228906	Lequerica
+228908	Berriatúa
+228909	Asterrica
+228910	Rentería
+228911	Ondárroa
+229093	Saturrarán
+229170	San Juan de Somorrostro
+229256	Trincherpe
+229262	Behaskane-Laphizketa
+229265	Pasajes
+229288	Pasajes
+229299	Pasajes
+229363	Lejona
+229408	Riaño
+229417	Donapaleu
+229423	Santurce
+229438	Ventas
+229466	Itsasu
+229635	San Julian de Muskiz
+229636	Maurolas
+229637	Ergoyen
+229638	Fruniz
+229639	Mechicas
+229640	Cortezubi
+229641	Guizaburuaga
+229643	Biriatu
+229688	Mehaine
+229728	Amezpetu
+229736	Makea
+229756	Olheta
+229814	Benia de Onís
+229829	La Hayuela
+229836	Aiziritze
+229906	Gornja Brešnica
+229927	Donostiri
+229935	Irún
+229991	Lekorne
+229998	Ezpeleta
+230030	Arberatze-Zilhekoa
+230058	Zuraide
+230071	Garruze
+230096	Behovia
+230191	Donamartiri
+230223	Lukuze
+230234	Mendeja
+230236	Azkaine
+230249	Behovia
+230266	Plaza
+230377	Leagui
+230443	La Cuesta
+230444	San Martín de Lauquiniz
+230445	Mandalúniz
+230446	Líbano de Arrieta
+230447	Celayetas
+230448	Soluanes
+230449	Licona
+230450	Celaya
+230514	Gudermés
+230639	Amenduze-Unaso
+230673	Munguía
+230710	Elejalde
+230753	Senpere
+230812	Kanbo
+230817	Hendaya
+230869	Behauze
+230993	Urruña
+231020	Gatica
+231073	Lequeitio
+231127	Amorotze-Zokotze
+231157	Isturitze
+231216	Butrón
+231217	Garay
+231219	Meñaca
+231222	Ispáster
+231260	Urkodoi
+231278	Gamue-Zohazti
+231319	Basechetas
+231340	Fuenterrabía
+231346	Lekuine
+231400	Larresoro
+231401	Arboti-Zobota
+231438	Gabadi
+231452	La Coruña
+231571	Haltsu
+231742	Bedarona
+231785	Campa
+231859	Canala
+231870	Nachitua
+231979	Siroki Brijeg
+232032	San Lorenzo de Maruri
+232034	Sokoa
+232084	Axpe de Busturia
+232106	Hazparne
+232119	Labetze-Bizkai
+232150	Ziburu
+232318	zzLapurdi-) Jatsu
+232325	San Juan de Luz
+232335	Santillana del Mar
+232371	Martxuta
+232377	Arriondas
+232391	Ibarranguelua
+232485	Aiherra
+232517	Psju
+232526	Collado
+232562	Oragarre
+232735	Castriyón
+232765	Acorda
+232778	Arruta-Sarrikota-Amikuze
+232827	Uztaritze
+232862	Goyerri
+232864	Andracas
+232866	Pedernales
+233011	Elanchove
+233141	Plencia
+233166	Mañuas
+233278	Mundaca
+233307	Alboniga
+233489	Urízar de Lemóniz
+233573	Górliz
+233612	Artigas
+233623	Erreiti
+233667	San Andrés
+233669	Burgue
+233928	Arruntza
+234013	Getaria
+234067	Arana
+234163	Baquio
+234182	Distrito de Ádler
+234231	Bastida
+234379	Arminza
+234380	San Pelayo
+234562	Arrangoitze
+234569	Bidarte
+234587	Milafranga
+234857	Erango
+234969	Basusarri
+234985	Eskoze
+235045	Villayón
+235603	Beskoitze
+235621	San Cibrián
+235994	Mugerre
+236153	Akamarre
+236181	Hiriburu
+236222	Bardoze
+236421	Biarriz
+236513	Lehuntze
+236544	Bidaxune
+236551	La Graña
+236716	Urketa
+236789	La Cabaña
+237043	Bayona
+237072	Tuleš
+237077	Ahurti
+237671	Foca
+237917	Gixune
+238348	Iesi
+238432	Portet sobre Garona
+238455	Samatze
+238635	Bokale
+239106	Las Vegas
+240003	Cajnice
+240722	Cannet
+241579	Hayredín
+241842	La Barquera
+242057	Condado de Melguelh
+242228	Sophia Antípolis
+243676	Chateauneuf de Grasse
+243729	Gorazde
+244013	Arlés
+244070	Kopaci
+244110	Krásnaya Poliana
+244799	St Paul de Vence
+244924	Niza
+246013	Mónaco
+246351	Brojnići
+246863	Rocabruna
+247351	Florencia
+247450	Visegrad
+248274	Tarascón
+248583	Žunovnica
+249025	Komorane
+249360	Nimes
+249485	Šuica
+249671	Ciudad de Jilin
+250166	Baluga
+251494	Rosellón
+251550	Chiesanuova
+251668	Montegiardino
+252193	Villa Basílica
+252944	Skrte
+252979	Aviñón
+253819	Mišević
+254032	Dražev Dol
+254277	Delwood
+254428	Voljavče
+254863	Pobrđe Orahovo
+256815	Rímini
+257635	St. Clair
+258366	Tuapsé
+259605	Tičići
+260523	Follo
+260788	Milici
+261078	Obljaj
+261163	Constanza
+261891	Mezmái
+262008	Agén
+262125	Calarasi
+265181	Sipovo
+265805	Sekovici
+266911	Jošje
+267907	Bratačić
+269744	Abadzéjskaya
+270178	Banovići
+270269	Génova
+270347	Simeiz
+270640	Rávena
+270833	Mrkonjic Grad
+271153	St. Johnsbury
+271180	Jadyzhensk
+271432	Koreiz
+271470	Bucarest
+271689	Gaspra
+274284	Knezevo
+274429	Bolonia
+275022	Drinic
+275425	Massandra
+276603	Fiorano Modenese
+279892	Teslic
+280470	Kotor Varos
+281899	Módena
+282588	Arcachón
+284788	Brnjičani
+284907	Sarátovskaya
+286405	Kisiljevo
+286542	Celinac
+287308	Bajchysarái
+287963	Gornji Hrgovi
+288056	Beloréchensk
+288471	Bania Luka
+289809	Belgrado
+291881	Burdeos
+292211	Jolmskaya
+292600	Kyzylorda
+292664	Séverskaya
+293015	Ostra Luka
+293103	Guiaguínskaya
+294209	Dondukóvskaya
+294415	Kurgáninsk
+294458	Peñarol
+294573	Ponezhukái
+294802	Saint Emilion
+295273	Pelagicevo
+295632	Laktasi
+296522	Targoviste
+297005	Novi
+297466	Donji Zabar
+297557	La Salle les Alpes
+298209	Riazánskaya
+298280	Simferópol
+298513	Cres (ciudad)
+299543	Mineápolis
+300052	Yablonovski
+302490	Orasje
+303468	Plasencia
+303812	Samac
+303875	Birchwood Village
+304445	Turín
+305571	Alpe d'Huez
+305946	Ramnicu Valcea
+308259	Gradiska
+310488	Pavía
+311282	St. Michael
+311755	Starotítarovskaya
+312305	San Egreve
+314947	Lénine
+315079	Resita
+315390	Ládozhskaya
+316585	Antigua Nekrasivka
+316776	Matros'ka
+317135	Izmaíl
+317402	Oregón City
+319802	Ser
+320740	Mira
+320830	Galați
+320839	Venecia
+321167	Temizhbékskaya
+321942	Liski
+321988	Milán
+322442	Loschynivka
+323316	Dollard-Des-Ormeaux
+323972	Montreal
+324540	Vasilivka
+325045	Jesolo
+326472	Kam'ynka
+326920	Crnomelj
+327178	Chasse sobre Rodano
+327297	Katlabug
+327462	Chervony Yar
+330022	Furmánivka
+330162	Oksamytna
+330353	Kocevje
+330358	Vasilivka
+330496	Semic
+330654	Angulema
+331315	Nerushai
+331817	San Yrieix sobre Charenta
+332296	Divaca
+332545	Prymors'ke
+332818	Bérgamo
+333046	Focsani
+333182	St. Stephen
+333403	Hrib-Loski Potok
+333517	Sezana
+334411	Tabaki
+336188	Jolmske
+336313	Sodrazica
+336409	Spasske
+337145	Rybal's'ke
+337179	Montemboeuf
+337360	Straza
+337963	Chervonoarmiis'ke
+338623	Novo mesto
+338757	Orijivka
+338809	Vinogradne
+339355	Policelo
+339395	Kamians'ke
+340153	Velike Lasce
+340154	Zuzemberk
+340511	Nova vas
+340517	Sentjernej
+340701	Kírovski
+341121	Tijoretsk
+341392	Mirna Pec
+341804	Sfantu Gheorghe
+342615	Smarjeta
+342767	Ajdovscina
+342810	Bazar’yanka
+343022	Horodnie
+343490	Isola dei Pescatori
+343758	Skocjan
+343769	Nikolaevka
+343776	Brezice
+344501	Chamonix
+344717	Sempeter pri Gorici
+344889	Matanza de Oradour-sur-Glane
+344998	Bogaraš
+345097	Ivancna Gorica
+345381	Tonnay Charenta
+345594	Myjailivka
+345969	Novopokróvskaya
+346459	Campione d'Italia
+346866	Sentrupert na Dolenjskem
+347152	Vyp'ne
+347189	Skofljica
+347390	Villefranche sobre Saona
+349074	Velykomar'yanivka
+349625	Smartno pri Litiji
+349628	Ziri
+349781	Primorsko-Ajtarsk
+349954	Liubliana
+350023	Bilen'ke
+350085	Vesely Kut
+350497	Radece
+351547	Maloyaroslavets Primera
+351890	Plajtiyivka
+351933	Marazliivka
+352545	Belleville sobre Saona
+353107	Brisa
+353483	Caderzone
+353571	Voznesenka
+353815	Nikolaevka-Novorossiysk
+353913	Moravce
+353939	Domzale
+353996	Pávlovskaya
+354183	Chatillon en Michaille
+354853	Lasko
+354963	Podcetrtek
+354980	Maloyaroslavets Segunda
+355391	Skofja Loka
+355616	Menges
+355673	Lukovica pri Domzalah
+356252	Tolmín
+356826	Bilhorod-Dnistrovsky
+357155	Ginebra
+357190	Volgo-Kaspiski
+357246	Krásnyye Barikady
+357795	Sentjur
+357826	San Mauricio
+357915	Store
+357919	Edmonton
+358058	Zelezniki
+358144	Smarje pri Jelsah
+358151	Sion
+358541	Rogaska Slatina
+358849	Sencur
+359010	Oneşti
+359074	Zalec
+359300	Española
+359897	Zetale
+360457	Braslovce
+360464	Roilianka
+360483	Tsarychanka Antigua
+360803	Chornomorsk
+361002	Budyak
+361185	Elistá
+361321	Raroña
+361392	Poljcane
+361502	Recica ob Savinji
+361945	Oleksándrivka
+362016	Rikove
+362052	Starosillia
+362152	Smartno ob Paki
+362735	Kozac'ke
+362760	Astracán
+362867	Miercurea Ciuc
+362887	Majsperk
+363027	Luce
+363308	Trzic
+363336	Chaplinka
+363706	Nikolaevka
+363908	Sostanj
+363966	Zrece
+364295	Zavrc
+364415	Sredisce ob Dravi
+364770	Kidricevo
+364797	Distrito de Maloja
+365032	Ormoz
+365132	Gorisnica
+365331	Solcava
+365348	Brilivka
+366373	Race
+366568	Arzier-Le Muids
+366743	Starse
+366944	Avanjard
+366991	Crna na Koroskem
+367448	Sveti Tomaz
+367471	Biliaivka
+367524	Jursinci
+367636	Gran Sudbury
+367871	Sankt Moritz
+367877	Spodnje Hoce
+368122	Miklavz na Dravskem Polju
+368214	Yasko
+368295	Stefan Voda
+368367	Lausana
+368553	Mezica
+368594	Razkrizje
+368697	Cimișlia
+369204	Ruse
+369254	Troitske
+369288	Ravne na Koroskem
+369655	Moxee
+369797	Crensovci
+369956	Nassfeld
+370203	Krizevci pri Ljutomeru
+370446	Lenart v slovenskih Goricah
+370614	Verzej
+371083	Keutschach
+371735	Jolodna Balka
+371996	Seelach
+372732	Klagenfurt
+372761	Turnisce
+373115	Dolzhánskaya
+373230	Jersón
+373243	Căușeni
+373319	Komishani
+373830	Tisina
+374255	Beiuș
+374574	Matten bei Interlaken
+374653	Sentilj v Slov. Goricah
+374832	Entrelagos
+375212	Apace
+375539	Kozachi Lageri
+375818	Bresanona
+376151	Kuchurján
+377528	Nova Kajovka
+378165	Gurzelen
+378920	Rogasovci
+379220	Friburgo
+379487	Quebec
+379609	Kajovka
+379935	Hodos
+379984	Salovci
+380024	Novovasilivka
+380182	Hîncești
+380653	Tiráspol
+380731	Nizhni Sirogozi
+380818	Coira
+382486	Troyandove
+383529	Piatra Neamt
+383701	Reile's Acres
+383838	Murten
+383910	Muri bei Bern
+384513	Berna
+384833	Yuzhno-Sajalinsk
+386743	Chișinău
+386974	Katschberg
+388127	Glaris
+388461	Lucerna
+388477	Tanglewilde
+388656	Guessing
+389512	Wengi bei Büren
+389553	Küssnacht am Rigi
+389825	Miquelón
+390241	Base de la Fuerza Aérea McChord
+390528	Montafon
+391603	Biel-Bienne
+392170	Grigoriopol
+392658	Shirokolanivka
+392821	Iași
+393203	Lengnau bei Biel
+394318	San Sebastián sobre Loira
+394325	Soleura
+394872	Rostov del Don
+395979	Konigsleiten
+396013	Besanzón
+396459	Calarasi
+396494	Prishib
+399026	Nueva Odesa
+399092	Chermalik
+399409	Velika Oleksandrivka
+399858	Zajarivka
+400923	Veselinove
+401214	Zúrich
+402131	Pont-de-Roide-Vermondans
+402944	Jarabali
+403551	San Galo
+403649	Saafelden
+404262	Kirchberg
+405723	Courcelles de Touraine
+406070	Enerjodar
+406342	Oberndorf
+406456	Telenesti
+406530	Moernach
+407395	Scheffau
+408370	Kirchdorf
+408442	Basilea
+408632	San Juan de Terranova
+410301	Volnovaja
+411161	Base de la Fuerza Aérea Fairchild
+411332	Chortomlik
+411950	Singerei
+412322	Zaliznichne
+412839	Constanza
+413958	Shiroke
+414727	Zell en el Valle del Wiese
+414850	Kushugum
+415273	Shajty
+415737	Unteruhldigen
+416175	Radolfzell am Bodensee
+416553	Starobésheve
+416982	San Blasien
+416998	Balti
+417332	Rîbnița
+417615	Vac
+418100	Visegrado
+418125	Schönau en la Selva Negra
+418602	Salzburgo
+419253	Neuenburg del Rin
+419321	Soldanesti
+420246	Sable sobre Sarthe
+420414	Velika Novosilka
+420822	Zaporiyia
+421237	Picnic Point
+421283	Vrádivka
+422503	Florești
+422981	Orleáns
+423104	Kryvy Rig
+423170	Ulán Bator
+423176	Arbuzinka
+424510	Obertrum
+424924	Rîșcani
+427014	Steyermühl
+427133	Putila
+427180	Messkirch
+427232	Friburgo de Brisgovia
+431948	Sigmaringa
+432960	Pidjorodna
+434504	Múnich
+436236	Kamiane
+436727	Bélaya Kalitvá
+438323	Viena
+438625	Chechelnik
+439176	Verjni Baskunchak
+439421	Polling
+440667	Mezhová
+442461	Izvárine
+443007	Górlovka
+444268	Chornújine
+444437	Simeikine
+444595	Niu York
+445241	Haivoron
+445678	Morózovsk
+446714	Augsburgo
+447187	Ocnița
+447697	Bairachki
+447732	Nuevo Ulm
+448348	Frisinga
+448388	Lutúgine
+448551	Piatyjatky
+449064	Bujaivka
+449432	Koloĉava
+449871	Alenzón
+450317	Luganske
+450736	Schaerding
+450865	Gunzburgo
+450940	Ouessant
+451132	Jabárovsk
+451335	Dnipró
+452036	Verjívtseve
+454012	Tubinga
+454834	Serednie
+456750	Dilinga
+456928	Estrasburgo
+456936	Známensk
+456981	Zimogiria
+457369	Bajmut
+457389	Piestany
+458694	Úzhgorod
+459224	Monte Saint-Michel
+459993	Kostrízhivka
+462016	Léninsk
+462389	Volgogrado
+463892	Umán
+464433	Comuna de Putanges-Pont-Écrepin
+465452	Birobidzhán
+465876	Versalles
+465941	Míkulov
+466295	Ivry sobre Sena
+467698	Skalá-Podilska
+467812	París
+467924	Blizniukí
+469150	Hégeney
+469224	Le Pecq-sur-Seine
+469355	Luisburgo
+470837	Marbach de Neckar
+473456	Ratisbona
+474058	Weissenburg
+474470	Sviatogirsk
+474653	Trybujivtsi
+475381	Boléjiv
+476868	Ciudad de Langley
+477886	Elton
+478815	Sajnóvshchina
+479137	Verdún
+480705	Zachepilivka
+481118	Hérouville Saint-Clair
+481679	Sjídnytsia
+481952	Sarrebruck
+484022	Kegíchivka
+484032	Zolotniki
+485334	Espira
+485630	Hrymáiliv
+486465	Zazdrost
+487673	Zhidáchiv
+487994	Mykúlyntsi
+488299	Savintsi
+488538	Jódoriv
+489135	Arjara
+489222	Medénychi
+489856	Ruan
+489912	Ramstein
+491291	Ludwigshafen
+491773	El Havre
+492609	Zhúkiv
+493013	Márkivka
+495361	Nizhnia Duvanka
+496274	Luxemburgo
+497412	Cherburgo-Octeville
+501588	Kániv
+501731	Tréveris
+503140	Wurzburgo
+503260	Ésjar
+503329	Malínivka
+503501	Karaganda
+504272	Bielsko-Biała
+504866	Leópolis
+505994	Bezliúdivka
+506012	Reisduerf
+506040	Pechenigi
+506818	Saint Agnes
+507205	Guisa
+507419	Abadía de Corbie
+509126	Jastrzębie-Zdrój
+509585	Bitburgo
+509706	Ust-Kamenogorsk
+510042	Jarkov
+510045	Maguncia
+510838	Bastoña
+511058	Ciudad de Rapotín
+511945	Auschwitz
+512394	Palásovka
+512855	Veliki Burluk
+512860	Cracovia
+513813	Ciudad vieja
+513840	Praga
+514758	Fráncfort del Meno
+515514	Hanau
+515809	Lídice
+516146	Véidelevka
+516536	Prikólotne
+518103	Dobrótvir
+519013	Sükhbaatar
+520170	Coburgo
+520810	Blagovéshchensk
+521502	Arrás
+523987	Coblenza
+524916	Zakámensk
+525245	Limburgo del Lahn
+525813	Mízoch
+528721	Divión
+530302	Mlýniv
+532078	Komsomolsk del Amur
+532518	Kvasýliv
+533659	Giessen
+533747	Frankenstein
+533815	Zviáhel
+534366	Bélgorod
+535853	Lieja
+536808	Mezhirichi
+537068	Brandeburgo Oriental
+538595	Isla de Brownsea
+540031	Esmalcalda
+540897	Lókachi
+541540	Órzhiv
+541913	Erlbach-Kirchberg
+542643	Aquisgrán
+544222	Marburgo
+544959	Brighton
+545163	Courtrai
+545915	Portslade-by-Sea
+546369	Bruselas
+546396	Ypres
+547381	Schaarbeek
+547846	Lovaina
+548608	Holovýn
+548995	Grossschönau
+550827	Colonia
+551879	Kórosten
+553266	Érfurt
+553837	Gravelinas
+553897	Altenburgo
+555969	Malinas
+556500	Dunkerque
+557239	Gante
+557391	Dresde
+558247	Sint Katelijne Waver
+560180	Breslavia
+561606	Rupelmundo
+562744	Naumburgo
+563431	Meißen
+564361	Astaná
+565291	Povórino
+565658	Narodichi
+565919	Brujas
+566224	Ostende
+566557	Amberes
+570613	Rafálivka
+570720	Klésiv
+571264	Óvruch
+572519	Jilok
+572539	Santvliet
+574753	Volodýmyrets
+575180	Mülheim an der Ruhr
+575187	Duisburgo
+575370	Stará Výzhivka
+575555	Flesinga
+575934	's-Heerenhoek
+576003	Brístol
+576079	Municipio de Wandsworth
+576576	's-Heer Abtskerke
+576753	Municipio de Krośnice
+576909	Halle
+577672	's-Heer Hendrikskinderen
+577778	Chernígov
+577791	Bridgend County Borough
+577887	Londres
+578034	Barrio de Ealing
+578054	Londres
+578308	Güeldres
+578890	Gotinga
+579056	Sarátov
+579560	Werle
+579573	Tilburgo
+579802	Domburgo
+580870	Puerto Talbot
+582973	Municipio de Barnet
+583515	Glogovia
+584109	Hlújiv
+584827	Bolduque
+585310	Bábushkin
+587346	Oremburgo
+587469	Lodz
+588119	Cléveris
+588437	Crosshaven - Churchbay
+588602	Crossbarry
+589475	Ulán-Udé
+589763	Ringaskiddy-Loughbeg
+589845	Gorcum
+589926	Aghada-Farsid-Rostellan
+589934	Emmerich am Rhein
+590022	Nimega
+591076	Bishop’s Stortford
+591414	Saint David's
+593198	Capelle aan den Ijssel
+593469	Zielona Gora
+593915	Cahirciveen
+595681	Belokúrija
+595988	Nóvgorod-Síverski
+597254	Chitá
+598427	La Haya
+599420	Hamelín
+600422	Magdeburgo
+600983	Turán
+601651	Tramore
+602105	Municipio de Kościelec
+602715	Baile na nGall
+602791	Fethard-on-Sea
+603522	Kobriny
+603673	Shélejov
+604210	Varsovia
+605330	Rtíshchevo
+605534	Brunswick
+608340	Fráncfort del Óder
+609173	Hanóver
+609294	Ámsterdam
+609571	Ballyheigue
+610369	Posnania
+610924	Wolfsburgo
+611304	Gómel
+612205	Kilmoganny
+613148	Jvalynsk
+613510	Newtownsandes
+614246	Berlín
+614584	Lawcus - Stoneyford
+615521	Royal Sutton Coldfield
+616223	Lípetsk
+618185	Kirsánov
+618246	Abazá
+619018	Brewood and Coven
+621964	Newmarket-on-Fergus
+623008	Saligorsk
+625038	Punta Española
+625039	Toomevara
+625267	Milltown Malbay
+625433	Clogh - Chatsworth
+627063	Michúrinsk
+627102	Scariff
+627955	Lahinch
+628112	Borris-in-Ossory
+628404	Ennistymon
+629077	Belinski
+629479	Chapáyevsk
+630207	Slávgorod
+632231	Petropávlovsk-Kamchatski
+632689	Papenburgo
+633326	Novokúibyshevsk
+633564	Wytmarsum
+634657	Yefrémov
+634704	Kinvara
+635753	blessington
+637196	Kostanái
+637370	Groninga
+637436	Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch
+638250	An Spidéal
+638364	Bearna
+638433	Luneburgo
+640877	Dublín
+641050	Baile Chláir
+641328	Chelmno
+641718	Barnaúl
+641886	Lackaghbeg
+642115	Cluain Bú
+643181	Ust-Barguzín
+644004	Bóljov
+644098	Castletown-Geoghegan
+644160	St. Helens
+644649	Mount Bellew
+644839	Mánchester
+646016	Toliatti
+646563	Hamburgo
+646724	Nuevo Brandeburgo
+647347	Ballynacargy
+647603	Stade
+648571	Saint Albert
+649027	Pójvistnevo
+649084	Buguruslán
+649564	Goradnia
+649937	Mezhduréchensk
+650136	Ratzeburgo
+650308	Riazhsk
+650538	Abakán
+651221	Termonbarry
+654061	Kiltimagh
+654576	Lubeca
+655574	Maguilov
+655949	Arva
+656015	Korablinó
+656053	Gob an Choire
+656103	Kiréyevsk
+656935	Bansin
+657226	Kímovsk
+657509	Skovorodinó
+659178	Tubbercurry
+659213	Keadew
+660245	Greifswald
+660740	Belebéi
+661599	Bangor Erris
+663728	Béal an Mhuirthead
+666153	Glasslough
+666347	Uliánovsk
+666842	Gdansk
+667965	Ashmiany
+668211	Cliffoney
+668277	Isla de Fehmarn
+670182	Marijampole
+670360	Tulún
+671349	Riazán
+671898	Léninsk-Kuznetski
+672268	Cabo Arkona
+672459	Vilna
+672774	Kaliningrado
+672788	Gleann Cholm Cille
+673453	Ufá
+673607	Katav-Ivánovsk
+674223	Flensburgo
+675164	Ardátov
+676072	Stúpino
+676256	Nizhneúdinsk
+676853	Kasímov
+676987	An Clochán Liath
+677316	Karmelava
+677362	Newcastle-upon-Tyne
+677419	Lujovitsy
+677506	Verjnedneprovski
+677596	Ailt an Chorráin
+678337	Kilmacrennan
+678578	Abenrá
+678851	An Bun Beag - Doirí Beaga
+679492	Rathmullen
+679791	Óbninsk
+680180	An Fál Carrach
+680266	Spas-Klépiki
+680399	Chéjov
+680668	Cheliábinsk
+681212	Vítebsk
+681241	Dujovshina
+681478	Bórovsk
+682433	Ukmergė
+682481	Tauragė
+682848	Demídov
+683877	Zaínsk
+683896	Viksa
+684563	Kémerovo
+686474	Kúibyshev
+686506	Kurgán
+686549	Glemmingebro
+687383	Pólatsk
+688517	Šarypovo
+688998	Rámenskoye
+689136	Múrom
+689226	Shatúra
+691322	Copenhague
+691349	Liúbertsy
+692488	Panevezys
+692558	Zvenígorod
+692936	Moscú
+693293	Berwick-upon-Tweed
+693697	Kazán
+694194	Oréjovo-Zúyevo
+695252	Noguinsk
+695900	Kraslava
+696001	Jimki
+696293	Koroliov
+696582	Petushkí
+697181	Súdogda
+697186	Edimburgo
+697569	Pávlovo
+697833	Telšiai
+698156	Púshkino
+699002	Elsinor
+700311	Krasnoarmeisk
+701070	Vladímir
+702307	Gorojovets
+703695	Áchinsk
+703891	Stáraya Toropa
+704185	Preili
+704679	Mažeikiai
+704746	Kliuchí
+704867	Nizhni Nóvgorod
+705172	Dmítrov
+705390	Livani
+706126	Aleksándrov
+706592	Súzdal
+707729	Torópets
+707880	Stáritsa
+708162	Agriz
+709367	Varaklani
+709621	Sujovérkovo
+709884	Rédkino
+710048	Gorodéts
+710581	Estroncia
+711060	Táldom
+711200	Dubná
+712131	Kekava
+712458	Ekaterinburgo
+712654	Playa de Skrea
+712883	Marupe
+713262	Vecpilsēta
+713512	Jurmala
+713546	Kuldiga
+713555	Púchezh
+713683	Bergi
+713746	Ivánovo
+714256	Vótkinsk
+714532	Adazi
+715252	Jolm
+715331	Tiumén
+715704	Rostov
+716370	Fúrmanov
+716679	Kaláshnikovo
+716904	Cesis
+717979	Aluksne
+718047	Achachork
+718147	Kíneshma
+718852	Limbazi
+720767	Gotemburgo
+721256	Pórjov
+721263	Kostromá
+721366	Kírensk
+721998	Alapaevsk
+723766	Tavdá
+723783	Rýbinsk
+724795	Glázov
+726198	Helle
+726221	Chusovói
+726602	Mánturovo
+727010	Vérjniaya Turá
+727209	Gálich
+727395	Borovichí
+727541	Okúlovka
+728215	Earabol
+728772	Veliki Nóvgorod
+729544	Kírov
+729808	Nízhniaya Turá
+731528	Gubaja
+731532	Ustiuzhna
+733188	Kudímkar
+733636	Kízel
+734089	Soligálich
+734672	Slántsy
+734706	Chúdovo
+734904	Cherepovéts
+735964	Vólogda
+736245	Osora
+736888	Bjervamoen
+737291	Estocolmo
+737727	Ojotsk
+737875	Ivángorod
+738140	Babáyevo
+738360	Bereznikí
+738826	Tallin
+738889	Vólosovo
+739201	Kírishi
+739541	Kádnikov
+739571	Hjukse
+740096	Magadán
+740243	Gátchina
+740867	Tijvin
+741209	Krasni Bor
+741297	Pávlovsk
+742645	Upsala
+742818	Kírovsk
+743079	Lomonósov
+743214	Koekar
+743224	Vóljov
+743285	Skarde
+743400	San Petersburgo
+744061	Lundermoen
+744071	Foegloe
+744077	Vsévolozhsk
+745368	Sértolovo
+746275	Eckeroe
+746467	Krokeidet
+746478	Skogrand
+746839	Vardoe
+746966	Ploganes
+747069	Finstroem
+748515	Sipoo
+749633	Hausvik
+751900	Reino de Voss
+751989	Hyvinkää
+752814	Víborg
+754992	Nizhnevártovsk
+755603	Janty-Mansisk
+764070	Shénkursk
+764899	Fiordo de Tafjord
+767350	Mirni
+768416	Khandiga
+770478	Píndushi
+770618	Seimchán
+774777	Are
+776016	Ujtá
+776658	Pietarsaari
+777130	Viliúisk
+777176	Råkvågen
+777762	Lysøysund
+778925	Reikiavik
+779570	Turá
+780095	Providéniya
+780275	Hunn
+780509	Arcángel
+781107	Anádyr
+781587	Tarko-Salé
+781841	Solovetski
+783844	Intá
+783882	Húsavík
+784667	Udachni
+784805	Salejard
+784828	Fort Yukón
+784939	Labytnangui
+785663	Bodo
+785832	Srednekolimsk
+785868	Vorkutá
+785934	Kírovsk
+786058	Å
+786917	Murmashí
+787053	Múrmansk
+787157	Å
+787245	Vangsvik
+787465	Šuoššjávri

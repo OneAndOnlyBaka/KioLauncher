@@ -1,0 +1,4002 @@
+320	Bariloche
+409	Wanganui
+1074	Santa Rosa de Toay
+1363	Terytorium Jervis Bay
+1461	Adelajda
+1899	Port Elizabeth
+1915	Kapsztad
+1986	Uitenhage
+2023	18 de Julio
+2127	Santiago de Chile
+2175	San Nicolás
+2280	KuGompo City
+2345	Bisho
+2612	Rottnest
+2705	Parana
+4594	Tucumán
+5011	Mahikeng
+5180	Kurytyba
+6212	Kiki
+6451	Windhuk
+6599	Numea
+7151	Nuku'alofa
+7650	Bel Air
+8166	Antananarywa
+8191	Brickaville
+8379	Suwa
+8494	Santa Cruz
+8519	Port Vila
+8655	Colquiri
+9068	San Pedro de Tiquina
+9650	Płaskowyż Nazca
+9837	Tafuna
+10337	Cuzco
+10421	Andoany
+10465	Mata Utu
+10957	Wanani
+11051	Tsembehou
+11470	Mbeni
+11941	Wyspa Thursday
+14438	Baucau
+18340	Surabaja
+20691	Dar es Salam
+22198	Dżakarta
+22834	Makasar
+23217	Kinszasa
+23760	Bużumbura
+23842	El Guabo
+24093	Roreti
+24104	General Villamil
+24307	Durán
+24553	Jambi
+24609	Ruhengeri
+24650	Pagalu
+24823	Salcedo
+24897	Buena Fe
+24960	Kihiihi
+24976	Port Gentil
+24985	Kanyabayonga
+25036	Bahía de Caraquez
+25203	Santo Domingo
+25913	Bairiki
+26217	London
+26241	Mogadiszu
+26305	Malakka
+26631	Kelang
+26663	Baydhabo
+26956	Jaunde
+27015	Limbé
+27023	Duala
+27025	Bobangi
+27065	Malé
+27107	Berberati
+27154	Bangi
+27238	Kerteh
+27263	Ipoh
+27290	Pleebo
+27302	Bogota
+27415	San Pédro
+27620	Kajenna
+27930	Grand Bassam
+28007	Mankessim
+28172	Abidżan
+28451	Oduponkpehe
+28458	Agona
+28493	Akra
+28536	Awoshie
+28700	Ashiaman
+29090	Oda
+29162	Dunkwa-on-Offin
+29275	Igbo Ukwu
+29338	Galla
+29456	Wakaf Bharu
+29471	Kota Bahru
+29660	Aneho
+29781	Monrowia
+29856	Benin
+29904	Kotonu
+30834	Irgalem
+30995	Jamusukro
+31143	Kotte
+31284	Kolombo
+31318	Notse
+31378	Nuwara Elija
+31979	Shashemene
+32642	Tagum
+33035	Yekepa
+33291	Dżimma
+33350	Bouake
+33399	Madakalapuwa
+33489	Wenchi
+33597	Oshogbo
+34625	Nagarkoil
+34739	Yeji
+35656	Trikunamalaja
+35911	Tirunelweli
+35944	Monteria
+36114	Bimbilla
+36182	Metehara
+36183	Bedessa
+36355	Panama
+36406	Addis Abeba
+36460	Abudża
+36875	Harer
+36934	Dżidżiga
+37038	Codweyne
+37227	Burco
+37254	Konakry
+37286	Acarígua
+37362	Dire Daua
+37510	Dżafna
+37523	Debre Byrhan
+37752	Valvettithurai
+37931	San Juan de Los Morros
+37947	Maduraj
+37963	Dżos
+37976	Boorama
+37986	Koczin
+38179	Can Tho
+38499	Puerto la Cruz
+38687	Lapu-Lapu
+38688	Bauczi
+38749	Vung Tau
+38773	My Tho
+38819	Long Xuyen
+38840	Cartagena de Indias
+39081	Bago
+39339	Bacolod
+39550	Tańdźawur
+39598	Tiruchirapalli
+39613	Ho Chi Minh
+39861	Thu Dau Mot
+39935	Tranguebar
+40028	Kembolcza
+40124	Desje
+40365	Boosaaso
+40497	Ćidambaram
+40522	Utakamand
+40610	Ad-Duajn
+40781	Asajta
+40815	Dżibuti
+40820	Bahyr Dar
+41006	Thalassery
+41069	Tadżura
+41155	Ar-Rusajris
+41208	Wereta
+41231	Pondicherry
+41328	Nijala
+41349	Calbayog
+41398	Ndżamena
+41406	Addis Zemen
+41599	Mysore
+41667	Wagadugu
+41891	Ayikel
+42046	An-Nuhud
+42061	Ar-Rahad
+42289	Zalindżi
+42296	Mangalore
+42527	Ćennaj
+42610	Sindża
+42896	Mokka
+42925	Albreda
+42972	Siĕm Réab
+43115	Serrekunda
+43142	Al-Dżunajna
+43144	Bandżul
+43224	Mekelie
+43356	Sannar
+44207	Al-Kadarif
+44412	Adua
+44698	Wad Madani
+44752	Nellur
+44885	Al-Mukalla
+44947	Mandaluyong
+45043	Gwatemala
+45311	Mbacké
+45645	Chaszm al-Kirba
+45654	Nakhon Ratczasima
+46190	Ubon Ratczathani
+46394	Dahra
+46563	Stare Goa
+46644	Cabanatuan
+46735	Palayan
+46747	Akordat
+46759	Chartum
+46870	Ourossogui
+47247	Karnulu
+47300	Belgaum
+47835	Kajhajdi
+48067	San Pedro Columbia
+48116	Bogalay
+48452	Hue
+48539	Mulmejn
+48575	Widźajawada
+48879	Kifa
+49071	Szandi
+49199	San Cristóbal de Las Casas
+49260	Tuxtla Gutiérrez
+49338	Basejn
+49355	San Juan Chamula
+49439	Rangun
+49509	Bidźapur
+49589	Acapulco
+49860	Mitla
+50041	Agades
+50192	Salala
+50516	Pigotts
+50535	Saint John's
+50659	San Ignacio Cayo
+51517	Dong Hoi
+51628	Palenqué
+52652	Wientian
+52924	Ad-Dabba
+53048	Nawakszut
+53057	San Juan Bautista Tuxtepec
+53788	Chamis Muszajt
+55340	Cziang Maj
+55434	Pyain
+55918	Taungngu
+55962	Dżubajt
+56403	Mumbaj
+57157	Sayaboury
+57287	Georgetown
+57646	Chatrapur
+57873	Benito Juárez
+58006	Meksyk
+58371	Texcoco
+58433	Jalapa Enriques
+58850	Keaau
+59440	Akdżawadżat
+59649	Papaikou
+59712	Thanh Hoa
+60117	Świątynia Surji w Konarak
+60191	Cziang Raj
+60356	Ćandrapur
+60643	Elura
+60722	Paauilo
+60888	Honokaa
+61569	Hawi
+61845	Oxkutzcab
+62026	Złoty Trójkąt
+62506	Szinkit
+62795	Poza Rica
+63027	Myauk U
+63926	Waikapu
+63953	Hajfong
+64009	Miktila
+64094	Czauk
+64266	Nawazibu
+64368	Merida
+64902	León
+65140	Bhilaj Nagar
+65298	At-Ta’if
+65467	Waimanalo Beach
+65492	Ewa Villages
+65582	Halawa
+65592	Aiea
+65620	Nanakuli
+65688	Mekka
+65722	Ahuimanu
+65750	Kahaluu
+65785	Makaha Valley
+65816	Dżudda
+65838	Wahiawa
+66568	Rajgarh
+66624	Kalaheo
+66627	Omao
+66729	Mandalaj
+66744	Līhuʻe
+66962	Munywa
+67134	Makau
+67168	Kilauea
+67424	Radźkot
+67613	Ćottogram
+68169	Kalkuta
+68442	Fdajrik
+68574	Zuwirat
+68817	Chandernagore
+68930	Lasho
+69106	Ahmadabad
+69255	Kanton
+69283	Bir Szalatin
+69284	Hawana
+69341	Dżabalpur
+69856	Kumilla
+69934	Vidisa
+70014	Maskat
+70146	As-Sib
+70756	Durango
+70867	Asuan
+70946	Taizhong
+71022	Al-Ajn
+71094	Banmaw
+71233	Suhar
+71371	Abu Zabi
+71397	Medyna
+71512	Dżanat
+71548	Udajpur
+71715	Rijad
+71735	Bodh Gaja
+71927	Xinzhu
+72008	Khadżuraho
+72027	Karaczi
+72074	Chittaurgarh
+72087	Srihotto
+72333	Tajpej
+72345	Nowe Tajpej
+72375	Dubaj
+72426	Fudżajra
+72551	Ormara Tehsil
+72682	Ad-Dauha
+72687	Az-Zajd
+72696	Czabahar
+72713	Czerapuńdżi
+72734	Waranasi
+72762	Szardża
+72867	Hajdarabad
+72882	Adżman
+72969	Allahabad
+73454	Villa de Guadalupe
+73466	Al-Chaur
+73485	Mau Aima
+73500	Luksor
+73534	Bay Heights
+73573	Westwood Lakes
+73616	Rongpur
+73718	Ras al-Chajma
+73936	Ar-Rass
+74052	Murzuq
+74093	Bukajk
+74338	Nag Hammadi
+74415	Al-Wakf
+74468	Ghosi
+74490	Madinat Hamad
+74521	Ar Rifa`
+74577	Jiyanpur
+74616	Madinat 'Isa
+74622	Chasab
+74645	Arroyo Colorado Estates
+74793	Al Muharrak
+74820	Dźodhpur
+74838	Al-Chubar
+74843	Barhalganj
+74876	Cesar Chavez
+74920	Burajda
+75098	Ad-Dammam
+75131	Adźmer
+75194	Puszkar
+75296	Sauhadż
+75533	Stacy Street
+75611	Asmara
+75631	Safadża
+75820	Bah
+76016	makadi bay
+76049	Al-Dżubajl
+76093	Dewa
+76185	Fatehpur Sikri
+76266	Al-Ujun
+76337	Bandar-e Abbas
+76364	Ajn Salih
+76927	Dzakar
+76928	Birak
+77051	Banepa
+77106	Tinduf
+77119	Patan
+77126	Thimi
+77158	Katmandu
+77208	St. Pete Beach
+77369	Namcze Bazar
+77377	Kasganj
+77663	Tarfaja
+77716	Taft Southwest
+77830	Jan Phyl Village
+78355	Delicias
+78639	Bisalpur
+78701	Al-Kajsuma
+78900	Bareli
+79081	Rahimjar Khan
+79143	Tantan
+79173	Port O’Connor
+79176	Dr. Phillips
+79185	Barkhera
+79207	Gurgaon
+79639	Birendra Nagar
+79718	Rosita
+79815	Llanos de Aridane
+79896	Kundarki
+80153	Muradnagar
+80207	Kemri
+80242	Al-Faszn
+80610	Merath
+80628	Kulmim
+80733	De Land
+80935	Mawana
+81044	Ahmedpur Śarki
+81513	Fajum
+81674	Kuwejt
+81756	Kairana
+81884	Sirdżan
+82021	Dźalalpur Pirwala
+82076	Akaba
+82166	Ejlat
+82320	Sziraz
+83220	Nowy Orlean
+83349	Bahawalpur
+83519	Kair
+83833	Kweta
+84109	Madinat Al Ashir min Ramadan
+84262	Tuch
+84360	New Tehri
+84441	Bilbajs
+84482	Bandar-e Chomejni
+84493	Chorramszahr
+84556	Minuf
+84622	Belle Fontaine
+84665	Al-Basra
+84803	Kuweisna
+84928	Micpe Ramon
+85074	Jasudż
+85107	Tala
+85263	Czandigarh
+85309	Adżdabija
+85340	Hazeva
+85471	Kafr az-Zajjat
+85489	Al-Alamajn
+85491	Mamu Kandźan
+85705	Ludhijana
+85726	Warzazat
+85828	Zarandż
+85841	Aszalim
+85864	Tanis
+85898	Yeruham
+86015	Mansura
+86071	Nasirijja
+86074	Kasr Abu Hadi
+86257	Al-Arisz
+86373	Bijala
+86389	Al-Dżamalijja
+86429	Szirbin
+86435	Segev-Szalom
+86442	Aleksandria
+86453	Fuwwa
+86469	Syrta
+86508	Szanghaj
+86579	Beer Szewa
+86624	Ar-Rabba
+86626	Jhang Sadar
+86734	Abu Kir
+86766	Ahwaz
+86781	Dźalandhar
+86792	Patisz
+86829	Bani Suhajla
+86879	Miszmar HaNegev
+86913	Kapurthala
+86948	As-Samu
+86995	Szoval
+87002	Fajsalabad
+87015	Szokeda
+87020	Netiwot
+87056	Talme Bilu
+87081	Jatta
+87085	Beit Kama
+87096	Szuva
+87147	Nir Akiva
+87177	Nir Mosze
+87188	Jakchini
+87238	Mefalsim
+87271	As-Sawira
+87332	Bajt Hanun
+87377	Ahuzam
+87388	Bror Chajil
+87389	Lahaur
+87431	Netiv HaAsara
+87519	Sde Mosze
+87526	Kandahar
+87530	Baszszar
+87579	Marrakesz
+87612	Revacha
+87613	Kfar Ecjon
+87618	Surif
+87660	Rosz Curim
+87662	Berechja
+87733	Merkaz Szapira
+87747	Betlejem
+87772	Śekhupura
+87810	Har Gilo
+87813	Mevo Bejtar
+87824	Qiryat Mal'akhi
+87863	Jinon
+87886	Azrikam
+87930	Jerozolima
+87937	Chacor-Aszdod
+87954	Bet Zait
+87979	Ein Rafa
+87985	Aszdod
+87989	Ein Naquba
+87998	Szoresz
+88009	Mevasseret Syjon
+88010	Mesillat Syjon
+88020	Zelafon
+88021	Tal Shahar
+88033	Newe Ilan
+88048	Meishar
+88078	Aseret
+88142	Mazkeret Batja
+88150	Ben Zakkaj
+88161	Kiryat Ekron
+88186	Jerycho
+88204	Nof Ajalon
+88223	Jawne
+88254	Sitriya
+88264	Rechowot
+88270	Bajtunija
+88273	Jazd
+88277	Psagot
+88279	Jad Rambam
+88311	Jaszresz
+88348	Nes Cijjona
+88352	Ar-Raszidijja
+88406	Warkala
+88425	Ben Szemen
+88444	Kullu
+88448	Kokhav HaShahar
+88475	Bir Zajt
+88477	Riszon le-Cijjon
+88534	Jagel
+88536	Kfar Chabad
+88556	Szoham
+88592	Cholon
+88596	Tirat Jehuda
+88611	Bareket
+88614	Ar-Rusajfa
+88615	Bat Jam
+88631	An-Nadżaf
+88640	Or Jehuda
+88678	Nofech
+88698	Al-Kufa
+88729	Nankin
+88770	Zarka
+88787	Bene Berak
+88788	Tel Awiw
+88796	Einat
+88815	Petach Tikwa
+88900	Bengazi
+88941	Kafr Bara
+88950	Neve Jaraq
+88971	Adanim
+88992	Ramat ha-Szaron
+89007	Dżaldżulja
+89009	Elishama
+89018	Jarchiv
+89023	Gudźranwala
+89031	Hod ha-Szaron
+89035	Al-Machili
+89052	Herclijja
+89060	Jic'har
+89068	Neve Jamin
+89084	Kefar Sawa
+89112	Kefar Szemarjahu
+89133	Zofit
+89134	Suza
+89143	Nir Elijahu
+89205	Szefajim
+89217	Sychem
+89340	Beit Jehoszua
+89354	Szavei Szomron
+89396	Pathankot
+89452	Ge'ulim
+89471	Asfi
+89499	Pardesijja
+89517	Tulkarm
+89559	Burgata
+89569	Iktaba
+89590	Olesh
+89593	Netanja
+89607	Bani Mallal
+89618	Al-Mafrak
+89640	Gan Josiah
+89645	Hadar Am
+89659	Beit HaLevi
+89682	HaOgen
+89738	Kfar Vitkin
+89753	Magal
+89823	Michmoret
+89928	Sde Elijahu
+89935	Chadera
+90019	Al Hilla
+90034	Zalitan
+90080	Reszafim
+90115	Ghardaja
+90116	Sedot Yam
+90121	Sijalkot
+90130	Bet Sze'an
+90163	Kafr Kara
+90196	Beit Alfa
+90344	Tel Josef
+90373	Geva
+90431	Dalija
+90448	Midrach Oz
+90460	Ramot Menasze
+90500	Ramat HaSzofet
+90501	HaJogev
+90519	Dara
+90545	Ein Ajala
+90550	Najn
+90553	Balfouria
+90605	Al-Chums
+90621	Mizra
+90637	Tel Adaszim
+90657	Geva Karmel
+90705	Gevat
+90711	Migdal HaEmek
+90729	Afikim
+90779	Daburija
+90781	Ir ha-Karmel
+90808	Ein Hod
+90811	Nazaret
+90813	Ramat Jiszaj
+90825	Tel Katzir
+90885	Alonim
+90904	Szarona
+90918	Alonej Aba
+90925	Poriah Illit
+90952	Basmat Tab'un
+90959	Jagur
+90998	HaHoterim
+91034	Ibtin
+91050	Neszer
+91088	Rumat al-Hejjb
+91121	Adi
+91133	Uzeir
+91145	Tyberiada
+91207	Hajfa
+91292	Afek
+91304	Koranit
+91313	Ginosar
+91317	Szechanija
+91361	Sachnin
+91365	Segev
+91374	Kabul
+91393	Chukok
+91418	Trypolis
+91432	Sallama
+91435	Szoraszim
+91530	Akka
+91532	Tal-El
+91536	Tatawin
+91552	Dźhelam
+91555	Chunajfira
+91585	lone star znaczenie
+91604	Bustan ha-Galil
+91621	Abu Snan
+91639	O’Donnell
+91642	Beit Dżan
+91649	Rosz Pina
+91682	Chacor HaGlilit
+91707	Kacrin
+91710	Ewron
+91738	Miramszah
+91739	Sattat
+91753	Miszmar haJarden
+91765	Naharijja
+91808	Ajjelet ha-Szachar
+91832	Omuta
+91849	Geszer HaZiv
+91864	Avdon
+92008	Ajn Ibil
+92010	Tukkurt
+92027	An-Nakura
+92031	Bint Dżubajl
+92092	Darre Szahr
+92204	Tibnin
+92235	Beit Hillel
+92236	Kana
+92245	Kirjat Szmona
+92315	Juval
+92336	Al-Dżadida
+92364	Madżdal Szams
+92368	Tyr
+92503	Bagdad
+92518	Al-Falludża
+92531	Al-Wadi
+92542	Mardż Ujun
+92553	Tłoczenie
+92665	Ar-Ramadi
+92870	Dżardżis
+92883	Czedżu
+92886	Damaszek
+93012	Sydon
+93121	Coto de Caza
+93320	Prowincja El Bayadh
+93330	Al-Muhammadijja
+93504	Bakuba
+93636	Al-Aghwat
+93660	Bahamdun
+93736	Babda
+93768	Zahla
+93776	Kitakyūshū
+93854	Kabis
+93899	Bejrut
+93981	Tauzar
+94105	Dżehangira
+94194	Mira Loma
+94230	Dżamrud
+94246	Peszawar
+94289	Ferdous
+94328	Fez
+94396	Sala
+94507	Śrinagar
+94534	Arak
+94781	Xuzhou
+95000	Xi'an
+95008	Al-Kunajtira
+95254	Herat
+95400	Hiroszima
+95468	Kafsa
+95477	Dżalalabad
+95494	Trypolis
+95500	Szkuner
+95853	Palmyra
+95993	Tikrit
+96063	Kom
+96156	Dżilfa
+96188	Wadżda
+96210	Nara
+96235	Kōbe
+96373	Hims
+96441	Safakis
+96595	Pafos
+96633	DeValls Bluff
+96858	Sa’ida
+96955	Biskira
+96972	Subajchan
+97082	Tilimsan
+97125	Tartus
+97250	Larnaka
+97543	Ajia Napa
+97663	Otsu
+97750	Czarikar
+97799	Kioto
+97908	Sidi Bu Zajd
+98306	Pusan
+98503	Hama
+98625	Kwangju
+98725	Al-Kasrajn
+98758	Nikozja
+98824	Nagoja
+98881	Sidi Bu-l-Abbas
+98903	Al-Araisz
+98914	Adżdir
+99158	Ch'angwŏn
+99178	Subajtila
+99333	Al-Husajma
+99831	Sanandadż
+99841	Kazafani
+99870	Minami-Ashigara
+99952	Iraklion
+100048	Dajr az-Zaur
+100053	Kirenia
+100281	Retimno
+100317	Tijarat
+100484	Mu’askar
+100547	Tibissa
+100670	Neo Chorio
+100740	Jokohama
+100920	Asila
+101225	Al-Mahdijja
+101263	Chania
+101425	Toyo'oka
+101488	Batina
+101508	As-Sulajmanijja
+101552	Tetuan
+101589	Rej
+101846	Burdż Islam
+101863	Kairuan
+101895	Tokio
+101911	Teheran
+102066	Prowincja Relizane
+102163	Tanger
+102194	Monastyr
+102338	Chŏnju
+102342	Susa
+102359	Karadż
+102440	Czitral
+102517	Taegu
+102609	Birgu
+102618	Marsa al-Kantawi
+102731	Majmana
+102764	Mustaghanam
+103035	Faszand
+103068	Santa Luċija
+103184	Burdż Bu Urajridż
+103233	Lindos
+103481	Szalif
+103575	Satif
+103576	Irbil
+103654	Sabzewar
+103785	Saghghez
+103832	Al-Madijja
+103856	Kazwin
+103925	Suk Ahras
+103970	Meszhed
+104047	Sindżar
+104152	Taejŏn
+104507	Rodos
+104597	Kongju
+104623	Kalima
+104659	Al-Bulajda
+104836	Southwest City
+104898	Kadyks
+104905	Manbidż
+105012	Babol
+105175	Aleksandretta
+105189	Tipaza
+105199	Sedżong
+105210	Mun'gyŏng
+105254	Szarszal
+105266	Middlesborough
+105661	Monemwasia
+105748	Piranszahr
+105795	Mazar-i Szarif
+105816	Tizi Wuzu
+105903	Badża
+105952	Algier
+106000	Talukan
+106056	Kefalos
+106057	Melos
+106109	Nikko
+106146	Bin Arus
+106163	Balch
+106276	Radis
+106602	Bardau
+106708	Dżidżili
+107022	Arjana
+107064	Duhok
+107135	Sukajkida
+107440	Tars
+108122	Láujar de Andarax
+108797	Nisibis
+108851	Syrakuzy
+108862	LaCenter
+108951	San Martín
+109231	Hoten
+109662	Zachu
+109741	Serifos
+110160	Grenada
+110528	Termez
+110626	Palos
+111047	Bizerta
+111065	Raszt
+112065	Pjongczang
+112170	Sewilla
+112185	Tedżen
+112397	Megalopolis
+112947	Inch'ŏn
+113282	Katania
+113297	Castel di Iudica
+113530	St. Paul
+113980	Seul
+114007	Nauplion
+114325	Tyryns
+114390	Kartagena
+114786	Argos
+115172	Sunion
+116316	Poggioreale
+116516	Zakintos
+116574	Troina
+116641	Fiumefreddo di Sicilia
+116851	Kieratea
+116870	Gibellina
+117891	Kordoba
+118134	Amida
+118168	Hierapolis
+118371	Lechajon
+118462	Korynt
+118495	Pireus
+118574	Drapetsona
+118587	Kallithea
+118588	Aszchabad
+118854	Tawros
+119036	Ateny
+119081	Papagu
+119089	Murcja
+119187	Montalvin Manor
+119204	St. James
+119296	Palini
+119307	Neo Psichiko
+119405	Peristeri
+119506	Alcara li Fusi
+119588	Nea Chalkidona
+120029	Kamatero
+120438	Le Roy
+120490	Nea Makri
+120809	Ekali
+120810	Reggio di Calabria
+121655	St. Meinrad
+121769	Argostolion
+121918	Venetico
+121928	Mesyna
+122477	Patras
+122512	Ardebil
+122630	Elx
+123265	Antirio
+123397	St. Clair
+123924	Eretria
+123932	El Pinós
+124055	Izmir
+124340	Anoia
+124626	Chalkida
+124773	Delfy
+124902	Orchomenos
+125003	St. Helena
+125081	Inusses
+125328	Duszanbe
+125568	Limbadi
+125936	St. Martins
+126240	Agrinio
+126306	Saint Louis
+126507	Calpe
+127184	Torre de Belém
+127309	San Vito sullo Ionio
+127529	Lizbona
+127705	Xaló
+127942	Stalettì
+128401	Lushun
+128709	Lefkas
+128801	Ellicot
+128934	Bailey's Crossroads
+129029	Karszy
+129426	Waszyngton
+129477	Lamia
+130244	Preweza
+131323	Pjongjang
+131456	Cape St. Claire
+131590	Almiros
+132333	Mitylena
+132491	Pergamon
+132777	Tiencin
+132917	Kadżaran
+133045	Arta
+133450	St. George
+133454	Shawneeland
+133487	St. Marys
+133655	Belvedere di Spinello
+134645	Pedace
+134772	Dosaigües
+134811	Parga
+135582	Woods Heights
+135921	Karditsa
+135926	San Vincenzo La Costa
+136002	Wolos
+137318	Xiva de Bunyol
+137333	Kaszgar
+137399	Walencja
+137658	Pandżakent
+137707	San Nicolò Gerrei
+137791	Igumenitsa
+138044	Sisjan
+138392	Doğubeyazıt
+138501	Chyndzorut
+138520	Trikala
+138730	Palma de Mallorca
+139513	Fatima
+139526	Chaczik
+139558	Korfu
+139750	Zarritap
+139977	Samarkanda
+140087	Janina
+140419	Wajk
+140660	St. Bernice
+141064	Maliszka
+141374	Szusza
+141389	Gyndewaz
+141426	Jeghegnadzor
+141475	Cziwa
+141513	Metsowo
+141520	Buchara
+141662	Aghawnadzor
+141794	Wernaszen
+142022	Jelpin
+142365	Bozca
+142377	Szatin
+142422	Dżermuk
+142546	Gairo
+143011	Zajori
+143417	Pekin
+143484	Wedi
+143498	Rejon Xocalı
+143508	Istarawszan
+143865	Laino Castello
+143915	Əsgəran
+144068	Glen Dale
+144139	Filadelfia
+144183	Artaszat
+144264	Belvi
+144636	Castellón
+145155	Hattusa
+145159	Turkmenbaszy
+145187	Werin Dwin
+145609	San Giovanni a Piro
+145994	Gjirokastra
+146018	İnegöl
+146119	Nawoi
+146396	Litochoron
+146884	Dżyzak
+147217	Armawir
+147367	Eczmiadzyn
+147495	Castrignano de' Greci
+147558	Erywań
+147637	Wardenis
+148660	Moio della Civitella
+148914	Oszakan
+149034	Katerini
+149066	Abowian
+149368	Olint
+149481	Asztarak
+149581	Nor Haczn
+149743	Biureghawan
+149920	Jegward
+149971	Lökbatan
+150307	West Point
+150801	Bərdə
+150827	Polijiros
+150869	Teggiano
+150882	Craco
+150907	Nea Roda
+150966	Galtelli
+151278	Charentsawan
+151305	Qobu
+151362	Gallipoli
+151497	Madryt
+151740	Hökməli
+152045	Binə
+152144	Sant'Angelo a Fasanella
+152253	Tarent
+152351	Wlora
+152607	Onani
+153130	Gmina Edison
+153271	Osz
+153278	Kokand
+153309	Stagira
+153345	Cachkadzor
+153494	Ceyranbatan
+153497	St. Marys
+153592	Sewan
+154304	Sumgait
+154420	Czambarak
+154465	Pilea
+154678	Romagnano al Monte
+154841	Korcza
+154925	Hacı Zeynalabdin Tağıyev
+154990	Billisht
+155201	Stansbury Park
+155258	Saloniki
+155338	Nymfaio
+155785	Polichni
+156103	Gandża
+156478	Gmina Springfield
+156483	Cava de' Tirreni
+156772	Nowy Jork
+157343	Dilidżan
+157578	Lagkadas
+157583	Baywood
+157886	Mingeczaur
+157904	Izmit
+158222	Adapazari
+158297	Andiżan
+158496	Giumri
+158794	Wanadzor
+158975	Baje
+159156	Amfipolis
+159384	Itea
+159495	Oliveira de Azeméis
+159598	Eleftheres
+159725	Neapol
+159856	Conza della Campania
+160312	Iczewan
+160461	Castellana Grotte
+161377	Morra De Sanctis
+161560	Andretta
+161608	Kawala
+161720	Dżalalabad
+161774	Segowia
+162243	Salamanka
+162350	Sant'Angelo a Scala
+162518	Gmina Blairstown
+163164	Stambuł
+163376	Torre Le Nocelle
+163438	Santa Maria a Vico
+163574	Nurafshon
+163715	Koczkorata
+164633	San Leucio del Sannio
+165228	Alawerdi
+165427	Kapua
+165717	Ochryda
+165729	Komotini
+165771	Taszir
+165787	Apice
+166007	Benewent
+166153	Kandela
+166300	Gewgelija
+166705	Ariano Irpino
+166897	Szamluch
+166987	Nojemberian
+167156	Irakleia
+167218	Marco de Canaveses
+167222	Aksu
+167247	Kawaja
+168416	Sadachlo
+168704	Fragneto l'Abate
+168880	Taszkent
+169514	Golden's Bridge
+169924	Spigno Saturnia
+170009	Wałandowo
+170366	Vairano Patenora
+170619	Szaumiani
+171154	Złatograd
+171282	Chiwa
+171576	Petricz
+172346	San Adrián de Besós
+172397	Prata Sannita
+172440	Kawadarci
+173261	Capriati a Volturno
+173879	Cerdanyola del Valles
+173945	Akwin
+174365	Kruja
+174444	Kiczewo
+174612	Dragusz
+174826	Iwajłowgrad
+175800	Rustawi
+175891	Goce Dełczew
+176672	Calka
+177250	Fontana Liri
+177690	Madżarowo
+177819	Achalciche
+177967	Kyrdżali
+178269	Saragossa
+178327	Kodżori
+178701	Machindżauri
+179356	Notre-Dame
+179748	Wełes
+179925	Czakwi
+180073	Czepełare
+180628	Montorio nei Frentani
+180777	Cichisdziri
+180816	Gmina Stambołowo
+181141	Lezha
+181344	Chŏngjin
+181359	Gostiwar
+181510	Caghweri
+181876	DeWitt
+182120	Suchostreł
+182135	Daszoguz
+182270	Mccheta
+182304	Bordżomi
+183043	Razłog
+183136	Rzym
+183435	Narudża
+183972	Lecce nei Marsi
+184116	Roccaspinalveti
+184323	Belica
+184515	Gmina Bushat
+184611	Uplisciche
+185291	Chaszuri
+185555	Tetowo
+185651	Błagojewgrad
+185980	Synopa
+185997	Welingrad
+186535	Dimitrowgrad
+186705	Filipowci
+186997	Szkodra
+186998	Wakuf
+187275	St. Bonaventure
+187366	Radiłowo
+187372	Topołowgrad
+187544	Magliano de' Marsi
+187650	Szorapani
+187944	Massa d'Albe
+188476	Kumanowo
+188485	Rilski Monastyr
+188983	Casalbordino
+188993	Płowdiw
+189306	Ajamil de Cameros
+190048	Pazardżik
+190230	Kulaszi
+190277	Chetagurowo
+190564	Calcata
+191105	Roccamontepiano
+191473	Pescosansonesco
+192067	Doborownica
+193019	Szymkent
+193064	Gołema Crcorija
+193506	Choni
+193854	Bukarevac
+194164	Brezowo
+195352	Torrevecchia Teatina
+195618	Cetynia
+197898	Bałykczy
+197907	Gnjilane
+198013	Buceljevo
+198310	Amélie-les-Bains
+198617	Nowa Zagora
+198852	Karakoł
+199359	Escaldes-Engordany
+200506	La Massana
+202193	Klašnjice
+202462	Panevlje
+202468	Elna
+202844	Kazanłyk
+203044	Glavska
+203349	Kopriwsztica
+203350	Karłowo
+203582	Dubrownik
+204153	Torricella Sicura
+204161	Nesebyr
+204581	Prisztina
+204787	Aisa
+204804	Bobovišta
+204857	Soler
+205585	Ajtos
+206073	Dżwari
+206484	Wrangel
+208647	Nursja
+209189	Puertomarín
+209415	Majac
+209591	Pampeluna
+210471	De Witt
+210520	Nachodka
+210545	Krpejce
+210716	Vitoria
+211237	Artzi
+211362	Trjawna
+211526	Biszkek
+211531	Orol
+211684	Gabrowo
+211944	Kaspijsk
+212479	Gmina Trojan
+214441	Guberevac
+215295	Kiachułaj
+215622	Machaczkała
+215965	Masurovac
+216701	Suchumi
+217501	Žirče
+217884	Fiastra
+218033	Władykaukaz
+218070	Ałagir
+218199	Townsend
+218647	Zalužnje
+218831	Gmina Babušnica
+218977	Asyż
+219478	Wielkie Tyrnowo
+219677	Mačina
+219986	Nożaj-Jurt
+220021	Donja Lokošnica
+220442	Władywostok
+220531	Gornja Lokošnica
+220655	Golema njiva
+221151	Tulon
+221332	Baćica
+221418	Łowecz
+222049	Szali
+222513	Picunda
+222845	Weliki Presław
+222898	Bawtugaj
+223235	Lidzawa
+223536	Narbona
+223774	Pevaštica
+223838	Aczchoj-Martan
+223856	Biesłan
+223959	Medziugorie
+224317	Kovizle
+224480	Izvor
+224535	Wraca
+224904	Warna
+225136	Nazrań
+225631	Gmina Berkowica
+225824	Saint-Julien
+226226	Tyrgowiszte
+226265	Ałmaty
+226485	Rieux
+226537	Gmina Aksakowo
+226559	Bekova
+226732	Ojschara
+227465	Osmakova
+227660	Złote Piaski
+227724	Tiodže
+227725	Smoljaninowo
+228091	Marsylia
+228300	Plužine
+228444	Karabułak
+228720	San Sebastián
+229104	Sunża
+229278	Nisz
+230328	Mijoska
+230475	Popowo
+230700	Jesyk
+232122	Cziprowci
+233064	Scheggia e Pascelupo
+233758	Plewen
+235414	Drajinac
+236143	Karwuna
+236191	Belja
+237043	Bajonna
+237072	Tuleš
+237487	Mečji Do
+237880	Małgobek
+238304	Cavriglia
+239075	Gijon
+239569	Stublica
+239906	Nartkała
+240266	Dobricz
+240447	Eguilles
+240722	Cannet
+241248	Počekovina
+241398	Soczi
+241644	Tuluza
+241731	Ankona
+241816	Džajići
+242228	Sophia-Antipolis
+242713	Lukomir
+242851	Pian di Sco
+243208	Bačci
+243543	Gornji Bogovići
+243918	Montopoli in Val d'Arno
+244042	Maćija
+244110	Krasnaja Polana
+244156	Metikoš
+244346	Stare Miasto
+244852	Bastidonne
+244924	Nicea
+245095	Piza
+245359	Belforte all'Isauro
+245781	Matelles
+245928	Szybenik
+246237	Baux-de-Provence
+246343	Gmina Terweł
+246351	Brojnići
+246705	Sainte-Croix-de-Verdon
+246750	Oplanići
+247275	Kozłoduj
+247351	Florencja
+247360	Hadrovići
+247450	Wiszegrad
+247532	Držanlije
+247897	Miločaj
+248108	Urumczi
+248230	Ussuryjsk
+248530	Poggio a Caiano
+249485	Šuica
+249585	Lukka
+249680	Kizlar
+249747	Sarajewo
+249760	Pożega
+250166	Baluga
+250529	Maiolo
+250591	Buggiano
+251550	Chiesanuova
+251668	Montegiardino
+251682	Massa e Cozzile
+251797	Kisłowodzk
+252277	Saint-Jean-et-St-Paul
+252944	Skrte
+252979	Awinion
+253138	Korićna
+253395	Nowopawłowsk
+253805	Mahala Višnjica
+253819	Mišević
+254032	Dražev Dolac
+254190	Romieu
+254277	Delwood
+254428	Voljavče
+254500	Widyń
+254863	Pobrđe Orahovo
+255180	Velika Daljegošta
+255742	Jużno-Kurilsk
+256076	Lještansko
+256563	Piatigorsk
+256987	Santarcangelo di Romagna
+257635	St. Clair
+257802	Cisano sul Neva
+258103	Babine Gornje
+258256	Žedanjsko
+258565	Lermontow
+258694	Gatteo
+258745	Nasino
+259504	Barroux
+259605	Tičići
+260158	Riccò del Golfo di Spezia
+260523	Follo
+260897	Voljavica
+261078	Obljaj
+261108	Fiumalbo
+261163	Konstanca
+261344	Piazza al Serchio
+261898	Allègre
+261905	Lipowcy
+262311	Mineralne Wody
+262874	Czerkiesk
+264818	Kawalerowo
+264948	Castiglione Chiavarese
+266137	Lama Mocogno
+266505	Krajowa
+266911	Jošje
+267222	Adygie-Chabl
+267907	Bratačić
+268499	San Colombano Certenoli
+269348	Cengio
+269744	Abadzechskaja
+270269	Genua
+270347	Simejiz
+270440	Castelmagno
+270503	Zielenokumsk
+270640	Rawenna
+270929	Ałupka
+271153	St. Johnsbury
+271180	Chadyżensk
+271470	Bukareszt
+271648	Castelnovo ne' Monti
+272787	Apszerońsk
+272825	Miljanovci
+273218	Monteveglio
+273297	San Lazzaro di Savena
+273668	Medicina
+274207	Ponijevo
+274429	Bolonia
+274809	Jałta
+275240	Bałakława
+275424	Saint-Paul
+275425	Massandra
+275561	Bistarac Donji
+275875	Cransac
+276603	Fiorano Modenese
+276670	Elva
+278168	Monchiero
+278622	Gelendżyk
+279214	Bastide-Puylaurent
+279965	Majkop
+279971	Sewastopol
+280602	Pożarewac
+281154	Niewinnomyssk
+281351	Łabińsk
+281713	Lesignano de' Bagni
+282734	Smederewo
+283336	Ałuszta
+283886	Varano de' Melegari
+284788	Brnjičani
+285066	Neive
+286091	Noworosyjsk
+286405	Kisiljevo
+287082	Brallo di Pregola
+287308	Bakczysaraj
+287335	Nieftiekumsk
+287963	Gornji Hrgovi
+288056	Biełorieczieńsk
+288361	Kacza
+288650	Czukarica
+289284	Masi Torello
+289809	Belgrad
+289890	Nowy Belgrad
+289978	Luserna San Giovanni
+290074	Kerep
+290397	Tresigallo
+290660	Bleczepsin
+290680	Montegrosso d'Asti
+292211	Chołmskaja
+292383	Mačvanski Pričinović
+292435	Piteszt
+292600	Kyzyłorda
+293103	Giaginskaja
+293242	Brodac Donji
+293623	Abińsk
+293682	Brczko
+294415	Kurganińsk
+294573	Ponieżukaj
+294982	Godiasco
+295800	Rocca Susella
+296522	Targowica
+297156	Kalenderovci Gornji
+297614	Ariano nel Polesine
+297894	Ploeszti
+298165	Zasavica I
+298280	Symferopol
+299766	Riva presso Chieri
+300052	Jabłonowskij
+300554	Armawir
+300622	Montebello della Battaglia
+301066	Casei Gerola
+301347	Pragelato
+301374	Borgonovo Val Tidone
+301442	Tałdykorgan
+302293	Rivarolo del Re ed Uniti
+302340	Teodozja
+303102	Grave
+303588	Bourg-d'Oisans
+303679	Biłohirśk
+303875	Birchwood Village
+304445	Turyn
+304832	Bressana Bottarone
+305223	Gornje Kolibe
+305571	L'Alpe d'Huez
+306605	Nowokubańsk
+306614	Krušedol Selo
+306832	Hwardijśke
+306909	Virgilio
+306949	Almese
+307422	Zinasco
+307912	Karabin maszynowy Bren
+309833	Tulcza
+310001	Leinì
+310429	Bassilac
+310488	Pawia
+310569	Pescarolo ed Uniti
+310916	Eupatoria
+311282	St. Michael
+311652	San Maurizio Canavese
+311755	Starotitarowskaja
+313142	Nowy Sad
+313151	Casalbuttano ed Uniti
+313945	Braiła
+314891	Piove di Sacco
+314913	Grigoropolisskaja
+314947	Łenine
+315054	Mazzè
+316157	Swietłograd
+316350	Ripalta Cremasca
+316558	Ronco all'Adige
+317135	Izmaił
+317384	Kercz
+317477	Touvet
+318463	Staroniżestieblijewskaja
+318509	Rymnik
+319034	Grand-Lemps
+319331	Wilkowo
+319558	Padwa
+320162	Pont-Canavese
+320740	Mira
+320830	Gałacz
+320839	Wenecja
+320899	Werona
+321135	Kilia
+321448	Val d'Isère
+321748	Sečje selo
+321988	Mediolan
+322125	Korienowsk
+322131	Boffalora sopra Ticino
+322320	Lesozawodzk
+322506	Rodano
+322651	Nova vas nad Dragonjo
+322806	Marcallo con Casone
+323162	Spinea
+323369	Arcugnano
+323436	Nowoaleksandrowsk
+323486	Deskova vas
+323760	Montecchio Maggiore
+323767	Nova vas pri Jelšanah
+323972	Montreal
+324306	Jelenja vas
+324847	Robecchetto con Induno
+325201	Borgoricco
+325215	Muha vas
+325408	Cavaion Veronese
+325582	Dragovanja vas
+325969	Cusano Milanino
+326048	Jerneja vas
+326092	Szewczenkowe
+326415	Ravoire
+326496	Marcon
+326539	Čudno selo
+326561	Tour-du-Pin
+326745	Belœil
+326797	Rhêmes-Notre-Dame
+326946	Vojna vas
+327102	Dolenja vas pri Črnomlju
+327297	Katłabuh
+327472	Cazzago San Martino
+327644	Bourboule
+327706	Gavardo
+327777	Forie
+328124	Novi Beczej
+328270	San Dorligo della Valle
+328390	Vaprio d'Agogna
+328589	Caldogno
+328721	Andorno Micca
+328830	Petrova vas
+328937	Bioglio
+329050	Srednja vas pri Dragi
+329051	Ručetna vas
+329387	Stranska vas pri Semiču
+329417	Nestoplja vas
+329679	Moverna vas
+329922	Chapelle-Agnon
+330022	Furmanowka
+330206	Toscolano-Maderno
+330305	Nadanje selo
+330353	Gmina Kočevje
+330364	Fontaneto d'Agogna
+330389	Saint-Amant-de-Graves
+330519	Chapelle-Montbrandeix
+330558	Usmate Velate
+330600	Braszów
+330635	Triest
+330875	Šalka vas
+331145	Trivero
+331392	Klinja vas
+331412	Verrès
+331600	Fagnano Olona
+331669	Slamna vas
+331737	Konca vas
+331937	Bołgrad
+332082	Dragomlja vas
+332172	Bušinja vas
+332269	Bereča vas
+332544	Tezze sul Brenta
+332594	Iga vas
+332658	Cavaria con Premezzo
+332996	Métairies
+333025	Bojanja vas
+333046	Focşani
+333182	St. Stephen
+333363	Dolenja vas
+333478	Ivanić Grad
+333517	Gmina Sežana
+333786	Stari trg pri Ložu
+333819	Ponzano Veneto
+333989	Ipatowo
+334102	Castelletto sopra Ticino
+334218	Breda di Piave
+334237	Monrupino
+334327	Emarèse
+334338	Vertemate con Minoprio
+334363	Brissogne
+334564	Loria
+334565	Goriča vas
+334692	Vinja vas
+335128	Matenja vas
+335152	Podturn pri Dolenjskih Toplicah
+335434	Tavernole sul Mella
+335570	Caprino Bergamasco
+335606	Duino-Aurisina
+335656	Jurna vas
+336229	Meniška vas
+336272	Stara vas
+336476	Prè-Saint-Didier
+336756	Akwileja
+336769	Krajna vas
+336969	San Maurizio d'Opaglio
+337289	Jurka vas
+337393	Vavta vas
+337466	Sveti Gregor
+337517	Škrjanče pri Novem mestu
+337605	Roisan
+337630	Nemška vas na Blokah
+337742	Kolenča vas
+337888	Endine Gaiano
+338190	Šmihel pod Nanosom
+338419	Sybin
+338447	Češča vas
+338623	Novo mesto
+339081	Stavča vas
+339121	Zagrzeb
+339253	Smolenja vas
+339401	Primča vas
+339517	Contamines-Montjoie
+339587	Iki-Buruł
+339752	Tomislavci
+339844	Črneča vas
+339915	Štrukljeva vas
+340153	Gmina Velike Lašče
+340369	Dolenja Stara vas
+340426	Delżyłer
+340511	Nova vas
+340676	Ždinja vas
+340691	Valmadrera
+340737	Dečja vas pri Zagradcu
+340775	Lutrško selo
+340778	Äjteke Bi
+340807	Nova vas pri Mokricah
+340814	Malenska vas
+340822	Šmalčja vas
+340826	Dešeča vas
+340981	Fogarasz
+341035	Opatje selo
+341121	Tichorieck
+341240	Zdenska vas
+341415	Vrhovska vas
+341559	Cocquio-Trevisago
+341590	Poštena vas
+341598	Družinska vas
+341641	Sobenja vas
+341665	Valična vas
+341682	Fogliano Redipuglia
+341839	Cerete
+341899	Bušeča vas
+341962	Biška vas
+341986	Artmanja vas
+342200	Dolenja vas pri Mirni Peči
+342208	Marinča vas
+342328	Mrzlava vas
+342399	Tomažja vas
+342613	Dečja vas
+342751	Rima San Giuseppe
+342767	Gmina Ajdovščina
+342807	Gorenja vas pri Šmarjeti
+342843	Račja vas
+342885	Dobruška vas
+342892	Oltre il Colle
+342912	Ornuška vas
+342991	Župeča vas
+343056	Houches
+343370	Knežja vas
+343414	Dolnja Stara vas
+343490	Isola dei Pescatori
+343612	Gržeča vas
+343660	Kaguł
+343670	Dolenja Nemška vas
+343776	Gmina Brežice
+343842	Laveno-Mombello
+343998	Čužnja vas
+344098	Stehanja vas
+344357	Piancogno
+344363	Gorenja Nemška vas
+344381	Velika vas pri Krškem
+344450	San Fior
+344501	Chamonix
+344551	Ancizes-Comps
+344561	Gorenja vas pri Leskovcu
+344575	Račje selo
+344673	Artiža vas
+344689	Godega di Sant'Urbano
+344751	Oliveto Lario
+344861	Mala vas pri Grosupljem
+344890	Boga vas
+344998	Bogaraš
+345010	Stranska vas ob Višnjici
+345144	Ponova vas
+345208	Iška vas
+345237	Gorycja
+345254	Kriška vas
+345349	Sveti Vrh
+345373	Dizzasco
+345395	Radohova vas
+345598	Dolga Njiva pri Šentlovrencu
+345628	Martinja vas pri Mokronogu
+345770	Dolenja vas pri Krškem
+345825	Pristavlja vas
+345895	Selo pri Radohovi vasi
+346037	Gmina Krško
+346083	Dolenja vas pri Temenici
+346088	Arnovo selo
+346246	Petrušnja vas
+346458	Dolenja Lepa vas
+346459	Campione d'Italia
+346473	Gorenja Lepa vas
+346732	Mala Stara vas
+346912	Velika Stara vas
+347189	Gmina Škofljica
+347227	Arcyz
+347299	Dednja vas
+347410	Mohacz
+347559	Vitna vas
+347571	Dolenja vas pri Polici
+347779	Pavlova vas
+347922	Bosentino
+347988	Gorenja vas pri Polici
+348069	Nova vas ob Sotli
+348100	Abergement-de-Varey
+349066	Prioziorsk
+349135	Budna vas
+349147	Kułewcza
+349558	Bizeljska vas
+349582	Arâches
+349781	Primorsko-Achtarsk
+349954	Lublana
+350013	Mrčna sela
+350254	Dolenja vas pri Polhovem Gradcu
+350299	Gmina Litija
+350653	Trydent
+351015	Pecz
+351173	Beura-Cardezza
+351209	Saviore dell'Adamello
+351589	Gorodowikowsk
+351826	Berzo Demo
+352307	Albaredo per San Marco
+352847	Ebreuil
+352916	Sveti Ožbolt
+353023	Saryszagan
+353083	Sveta Barbara
+353206	Bognanco
+353361	Szabo
+353390	Ravenska vas
+353483	Caderzone
+353515	Dole pod Sveto Trojico
+353582	Gmina Zagorje ob Savi
+353592	Colico
+353681	Zavrh pod Šmarno Goro
+353685	Depala vas
+354335	Gravedona
+354616	Abergement-Clémenciat
+354668	Potoška vas
+354853	Gmina Laško
+354880	Gets
+355108	Piateda
+355383	Chies d'Alpago
+355391	Gmina Škofja Loka
+355920	Poggiridenti
+355964	Sodna vas
+356546	Bessarabśke
+356633	San Michele all'Adige
+356775	Vršna vas
+356826	Białogród nad Dniestrem
+356856	Gabrje pod Špilkom
+357155	Genewa
+357227	Villa di Tirano
+357246	Krasnyje Barrikady
+357380	Laška vas pri Štorah
+357408	Prožinska vas
+357726	Dolenja vas
+357795	Gmina Šentjur
+358151	Sion
+358236	Stara sela
+358307	Bodrišna vas
+358359	Srednja vas pri Kamniku
+358602	Grajska vas
+358628	Ojstriška vas
+358688	Dobriša vas
+358724	Chirat-l'Eglise
+358870	Gmina Kobarid
+359010	Oneşti
+359063	Srednja vas pri Šenčurju
+359070	Drešinja vas
+359155	Latkova vas
+359195	Kałanczak
+359292	Lipovec pri Škofji vasi
+359314	Arja vas
+359427	Orla vas
+359622	Spodnji Gabrnik
+359623	Čača vas
+359711	Škofja vas
+359720	Šmiklavž pri Škofji vasi
+360055	Altrei
+360069	Stiška vas
+360083	Orova vas
+360355	Castellavazzo
+360667	Komrat
+360672	Srednja vas v Bohinju
+360789	Lačja vas
+360872	Višnja vas
+361002	Budżak
+361066	Serpnewe
+361209	Nova vas
+361220	Lušečka vas
+361223	Čadramska vas
+361496	Žiganja vas
+361679	Konjiška vas
+361835	Łambriwka
+361945	Ołeksandriwka
+362000	Montan
+362151	Paška vas
+362155	Draža vas
+362375	Gmina Bovec
+362553	Gmina Radovljica
+362701	Janškovo selo
+362760	Astrachań
+363044	Falcade
+363127	Nova vas pri Lescah
+363336	Czapłynka
+363386	Radana vas
+363518	Lom pod Storžičem
+363580	Wynohradowe
+363642	Lokanja vas
+363652	Lancova vas
+363718	Vrhole pri Slovenskih Konjicah
+363721	Lovrenc na Dravskem polju
+363739	Župečja vas
+364035	Spodnja Nova vas
+364040	Nova vas pri Markovcih
+364238	Dragonja vas
+364247	Cibiana di Cadore
+364710	Chrestiwka
+364988	Koroška vas na Pohorju
+365049	Majaky
+365113	Deutschnofen
+365323	Vodo Cadore
+365348	Bryliwka
+365624	Paka
+365737	Gerečja vas
+365824	Borca di Cadore
+366358	Šentilj pod Turjakom
+366378	Gmina Albac
+366380	Marjeta na Dravskem polju
+366499	Gmina Kranjska Gora
+366657	San Vito di Cadore
+366759	Sauris
+366801	Hotinja vas
+366878	Mala vas pri Ormožu
+366944	Awangard
+367269	Tomaška vas
+367471	Bielajewka
+367478	Chlibodarśke
+367515	Odessa
+367622	Wełyki Kopani
+367819	Sables-d'Olonne
+368141	Malborghetto Valbruna
+368214	Jaśky
+368289	Stročja vas
+368359	Usatowe
+368367	Lozanna
+368790	Usatowe
+369064	Szyroka Bałka
+369254	Trojićke
+369326	Nerubajśke
+369498	Bukovska vas
+369601	Vinička vas
+369655	Moxee
+369689	Martello
+369697	Selva di Val Gardena
+369846	Auronzo di Cadore
+369906	Wełyka Bałka
+370018	Tisens
+370236	Gmina Sveti Jurij ob Ščavnici
+370351	Stanisław
+370422	Ribniško selo
+370432	Urtijëi
+370576	Daczne
+370577	Châtre
+370759	Stara Nova vas
+370859	Mölten
+370931	Comelico Superiore
+370968	Bleiburg
+371231	Waidbruck
+371250	Stilfs
+371316	Vučja vas
+371648	Vöran
+371735	Chołodna Bałka
+372147	Oczaków
+372468	Prato allo Stelvio
+372658	Krasnosiłka
+372732	Klagenfurt
+372733	Piwdenne
+372901	Villanders
+372947	Tscherms
+373115	Dołżanskaja
+373116	Blanc
+373121	Korsakow
+373210	Pörtschach am Wörther See
+373230	Chersoń
+373319	Komyszany
+373353	Sarntal
+373427	Taufers im Münstertal
+373990	Sekretariwka
+374034	Polička vas
+374276	Feldthurns
+374356	Treffen am Ossiacher See
+374358	Vanča vas
+374842	Partschins
+375066	Jejsk
+375176	Czornobajiwka
+375539	Kozaczi Łaheri
+375752	Iwaniwka
+376057	Marebbe
+376151	Kuczurhan
+376167	Čikečka vas
+376977	Luson
+377528	Nowa Kachowka
+377548	Olang
+377866	Kluż-Napoka
+377941	Natz-Schabs
+378312	Prosečka vas
+378799	Percha
+379201	Aralsk
+379220	Fryburg
+379532	Pfalzen
+380024	Nowowasyliwka
+380077	Czechohrad
+380154	Terenten
+380207	Moos in Passeier
+380208	Bendery
+380522	Ołeksandriwka
+380544	Berysław
+380653	Tyraspol
+380731	Nyżni Sirohozy
+380786	Ziernograd
+381429	Ratschings
+381781	Freienfeld
+382486	Trojandowe
+382927	Hays
+383059	Sand in Taufers
+383701	Reile's Acres
+384513	Berno
+384833	Jużnosachalińsk
+384891	Mełekine
+385554	Iwaniwka
+385588	Mikołajów
+386743	Kiszyniów
+388114	Heiligenblut am Großglockner
+388122	Prettau
+388269	Grand-Sault
+388461	Lucerna
+388477	Tanglewilde
+389553	Küssnacht am Rigi
+389893	Montfaucon
+390206	Azow
+391081	Puy-Notre-Dame
+391603	Biel
+392170	Grigoriopol
+392658	Szyrokołaniwka
+392821	Jassy
+393488	Dudczany
+394248	Mykilśke
+394325	Solura
+394872	Rostów nad Donem
+395057	Raperswil
+395612	Pietrowiriwka
+395719	Czerkask
+396494	Pryszyb
+396887	Dubosary
+397381	Wełyka Biłozerka
+398193	Baule-Escoublac
+398478	Chapelle-sur-Erdre
+399026	Nowa Odessa
+399409	Wełyka Ołeksandriwka
+399858	Zachariwka
+400272	Croix-en-Touraine
+400923	Wesełynowe
+401111	Chapelle-d'Angillon
+401214	Zurych
+402076	Orgiejów
+402874	Basztanka
+403008	Bojkiwśke
+403514	Nowoczerkask
+403637	Werbowe
+404165	Wasyliwka
+405112	Woskresenka
+405158	Zajsan
+405526	Cecerleg
+405623	Połohy
+406139	New Liskeard
+406181	Montils
+406273	Budapeszt
+406495	Bregencja
+406543	Nowoworoncowka
+406736	Wołgodońsk
+407460	Debreczyn
+407628	Kimpulung Mołdawski
+407670	Mała Tokmaczka
+408064	Nowopołtawka
+408442	Bazylea
+408542	Woznesenśk
+408692	Weinfeld
+409333	Konstantinowsk
+409594	Trinité-sur-Mer
+410301	Wołnowacha
+411476	Domaniwka
+411827	Kaczyka
+411831	Suczawa
+412117	Bad Goisern am Hallstättersee
+412322	Zaliznyczne
+412823	Apostołowo
+412839	Konstancja
+412973	Kalmiuśke
+413608	Małyniwka
+413736	Evette-Salbert
+413884	Mołdawica Ruska
+413958	Szyroke
+414288	Büsingen am Hochrhein
+414316	Szafuza
+414542	Solka
+414559	Błahodatne
+414850	Kuszuhum
+415202	Ferté-Saint-Aubin
+415273	Szachty
+416175	Radolfzell am Bodensee
+416527	Botoszany
+416553	Starobeszewe
+416606	Miluza
+416894	Nowoszachtyńsk
+416998	Bielce
+417332	Rybnica
+418100	Wyszehrad
+418339	Ostrzyhom
+419138	Tomakiwka
+419813	Piwdennoukrajinśk
+419859	Ternuwate
+419982	Moulinet-sur-Solin
+420414	Wełyka Nowosiłka
+420512	Ile-Tudy
+420753	Radowce
+420822	Zaporoże
+421283	Wradijiwka
+422227	Słobidka
+422231	Chor
+422304	Chapelle-Saint-Mesmin
+422581	Cour-Marigny
+422615	Trévoux
+422981	Orlean
+423104	Krzywy Róg
+423170	Ułan Bator
+423204	Forêt-Fouesnant
+424468	Bałta
+424881	Sołotwyno
+425402	Raszków
+425990	Saint-Yvy
+426765	Kurachowe
+427133	Putyła
+427232	Fryburg Bryzgowijski
+427318	Tereswa
+427683	Bedewla
+427768	Baden bei Wien
+427926	Tiacziw
+428376	Chapelle-Saint-Sépulcre
+428573	Donieck
+428587	Śnieżne
+428749	Zwieriewo
+428894	Piotrowce Dolne
+428956	Kamionka
+429522	Bogdan
+429737	Busztyno
+429760	Makiejewka
+430035	Czudyn
+430357	Nowopokrowka
+430491	Kobyłecka Polana
+430609	Selle-sur-le-Bied
+430702	Juch
+431537	Tholy
+432719	Miszkolc
+433208	Nyżnia Krynka
+433324	Antracyt
+433924	Jasynuwata
+434504	Monachium
+434618	Awdijiwka
+434669	Wynohradiw
+434932	Sełydowe
+435014	Bratysława
+435478	Wierchowina
+435518	Myhowe
+435572	Korolewo
+435675	Storożyniec
+436527	Dubowe
+436727	Biełaja Kalitwa
+437205	Neuville-sur-Essonne
+437565	Tacynskaja
+438170	Berehowo
+438323	Wiedeń
+438487	Isena
+438625	Czeczelnik
+438672	Colombey-les-Deux-Eglises
+438828	Nowosielica
+439043	Molodiya
+439176	Wierchnij Baskunczak
+440161	Wyżnica
+440339	Mychalcza
+440664	Kosoń
+440667	Meżowa
+440818	Cloître-Pleyben
+441203	Bojany
+441760	Surśko-Mychajliwka
+442256	Achtubińsk
+442461	Izwaryne
+442586	Czerniowce
+442722	Worochta
+442795	Faou
+443007	Gorłówka
+443684	Irszawa
+444147	Kosów
+444268	Czornuchyne
+444365	Ust-Czorna
+444595	Nju-Jork
+444638	Kosmacz
+444963	Donieck
+445111	Lahr/Schwarzwald
+445241	Hajworon
+445338	Żółte Wody
+445451	Szachtarśke
+445657	Polanica
+445678	Mrozowsk
+446118	Conquet
+446237	Bryczany
+446270	Berszad
+446298	Batiowo
+446350	Rożnów
+446369	Banyliw
+446834	Krynyczky
+446905	Szypynci
+446982	Trnawa
+447170	Krzyżopol
+447511	Nowospaśke
+447512	Hołowaniewskie
+447697	Bajraczky
+447845	Tréhou
+448288	Jabłonów
+448348	Fryzynga
+448388	Łutuhyne
+448399	Jawornyćke
+448548	Relecq-Kerhuon
+448551	Pjatychatky
+448741	Klasztor w Blaubeuren
+449036	Wełyki Łuczki
+449107	Kluczarki
+449155	Wełyka Dobroń
+449168	Tysaaszwań
+449600	Sołomonowo
+449655	Czop
+449971	Wysznewe
+450143	Nowe Dawydkowo
+450208	Mukaczewo
+450224	Mohylów Podolski
+450317	Łuhanśke
+450465	Bańska Szczawnica
+450482	Śniatyn
+450484	Jaremcze
+450495	Martyre
+450863	Stare Dawydkowo
+450940	Ouessant
+451132	Chabarowsk
+451315	Rakoszyno
+451335	Dniepr
+451441	Zabłotów
+451549	Kolczyno
+452002	Cloître-Saint-Thégonnec
+452036	Werchiwcewo
+452059	Osław Biały
+452341	Czynadijowo
+452447	Bailleau-l'Evêque
+453028	Bohdaniwka
+453199	Chocim
+453313	Kropywnycki
+453770	Peczeniżyn
+453794	Kamieńskie
+453838	Zarzecze
+454012	Tybinga
+454109	Delatyn
+454115	Kołomyja
+454381	Wapniarka
+454431	Pawłohrad
+454623	Drennec
+454834	Serednie
+454877	Czerniejowce
+454937	Adżamka
+454959	Dinsheim
+454986	Ładyżynka
+455124	Werenczanka
+455173	Swalawa
+455271	Żwaniec
+455345	Drenka
+455416	Łanczyn
+455544	Auły
+455921	Topolczany
+455930	Folgoët
+456038	Pasawa
+456162	Sadzawka
+456208	Ługańsk
+456280	Pasieczna
+456451	Zwoleń
+456512	Hołowkiwka
+456612	Egly
+456627	Gwoździec
+456708	Kadubiwci
+456791	Norville
+456928	Strasburg
+456936	Znamiensk
+456981	Zymohiria
+457270	Kyrnasiwka
+457374	Smidowicz
+457389	Pieszczany
+457458	Stry-sur-Seine
+457833	Storożnica
+457992	Mielnica Podolska
+458052	Surowikino
+458254	Pniów
+458262	Wendyczany
+458267	Sobolówka
+458694	Użhorod
+458948	Bitków
+459242	Nadwórna
+459422	Zaleszczyki
+459630	Mała Wyska
+459992	Subotci
+459993	Kostryżiwka
+460003	Maniawa
+460021	Ville-du-Bois
+460076	Onokiwci
+460392	Tepłyk
+460657	Sentianiwka
+460802	Tulczyn
+460906	Nowyj Rogaczik
+460992	Kamieniec Podolski
+461032	Dżuryn
+461264	Markowa
+461283	Ładyżyn
+461293	Zińkowce
+461390	Nesterwarka
+461484	Brézolles
+461505	Kałacz-na-Donu
+461652	Eislingen/Fils
+461826	Tartre-Gaudran
+461832	Trédrez
+462112	Sołotwina
+462147	Krasnosłobodsk
+462239	Sriedniaja Achtuba
+462267	Wołowiec
+462389	Wołgograd
+462410	Koszyce
+462560	Essarts-le-Roi
+463113	Zariczne
+463251	Pereczyn
+463371	Ottynia
+463421	Bańska Bystrzyca
+463892	Humań
+463951	Verrière
+464093	Mesnuls
+464128	Tr´ochizbenka
+464187	Brzecław
+464247	Orynin
+464346	Loges-en-Josas
+464765	Żdenijewo
+464928	Tremblay-sur-Mauldre
+465076	Rotours
+465170	Szpików
+465452	Birobidżan
+465474	Nowomyrhorod
+465517	Maków
+465537	Gast
+465650	Saint-Cyr-l'Ecole
+465779	Jełyzawethradka
+465863	Borszczów
+465876	Wersal
+466011	Hubynycha
+466014	Bohorodczany
+466133	Perehińsko
+466179	Chrystyniwka
+466186	Hajsyn
+466189	Czernelica
+466245	Nyrków
+466396	Majdanećke
+466524	Dobszyna
+466574	Clayes-sous-Bois
+466617	Bracław
+466843	Bohorodczany Stare
+466854	Jemby
+467463	Sławsko
+467492	Tłuste
+467629	Słowiańsk
+467698	Skała Podolska
+467720	Radcza
+467812	Paryż
+467823	Kopajgród
+467924	Błyzniuky
+468212	Mesnil-Benoist
+468217	Tłumacz
+468393	Łysiec
+468446	Granów
+468964	Pré-Saint-Gervais
+469016	Dunajowce
+469142	Łozowa
+469224	Pecq
+469234	Wielkie Berezne
+469276	Trenczyn
+469401	Woronowe
+469589	Tyśmienica
+469639	Barwinkowe
+469694	Potok Złoty
+469838	Trenczyńskie Cieplice
+469937	Alluets-le-Roi
+470183	Kapitaniwka
+470251	Zagwóźdź
+470265	Iwano-Frankiwsk
+470357	Biłohoriwka
+470542	Wygoda
+470577	Koropiec
+470676	Bourget
+470784	Abbach
+470834	Wœrth
+470838	Rożniatów
+470895	Jagielnica
+470967	Falaise
+471001	Spiska Nowa Wieś
+471077	Smotrycz
+471095	Spiskie Włochy
+471387	Epône
+471520	Swaryczów
+471564	Nowica
+471627	Łebedyn
+471664	Mańkówka
+471719	Jazłowiec
+471891	Holaszowice
+471923	Niemirów
+471971	Dolina
+472057	Czeskie Budziejowice
+472224	Kamjani Potoky
+472232	Żehra
+472262	Frette-sur-Seine
+472488	Jerky
+472491	Jamnica
+472595	Zubrzec
+472623	Łyman
+472631	Szaulicha
+472666	Witwica
+472857	Broszniów-Osada
+472897	Zawodśke
+472905	Preszów
+472987	Spiskie Podgrodzie
+473095	Daszów
+473101	Trzeboń
+473249	Czemerowce
+473351	Bahaczewe
+473437	Evecquemont
+473456	Ratyzbona
+473576	Czortków
+473743	Lewocza
+473821	Kałusz
+473883	Sianki
+473953	Ezanville
+473999	Uście Zielone
+474075	Epiais-lès-Louvres
+474316	Mariampol
+474390	Sutyska
+474414	Liptowski Gródek
+474470	Świętogórsk
+474489	Jezupol
+474653	Trybuchowce
+474917	Mesnil-Aubry
+474925	Morawskie Budziejowice
+475064	Dubowka
+475212	Świt
+475286	Buczacz
+475292	Krzemieńczuk
+475381	Bolechów
+475466	Authieux-Papion
+475471	Lainville
+475702	Cybulów
+475809	Rużomberk
+475901	Zwinogródka
+475996	Liptowski Mikulasz
+476248	Epinay-Champlâtreux
+476400	Monasterzyska
+476511	Zinków
+476601	Plessis-Luzarches
+476703	Wanino
+476844	Beszeniowa
+476945	Kopyczyńce
+476951	Jakubowiany
+477457	Crèvecoeur-en-Auge
+477549	Końska
+477678	Powaska Bystrzyca
+477720	Epiais-Rhus
+477774	Halicz
+477886	Elton
+477938	Wojniłów
+478085	Kutkiwci
+478215	Kieżmark
+478372	Luzerne
+478435	Brzegi Górne
+478501	Temyr
+478815	Sachnowszczyna
+478911	Sławków
+478974	Cwitkowe
+478990	Morszyn
+479945	Bołszowce
+480079	Telcz
+480087	Chapelle-en-Vexin
+480176	Biała Spiska
+480388	Jarmolińce
+480602	Landau
+480705	Zaczepyliwka
+480958	Izium
+481186	Etain
+481238	Chorostków
+481405	Kozelszczyna
+481621	Żylina
+481679	Schodnica
+481794	Lipowiec
+481908	Wiśniowczyk
+481941	Winnica
+481962	Smiła
+482263	Hradyźk
+482769	Bursztyn
+482855	Bukaczowce
+482872	Satanów
+483009	Podoliniec
+483025	Orawskie Zamki
+483055	Żurawno
+483093	Stryj
+483114	Zuberzec
+483355	Podhajce
+483464	Zdziar
+484022	Kehycziwka
+484032	Złotniki
+484128	Borysław
+484214	Bardiów
+484443	Kromieryż
+484460	Lubowla
+484466	Sulzbach/Saar
+484500	Trembowla
+484563	Iłowla
+484723	Enencourt-Léage
+484825	Mużyłów
+485056	Kletskaja
+485334	Spira
+485630	Grzymałów
+485694	Czarna Górna (do 1999)
+485718	Podbuż
+485720	Strzyłki
+485948	Twardoszyn
+486073	Turbów
+486465	Zazdrość
+486506	Drohobycz
+486548	Saranczuky
+487107	Meux
+487194	Drużba
+487203	Tetyjów
+487323	Wielki Lipnik
+487374	Nowe Przyłuki
+487435	Złatopil
+487507	Rothenburg nad Tauber
+487567	Latyczów
+487668	Stara Wieś Spiska
+487673	Żydaczów
+487812	Medwin
+487994	Mikulińce
+488033	Czerwony Klasztor
+488111	Puków
+488229	Huta
+488299	Sawynci
+488347	Steblów
+488357	Leśnica
+488420	Neuville-en-Hez
+488443	Turzówka
+488538	Chodorów
+488600	Swatowe
+488770	Tabor
+488901	Żurawlicha
+488943	Korsuń Szewczenkowski
+488948	Chmielnicki
+488954	Etouy
+489135	Archara
+489178	Skałat
+489222	Medenice
+489414	Kozowa
+489626	Międzybóż
+489737	Stary Sambor
+489852	Pawliwka
+489913	Czerkasy
+489955	Brzeżany
+490175	Kupczyńce
+490267	Norymberga
+490278	Bois-l'Evêque
+490297	Przerów
+490313	Karliwka
+490331	Bałaklija
+490525	Kalinówka
+490553	Rozdół
+490580	Swiatyliwka
+490934	Nowy Rozdół
+490961	Prościejów
+491004	Czechówki
+491291	Ludwigshafen
+491460	Pohrebyszcze
+491525	Darchan
+491611	Stara Sól
+491735	Wójtowce
+491773	Hawr
+491959	Berezowica Wielka
+492181	Rozwadów
+492259	Czarny Ostrów
+492609	Żuków
+492680	Sambor
+492751	Narkewyczi
+492779	Strzeliska Nowe
+492901	Laszki Murowane
+492999	Borki Wielkie
+493013	Markiwka
+493032	Mikołajów
+493238	Podwołoczyska
+493370	Dryszczów
+493418	Chyrów
+493461	Wołoczyska
+493734	Chiry-Ourscamps
+493829	Bohusław
+494129	Tarnopol
+494148	Kozłów
+494254	Taraszcza
+494286	Chmielnik
+494343	Kalinów Nowy
+494407	Zubrzyca  Górna
+494432	Zdziar nad Sazawą
+494652	Demnia
+495046	Nowochwastów
+495361	Nyżnia Duwanka
+495489	Połtawa
+495542	Słobożanśke
+495632	Frydlant nad Ostrawicą
+495671	Horbacze
+495710	Ołomuniec
+495762	Stara Sieniawa
+496182	Kupiel
+496238	Rabka
+496262	Czystyłów
+496274	Luksemburg
+496633	Dunajów
+496781	Vast
+496947	Crocq
+496961	Jezierna
+497033	Kiwszariwka
+497113	Wormacja
+497394	Bóbrka
+497470	Pomorzany
+497840	Świrz
+497882	Szczerzec
+497920	Rudki
+497927	Krasiłów
+498145	Mironówka
+498202	Zbaraż
+498240	Elan
+498316	Zborów
+498522	Przemyślany
+498572	Kupjanśk-Wuzłowyj
+498845	Chyżówki
+498869	Niżankowice
+499023	Frydek-Mistek
+499136	Krukienice
+499241	Przybram
+499425	Szewczenkowe
+499772	Kojkowice
+499936	Stare Sioło
+500010	Kupiańsk
+500050	Bazalia
+500228	Koziatyn
+500376	Nowa Wodołaha
+500421	Machnówka
+500937	Skwyra
+501194	Sucha
+501321	Smirnych
+501348	Czeski Cieszyn
+501381	Pilzno
+501443	Nawaria
+501574	Mosty koło Cieszyna
+501586	Górne Cierlicko
+501588	Kaniów
+501712	Starokonstantynów
+501731	Trewir
+501840	Stanisłowice
+502014	Zubrza
+502024	Redange
+502224	Kocobędz
+502236	Frołowo
+502619	Hawierzów
+502806	Obroszyn
+502832	Gródek Jagielloński
+502852	Noworajczichinsk
+502893	Sądowa Wisznia
+503132	Kończyce Wielkie
+503167	Mościska
+503276	Sucha Górna
+503282	Hostyncewe
+503284	Bartowice
+503316	Rodatycze
+503329	Małyniwka
+503343	Biała Cerkiew
+503471	Załoźce
+503528	Twierdza
+503697	Złoczów
+503786	Łąki
+504091	Winniki
+504272	Bielsko-Biała
+504320	Wwedenka
+504323	Gliniany
+504733	Krasnopol
+504746	Ostrawa
+504791	Nowopokrowka
+504866	Lwów
+504871	Darków
+504939	Kołomak
+505315	Dworiczna
+505431	Frysztat
+505523	Marcinów
+505550	Mizerów
+505606	Muglinów
+505618	Herzmanice
+505688	Iwanopil
+505705	Łanowce
+505945	Gruszów
+505960	Pawołocz
+505994	Bezludiwka
+506040	Peczenihy
+506396	Koczetok
+506509	Zabłocie
+506573	Wierzbica
+506923	Dziećmorowice
+506927	Berdyczów
+506937	Pudłów
+506976	Piotrowice koło Karwiny
+507103	Zawada
+507180	Marklowice Dolne
+507218	Wisniowiec
+507320	Bogumin
+507619	Pokotyliwka
+507947	Iwano-Frankowe
+508001	Lubar
+508406	Hryszkowce
+508521	Jaworów
+508559	Opawa
+508763	Wakułenczuk
+508771	Podkamień
+508833	Korotycz
+509084	Zaszków
+509126	Jastrzębie-Zdrój
+509152	Korczowa
+509230	Krakowiec
+509234	Drabiw
+509333	Jampol
+509334	Czerwone
+509411	Mariańskie Łaźnie
+509722	Hryców
+509741	Kożanka
+509788	Uście nad Orlicą
+509852	Zbrasław
+509967	Kulików
+509981	Starzyska
+510033	Kowaliwka
+510042	Charków
+510045	Moguncja
+510053	Simmern/Hunsrück
+510419	Oldrzyszów
+510429	Romanówka
+510855	Poczajów
+510863	Biełogródka
+511169	Łubnie
+511557	Wielkie Soroczyńce
+512351	Wierzbiany
+512532	Krechów
+512560	Temyrtau
+512724	Żółkiew
+512814	Glińsko
+512855	Wełykyj Burłuk
+512869	Michajłowka
+513009	Saint-Quentin-la-Motte-Croix-au-Bail
+513240	Pawęzów
+513428	Fastów
+513433	Nowe Miasto
+513694	Urazowo
+513813	Stare Miasto
+513840	Praga
+513854	Kamyszyn
+513889	Karniów
+513989	Krasnokamiensk
+514010	Bilśk
+514164	Krzemieniec
+514427	Niemirów
+514443	Abbéville
+514528	Dergacze
+514724	Wityczew
+514758	Frankfurt nad Menem
+514783	Obuchów
+514897	Szumsk
+514913	Trypol
+514976	Zasław
+514982	Berlin
+515312	Radziwiłłów
+515514	Hanau
+515624	Szramkiwka
+515772	Podiebrady
+515806	Pietrow Wał
+516120	Czerwionka
+516146	Wiejdielewka
+516371	Krupiec
+516492	Bohoduchiw
+516500	Staré Město pod Sněžníkem
+516765	Sudyłków
+517167	Wasylków
+517203	Szepetówka
+517934	Domaszków
+518103	Dobrotwór
+518191	Potylicz
+518255	Słatyne
+518626	Łopatyn
+518714	Worońkiw
+518797	Kałyniwka
+519049	Rawa Ruska
+519056	Karlowe Wary
+519445	Kralupy nad Wełtawą
+519515	Mosty Wielkie
+519837	Arkałyk
+520122	Polanka
+520262	Żytomierz
+520528	Czornuchy
+520712	Zołoczow
+520780	Osobłoga
+520810	Błagowieszczeńsk
+520854	Rzyczki
+520926	Aktiube
+520936	Werba
+521598	Sławuta
+521630	Baranówka
+521649	Sadowa
+522496	Korostyszów
+522913	Ostróg
+523457	Czabany
+523494	Ułaszanówka
+523553	Nowe Miasto nad Metują
+523870	Boryspol
+523987	Koblencja
+524166	Jachymów
+524241	Beresteczko
+524603	Uhnów
+524631	Hadziacz
+524710	Dołbysz
+524916	Zakamiensk
+525018	Śreniawa
+525137	Bełz
+525416	Wysznewe
+525618	Czerwonogród
+525813	Mizocz
+526054	Duszniki
+526136	Lewin
+526226	Niechajewskaja
+526269	Bryas
+526488	Kamienny Bród
+526713	Kulin Kłodzki
+526728	Semej
+526812	Wełyka Pysariwka
+526935	Malmedy
+527028	Żurawniki
+527360	Jiczyn
+527991	Marianówka
+528058	Pawłowsk
+528071	Kijów
+528275	Berezdów
+528370	Nowouziensk
+528584	Puliny
+528696	Hołowin
+529413	Kociubynśke
+529707	Radomyśl
+529985	Zhuriwka
+529995	Horochów
+530302	Młynów
+530330	Terezin
+530474	Waręż
+530810	Etaples
+530814	Irpień
+530818	Zdołbunów
+531319	Litomierzyce
+531482	Schwarzenberg/Erzgeb.
+531741	Worzel
+531825	Jaruń
+532518	Kwasiłów
+532531	Lauter/Sa.
+532806	Nowa Basań
+533358	Łebedyn
+533516	Tereszpol Zaorenda
+533531	Kławdijewo-Tarasowe
+533798	Wełyka Dymerka
+533815	Zwiahel
+533963	Wołodarsk Wołyński
+533983	Pryłuki
+534335	Hoszcza
+534366	Biełgorod
+535142	Potyjówka
+535144	Boromla
+535176	Równe
+535450	Nowi Petriwci
+535627	Jańskie Łaźnie
+536098	Cieplice
+536212	Borodzianka
+536444	Saalfeld/Saale
+536791	Łubjanka
+536808	Międzyrzecz
+537068	Nowa Marchia
+538262	Górka Połonka
+538266	Tomarowka
+538346	Czeska Lipa
+538567	Bobryk Nowy
+538595	Brownsea
+539456	Stollberg/Erzgeb.
+540085	Ołyka
+540150	Jablonec nad Nysą
+540222	Szpindlerowy Młyn
+540690	Andrejowicze
+540897	Łokacze
+541295	Klewań
+541536	Kałyta
+541540	Orzew
+541771	Łuck
+541913	Erlbach-Kirchberg
+541982	Breitungen/Werra
+542103	Waldkirchen/Erzgeb.
+542643	Akwizgran
+543016	Zwierów
+543913	Krasnaja Jaruga
+544114	Horodnica
+544222	Marburg
+544283	Heene
+544958	Ludwipol
+545071	Stare Seło
+545158	Hubków
+545228	Czopowyczi
+546134	Tymowskoje
+546206	Bieliny Kapitulne (do 1999)
+546363	Włodzimierz
+546369	Bruksela
+546396	Ypres
+546468	Gródek nad Nysą
+546857	Uściług
+546883	Uszomierz
+546915	Deraźne
+547081	Cieplice Śląskie-Zdrój
+547097	Ostrogożsk
+547352	Gościeradów Ukazowy (do 1999)
+547381	Schaarbeek
+547501	Emilczyn
+547747	Kostopol
+548608	Hołowin
+548804	Żytawa
+549551	Kozielec
+549564	Biełogorsk
+549590	Frankenberg/Sa.
+549739	Königstein/Sächsische Schweiz
+549773	Rozyszcze
+550671	Złaźne
+550827	Kolonia
+551168	Iwanków
+551346	Psary
+551431	Jawor
+551517	Ołowiannaja
+551879	Korosteń
+552422	Punnett’s Town
+553419	Żurawicze
+554231	Kupiczów
+555340	Wilkołaz Pierwszy (do 1999)
+556500	Dunkierka
+557122	Nieżyn
+557239	Gandawa
+557391	Drezno
+557818	Platerowo
+557980	Schönau-Berzdorf auf dem Eigen
+558335	Buczmany
+558341	Hornostajpol
+558737	Krasiatyczi
+559348	Hołoby
+559388	Jabłonna Pierwsza (do 1999)
+559661	Małyńsk
+560398	Agińskoje
+560826	Płysky
+561809	Stepań
+563266	Zmieinogorsk
+563431	Miśnia
+564131	Ak-Dowurak
+564371	Budziszyn
+564813	Drużba
+564958	Sudża
+565100	Żarska Wieś
+565550	Nowotroick
+565658	Narodycze
+565919	Brugia
+565922	Mühlhausen/Thüringen
+566222	Kowel
+566224	Ostenda
+566474	Ołysziwka
+566557	Antwerpia
+566665	Platts Heath
+566792	Czartorysk
+567774	Uralsk
+568449	Moszczana
+569814	Niska
+570613	Rafałówka
+570720	Klesów
+571178	Kowala-Stępocina (do 1999)
+571264	Owrucz
+571762	Lipsk
+572427	Bad Frankenhausen/Kyffhäuser
+572726	Artern/Unstrut
+572938	Borysoglebsk
+573085	Kułykiwka
+573298	Słoweczne
+573780	Perszotrawnewe
+574176	Boxberg/O.L.
+574234	Miednogorsk
+574388	Korieniewo
+574753	Włodzimierzec
+575144	Staines-upon-Thames
+575180	Mülheim an der Ruhr
+575309	Mühlberg/Elbe
+575370	Wyżwa Stara
+575408	Wojerce
+576079	London Borough of Wandsworth
+576727	Fröndenberg/Ruhr
+576909	Halle
+577076	Kuwandyk
+577735	Biała Woda
+577778	Czernihów
+577887	Londyn
+578114	Rubcowsk
+578308	Geldria
+578433	Sławutycz
+578479	Sośnica
+578890	Getynga
+579056	Saratów
+579420	Mużaków
+579437	Bałaszow
+580069	Szałyhyne
+580131	Baker’s Wood
+581237	Wiklina
+581478	Piszcza
+582115	Karymskoje
+582690	Sedniw
+582799	Iwanino
+582934	Kudriwka
+582973	High Barnet
+583676	Zabrodzie
+583721	Woroneż
+583748	Ratno
+584023	Walter’s Ash
+584109	Głuchów
+584136	Pniewno
+584190	Siemiłuki
+584676	Kaa-Chiem
+584827	Hertogenbosch
+585261	Kyzył
+585310	Babuszkin
+585747	Jekybastuz
+586482	Domaczewo
+586811	Oksford
+586983	Chociebuż
+587405	Ciołkowski
+587606	Babice Duże
+588963	Jelsk
+589475	Ułan-Ude
+590726	Lübbenau/Spreewald
+591076	Bishop's Stortford
+591084	Chołmy
+591218	Szczigry
+591414	St David's
+592179	Szczawin Kościelny
+593149	Düben)
+594053	Swesa
+594353	Gorno-Ałtajsk
+594553	Zerbst/Anhalt
+595054	Nerczyńsk
+595681	Biełokuricha
+595877	Seligów
+595973	Sielenginsk
+595988	Nowogród Siewierski
+596634	Bałakowo
+597205	Mozyrz
+597405	Chutir-Mychajliwśkyj
+597880	Książ
+598427	Haga
+598644	Iwiczna Stara
+598994	Budy Zosine
+599448	Prosnów
+599618	Brześć
+600090	Pińsk
+600802	An Daingean
+601204	Komorów
+601519	Lejda
+601651	Tramore
+602108	Michałowice-Osiedle
+602242	Semeniwka
+602807	Chruślin (Rokitno)
+602886	Chąśno Drugie (do 1999)
+603008	Gmina Teresin
+603046	Currans
+603230	Seroki
+603233	Antopol
+603522	Kobryń
+603843	Czernawczyce
+604210	Warszawa
+604927	Srietiensk
+605043	Wasilewicze
+605330	Rtiszczewo
+605534	Brunszwik
+605936	Pawłodar
+606130	Prochowiec
+606624	Irkuck
+608034	Górki Kampinoskie
+608097	Wilkowia
+608282	Tarnawa Rzepińska
+608340	Frankfurt nad Odrą
+608481	Stiepnogorsk
+608752	Grossbeeren
+608816	Fürstenwalde/Spree
+609173	Hanower
+610089	Poczdam
+610700	Brandenburg
+610805	Briedy
+611027	Złynka
+611042	Lubusz
+611304	Homel
+611903	Ośno
+612060	Sierdobsk
+612101	Velsen
+612717	Ketzin/Havel
+612763	Duchownickoje
+613148	Chwałyńsk
+613311	Alejsk
+613432	Oldbury-Smethwick
+614562	Bijsk
+614652	Nowozybkow
+615241	Nienhagen (Dolna Saksonia)
+615521	Royal Sutton Coldfield
+616223	Lipieck
+616312	Kotowsk
+617023	Jelec
+617523	Orton-on-the-Hill
+618246	Abasa
+618588	Rasskazowo
+620253	Nowaja Lada
+620417	Buda Koszelewska
+620828	Staraja Kułatka
+621110	Tambow
+621918	Hancewicze
+621972	Klińce
+622115	Kumiertau
+622597	Buzułuk
+623254	Czyżew-Osada
+624278	Zawidz Kościelny
+624526	Błagowieszczenka
+624562	Stary Szelków (do 1999)
+624910	Jadowniki Rycerskie
+625125	Radiszczewo
+625379	Jadowniki Bielskie
+626137	Siemiątkowo Koziebrodzkie
+626555	Czerwonka Włościańska (do 1999)
+626597	2e Valthermond
+626633	Dobrylewo
+627063	Miczuryńsk
+627102	Scariff
+627352	Czeczersk
+627561	Szeriegiesz
+627927	Wiluczinsk
+627955	Lahinch
+628112	Borris-in-Ossory
+628126	Porozów
+629072	Mieleuz
+629077	Bielinski
+629241	Orzeł
+629479	Czapajewsk
+629603	Biezienczuk
+630207	Sławgorod
+630668	Słuck
+632231	Pietropawłowsk Kamczacki
+632627	Brema
+633029	Oud-Annerveen
+633030	Słonim
+633190	Rohaczów
+633258	Gródek
+633326	Nowokujbyszewsk
+633349	Miasteczko Kraińskie
+633960	Kuźnieck
+634401	Nikołajewka
+634447	Baranowicze
+634467	Nowa Wólka
+634657	Jefriemow
+634704	Kinvara
+634941	Nikołajewsk nad Amurem
+634951	Bobrujsk
+635046	Zelwa
+635119	Nowospasskoje
+636105	Kamienka
+637148	Baszmakowo
+637196	Kustanaj
+637436	Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch
+637451	Nieśwież
+639015	Staw
+639021	Briańsk
+639270	Mceńsk
+639442	Kokczetaw
+640623	Szuszenskoje
+641718	Barnauł
+641981	Nowosiemiejkino
+642251	Boizenburg/Elbe
+642306	Saławat
+643181	Ust-Barguzin
+643685	Mierzyn k. Szczecina
+643694	Wołżskij
+643697	Szack
+643855	Mokszan
+644004	Bołchow
+644009	Sławograd
+644107	Iszymbaj
+644239	Magdagaczi
+644354	Czarna Łąka
+645095	Kliczewo
+645359	Lubochna
+645376	Metropolitan Borough of Sefton
+645420	Dragacz
+645697	Kłódka
+645793	Bychów
+646016	Togliatti
+646145	Kamień
+646403	Somerby by Brigg
+647603	Stade
+647610	Nowogródek
+647696	Rudzieńsk
+647884	Klimowicze
+648047	Korobczyce
+649027	Pochwistniewo
+649084	Bugurusłan
+649564	Grodno
+649810	Dzierżyńsk
+649937	Mieżdurieczensk
+650199	Minusińsk
+650365	Pławsk
+650644	Starotimoszkino
+651149	Mogocza
+651385	Śmiłowicze
+651600	Nowokuźnieck
+651954	Bogorodick
+652903	Czausy
+653293	Talmienka
+653399	Fryburg nad Łabą
+653781	Berezyna
+654061	Kiltimagh
+654576	Lubeka
+655353	Mińsk
+655551	Dymin
+655574	Mohylew
+656053	Gob an Choire
+656103	Kiriejewsk
+656620	Głotowka
+656923	Jerofiej Pawłowicz
+656935	Bansin
+656948	Biełorieck
+657092	Raków
+657226	Kimowsk
+657509	Skoworodino
+657518	Uzłowaja
+657575	Krasnozierskoje
+657919	Inishkeen
+657991	Kopciowo
+658200	Nowomoskowsk
+658214	Zasław
+658329	Druskieniki
+658401	Mścisław
+658587	Kadoszkino
+658879	Kowyłkino
+659178	Tubbercurry
+659259	Wołogoszcz
+659684	Kirow
+660245	Greifswald
+660247	Wołożyn
+660335	Troick
+660491	Żodino
+660528	Suchiniczi
+660740	Bielebiej
+660931	Majna
+661824	Diesnogorsk
+661909	Radoszkowicze
+662079	Merecz
+662253	Nowowarszawka
+662379	Ust´-Uda
+662677	Sarańsk
+662944	Tuła
+663435	Dimitrowgrad
+663933	Łoździeje
+664418	Varėna
+665487	Jazykowo
+665552	Czebotary
+666212	Kilonia
+666215	Mieszczowsk
+666347	Uljanowsk
+666440	Drumcliffe
+666820	Weniow
+666998	Olkieniki
+667023	Ordynskoje
+667294	Krasna
+667362	Simno
+667417	Wenciuny
+667465	Bagrationowsk
+667603	Olita
+667785	Poczinok
+667870	Spas-Diemieńsk
+667911	Jawas
+667940	Ilia
+667945	Kalwaria
+668002	Biełowo
+668076	Krasnosłobodsk
+668119	Nurłat
+668362	Prawdinsk
+668557	Biała Waka
+668576	Wisztyniec
+668711	Mamonowo
+668956	Smorgonie
+668968	Surskoje
+669007	Hanuszyszki
+669076	Gwardiejskoje
+669336	Butrymańce
+669363	Bartniki
+669487	Orsza
+669747	Kaługa
+670182	Mariampol
+670373	Jasnaja Polana
+670767	Gusiew
+671018	Szumsk
+671039	Stare Troki
+671113	Znamiensk
+671349	Riazań
+671368	Wierzbołów
+671394	Niestierow
+671395	Tiemnikow
+671466	Czerniachowsk
+671477	Pobłocie
+671507	Preny
+671542	Troki
+671555	Kibarty
+671562	Czernyszewskoje
+671613	Szumsk
+671727	Gwardiejsk
+671739	Sosnowo
+671815	Wyłkowyszki
+671866	Bałtyjsk
+671898	Lenińsk Kuźniecki
+672459	Wilno
+672553	Gmina Rødby
+672728	Mickuny
+672769	Ławaryszki
+672774	Królewiec
+672856	Gmina Holeby
+672938	Rykonty
+673415	Gmina Rudbjerg
+673532	Kozłowa Ruda
+673625	Bierdsk
+673687	Kronie
+673760	Wierszuba
+673976	Władysławów
+674048	Smoleńsk
+674173	Elektreny
+674402	Gmina Højreby
+674404	Gmina Sakskøbing
+674544	Kondrowo
+674626	Sienno
+674787	Godlewo
+674955	Lifford
+674994	Puszczino
+675090	Okoniesznikowo
+675164	Ardatow
+675207	Kaszyra
+675235	Gryszkabuda
+675470	Niżniaja Maktama
+675503	Koszedary
+675593	Protwino
+675616	Gołynki
+675670	Mejszagoła
+675686	Pietropawłowsk
+675757	Miadzioł
+675821	Ażarele
+675910	Kiernów
+675936	Gmina Broager
+676079	Gmina Nørre Alslev
+676161	Kowno
+676256	Niżnieudinsk
+676371	Promyszlennaja
+676385	Dorogobuż
+676436	Gmina Lundtoft
+676465	Gmina Gråsten
+676475	Sierpuchow
+676551	Sapieżyszki
+676766	Moskalenki
+676767	Donskoje
+676777	Mamlut
+676788	Swietłogorsk
+676833	Krasnoznamiensk
+676853	Kasimow
+676911	Muśniki
+676916	Sarow
+676987	An Clochán Liath
+677003	Gmina Augustenborg
+677116	Zielenogradsk
+677188	Gmina Højer
+677316	Kormiałów
+677370	Łopie
+677419	Łuchowicy
+677491	Lokajcie
+677501	Podbrodzie
+677506	Wierchniednieprowskij
+677771	Gmina Langebæk
+678067	Małojarosławiec
+678141	Biełogorsk
+678163	List auf Sylt
+678211	Nowosybirsk
+678343	Nieman
+678418	Błagowieszczeńsk
+678543	Sławsk
+678556	Bieszenkowicze
+678591	Poniemuń
+678691	Gaoth Dobhair
+678723	Kałaczinsk
+678761	Gmina Bredebro
+678801	Gmina Nordborg
+678845	Gmina Løgumkloster
+678851	An Bun Beag
+679017	Kruki
+679072	Gmina Rødekro
+679081	Kołomna
+679103	Bogusławiszki
+679159	Jurbork
+679186	Giełgudyszki
+679250	Upniki
+679277	Średniki
+679322	Sowieck
+679791	Obnińsk
+679804	Safonowo
+679924	Kopiejsk
+679994	Wilkiszki
+680027	Gmina Præstø
+680399	Czechow
+680464	Gmina Gudme
+680668	Czelabińsk
+680678	Nowe Święciany
+680807	Pobojsk
+680872	Złatoust
+680962	Uszacz
+681059	Bałabanowo
+681212	Witebsk
+681241	Duchowszczina
+681359	Kaplice
+681437	Apastowo
+681478	Borowsk
+681791	Pozelwa
+681897	Malaty
+682024	Szymkajcie
+682233	Gmina Ryslinge
+682252	Krasnyj Jar
+682433	Wiłkomierz
+682476	Kołtyniany
+682481	Taurogi
+682538	Gmina Fakse
+682570	Gmina Rønnede
+682608	Melegiany
+682660	Ejragoła
+682664	Erzwiłki
+682832	Łabonary
+682848	Diemidow
+682879	Gmina Glamsbjerg
+683201	Kiejdany
+683404	Ruś
+683563	Moszkowo
+683580	Gmina Fuglebjerg
+683621	Widziszki
+683664	Żygajcie
+683694	Czany
+683715	Woskriesiensk
+683726	Twerecz
+683834	Użur
+683896	Wyksa
+684201	Mielenki
+684458	Szyłokarczma
+684509	Barabińsk
+684519	Syłgudyszki
+684563	Kemerowo
+684642	Gmina Christiansfeld
+684663	Nowe Miasto
+684741	Klimowsk
+684827	Szarkowszczyna
+684830	Datnów
+685047	Rosienie
+685187	Skuduciszki
+685208	Naro-Fomińsk
+685370	Widze
+685525	Żwingi
+685606	Skaudwile
+685897	Bronnicy
+686056	Niemokszty
+686368	Domodiedowo
+686474	Kujbyszew
+686549	Glemmingebro
+686751	Biełooziorskij
+686803	Horodek
+686805	Rybnaja Słoboda
+686943	Muchtołowo
+686969	Gmina Bramming
+687172	Żołpie
+687325	Troick
+687383	Połock
+687446	Żoginie
+687550	Watutinki
+687579	Uciana
+687665	Szumerla
+687694	Możajsk
+687807	Gmina Høng
+687846	Kanasz
+687928	Remigoła
+688122	Rymszany
+688131	Dukszty
+688215	Onikszty
+688227	Nowopołock
+688506	Gmina Gørlev
+688517	Szarypowo
+688785	Aprielewka
+688846	Grynkiszki
+688893	Konstantynowo
+688998	Ramienskoje
+689150	Nazywajewsk
+689187	Pacunele
+689226	Szatura
+689298	Łytkarino
+689388	Kurowskoje
+689411	Poszuszwie
+689475	Judrany
+689495	Traszkuny
+689660	Krasnoznamiensk
+689690	Androniszki
+689718	Cytowiany
+689781	Wewirzany
+689811	Tuczkowo
+689819	Kroże
+689857	Wieliż
+689946	Golicyno
+689969	Sargatskoje
+690011	Poszyle
+690081	Gmina Egtved
+690349	Kielmy
+690553	Niżniekamsk
+690670	Brasław
+690942	Gmina Albertslund
+690949	Korklany
+691008	Antolepty
+691116	Gmina Glostrup
+691117	Gmina Bjergsted
+691206	Odincowo
+691315	Mieżyszki
+691322	Kopenhaga
+691349	Lubiercy
+691370	Szawlany
+691755	Szczodrobów
+691757	Andrzejewo
+691981	Kłajpeda
+692037	Gorżdy
+692417	Mienzielinsk
+692488	Poniewież
+692544	Gmina Billund
+692558	Zwienigorod
+692630	Gmina Gladsaxe
+692659	Szymańce
+692727	Driezna
+692747	Dokiszki
+692857	Gmina Gentofte
+692936	Moskwa
+693042	Тисуль
+693144	Rieutow
+693272	Subocz
+693293	Berwick-upon-Tweed
+693339	Powondeń
+693412	Jużynty
+693550	Użwenty
+693654	Elektrostal
+693697	Kazań
+693777	Niżnieangarsk
+693802	Bałaszycha
+694079	Gmina Ølgod
+694138	Gmina Søllerød
+694158	Szawkiany
+694194	Oriechowo-Zujewo
+694316	Radziwiliszki
+694723	Krotynga
+694769	Żorany
+694784	Kupiškis
+694845	Zielonodolsk
+694961	Gmina Slangerup
+695027	Gmina Jægerspris
+695252	Nogińsk
+695359	Diedowsk
+695388	Gmina Allerød
+695452	Jaszkino
+695652	Dyneburg
+695768	Kretynga
+695885	Łukniki
+695900	Krasław
+696001	Chimki
+696157	Gmina Skævinge
+696183	Agidel
+696237	Mytiszczi
+696293	Korolow
+696392	Połąga
+696400	Pokrow
+696435	Gmina Karlebo
+696582	Pietuszki
+696665	Gmina Gedved
+696754	Szawle
+696756	Jubilejnyj
+696955	Gmina Brande
+697023	Abele
+697062	Schodnia
+697111	Gmina Skjern
+697186	Edynburg
+697296	Diwnogorsk
+697328	Rakiszki
+697434	Gmina Hundested
+697569	Pawłowo
+697704	Zwienigowo
+697710	Dowiany
+697760	Iłukszta
+697786	Pokroje
+697833	Telsze
+697838	Wobolniki
+698156	Puszkino
+698311	Czernogołowka
+698353	Kurszany
+698365	Ligumy
+698498	Nazarowo
+698555	Oświeja
+698674	Łakinsk
+698766	Dorbiany
+698877	Olsiady
+698925	Påarp och Bårslöv
+698960	Wołokołamsk
+699103	Kupreliszki
+699426	Sałanty
+699482	Tryszki
+699531	Poniemuń
+699666	Gadonów
+699670	Meszkucie
+699859	Snieżynsk
+699982	Nierymdajcie
+700017	Linków
+700037	Pojedupie
+700073	Nieftiekamsk
+700225	Gruździe
+700311	Krasnoarmiejsk
+700469	Nieworany
+700480	Zielenogorsk
+700536	Iszym
+700616	Klippans bruk
+700740	Sosnowoborsk
+700890	Wasilsursk
+700902	Czeboksary
+700909	Brack
+701070	Władymir
+701203	Kstowo
+701317	Popielany
+701352	Kirżacz
+701423	Aarhus
+701424	Suwejniszki
+701457	Poszwityń
+701523	Barszczyce
+701584	Masiady
+701767	Iksza
+701806	Sołniecznogorsk
+701808	Zubcow
+701859	Zielonyj Gorod
+701881	Szakinów
+701916	Zołotinka
+702170	Wenta
+702300	Jaja
+702307	Gorochowiec
+702401	Birże
+702436	Kańsk
+702462	Bogotoł
+702828	Wołodarsk
+702866	Nielidowo
+702912	Gmina Gjern
+702939	Gawriłowka
+703054	Wieksznie
+703111	Janiszki
+703186	Dzierżyńsk
+703458	Gorbatowka
+703469	Gmina Hammel
+703547	Rżew
+703581	Tyrkszle
+703595	Gmina Hinnerup
+703695	Aczyńsk
+703738	Szkudy
+703891	Staraja Toropa
+704058	Siebież
+704502	Karabanowo
+704523	Siergijew Posad
+704679	Możejki
+704680	Nowe Okmiany
+704684	Wysokowsk
+704746	Kluczi
+704902	Kownata
+705115	Wielkie Łuki
+705172	Dmitrow
+705434	Kowrow
+705493	Żagory
+705857	Łajżew
+706126	Aleksandrow
+706144	Gołyszmanowo
+706239	Martiusz
+706581	Pierieswiet
+706592	Suzdal
+706966	Krasnozawodsk
+707413	Sarapuł
+707729	Toropiec
+707854	Zawodoukowsk
+707875	Lipawa
+707880	Starica
+707924	Kozłowo
+707928	Rzeżyca
+707933	Kryżborg
+708891	Bierkakit
+709108	Dorbiany
+709299	Siewiersk
+709621	Suchowierkowo
+709788	Joszkar-Oła
+709875	Wierchnije Siergi
+709884	Riedkino
+709913	Gmina Mariager
+709999	Mitawa
+710018	Kokenhuza
+710080	Neriungri
+710357	Glen Coe
+710724	Konakowo
+710851	Gmina Hadsund
+711060	Tałdom
+711603	Gmina Farsø
+711785	Drużynino
+711911	Aczit
+711921	Rewda
+711932	Gmina Aars
+712268	Gmina Skørping
+712333	Kamyszłow
+712350	Szuja
+712435	Iżewsk
+712458	Jekaterynburg
+712462	Twer
+712921	Orsza
+713068	Pieno
+713233	Ryga
+713262	Stare miasto
+713345	Pyszma
+713407	Gmina Løgstør
+713529	Wierchniaja Pyszma
+713688	Gmina Sejlflod
+713698	Sriednieuralsk
+713746	Iwanowo
+713876	Asbiest
+713898	Talica
+714082	Noworżew
+714221	Torżok
+714256	Wotkińsk
+714383	Tugułym
+714518	Pytałowo
+714698	Gmina Fjerritslev
+714748	Gmina Brovst
+714915	Gmina Hanstholm
+715076	Krasnyje Baki
+715243	Ostaszków
+715252	Chołm
+715331	Tiumeń
+715340	Zygwold
+715379	Gmina Dronninglund
+715393	Gmina Aabybro
+715704	Rostów
+716013	Gmina Pandrup
+716035	Piltyń
+716679	Kałasznikowo
+716904	Kieś
+717171	Old Meldrum
+717228	Ostrow
+717376	Kaszyn
+718042	Kirowgrad
+718147	Kineszma
+718317	Nieriechta
+718474	Gmina Sindal
+718989	Uglicz
+720025	Jarosław
+720347	Banff i Macduff
+720767	Göteborg
+720943	Jug
+721366	Kireńsk
+721432	Frufällan och Tosseryd
+721489	Bieżeck
+721515	Myszkin
+721727	Pieczory
+721805	Psków
+721998	Ałapajewsk
+722114	Gmina Tõlliste
+723107	Gmina Torgu
+723766	Tawda
+723778	Wierchniaja Sałda
+723783	Rybińsk
+724096	Striełka
+724253	Owieriata
+724596	Gmina Palupera
+724795	Głazow
+724987	Baranczinskij
+725263	Daniłow
+725279	Niżnieiwkino
+725579	Gmina Meeksi
+726209	Kuszwa
+726221	Czusowoj
+726243	Połazna
+726602	Manturowo
+726764	Gmina Kärla
+727012	Falonki
+727209	Galicz
+727211	Gmina Mäksa
+727344	Parnawa
+727395	Borowicze
+727541	Okułowka
+727551	Gmina Tähtvere
+727854	Proletarij
+728026	Kułotino
+728032	Jenisejsk
+728283	Gmina Tori
+728563	Pankowka
+728772	Nowogród Wielki
+728776	Gmina Are
+729083	Kirowo-Czepieck
+729517	Piestowo
+729544	Kirow
+729651	Kodyńsk
+729691	Ałdan
+729751	Nykyrka
+729808	Niżniaja Tura
+730401	Gmina Saare
+730679	Gmina Imavere
+730681	Gmina Time
+730760	Ługa
+731420	Kołogriw
+731532	Ustiużna
+731535	Biełaja Chołunica
+731823	Gmina Ridala
+732411	Gmina Raikküla
+732586	Gmina Kareda
+732813	Gmina Avinurme
+733568	Gmina Tudulinna
+733636	Kizieł
+734089	Soligalicz
+734230	Pałana
+734453	Gmina Iisaku
+734486	Gmina Nissi
+734672	Słancy
+734706	Czudowo
+734719	Niebołczi
+734904	Czerepowiec
+734928	Gmina Kernu
+735209	Czagoda
+735346	Gmina Koigi
+735515	Łobwa
+735723	Kaduj
+735964	Wołogda
+736156	Gmina Illuka
+737003	Gmina Saku
+737083	Gmina Maidla
+737291	Sztokholm
+737490	Gmina Sonda
+737727	Ochock
+737761	Gmina Raasiku
+737875	Iwangorod
+737916	Narwa
+738090	Gmina Rae
+738360	Bieriezniki
+738565	Gmina Toila
+738857	Gmina Jõelähtme
+738876	Gmina Kuusalu
+738889	Wołosowo
+739036	Okręg Skagway
+739060	Sokoł
+739201	Kiriszy
+739521	Stava
+739541	Kadnikow
+740222	Fornosowo
+740243	Gatczyna
+740401	Sierow
+740867	Tichwin
+741067	Tajcy
+741209	Krasnyj Bor
+741297	Pawłowsk
+741819	Kołpino
+741965	Karpińsk
+742246	Pawłowo
+742522	Dubrowka
+742818	Kirowsk
+743079	Łomonosow
+743224	Wołchow
+743400	Sankt Petersburg
+743456	Janino-1
+743626	Charowsk
+743742	Imieni Morozowa
+743883	Kronsztad
+743916	Stara Ładoga
+744077	Wsiewołożsk
+744528	Nowoje Diewiatkino
+744873	Maarianhamina
+744877	Siestrorieck
+745368	Siertołowo
+745506	Toksowo
+746076	Zielenogorsk
+746409	Agałatowo
+749033	Ust´-Maja
+750736	Gmina Askola
+751863	Wysock
+751989	Hyvinkää
+752814	Wyborg
+753134	Łalsk
+753634	Jercewo
+754992	Niżniewartowsk
+755163	Kamiennogorsk
+755223	Krasawino
+755239	Ważyny
+755379	Isłuczinsk
+755388	Ołoniec
+755603	Chanty-Mansyjsk
+755641	Wytiegra
+755847	Kułoj
+755906	Miegion
+756270	Priwodino
+756528	Lærdal
+756605	Swietogorsk
+756629	Kuzniecznoje
+757837	Kotłas
+757938	Vannsätter
+757939	Marmaverken
+758026	Szypicyno
+759058	Mochsogołłoch
+759666	Pokrowsk
+760975	Syktywkar
+761204	Priaża
+761319	Sortawała
+761829	Petrozawodzk
+761943	Pudoż
+761980	Vereide
+762210	Lom
+762820	Ewiensk
+762994	Nowoagansk
+763938	Radużny
+764070	Szenkursk
+764766	Dżebariki-Chaja
+765159	Kogałym
+766982	Os w Hedmark
+768416	Chandyga
+768998	Porosoziero
+769000	Troicko-Pieczorsk
+769928	Powieniec
+770157	Rennebu
+770478	Pinduszy
+770618	Siejmczan
+771747	Miaundża
+774998	Błagojewo
+776016	Uchta
+777130	Wilujsk
+777326	Murawlenko
+777598	Wuktył
+778061	Å
+780061	Nowodwinsk
+780095	Prowidienija
+780462	Biełomorsk
+780556	Siewierodwińsk
+780607	Ust´-Niera
+780610	Kostomuksza
+782071	Peczora
+783171	Zyrianka
+783348	Påläng
+783508	Kamienka
+783627	Ajchał
+783710	Wierchniaja Inta
+783882	Húsavík
+784298	Hedenäset
+784488	Egwiekinot
+784667	Udacznyj
+784805	Salechard
+785135	Charp
+785512	Kandałaksza
+785832	Sriedniekołymsk
+785868	Workuta
+785901	Wierchojańsk
+785917	Apatyty
+785943	Narjan Mar
+785953	Batagaj
+786058	Å
+786106	Monczegorsk
+786265	Oleniegorsk
+786530	Narwik
+786917	Murmaszy
+787053	Murmańsk
+787077	Guovdageaidnu Kautokeino
+787120	Å
+787150	Siewieromorsk
+787157	Å
+787261	Snieżnogorsk
+787333	Gadżyjewo
+787391	Dieputatskij
+787405	Widiajewo
+787444	Norylsk
+787559	Gmina Berg
+787632	Pieczenga
+787785	Pewek
+787816	Amdierma
+787981	Ust´-Kujga
+788336	Czokurdach
+788431	Niżniejansk
+788442	Polska Stacja Polarna Hornsund

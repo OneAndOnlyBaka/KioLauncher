@@ -1,0 +1,369 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.oneandonlybaka.kiolauncher.phone
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.SystemClock
+import io.github.oneandonlybaka.kiolauncher.sip.CallPhase
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCall
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneLine
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneRules
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import org.linphone.core.Account
+import org.linphone.core.Address
+import org.linphone.core.AudioDevice
+import org.linphone.core.Call
+import org.linphone.core.Core
+import org.linphone.core.CoreListenerStub
+import org.linphone.core.Factory
+import org.linphone.core.Reason
+import org.linphone.core.RegistrationState
+import org.linphone.core.TransportType
+
+/**
+ * The telephone itself: one account at a SIP telephone system (Asterisk, a FRITZ!Box),
+ * sound only. One call is spoken in; a second may knock or wait on hold behind it. The work is
+ * done by the Linphone library; this class signs it in as the launcher says and tells what the
+ * line is doing.
+ *
+ * The library wants to be used from one thread, and keeps itself going on the main thread: every
+ * call into it happens there.
+ */
+class Phone(private val context: Context, private val scope: CoroutineScope) {
+    val status = MutableStateFlow<PhoneStatus>(PhoneStatus.Off)
+    val call = MutableStateFlow<PhoneCall?>(null)
+
+    private var core: Core? = null
+
+    private class Leg(val call: Call, var phase: CallPhase, var since: Long = 0L, var held: Boolean = false)
+
+    /** The call that is spoken in, rings or is being dialled. */
+    private var front: Leg? = null
+
+    /** A second call: one that knocks while the first runs (phase Ringing), or one put on hold. */
+    private var back: Leg? = null
+
+    /** Keys waiting to be sent by a call that was made only to send them. */
+    private var errand: String? = null
+
+    /** True from dialling such a call until it has ended: nobody can knock meanwhile. */
+    private var errandRunning = false
+
+    val hasMicrophone: Boolean
+        get() = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    /** Android 17 and later: without this permission nothing in the home network can be reached. */
+    val hasNetwork: Boolean
+        get() = Build.VERSION.SDK_INT < LocalNetwork.SINCE_SDK ||
+            context.checkSelfPermission(LocalNetwork.PERMISSION) == PackageManager.PERMISSION_GRANTED
+
+    /** Signs in as [line] says, or signs out. */
+    fun line(line: PhoneLine) = onMain {
+        runCatching { apply(line) }
+            .onFailure { error -> status.value = PhoneStatus.Failed(error.message ?: error.javaClass.simpleName) }
+    }
+
+    /**
+     * Signs out and stops at once; call on the main thread. For the moment the service goes away:
+     * anything handed to the scope then would be cancelled with it, and a telephone left running
+     * would go on taking calls that nobody is told about any more.
+     */
+    fun close() {
+        runCatching { apply(PhoneLine(false, "", "", "", "")) }
+    }
+
+    /** Tries to sign in at once, where it would otherwise wait for its next attempt. */
+    fun retry() = onMain { core?.refreshRegisters() }
+
+    private fun apply(line: PhoneLine) {
+        val wanted = line.enabled && line.server.isNotEmpty() && line.user.isNotEmpty()
+        if (wanted) signIn(line) else signOut()
+    }
+
+    private fun signOut() {
+        // Each step on its own: the telephone must stop even if hanging up fails.
+        core?.let {
+            runCatching { it.terminateAllCalls() }
+            runCatching { it.clearAccounts() }
+            runCatching { it.clearAllAuthInfo() }
+            runCatching { it.stop() }
+        }
+        core = null
+        front = null
+        back = null
+        call.value = null
+        status.value = PhoneStatus.Off
+    }
+
+    private fun signIn(line: PhoneLine) {
+        val phone = core ?: PhoneCore.create(context, listener).also { core = it }
+        phone.clearAccounts()
+        phone.clearAllAuthInfo()
+        val factory = Factory.instance()
+        val host = line.server.substringBefore(':')
+        val transport = when (line.transport) {
+            "tcp" -> TransportType.Tcp
+            "tls" -> TransportType.Tls
+            else -> TransportType.Udp
+        }
+        val identity = factory.createAddress("sip:${line.user}@$host") ?: error("bad user or server")
+        val server = factory.createAddress("sip:${line.server}") ?: error("bad server")
+        server.setTransport(transport)
+        val params = phone.createAccountParams()
+        params.setIdentityAddress(identity)
+        params.setServerAddress(server)
+        params.setRegisterEnabled(true)
+        // Signed in anew every few minutes, so a restarted telephone system finds the tablet again soon.
+        params.setExpires(REGISTRATION_SECONDS)
+        params.setPushNotificationAllowed(false)
+        params.setRemotePushNotificationAllowed(false)
+        phone.addAuthInfo(factory.createAuthInfo(line.user, null, line.password, null, null, host))
+        val account = phone.createAccount(params)
+        phone.addAccount(account)
+        phone.setDefaultAccount(account)
+        status.value = PhoneStatus.Connecting
+    }
+
+    private val listener = object : CoreListenerStub() {
+        override fun onAccountRegistrationStateChanged(core: Core, account: Account, state: RegistrationState, message: String) {
+            status.value = when (state) {
+                RegistrationState.Ok -> PhoneStatus.Ready
+                RegistrationState.Failed -> PhoneStatus.Failed(message)
+                RegistrationState.Progress -> PhoneStatus.Connecting
+                // Signing in again while signed in is no news.
+                RegistrationState.Refreshing -> status.value
+                else -> PhoneStatus.Off
+            }
+        }
+
+        override fun onCallStateChanged(core: Core, changed: Call, state: Call.State, message: String) {
+            if (callChanged(core, changed, state)) publish()
+        }
+    }
+
+    /** Follows what a call does. Returns whether that changed what the launcher is to be told. */
+    private fun callChanged(core: Core, changed: Call, state: Call.State): Boolean = when (state) {
+        Call.State.IncomingReceived, Call.State.IncomingEarlyMedia -> incoming(changed)
+        Call.State.OutgoingInit, Call.State.OutgoingProgress, Call.State.OutgoingRinging, Call.State.OutgoingEarlyMedia ->
+            outgoing(changed)
+        Call.State.Connected, Call.State.StreamsRunning -> connected(core, changed, state)
+        Call.State.Pausing, Call.State.Paused -> paused(changed)
+        Call.State.End, Call.State.Error, Call.State.Released -> ended(changed)
+        else -> false
+    }
+
+    private fun isKnown(call: Call) = front?.call === call || back?.call === call
+
+    private fun incoming(changed: Call): Boolean {
+        val first = front
+        when {
+            isKnown(changed) -> return false
+            first == null -> front = Leg(changed, CallPhase.Ringing)
+            // Somebody knocks while a call runs. There is room for one such caller.
+            back == null && first.phase == CallPhase.Active && !errandRunning -> back = Leg(changed, CallPhase.Ringing)
+            else -> {
+                changed.decline(Reason.Busy)
+                return false
+            }
+        }
+        return true
+    }
+
+    private fun outgoing(changed: Call): Boolean {
+        if (isKnown(changed)) return false
+        // Dialled during a call: that call waits on hold meanwhile.
+        front?.let { first ->
+            first.held = true
+            back = first
+        }
+        front = Leg(changed, CallPhase.Dialing)
+        return true
+    }
+
+    private fun connected(core: Core, changed: Call, state: Call.State): Boolean {
+        val leg = front?.takeIf { it.call === changed } ?: return false
+        // A tablet has no earpiece: the call is heard over its loudspeaker.
+        core.audioDevices
+            .firstOrNull { it.type == AudioDevice.Type.Speaker && it.hasCapability(AudioDevice.Capabilities.CapabilityPlay) }
+            ?.let { if (changed.outputAudioDevice?.type != AudioDevice.Type.Speaker) changed.outputAudioDevice = it }
+        if (leg.phase != CallPhase.Active) {
+            leg.phase = CallPhase.Active
+            leg.since = SystemClock.elapsedRealtime()
+            runErrand(changed)
+        }
+        if (state == Call.State.StreamsRunning) leg.held = false
+        return true
+    }
+
+    private fun paused(changed: Call): Boolean {
+        val leg = front?.takeIf { it.call === changed } ?: return false
+        leg.held = true
+        return true
+    }
+
+    private fun ended(changed: Call): Boolean {
+        val second = back
+        when {
+            front?.call === changed -> {
+                errand = null
+                errandRunning = false
+                front = second
+                back = null
+                // The call that waited on hold comes back by itself; one that knocked goes on ringing.
+                if (second != null && second.phase == CallPhase.Active) runCatching { second.call.resume() }
+            }
+            second?.call === changed -> back = null
+            else -> return false
+        }
+        return true
+    }
+
+    private fun publish() {
+        val leg = front
+        call.value = leg?.let { describe(it).copy(muted = it.call.microphoneMuted, other = back?.let(::describe)) }
+    }
+
+    private fun describe(leg: Leg): PhoneCall {
+        val remote = leg.call.remoteAddress
+        // A caller who withholds the number is shown as unknown, not under the word the system sends for that.
+        val number = remote.username.orEmpty().takeUnless { it.equals("anonymous", ignoreCase = true) }.orEmpty()
+        val name = remote.displayName?.takeIf { it.isNotBlank() && !it.equals("anonymous", ignoreCase = true) }
+        return PhoneCall(leg.phase, name ?: number, number, leg.since, held = leg.held)
+    }
+
+    /**
+     * Takes the call that is ringing, or the one that knocks: the call spoken in until then waits
+     * on hold. Without the microphone there is nothing to take a call with.
+     */
+    fun answer() = onMain {
+        val first = front ?: return@onMain
+        if (!hasMicrophone) return@onMain
+        val second = back
+        if (first.phase == CallPhase.Ringing) {
+            first.call.accept()
+        } else if (second != null && second.phase == CallPhase.Ringing) {
+            first.held = true
+            back = first
+            front = second
+            // Taking a call puts the one that runs on hold; the library sees to that.
+            second.call.accept()
+            publish()
+        }
+    }
+
+    /** Ends the call in front, or turns it away while it rings. */
+    fun hangUp() = onMain {
+        val first = front ?: return@onMain
+        if (first.phase == CallPhase.Ringing) first.call.decline(Reason.Declined) else first.call.terminate()
+    }
+
+    /** Turns away whoever rings: the caller who knocks if there is one, else the call in front. */
+    fun decline() = onMain {
+        val second = back
+        if (second != null && second.phase == CallPhase.Ringing) second.call.decline(Reason.Declined)
+        else front?.let { if (it.phase == CallPhase.Ringing) it.call.decline(Reason.Declined) else it.call.terminate() }
+    }
+
+    /** Puts the call on hold or takes it back. With a second call behind it, [swap] is the way. */
+    fun hold(held: Boolean) = onMain {
+        val first = front?.takeIf { it.phase == CallPhase.Active } ?: return@onMain
+        if (back != null) return@onMain
+        if (held) first.call.pause() else first.call.resume()
+    }
+
+    /** Speaks with the call on hold, and puts the one spoken with on hold in its place. */
+    fun swap() = onMain {
+        val first = front?.takeIf { it.phase == CallPhase.Active } ?: return@onMain
+        val second = back?.takeIf { it.phase == CallPhase.Active } ?: return@onMain
+        first.held = true
+        back = first
+        front = second
+        second.call.resume()
+        publish()
+    }
+
+    /** The SIP address of a number at the own server; a country prefix set for the account is applied. */
+    private fun addressOf(phone: Core, number: String): Address? = phone.interpretUrl(number, true)
+
+    /** Calls a number. During a call that is a second call, and the first waits on hold. */
+    fun dial(number: String) = onMain {
+        val phone = core ?: return@onMain
+        val first = front
+        if (first != null && (first.phase != CallPhase.Active || back != null || errandRunning)) return@onMain
+        if (!hasMicrophone || !PhoneRules.dialable(number)) return@onMain
+        addressOf(phone, number)?.let { phone.inviteAddress(it) }
+    }
+
+    /** Sends key tones into the running call, e.g. the code that opens a door. */
+    fun keys(keys: String) = onMain {
+        val first = front?.takeIf { it.phase == CallPhase.Active } ?: return@onMain
+        if (keys.isNotEmpty() && keys.all(PhoneRules::isKey)) first.call.sendDtmfs(keys)
+    }
+
+    /**
+     * Presses a door button. During a call the keys go into that call. Without one the intercom
+     * at [number] is called, the keys are sent once it has answered and had time for its tone, and
+     * the call ends by itself; the microphone stays off for it.
+     */
+    fun door(keys: String, number: String) = onMain {
+        if (keys.isEmpty() || !keys.all(PhoneRules::isKey)) return@onMain
+        val first = front
+        if (first != null) {
+            if (first.phase == CallPhase.Active) first.call.sendDtmfs(keys)
+            return@onMain
+        }
+        val phone = core ?: return@onMain
+        if (!hasMicrophone || !PhoneRules.dialable(number)) return@onMain
+        val address = addressOf(phone, number) ?: return@onMain
+        errand = keys
+        errandRunning = true
+        val placed = phone.inviteAddress(address)
+        if (placed == null) {
+            errand = null
+            errandRunning = false
+        } else {
+            // Off from the first moment, not only once the intercom has answered.
+            placed.microphoneMuted = true
+        }
+    }
+
+    private fun runErrand(call: Call) {
+        val keys = errand ?: return
+        errand = null
+        call.microphoneMuted = true
+        scope.launch(Dispatchers.Main) {
+            runCatching {
+                // The intercom answers with a short tone and only then listens for keys.
+                delay(ERRAND_WAIT_MS)
+                if (front?.call === call) call.sendDtmfs(keys)
+                delay(keys.length * KEY_TONE_MS + ERRAND_WAIT_MS)
+                if (front?.call === call) call.terminate()
+            }
+        }
+    }
+
+    fun setMuted(muted: Boolean) = onMain {
+        val first = front ?: return@onMain
+        first.call.microphoneMuted = muted
+        publish()
+    }
+
+    private fun onMain(block: () -> Unit) {
+        scope.launch(Dispatchers.Main) { runCatching(block) }
+    }
+
+    private companion object {
+        const val ERRAND_WAIT_MS = 2_500L
+
+        /** The time allowed for each key tone of an errand before the call is ended. */
+        const val KEY_TONE_MS = 500L
+        const val REGISTRATION_SECONDS = 300
+    }
+}

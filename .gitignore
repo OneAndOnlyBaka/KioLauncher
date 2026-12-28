@@ -1,0 +1,23 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.iml
+.idea/
+.vscode/
+captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+.cxx/
+.externalNativeBuild/
+
+# Machine-specific notes and values for Claude Code
+CLAUDE.local.md
+.claude/local.env
+.claude/settings.local.json
+
+# Temporary working copies of agents
+.claude/worktrees/

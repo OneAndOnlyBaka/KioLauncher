@@ -1,0 +1,727 @@
+# KioLauncher and Home Assistant
+
+The launcher talks to Home Assistant over MQTT. As soon as it is connected to the broker it
+announces itself through MQTT discovery, and the tablet appears under Settings → Devices & services
+→ MQTT as a device with the entities below. Nothing has to be written into `configuration.yaml`.
+
+In the examples, replace `<id>` with the tablet's id. It is part of every topic and is shown in the
+launcher's settings; `<tablet>` stands for the prefix Home Assistant gave the tablet's entities.
+
+## Entities
+
+| Entity | Type | What it does |
+|---|---|---|
+| Display | light | On, off and brightness in percent, with transition time |
+| Lock | lock | Locks the launcher; unlocking from here works only if "Home Assistant may unlock" is on, needs no pattern then, and closes settings that were left open on the tablet |
+| Night mode | switch | Night brightness and night clock; holds until the schedule next switches |
+| Mode | select | `wall` (dashboard first) or `desk` (tiles first) |
+| Display timeout | number | Seconds without a touch until the display switches off (the launcher sets Android's display timeout). 0 = never, otherwise 10 to 86400. Shows no value while Android's own setting is in charge; `{"screen_timeout_seconds": null}` on `config/set` hands it back |
+| Dim after, Rest screen after | number | Seconds without a touch until the display is dimmed and until the rest screen (clock) appears; 0 = never |
+| Clock style, Clock colour, Forest colour, Rest screen | select | Look of the rest and lock screen; the forest colour is that of the woods behind the Black Forest clock. The style "Photos" (`photos`) shows photos whose source can be chosen at the tablet or on its setup page only; they can lie among the [media of Home Assistant](user-guide.md#photo-frame); the seconds per photo are `photo_seconds` (10 to 3600), place and date on the photos `photo_captions` (`true` or `false`), on `config/set` |
+| Colour scheme | select | Colours of the launcher's own pages: `ocean`, `amber`, `forest`, `rose`, `violet`, `graphite`, `black` |
+| Clock line 1–3 | text | Free lines below the big clock |
+| Weather entity, Music player entity | text | Which entity of Home Assistant shows below the clock, such as `weather.home`, and which one is this tablet's player, such as `media_player.kitchen_tablet` (for music alarms, the playing title and turning music down). Empty: none |
+| Dashboard URL, Background | text | Background takes an image URL or a colour such as `#102030` |
+| Reload dashboard, Reload background | button | Reload dashboard also helps when the page has frozen; it keeps to the page asked for last |
+| Announce | notify | `notify.send_message` to it is spoken on the panel, see [Announcements](#announcements) |
+| Show dashboard, Show apps, Show clock, Show previous | button | Puts that page in front, see [Showing a page](#showing-a-page) |
+| Dashboard view | text | A path such as `/lovelace/door`: shows that view of the dashboard. Empty: the configured dashboard. Its state is the path of the view that is really open, see [Showing a page](#showing-a-page) |
+| Page shown | sensor | What is in front: `dashboard`, `apps`, `clock`, `other` (settings, alarms and the like), `app` (another app) or `off` |
+| Start voice assistant | button | Same as the button on the tablet. Refused while the panel is locked, unless "Use the voice assistant while locked" is on; with the pattern lock on, showing the clock locks it |
+| Start music player, Stop music player | button | Only if the Squeezelite app is installed |
+| Alarm *name* | switch | One per alarm: on and off |
+| Alarm *name*: sound | select | One per alarm: what it wakes with, a tone of the tablet or a station or playlist of Music Assistant, see [Choosing the sound](#choosing-the-sound) |
+| Alarm | event | `ringing`, `unanswered` (nobody has answered for three minutes), `snoozed`, `dismissed`. An alarm that comes back or gives up by itself reports `snoozed` and `dismissed` as well |
+| Next alarm, Next timer | sensor | Timestamps. Next alarm is there however far away the alarm is, while head line and clock on the tablet show it from 24 hours before |
+| Alarms paused until | sensor | The last day of the vacation while at least one alarm that is switched on is paused, the latest day if they differ; otherwise unknown |
+| Active timers | sensor | Number; the timers themselves are in the attributes |
+| Timer | event | `started`, `finished`, `stopped`, `cancelled` |
+| Sleep timer | number | Minutes until everything that plays on the tablet is stopped and the launcher comes to the front; 0–240, 0 switches it off. The state counts down |
+| Message response | event | `action`, `dismissed`, `timeout` |
+| Voice assistant | sensor | `idle`, `wake_word`, `listening`, `processing`, `responding`, `error` |
+| Battery, Charging, Power source, Battery temperature, Battery health | sensor | |
+| Illuminance, Proximity, Temperature, Humidity, Pressure | sensor | Only where the tablet has the hardware |
+| Media volume, Alarm volume, Notification volume | number | 0–100 %. Android counts volume in a few steps, so the value snaps to the nearest one; the alarm volume cannot go to silent. A player app that sets the media volume itself (Squeezelite follows the volume in Music Assistant) may change it again |
+| Motion | binary sensor | Movement seen by the front camera; only while motion detection is switched on in the launcher. Stays on for 10 seconds after the last movement |
+| Last touch | sensor | Touches on the launcher itself, at most every 15 seconds |
+| Foreground app, Audio playing | sensor | Foreground app needs the accessibility service. Audio playing measures the sound that really goes to the speaker if the launcher has the microphone permission; without it, it is on as long as an app holds a music stream open |
+| Accessibility service | binary sensor | Off if Android has switched the launcher's service off |
+| Wi-Fi signal, IP address, Free storage, Free memory, Last boot, Launcher version | sensor | Diagnostics |
+
+Single sensors can be switched off in the launcher's settings; they then disappear from Home Assistant. Their values are no
+longer published, and what the connected broker had kept of them is cleared. With "Active timers" goes its
+list on `timers`; the timer and alarm events and the list on `alarms` stay.
+
+The entities are named in the tablet's language; the table gives the English names. When the language
+changes, so do the names. The ids are made from the English names in every language (`sensor.<tablet>_battery`),
+and Home Assistant keeps an id once it is given, so automations go on working.
+
+## Securing the connection
+
+The launcher signs in to the broker with a user name and password. With "Encrypted connection
+(TLS)" switched on in its settings, everything between tablet and broker is encrypted, and the
+broker has to show a certificate. One that Android trusts (a public one such as Let's Encrypt) is
+accepted by itself; this path has not been tested. With a certificate of your own the connection
+fails at first unless its authority is installed in Android, and the settings show the certificate's SHA-256 fingerprint with a button to trust
+it. Compare it with the broker's
+(`openssl x509 -in server.crt -noout -fingerprint -sha256`) before you touch the button. The
+tablet then accepts exactly that certificate until the broker's address is changed. Without TLS,
+messages and the password cross the network readable; that is only acceptable on a network you trust. Messages are not signed one by one:
+whoever may publish to the broker can command the panel, so give the launcher its own broker user
+and limit by access rules who may write to its topics.
+
+## Topics
+
+All topics start with `kiolauncher/<id>/`. If the broker's access rules ask for another name, enter it
+as **Topic prefix** in the launcher's settings under Connection, or on the setup page. With `kitchen`
+the topics are `kitchen/…` instead, and discovery uses `homeassistant/<type>/kitchen/…` instead of
+`homeassistant/<type>/kiolauncher_<id>/…`. Use a name that no other tablet
+and no other MQTT device has. When the prefix changes while the tablet is connected, it removes what it
+announced under the old one; if it was not connected, delete `homeassistant/+/kiolauncher_<id>/#`
+and `kiolauncher/<id>/#` at the broker, or Home Assistant keeps showing a tablet that does not
+answer. The prefix cannot be changed over MQTT.
+
+A tablet needs these rights: read and write its own prefix, write its discovery topics, and read
+`homeassistant/status`. Without the last one everything works, but the tablet does not notice a
+restart of Home Assistant and relies on the broker keeping retained messages. Many brokers drop what is not allowed
+without a word, so the launcher then says "Connected" and Home Assistant still shows nothing.
+
+| Topic | Direction | Content |
+|---|---|---|
+| `availability` | from tablet | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off) |
+| `state/<key>`, `set/<key>` | both | State and command of each entity |
+| `command/error` | from tablet | What was wrong with a command, see below |
+| `notify` | to tablet | A message, see below |
+| `notify/response` | from tablet | What happened to a message |
+| `announce`, `announce/error` | to / from tablet | Something to speak or play; what went wrong with it |
+| `alarm/set`, `alarm/vacation`, `alarm/command`, `alarm/error` | to / from tablet | Create, change, pause and answer alarms |
+| `alarms`, `alarm/event` | from tablet | All alarms (retained); what an alarm just did |
+| `timer/set`, `timer/command` | to tablet | Start and change timers |
+| `timers`, `timer/event` | from tablet | Running timers (retained); what a timer just did |
+| `config`, `config/set`, `config/error` | from / to tablet | All settings that are not secret |
+
+`command/error` names the topic and the reason when the tablet refuses something, for example
+`set/show: expected dashboard, apps, clock, back or JSON; a path starts with / and stays on the dashboard's server`.
+It covers `set/…`, `notify`, `timer/…`, `alarm/command` and `call/command`; the other topics have an error topic of
+their own. The next command that is carried out clears it with an empty message. It is not retained, so
+listen to it while you try things out. Two things get no answer, neither when refused nor when carried out: `UNLOCK`, and starting or answering a call.
+Whether the tablet allows them is shown at the tablet and on the setup page only.
+
+## Messages with answers
+
+```yaml
+action: mqtt.publish
+data:
+  topic: kiolauncher/<id>/notify
+  payload: >
+    {"id": "door", "title": "Front door", "message": "Someone rang",
+     "actions": [{"id": "open", "label": "Open"}, {"id": "ignore", "label": "Ignore"}],
+     "timeout": 60, "wake": true}
+```
+
+The message appears as a card, also over other apps. `wake` switches the display on; without an
+answer the card disappears after `timeout` seconds. Sending the same `id` again replaces the card,
+an empty `message` removes it. A plain text instead of JSON is shown as it is.
+
+Cards that are waiting for an answer outlast a restart of the launcher or the tablet. Their
+`timeout` keeps counting from when they were sent; one that ran out in the meantime is reported as
+`timeout` shortly after the start.
+
+The answer triggers the event entity and is published on `notify/response`, for example
+`{"event_type": "action", "id": "door", "action": "open"}`.
+
+```yaml
+automation:
+  - alias: Doorbell on the tablet
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.doorbell
+        to: "on"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/notify
+          payload: >
+            {"id": "door", "title": "Front door", "message": "Someone rang",
+             "actions": [{"id": "open", "label": "Open"}], "timeout": 60, "wake": true}
+
+  - alias: Open the door from the tablet
+    triggers:
+      - trigger: mqtt
+        topic: kiolauncher/<id>/notify/response
+    conditions:
+      - condition: template
+        value_template: >
+          {{ trigger.payload_json.id == 'door' and trigger.payload_json.action == 'open' }}
+    actions:
+      - action: lock.unlock
+        target:
+          entity_id: lock.front_door
+```
+
+## Announcements
+
+The panel speaks a sentence or plays a sound. The tablet needs no speech engine of its own: Home
+Assistant speaks, with the voice of the voice assistant, and the panel plays it. This needs the
+Home Assistant address and token in the launcher's settings, and a speech engine (such as Piper)
+in Home Assistant. Music from the tablet's player gets quieter meanwhile.
+
+```yaml
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.<panel>_announce
+    data:
+      message: Dinner is ready
+```
+
+More is possible by publishing JSON to `kiolauncher/<id>/announce`:
+
+```yaml
+actions:
+  - action: mqtt.publish
+    data:
+      topic: kiolauncher/<id>/announce
+      payload: '{"url": "/local/gong.mp3", "message": "Somebody is at the door", "volume": 60, "wake": true}'
+```
+
+| Key | Meaning |
+|---|---|
+| `message` | The sentence to speak |
+| `url` | A sound, played before the sentence: `http(s)://…`, or a path on the Home Assistant server such as `/local/gong.mp3`. At most 20 MB; not for radio streams |
+| `volume` | Media volume in percent while it plays; afterwards it is as before. Without it the media volume applies |
+| `language`, `engine` | Another language or speech engine (e.g. `tts.piper`) than the voice assistant's |
+| `wake` | `true` also switches the display on |
+| `stop` | `true` stops what is playing and drops what waits |
+
+Announcements play one after the other. `kiolauncher/<id>/announce/error` says what went wrong
+with the last one, and is empty if it was heard.
+
+## Showing a page
+
+Home Assistant can put a page in front on the panel, for instance the door camera when the bell
+rings. The display comes on, and the launcher steps in front of whatever app is showing.
+
+Press one of the buttons *Show dashboard*, *Show apps*, *Show clock*, *Show previous*, or publish to
+`kiolauncher/<id>/set/show`: either just `dashboard`, `apps`, `clock` or `back`, or JSON that also names
+the view of the dashboard:
+
+```yaml
+automation:
+  - alias: Doorbell shows the door view on the panel
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.doorbell
+        to: "on"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/set/show
+          payload: '{"page": "dashboard", "path": "/lovelace/door"}'
+      - delay: "00:02:00"
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/set/show
+          payload: back
+```
+
+The same can be done with the *Dashboard view* text entity (`text.set_value` with the path).
+
+- `path` is a path on the server of the configured dashboard URL, starting with `/`. Other
+  addresses are refused. The view stays until another one is asked for; an empty path or a plain
+  `dashboard` goes back to the configured dashboard.
+- If the dashboard is open already, only its view changes, which is quick. The whole page is loaded where that
+  does not work, for example after an error or when Home Assistant does not follow.
+- Whether it worked is told by two states: *Page shown* turns to `dashboard`, and *Dashboard view* to the path that was
+  opened, once the page is there. The path comes without what follows a `?`. It also changes when somebody moves on inside the
+  dashboard, and is empty while the dashboard cannot be loaded or asks for a sign-in.
+  What was refused is on `command/error`.
+- While the pattern lock is on, the dashboard appears on the lock screen to look at only. Drawing
+  the pattern opens that same view for use. `apps` does nothing while locked.
+- A panel that locks while its dashboard is open goes on showing that view, and *Page shown* stays `dashboard`,
+  unless "Go to the start page when locking" is on; from here that is `{"home_after_lock": true}` on `config/set`.
+  To have the clock on a panel that is locked already, ask for `clock`.
+- `clock` shows the rest screen, and locks if the pattern lock is in use.
+- `back` returns to what the panel showed before Home Assistant put a page in front: the clock,
+  the tiles, or the dashboard view that was open. Several requests in a row count as one. It does
+  not open the pattern lock, and it leaves an app alone that somebody opened in the meantime.
+
+## Display
+
+The display is an ordinary light:
+
+```yaml
+- action: light.turn_on
+  target:
+    entity_id: light.<tablet>_display
+  data:
+    brightness_pct: 40
+    transition: 5
+```
+
+Below 5 percent the launcher darkens its own picture as well, which is darker than the panel can
+go by itself. Switching the display off needs the accessibility service or device owner mode.
+
+## Alarms
+
+Alarms are created on the tablet or by a message to `alarm/set`. Only `id` and, for a new alarm,
+`time` are required; everything else keeps its value or default.
+
+```json
+{"id": "weekdays", "name": "Work", "time": "06:30",
+ "days": ["mon", "tue", "wed", "thu", "fri"], "snooze_minutes": 9}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | 1–24 characters of `a-z`, `0-9` and `_` |
+| `time` | `HH:MM` |
+| `enabled` | `true` / `false` |
+| `days` | Weekdays; empty means a one-off alarm |
+| `date` | `YYYY-MM-DD` for a one-off alarm; without it the next occurrence of the time |
+| `skip_next` | `true` leaves out the next ring of a repeating alarm |
+| `pause` | `{"from": "2027-01-01", "until": "2027-01-09"}`: a repeating alarm stays silent on these days, first and last included, and rings again afterwards. Without `from` it begins at once; `null` ends it |
+| `tone` | URI of the alarm sound; empty is the system's alarm sound |
+| `snooze_minutes` | 1–60 |
+| `insist` | `true`: if nobody answers, it gets loud after three minutes and comes back up to twice, see [Alarms](user-guide.md#alarms) |
+| `music` | `{"uri": "library://radio/1", "type": "radio", "name": "My station"}`; type `radio` or `playlist`; `null` for the tone |
+| `music_volume` | 5–100 percent; the music starts at a quarter of it and gets there within a minute |
+| `shuffle` | Playlists in random order |
+| `delete` | `true` removes the alarm |
+
+Invalid fields are reported on `alarm/error`; the valid ones are applied all the same.
+Dates have to lie in the years 2000 to 2199.
+`alarm/command` takes `{"command": "snooze"}` and `{"command": "dismiss"}`.
+
+Music needs the Music Assistant integration, the long-lived access token in the launcher's settings and
+the tablet's player there or in the entity "Music player entity". The `uri` is the one Music Assistant uses; the alarm editor on the tablet lists
+the stations and playlists of the library. If no music plays 15 seconds after the alarm went off, or
+it falls silent later, the alarm tone rings instead.
+
+### Choosing the sound
+
+Every alarm has a select with the default alarm sound, the alarm tones installed on the tablet and,
+if music is set up as described above, the radio stations and playlists of Music Assistant's library,
+at most 100 of each. Choosing music keeps the tone, which rings if the music does not come;
+choosing a tone takes the music off the alarm. Volume and shuffle are set at the tablet or with `alarm/set`.
+
+The tablet fetches the library when it starts, when the player or the access to Home Assistant
+changes, and every six hours; after a failure it tries again every five minutes, but not with a token that
+was refused. Opening the choice of music in the tablet's alarm editor fetches it at
+once. A sound that is set but in none of the lists is offered too, a tone of that kind as "Own file".
+
+```yaml
+action: select.select_option
+target:
+  entity_id: select.<tablet>_alarm_work_sound
+data:
+  option: "Radio station: My station"
+```
+
+The options are written in the tablet's language, and equal names get a number. An automation that
+should not depend on that sends `music` or `tone` to `alarm/set` instead. While Home Assistant may not change
+settings, the select is refused and offers no stations or playlists besides the one that is set; `command/error` says so, and also if a sound is not on offer.
+
+### Vacation
+
+A message to `alarm/vacation` pauses several alarms at once, like the page **Vacation** on the tablet:
+
+```json
+{"from": "2027-01-01", "until": "2027-01-09", "alarms": ["weekdays"]}
+```
+
+Both days are included. Without `from` it begins at once. `alarms` lists the ids; without it all
+repeating alarms that are switched on are paused. The pause of every other alarm ends, so a new
+message replaces the vacation before. `{"end": true}` ends it. An alarm created later
+rings, until a further message without `alarms` includes it. If the last day is over already or
+something is wrong with the message, nothing is changed and `alarm/error` says why.
+
+This script asks for the two days when it is started in Home Assistant:
+
+```yaml
+script:
+  alarm_vacation:
+    alias: Enter vacation
+    fields:
+      first_day:
+        name: First day
+        required: true
+        selector:
+          date:
+      last_day:
+        name: Last day
+        required: true
+        selector:
+          date:
+    sequence:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/alarm/vacation
+          payload: '{{ {"from": first_day | string, "until": last_day | string} | to_json }}'
+```
+
+And this takes it from a calendar with all-day entries. Home Assistant gives the end of such an
+entry as the day after it, hence the day less. `from: "off"` keeps a calendar that was unavailable for a
+moment from sending the vacation again, and `alarms` keeps it to these alarms. Only the template has
+been tried, not the automation with a calendar:
+
+```yaml
+automation:
+  - alias: Vacation from the calendar
+    triggers:
+      - trigger: state
+        entity_id: calendar.vacation
+        from: "off"
+        to: "on"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/alarm/vacation
+          payload: >-
+            {{ {"until": (as_datetime(state_attr("calendar.vacation", "end_time"))
+               - timedelta(days=1)).date() | string,
+               "alarms": ["weekdays"]} | to_json }}
+```
+
+### Stopping the alarm by voice
+
+The voice assistant passes what was said to Home Assistant, which needs a sentence for it:
+
+```yaml
+automation:
+  - alias: Alarm by voice
+    mode: queued
+    triggers:
+      - trigger: conversation
+        id: dismiss
+        command:
+          - "(stop|turn off) [the] alarm"
+          - "alarm off"
+      - trigger: conversation
+        id: snooze
+        command: "(snooze|five more minutes)"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/alarm/command
+          payload: '{"command": "{{ trigger.id }}"}'
+      - set_conversation_response: "Okay"
+```
+
+Snoozing takes as long as is set in the alarm, whatever the sentence says. The alarm goes on ringing while you speak, so a loud one may
+drown the wake word or the sentence. A locked panel listens only with "Use the voice assistant while
+locked" on. The sentences and the message they send were tried as text, not spoken to a ringing tablet.
+
+### When nobody gets up
+
+```yaml
+automation:
+  - alias: Alarm unanswered
+    triggers:
+      - trigger: state
+        entity_id: event.<tablet>_alarm
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'unanswered' }}"
+    actions:
+      - action: notify.mobile_app_<phone>
+        data:
+          message: "Nobody has answered the alarm {{ trigger.to_state.attributes.name }}"
+```
+
+The event comes with every alarm, whether `insist` is on or not.
+
+### Lights with the alarm
+
+```yaml
+automation:
+  - alias: Light with the alarm
+    triggers:
+      - trigger: state
+        entity_id: event.<tablet>_alarm
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'ringing' }}"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.bedroom
+        data:
+          brightness_pct: 60
+          transition: 300
+```
+
+## Timers
+
+```yaml
+action: mqtt.publish
+data:
+  topic: kiolauncher/<id>/timer/set
+  payload: '{"id": "pasta", "name": "Pasta", "duration": "00:09:00"}'
+```
+
+`duration` is `HH:MM:SS` or a number of seconds; `id` and `name` are optional. Setting an `id` that
+is already running starts that timer again. `timer/command` takes
+`{"command": "pause", "id": "pasta"}`, likewise `resume`, `cancel`, `stop` (a ringing timer) and
+`add` with a `duration`, and `{"command": "cancel_all"}`.
+
+Once set, a timer needs neither Home Assistant nor the network.
+
+### Sleep timer
+
+```yaml
+action: number.set_value
+target:
+  entity_id: number.<tablet>_sleep_timer
+data:
+  value: 30
+```
+
+It works also while Home Assistant may not change settings. What it stops is described in the
+[user guide](user-guide.md#sleep-timer).
+
+To set it by voice, Home Assistant needs sentences of its own. In `config/custom_sentences/en/kio_sleep.yaml`:
+
+```yaml
+language: en
+intents:
+  KioSleepTimer:
+    data:
+      - sentences:
+          - "[set] [a|the] sleep timer [for|to|of] {minutes} minute[s]"
+          - "(stop|turn off) the music in {minutes} minute[s]"
+  KioSleepTimerOff:
+    data:
+      - sentences:
+          - "(cancel|stop|turn off) [the] sleep timer"
+lists:
+  minutes:
+    range:
+      from: 1
+      to: 240
+```
+
+For German the same file in `config/custom_sentences/de/`, with `language: de` and these sentences:
+
+```yaml
+          - "(Sleeptimer|Sleep-Timer|Sleep Timer|Schlaftimer) [auf|für|in] {minutes} Minute[n]"
+          - "(stell|stelle) [den|einen] (Sleeptimer|Sleep-Timer|Sleep Timer|Schlaftimer) [auf|für|von] {minutes} Minute[n]"
+          - "(Musik|alles) in {minutes} Minute[n] (aus|ausschalten)"
+```
+
+```yaml
+          - "(Sleeptimer|Sleep-Timer|Sleep Timer|Schlaftimer) (aus|abbrechen|ausschalten)"
+```
+
+And in `configuration.yaml`, followed by a restart of Home Assistant:
+
+```yaml
+intent_script:
+  KioSleepTimer:
+    action:
+      - action: number.set_value
+        target:
+          entity_id: number.<tablet>_sleep_timer
+        data:
+          value: "{{ minutes | int }}"
+    speech:
+      text: "Sleep timer set for {{ minutes | int }} minutes."
+  KioSleepTimerOff:
+    action:
+      - action: number.set_value
+        target:
+          entity_id: number.<tablet>_sleep_timer
+        data:
+          value: 0
+    speech:
+      text: "Sleep timer cancelled."
+```
+
+An `intent_script:` that is there already gets the two entries added; the word may stand in the file only once. The
+sentences were tried as text in both languages, not spoken.
+
+### A spoken timer
+
+Home Assistant's own voice timers belong to the satellite device that heard them and do not reach
+the tablet by themselves. A sentence of your own passes the timer on. In
+`config/custom_sentences/en/kio.yaml`:
+
+```yaml
+language: en
+intents:
+  KioTimer:
+    data:
+      - sentences:
+          - "tablet timer [for] {minutes} minute[s]"
+lists:
+  minutes:
+    range:
+      from: 1
+      to: 180
+```
+
+and in `configuration.yaml`:
+
+```yaml
+intent_script:
+  KioTimer:
+    action:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/timer/set
+          payload: '{"duration": {{ minutes | int * 60 }}}'
+    speech:
+      text: "Timer set for {{ minutes }} minutes."
+```
+
+This example has not been run against a Home Assistant installation; adapt the sentence to your language.
+
+## Telephone
+
+With the telephone switched on (Settings → Telephone (SIP), or the setup page in the browser) and the
+app "KioLauncher Phone" installed beside the launcher, the tablet signs in at a SIP telephone system such as Asterisk or a FRITZ!Box. A call shows as a
+card with large buttons, also above the lock and above other apps; the display comes on and stays
+on while it lasts. Sound only.
+
+| Entity | Type | Meaning |
+|---|---|---|
+| Call | sensor | `idle`, `ringing`, `dialing` or `active` |
+| Caller | sensor | Name or number of the other side; empty without a call |
+| Telephone line | sensor | `ready`, `connecting`, `failed`, `off`, or `missing` while the phone app is not installed |
+| Answer call, Hang up | button | |
+
+More goes over `kiolauncher/<id>/call/command`.
+
+**Starting and answering a call from Home Assistant is off by default**, because both open the
+microphone. This covers the Answer call button, `answer` and `dial`. Switch on "Home Assistant
+may start and answer calls" under Settings → Telephone (SIP) at the tablet or on the setup page to allow them; the
+switch cannot be set over MQTT. Hanging up, declining, holding and the door buttons always work.
+
+```yaml
+# Call the door station (a number or name the telephone system knows)
+- service: mqtt.publish
+  data:
+    topic: kiolauncher/<id>/call/command
+    payload: '{"command":"dial","number":"**610"}'
+# Press the first door button, or the one with the given name
+- service: mqtt.publish
+  data:
+    topic: kiolauncher/<id>/call/command
+    payload: door
+- service: mqtt.publish
+  data:
+    topic: kiolauncher/<id>/call/command
+    payload: '{"command":"door","button":"Garage"}'
+```
+
+A door button sends its key tones into the call that is running. Without a call the panel calls
+the intercom by itself, waits for it to answer and for its tone, sends the keys with the
+microphone off and hangs up; that takes as long as the intercom needs to answer.
+
+`answer` and `hangup` are plain words as well. While a call runs, a second caller knocks: `answer`
+takes that caller and puts the first call on hold, `decline` turns the caller away. `hold` and
+`resume` do what they say, `swap` changes between the call spoken in and the one on hold, and
+`dial` during a call rings a second party while the first waits. When the call in front ends, the
+one on hold comes back by itself. The Call sensor reads `idle`, `ringing`, `dialing`, `active` or
+`held`; the Second call sensor reads `none`, `waiting: Name` or `held: Name`.
+
+Besides, `{"command":"keys","keys":"12#"}` sends any key
+tones. The panel turns down its own music while a call rings or runs; an automation on the Call
+sensor can do the same for other loudspeakers in the room.
+
+Whom the panel offers to call ("Call" in its head line) can be set from Home Assistant with
+`config/set`: `{"sip_targets":["Office=**611"]}`. The number of the door intercom and its buttons
+(`sip_door_number`, `sip_door_buttons`) can be read in `config` but are set at the tablet or on the setup page only (or come with a restored backup),
+like server, user and password of the account: they decide whom the panel calls by itself and
+what opens the door.
+
+## Weather below the clock
+
+Enter a weather entity (such as `weather.home`) in the launcher's settings under "Rest screen and
+clock", or in Home Assistant in the tablet's entity "Weather entity" (`weather_entity` in `config`). The clock then shows the condition and the temperature, for example
+"Partly cloudy, 7.5 °C", with a small picture of the weather beside it, and follows every change. This needs the Home Assistant address and token
+in the launcher's settings. For anything else (a forecast, the rain of the next hour) use the free
+lines below.
+
+The clock style "Black Forest" (`forest`) shows this weather in its wood instead of in words: rain,
+snow, hail, fog, lightning, stronger wind, sunlight between the trunks or stars at night. Its shield
+clock carries the temperature and the date in the arch above the dial. The style "Photos" (`photos`) prints it
+in its newspaper, together with the newest message as the headline.
+
+## Lines below the clock
+
+```yaml
+automation:
+  - alias: Temperature on the tablet's clock
+    triggers:
+      - trigger: state
+        entity_id: sensor.outside_temperature
+    actions:
+      - action: text.set_value
+        target:
+          entity_id: text.<tablet>_clock_line_1
+        data:
+          value: "Outside {{ states('sensor.outside_temperature') }} °C"
+```
+
+## Night
+
+Night mode can follow a schedule set on the tablet. To let Home Assistant decide instead, leave the
+schedule off and use the switch:
+
+```yaml
+automation:
+  - alias: Tablet night mode with the bedroom light
+    triggers:
+      - trigger: state
+        entity_id: light.bedroom
+    actions:
+      - action: "switch.turn_{{ 'on' if trigger.to_state.state == 'off' else 'off' }}"
+        target:
+          entity_id: switch.<tablet>_night_mode
+```
+
+## Voice assistant
+
+The launcher uses Home Assistant's Assist pipeline directly. It needs, in the launcher's settings,
+the address of Home Assistant and a long-lived access token (Home Assistant → your profile →
+Security). Whatever pipeline is the preferred one is used, including one with Home Assistant Cloud.
+
+With "Listen for the wake word" the tablet listens by itself and starts the pipeline at speech
+recognition once the word was spoken, so Home Assistant needs no wake word engine. In `config` the
+word is `assist_wake_word_model`: `okay_nabu` (default), `hey_jarvis` or `hey_mycroft`.
+With `home_assistant` the microphone is streamed to Home Assistant all the time and the pipeline's
+own engine, such as openWakeWord, does the detecting; that can be chosen at the tablet or on the setup page only. If the player entity is entered, the tablet's music
+is turned down while the assistant listens and answers.
+
+## Settings from Home Assistant
+
+`config` holds all settings that are not secret as one JSON document. A message to `config/set`
+changes any part of them, for example to give several tablets the same tiles:
+
+```yaml
+action: mqtt.publish
+data:
+  topic: kiolauncher/<id>/config/set
+  payload: >
+    {"mode": "desk", "idle_dim_seconds": 120, "idle_dim_brightness": 5,
+     "night_schedule": true, "night_start": "22:00", "night_end": "06:30",
+     "tiles": ["org.jellyfin.mobile", "im.fluffychat"]}
+```
+
+`{"pause_video_on_leave": false}` keeps the launcher from pausing a film when its app is left for the launcher,
+which it otherwise also does when Home Assistant puts a page in front.
+
+Unknown keys and invalid values are reported on `config/error`; the rest is applied. The MQTT
+password, the access token and the pattern can neither be read nor set this way. The Home
+Assistant address (`ha_url`) can be read but not set: the token goes to that address, so it is
+entered at the tablet or on the setup page. Left empty there, it becomes the server of the
+dashboard address entered there. If the first dashboard address came from Home Assistant instead, enter the
+Home Assistant address yourself; the settings show which server it would be. Changing the dashboard address or the view shown from Home
+Assistant still works and does not change it.
+
+The dashboard addresses (`dashboard_url`, `rest_dashboard_url`) can be changed to another page on
+the same server, not to another server; that is done at the tablet or on the setup page. A tablet without any address
+yet takes the first one from Home Assistant. `set/lock` with `UNLOCK` works only while "Home
+Assistant may unlock" is on in the lock settings. It is off by default; tablets set up when it was on by default keep it on. The whole remote configuration can be switched off on
+the tablet.

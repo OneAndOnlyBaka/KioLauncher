@@ -1,0 +1,15 @@
+name: Idea or wish
+description: Suggest something the launcher should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do that does not work today?
+      description: The situation at your panel helps more than a finished solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?

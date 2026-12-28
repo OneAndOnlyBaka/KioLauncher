@@ -1,0 +1,2946 @@
+320	Bariloche
+533	Wainui Beach
+926	Edinburgh-of-the-Seven-Seas
+1264	San Javier de Loncomilla
+1363	Jervis Bay Territorium
+1725	Veinticinco de Agosto
+1807	Veinticinco de Mayo
+1891	Nuweland
+1899	Port Elizabeth
+1915	Kaapstad
+1986	Uitenhage
+2280	KuGompo City
+2345	Bisho
+3207	Epumalanga
+3325	Marakabei
+4977	Tshaneni
+5011	Mahikeng
+6233	Walvisbaai
+6517	Mogi-Mirim
+6547	Passa-Quatro
+6557	Mogi-Guaçu
+6884	Maracajú
+7151	Nuku'alofa
+7153	São João del-Rei
+7860	Mayor Pablo Lagerenza
+8106	Dorowa
+8191	Brickaville
+8574	Okongo
+8655	Colquiri
+8938	Tiwanaku
+9068	San Pedro de Tiquina
+9252	Brasilia
+9837	Tafuna
+10337	Cuzco
+10421	Andoany
+10465	Matâutu
+10957	Wanani
+11038	Vassi
+11051	Tsémbehou
+11092	Patsy
+11423	Vanamboini
+11433	Ousivo
+11689	Jadotstad
+12506	Soë
+16746	Jogjakarta
+17026	Pasoeroean
+18340	Soerabaja
+23181	Gasi
+23335	Mombassa
+23805	Bandundu
+23842	El Guabo
+24093	Roreti
+24104	General Villamil
+24154	Port Numbay
+24331	Steenkool
+24553	Jambi
+24802	Ndulele
+24823	San Miguel de Salcedo
+24825	Nairagie Ngare
+24879	Nyangoso
+24897	Buena Fe
+24985	Kanyabayonga
+25220	Lumbwa
+25355	Bunyala
+25467	Sao Tomé
+25909	Zuid-Tarawa
+26086	Seelong
+26217	London
+26293	Telok Mas
+26305	Malakka
+26392	Dinsoor
+26516	Adale
+26793	Bestari Jaya
+26809	Ulu Yam
+26846	Kuala Kubu Baru
+26954	Parjok
+27035	Tulúa
+27059	Buéa
+27065	Malé
+27238	Kerteh
+27290	Pleebo
+27302	Bogota
+27365	Kunak
+27382	Terong
+27454	Changkat Jering
+27714	Alor Pongsu
+28007	Mankessim
+28075	Menumbok
+28365	Tasek Gelugor
+28451	Oduponkpehe
+28458	Agona Swedru
+28464	Banda Atjeh
+28536	Awoshie
+28697	Achiaman
+28700	Ashiaman
+29162	Dunkwa-on-Offin
+29201	Kota Sarang Semut
+29396	El Carmen de Viboral
+29456	Wakaf Bharu
+30039	Changlun
+30834	Irgalem
+30890	Galkayo
+31143	Kotte
+31182	Battaramulla
+31656	Lomokankro
+32052	Cotabato City
+32642	Tagum
+33035	Yekepa
+33153	Phattalung
+33489	Wenchi
+34402	Marabadiassa
+34481	Baiima
+34724	Dejahabur
+34739	Yeji
+35417	Trivandrum
+35634	Dipolog City
+35947	Yagori
+36114	Bimbilla
+36182	Metehara
+36183	Bedessa
+36191	Coetupo
+36309	Ipetí
+36355	Panama-stad
+36406	Addis Abeba
+36729	El Valle de la Unión
+37523	Debre Berhan
+37618	Puerto Princesa City
+37707	Surigao City
+37752	Valvettithurai
+38179	Can Tho
+38455	Singampuneri
+38558	Talisay City
+38803	Toledo City
+39081	Bago
+39229	Preah Seihanouk
+39613	Ho Chi Minhstad
+39739	Victorias City
+39904	Ormoc City
+40293	Tacloban City
+40367	Bargal
+40443	Zeila
+40770	Phnom-Penh
+40781	Asayita
+40824	Vatakara
+41006	Thalassery
+41069	Tadjourah
+41105	Udong
+41160	Longvek
+41208	Wereta
+41231	Pondicherry
+41398	Ndjamena
+41406	Addis Zemen
+41891	Ayikel
+41899	Sulya
+41947	Gondar
+42046	En Nahud
+42211	Krong Pailin
+42365	Robertson Pet
+42376	Madippakkam
+42551	Khett Batdambang
+42859	Bakadaji
+42896	Mokka
+42925	Albreda
+42972	Khett Siem Reab
+43411	Umm Keddada
+43461	Al-Fashir
+43506	Amphoe Phra Pradaeng
+43562	Amphoe Aranya Prathet
+43775	Hosdurga
+43802	Sa Kaew
+44016	Lucena City
+44207	Al-Qadarif
+44650	Ayutthaya
+44908	Antigua
+44947	Mandaluyong
+44982	Manilla
+45043	Guatemala-stad
+45222	Sébikotane Arrondissement
+45311	Mbacké
+45327	Lopburi
+45368	Olongapo City
+45476	Singburi
+45516	Tapachula
+45645	Khashm El Girba
+45694	Buriram
+45923	Debarwa
+45961	Sisaket
+45981	Pakxe
+46103	Chainat
+46166	Mabalacat
+46394	Dahra
+46563	Oud Goa
+46661	Panaji
+46735	Palayan
+46747	Agordat
+46759	Khartoem
+46805	Woodford-Hill
+47430	Shibam
+48010	Comitán de Domínguez
+48067	San Pedro Columbia
+48366	Baguio City
+48399	Juchitán
+48452	Hué
+48734	Khwaeng_Savannakhet
+48896	Kudchi
+49156	La Vang
+49260	Tuxtla Gutiérrez
+49321	Timboektoe
+49439	Rangoon
+49684	Matías Romero
+49860	Mitla
+50341	Oaxaca de Juárez
+50535	Saint John's
+50668	Sakhon Nakhon
+51294	Haiderabad
+51333	San Martín Huamelulpan
+51517	Dong Hoi
+51738	Chilpancingo de los Bravo
+51777	Tixtla
+51895	Tuguegarao City
+52052	Vishakhapatnam
+52096	Atbarah
+52311	Ingapu
+52634	Lázaro Cárdenas
+52924	Al Dabbah
+53447	Barahona
+53457	Nagüabo
+53600	El Cachón
+53856	Copper Bank
+54367	Bhum
+54823	Higüey
+54915	Alibag
+55534	Parli
+56309	Amozoc
+56315	Puebla de Zaragoza
+56504	Sawakin
+56567	Amecameca de Juárez
+56791	Veracruz Llave
+56945	Dombivli
+56963	Juncalito
+57157	Khwaeng Sainyabuli
+57293	Toluca de Lerdo
+57436	Tlaxcala de Xicoténcatl
+57884	Ciudad Nezahualcóyotl
+57953	Uruapan del Progreso
+58006	Mexico-stad
+58371	Texcoco
+58850	Keaau
+59649	Papaikou
+59798	Teziutlán
+60356	Chandrapur
+60722	Paauilo
+60728	Yevla
+60888	Honokaa
+61416	Tekax
+61569	Hawi
+61845	Oxkutzcab
+62390	San Martín de Hidalgo
+62506	Chinguetti
+62774	Mismaloya
+62795	Poza Rica
+63217	San Pedro Tlaquepaque
+63566	Tecoh
+63606	La Cruz de Huanacaxtle
+63926	Waikapu
+64271	Pindaya
+64667	Jalgaon
+64902	León de los Aldamas
+65056	Cancun
+65243	Dzidzantún
+65298	Taif
+65467	Waimanalo Beach
+65488	Alewa Heights
+65492	Ewa Villages
+65510	Makakilo City
+65582	Halawa
+65592	Aiea
+65597	Savner
+65620	Nanakuli
+65688	Mekka
+65722	Ahuimanu
+65750	Kahaluu
+65768	Makaha
+65785	Makaha Valley
+65816	Djedda
+65838	Wahiawa
+66624	Kalaheo
+66627	Omao
+66720	Ukwa
+67168	Kilauea
+67183	Stanley
+67424	Rajkot
+67430	Kota
+67613	Chittagong
+67947	Pachmarhi Cantonment
+68159	Mhow Cantonment
+68169	Calcutta
+68597	Hoshangabad
+68626	Táidong
+68680	Tamanrasset
+68793	Shunde
+68874	El tezal
+69065	Baraily
+69255	Kanton
+69621	Theinni
+69736	Kymore
+70014	Masqat
+70138	Loyabad
+70167	Asansol
+70202	Dǒuliù
+70604	La Cruz de Elota
+70787	Daltonganj
+70826	Wufeng District
+70867	Aswan
+70903	Ruwais
+70995	Ngabatgyi
+71078	Si-in
+71175	Ojitos de Santa Lucía
+71397	Medina
+71715	Riyad
+71735	Bodhgaya
+71841	Yílán
+71894	San Carlos
+71908	Semaria
+72008	Khajuraho
+72029	Wulai District
+72148	Sanxia District
+72345	Nieuw Taipei
+72354	Xizhi District
+72449	Chilung
+72551	Ormara Tehsil
+72687	Dhaid
+72734	Benares
+72955	Jawai
+72969	Allahabad
+73234	Cutler Ridge
+73485	Mau Aima
+73573	Westwood Lakes
+73701	Apodaca
+73936	Ar-Rass
+74093	Abkaik
+74203	Hallandale
+74301	Encantada-Ranchito El Calaboz
+74331	Zallaq
+74338	Nag Hammadi-geschriften
+74468	Ghosi
+74490	Madinat Hamad
+74521	Riffa
+74577	Jiyanpur
+74616	Isa Town
+74645	Arroyo Colorado Estates
+74723	Manamah
+74843	Barhalganj
+74853	Dharaan
+74864	Alton North
+74876	Cesar Chavez
+75082	Sehwan Sharif
+75631	Port Safaga
+75657	Labelle
+75820	Bah
+76090	Darjeeling
+76093	Dewa
+76185	Fatehpur Sikri
+76266	Al-Ajoen
+76340	Moranhat
+76459	Ramgarh
+76524	Port Sint Lucie
+76629	Duliajan No.1
+76645	Sekal
+76985	Qambar
+76993	Dzongkhag Punakha
+77033	Dulikhel
+77051	Banepa
+77196	Greater Sun Center
+77208	St. Pete Beach
+77265	Arguineguín
+77377	Kasganj
+77453	Rosario de Tesopaco
+77492	Tjak
+77716	Taft Southwest
+77830	Jan Phyl Village
+77860	Los Abrigos
+78320	Arico
+78325	Vallehermoso
+78355	Delicias
+78639	Bisalpur
+79185	Barkhera
+79207	Gurgaon
+79231	El Sauzal
+79285	San Cristóbal de La Laguna
+79506	Zella
+79896	Kundarki
+79949	Beri
+80153	Muradnagar
+80207	Kemri
+80379	De Bary
+80695	West De Land
+80733	De Land
+80794	North De Land
+80935	Mawana
+81059	Punta Mujeres
+81332	Shigatse
+81674	Koeweit
+81756	Kairana
+82044	Manattee Road
+82076	Akaba
+82175	Tsjoengking
+83379	Gizeh
+83519	Caïro
+84109	10e Ramadan stad
+84482	Bandar Imam Khomeini
+84493	Koramsjar
+84556	Menouf
+84622	Belle Fontaine
+84665	Basra
+84799	Kassassin
+84803	Quweisna
+84909	Ismaïlia
+84992	Maloud
+85107	Tala
+85220	De Funiak Springs
+85471	Kafr az-Zayyat
+85489	El Alamein
+85898	Yeruham
+86077	Cibuta
+86249	Malsian
+86257	El Arish
+86373	Biyala
+86429	Sherbin
+86435	Shaqib al-Salam
+86442	Alexandrië
+86508	Sjanghai
+86579	Beër Sjeva
+86624	Rabba
+86626	Jhang Sadar
+86689	Rafah
+86734	Abu Qir
+86792	Patish
+86829	Bani Suheila
+86871	Lalla Takerkoust
+86913	Kapurthala
+86948	As-samu
+87023	Beit HaGadi
+87035	Tushia
+87085	Beit Kama
+87105	Ein Gedi
+87238	Mefalsim
+87332	Beit Hanoun
+87388	Bror Hayil
+87515	Kirjat Gat
+87526	Kandahar
+87613	Kfar Etzion
+87618	Surif
+87810	Har Gilo
+87839	Miyakonojo
+87863	Yenon
+87886	Azrikam
+87930	Jeruzalem
+87933	Bethanië (Lazarus)
+87937	Hatzor Ashdod
+87979	Ein Rafa
+87985	Asjdod
+87989	Ein Naqquba
+88009	Mevaseret Zion
+88078	Aseret
+88083	Kfar Adumim
+88150	Ben Zakai
+88161	Kiryat Ekron
+88264	Rehovot
+88270	Beitunia
+88277	Psagot
+88444	Kullu
+88448	Kokhav HaShahar
+88475	Bir Zeit
+88477	Risjon Letsion
+88536	Kfar Chabad
+88592	Holon
+88611	Bareket
+88649	Yehud
+88676	Xiangfan
+88698	Koefa
+88796	Einat
+88815	Petach Tikwa
+88819	Tobroek
+88878	Barkan
+88941	Kafr Bara
+88992	Ramat Hasjaron
+89007	Jaljulia
+89010	Ḩuwwārah
+89031	Hod Hasjaron
+89035	Mechili
+89060	Yitzhar
+89084	Kefar Sava
+89133	Tzofit
+89134	Susa
+89217	Sichem
+89305	Yakum
+89328	Deir Sharaf
+89354	Shavei Shomron
+89396	Pathankot
+89414	Jerash
+89499	Pardesia
+89517	Toelkarem
+89546	Ganot Hadar
+89569	Iktaba
+89607	Béni-Mellal
+89618	Mafrak
+89623	Zafarwāl
+89659	Beit HaLevi
+89673	Mishmar HaSjaron
+89682	HaOgen
+89753	Magal
+89776	Dona Ana
+89859	Baqa al-Gharbiyye
+89928	Sde Eliyahu
+90004	Jenin
+90015	Sodhra
+90019	Hilla
+90034	Zlitan
+90130	Beet She'an
+90163	Kafr Qara
+90185	Al Koet
+90196	Beit Alfa
+90201	Bosra
+90225	Binyamina
+90287	Smiths
+90431	Dalia
+90517	Jacumba
+90550	Naïn
+90553	Balfouria
+90621	Mizra
+90662	Ginegar
+90711	Migdal HaEmek
+90729	Afikim
+90781	Carmel City
+90808	Ein Hod
+90813	Ramat Yishai
+90825	Tel Katzir
+90885	Alonim
+90918	Alonei Abba
+90952	Basmat Tab'un
+90998	Hahotrim
+91034	Ibtin
+91044	Sullivan's Island
+91088	Roumat al-Hayyib
+91121	Adi
+91133	Uzeir
+91292	Afek
+91304	Koranit
+91313	Ginosar
+91361	Sachnin
+91365	Atzmon
+91374	Kaboel
+91432	Sallama
+91518	Omura
+91530	Akko
+91555	Khénifra
+91621	Abu Snan
+91682	Hatzor HaGlilit
+91710	Evron
+91738	Miranshah
+91765	Nahariya
+91832	Omuta
+91907	Eilon
+91949	Reasi
+92027	Naqoura
+92062	Merom Golan
+92235	Beit Hillel
+92236	Qana
+92245	Kirjat Sjmona
+92368	Tyrus
+92437	Abu Ghraib
+92503	Bagdad
+92518	Fallujah
+92862	Ozu
+92954	Onojo
+93121	Coto de Caza
+93228	Kulgam Tehsil
+93441	Shingu
+93504	Baquba
+93533	Tustin Foothills
+93660	Bhamdoun
+93767	Dujail
+93768	Zahleh
+93855	Gobo
+93899	Beiroet
+93901	West Compton
+93918	East Compton
+93947	Hazro
+93968	Saijo
+94105	Jehangira
+94108	Ajaltoun
+94194	Mira Loma
+94246	Pesjawar
+94328	Fez
+94534	Arak
+94781	Xuzhou
+94875	Koya
+95000	Xi'an
+95149	Kermaansjaah
+95254	Herat
+95261	Gojo
+95477	Jalalabad
+95500	Schoener
+95606	Touissit
+95677	Kand Halan
+95853	Palmyra
+95919	Katalynata ton Plakoton
+95979	Parkers-Iron Springs
+95993	Tikrit
+96201	Limasol
+96210	Nara
+96299	La Fayette
+96615	Tokhni
+96806	Vatsiana
+96875	Gamagori
+96948	Shobara
+97442	Anjo
+97475	Ito
+97533	Koka
+97543	Agia Napa
+97663	Otsu
+97666	Chiryu
+97734	Ierapetra
+97781	Obu
+97920	Latchi
+98003	Schinokapsala
+98181	Males
+98356	Pacheia Ammos
+98480	Omihachiman
+98503	Hama
+98540	Kroustas
+98881	Sidi-bel-Abbès
+98891	Agios Nikolaos
+99303	Limnes
+99333	Al Hoceima
+99654	Tylissos
+99767	Sisi
+99841	Kazafani
+99897	Gonia
+99952	Iraklion
+99965	Edremit
+100177	Ogaki
+100281	Rethimnon
+100638	Sirikari
+100670	Neo Chorio
+100725	Stilos
+100844	Kalyves
+101116	Drapanias
+101263	Chania
+101468	Togane
+101508	Suleimaniya
+101528	Pena Blanca
+101589	Ray
+101685	Otsuki
+101703	El Paso de Robles
+101793	Hachioji
+101895	Tokio
+101911	Teheran
+101981	Sosa
+102065	Gujo
+102163	Tanger
+102210	Ome
+102441	Hanno
+102584	Mdina
+102618	Port El Kantaoui
+102649	Ryugasaki
+102935	Ajin Dojin
+103001	Ardaheh
+103233	Lindos
+103408	Gyoda
+103486	Hanyu
+103496	Penasco
+103634	Antiochië
+103657	Neyshabur
+103673	Lake City
+103741	Honjo
+103790	Bavers
+103978	Ota
+103980	Yuki
+104094	Mosoel
+104361	Kiryu
+104363	Keşefli
+104494	Moka
+104507	Rodos
+104584	Vatheia
+104605	Medina-Sidonia
+104699	Seraj Kola
+104756	Kolaksar
+104770	Şıhlar
+104898	Cádiz
+105154	Harrogate-Shawanee
+105266	Middlesborough
+105274	Najjar Deh
+105430	Bayralar
+105459	Ezbaran
+105480	Napi HQ
+105483	Boneh Kenar
+105614	Küstülü
+105661	Monemvasia
+105784	Kelefa
+105795	Mazar-e Sharif
+105928	Konduz
+106056	Kefalos
+106057	Melos
+106109	Nikko
+106159	Çäçe
+106163	Balch
+106224	Mehabad
+107064	Duhok
+107076	Otawara
+107393	Aşağıkaraman
+107443	Ramsar
+107606	Kampos
+107768	Megali Mantineia
+107781	Üründü
+107883	Çardak
+107919	Kástro
+108021	Turchi
+108122	Láujar de Andarax
+108148	Telendos
+108432	Qandhar
+108455	Mangesh
+108554	Asprochoma
+108595	Chora
+108781	Mystras
+108797	Nisibis
+108851	Syracuse
+109231	Hotan
+109345	Qareh Chal
+109662	Zakho
+109741	Serifos
+109789	Sharanlu
+109812	Tazeh Kand-e Khan Kandi
+109983	Qurijan
+110318	Pingyao
+110752	Ekis
+111065	Rasjt
+111160	Leontini
+111194	Yengikand-e Khusheh Mehr
+111249	Tazeh Kand-e Khusheh Mehr
+111284	Zavaraq
+111312	Yengikand-e Khaneh-ye Barq
+111371	Khaneh-ye Barq-e Jadid
+111546	Dizaj-e Parvaneh
+111583	Narjabad
+111734	San José
+111912	Altinkum
+112066	Karajabad
+112150	Ravesht-e Kuchek
+112237	Shalilvand
+112314	Taleb Khan
+112388	Koriyama
+112397	Megalopolis
+112548	Paralio Astros
+112590	Adzhiyab
+112932	Tegea
+113256	Chavan-e Sofla
+113260	Pavlia
+113437	Tripolis
+113491	Charshanga
+113530	St. Paul
+113632	Matesi
+113846	Myloi
+113980	Seoel
+114007	Nauplion
+114093	Ano Fanari
+114139	Methana
+114325	Tiryns
+114588	Sanjo
+114761	Kounoupitsa
+114786	Argos
+114788	Eğerli
+114904	Akova
+115172	Sounion
+115191	Fernán Núñez
+115364	Koutsopodi
+115373	Börkenek
+115466	Dimaina
+115634	Agalas
+115692	Prosymna
+115775	Lithakia
+115842	Marathokampos
+116089	Vathy
+116316	Poggioreale
+116398	Agios Leontas
+116407	Öğütlü
+116435	Qeshlaq-e Piazi
+116484	Khanamir
+116574	Troina
+116605	Skoteini
+116610	Akhi Jahan
+116641	Fiumefreddo di Sicilia
+116851	Keratea
+116861	Agios Konstantinos
+116870	Gibellina
+117021	Meso Gerakari
+117048	Ano Gerakari
+117364	Anafonitria
+117821	Aroania
+117945	Examilia
+117991	Mojo Alcantara
+118059	Pinar de Campoverde
+118063	Khasabad
+118148	Bozikas
+118168	Hieropolis
+118189	Korithi
+118306	Agioi Theodoroi
+118371	Lechaio
+118462	Korinthe
+118574	Drapetsona
+118587	Kallithea
+118588	Asjchabad
+118854	Tavros
+118855	Kaesong
+119036	Athene
+119081	Papagou
+119177	Megara
+119204	St. James
+119296	Pallini
+119307	Neo Psychiko
+119405	Peristeri
+119506	Alcara li Fusi
+119588	Nea Chalkidona
+120029	Kamatero
+120297	Koçaklar
+120438	Le Roy
+120490	Nea Makri
+120809	Ekali
+120820	Gamand
+120979	Minor Lane Heights
+121047	Thrakomakedones
+121085	Anixi
+121425	Poros
+121665	Monodendri
+121791	Roitika
+121918	Venetico
+122025	Havdata
+122144	Plataies
+122404	Malakasa
+122416	Nenita
+122477	Patras
+122512	Ardebil
+122513	Crevillent
+122534	Sami
+122579	Gildir
+122630	Elx
+122848	Elata
+123185	Karfas
+123232	Kato Rodini
+123397	St. Clair
+123698	Galaxidi
+123828	Amarynthos
+123924	Eretria
+124035	Karmelgebergte
+124055	Izmir
+124340	Anoia
+124626	Chalkis
+124733	Makrinou
+124851	Kato Makrinou
+124902	Orchomenus
+125003	St. Helena
+125081	Oinousses
+125230	Gavalou
+125317	Kijoba
+125328	Doesjanbe
+125568	Limbadi
+125878	Exarchos
+125884	Osaki
+125936	St. Martins
+126156	Washington
+126157	Gouriotissa
+126240	Agrinion
+126306	Saint Louis
+126406	Kalapodi
+126507	Calpe
+126536	Kələxan
+126873	Elaziğ
+127184	Torre de Belém
+127309	San Vito sullo Ionio
+127352	Khodzhakala
+127529	Lissabon
+127542	Bralos
+127815	Mendenitsa
+127942	Stalettì
+128015	Santa Maria dos Olivais
+128133	Rotskaap
+128175	Xàbia
+128191	St. Charles
+128401	Port Arthur
+128709	Lefkada
+128934	Bailey's Crossroads
+129305	Dəstə
+129477	Lamia
+129517	Megri
+129599	Ibiza-stad
+129775	Brentwood
+130121	Pelasgia
+130288	San Rafael
+131263	Midzjnavan
+131456	Cape St. Claire
+131590	Pteleos
+131647	Sachrisabz
+131858	Ofunato
+131878	Anavra
+132279	Sourpi
+132333	Mytilini
+132366	Qayah Bashi-ye Bozorg
+132491	Pergamon
+132495	Janan Lu
+132561	Waverly City
+132698	Əbrəqunus
+132739	Oshu
+132834	Patitiri
+132917	Kadzjaran
+133142	Amaliapoli
+133450	St. George
+133479	Steni Vala
+133487	St. Marys
+133655	Belvedere di Spinello
+134203	Anemotia
+134645	Pedace
+134926	Ərəfsə
+134937	Pharsalus
+134944	Corporation of Ranson
+135049	Seriziana
+135268	Tono
+135564	ses Salines
+135582	Woods Heights
+135710	Cəhri
+135926	San Vincenzo La Costa
+136281	Yurihonjo
+136421	Mouressio
+136538	Bankə
+137082	Badamlı
+137114	Petriti
+137245	Stefanovikeio
+137655	Aghios Matheos
+137707	San Nicolò Gerrei
+137717	Kanalia
+137755	Karaulbazar
+137791	Igoumenitsa
+138251	Washington
+138730	Palma de Mallorca
+139157	Zalongo
+139328	Zarko
+139646	Giannades
+140314	Saguntum
+140372	Turşsu
+140419	Vajk
+140481	Ipsos
+140905	Nisaki
+141176	Bəhramtəpə
+141250	Melivoia
+141426	Jechegnadzor
+141498	St. Joseph
+141520	Buchara
+141662	Agavnadzor
+141984	Greveniti
+142072	Lavdani
+142377	Sjatin
+142422	Dzjermoek
+142546	Gairo
+142578	Leshnicë e Sipërme
+142791	Makrino
+143112	Kapesovo
+143130	Dhrovjan
+143417	Peking
+143865	Laino Castello
+143915	Askeran
+144019	Nea Skioni
+144068	Glen Dale
+144183	Artasjat
+144397	Kalandra
+144636	Castellón de la Plana
+144677	Pefkochori
+145065	Polychrono
+145155	Hattusa
+145415	Sykia
+145547	Kassandria
+145609	San Giovanni a Piro
+145675	Saray
+145960	Kallithea
+146342	Afytos
+146397	Sinuiju
+146582	Fterrë
+146689	Syndendro
+147028	Iljas
+147272	Quzanlı
+147367	Edzjmiatsin
+147495	Castrignano de' Greci
+147558	Jerevan
+148244	Elea
+148660	Moio della Civitella
+148695	Agios Nikolaos
+148849	Aghios Mamas
+149059	Gorgopotamos
+149067	Odate
+149235	Choedzjand
+149368	Olynthos
+149539	Salix-Beauty Line Park
+149902	Beaverdale-Lloydell
+149971	Lökbatan
+150508	Peñíscola
+150647	Zirə
+150705	Petralona
+150801	Bərdə
+150827	Polygyros
+150841	Bakoe
+150869	Teggiano
+150882	Craco
+150907	Nea Roda
+150958	Fargʻona
+151173	Krini
+151305	Qobu
+151362	Gallipoli
+151370	Muzhak
+151432	Xocəsən
+151459	Vogatsiko
+151532	Aşağı Ağcakənd
+151588	Municipality of Monroeville
+151702	Nicaea
+151710	Kato Scholari
+151740	Hökməli
+152045	Binə
+152144	Sant'Angelo a Fasanella
+152253	Tarente
+152294	Ano Scholari
+152340	Trilofos
+152463	Chionato
+152607	Onani
+152613	Kalochori
+152617	Krepeni
+152626	Arnaia
+152628	Vergina
+152653	Dipotamia
+152708	Palaiochori
+152844	Agia Triada
+152892	Vendreshë e Madhe
+153061	Ptolemaida
+153127	Komninades
+153271	Osj
+153298	Alunitdağ
+153309	Stageira
+153345	Tsachkadzor
+153380	Polyanemo
+153393	Kleisoura
+153411	Radesh
+153457	Variko
+153494	Ceyranbatan
+153497	St. Marys
+153599	Kürdəxanı
+153637	Braçanj
+153651	Capri stadt
+153683	Turbohove
+153751	Galateia
+153860	Bilgəh
+153952	Varvara
+153968	Olympiada
+153984	Corat
+154082	Qızılhacılı
+154103	Ieropigi
+154140	Dendrochori
+154465	Pylaia
+154659	Chortiatis
+154678	Romagnano al Monte
+154729	Mədrəsə
+154764	White House Station
+154843	Qazanbulaq
+154891	Gyzylgaya
+154899	Sklithro
+154925	Hacı Zeynalabdin
+154976	Gerakarou
+155144	Collado Villalba
+155190	Nikomidino
+155201	Stansbury Park
+155235	Salın
+155258	Thessaloniki
+155338	Nymfaio
+155599	Pefka
+155659	Aetos
+155785	Polichni
+155936	Makrochori
+156103	Gäncä
+156237	Efkarpia
+156272	Drosopigi
+156320	Filyro
+156483	Cava de' Tirreni
+156549	Stabiae
+156633	Flampouro
+156791	Anchialos
+156893	İnstitut
+157463	Mikrolimni
+157544	Kleidi
+157578	Langadas
+157588	Cerja
+157622	Nea Mesimvria
+157649	Perasma
+157698	Basqal
+157735	Irakleio
+157770	Antartiko
+157829	Pella
+157904	Izmit
+158126	Çinarlı
+158154	Alona
+158297	Andizan
+158357	Pisoderi
+158371	Kella
+158373	Qarayeri
+158457	Sitaria
+158496	Gjoemri
+158539	Lofoi
+158690	Armenochori
+158692	Edessa
+158699	Palaistra
+158924	Akritas
+158955	Proti
+159020	Muxtariyyət
+159156	Amphipolis
+159195	Tripotamos
+159240	Neochoraki
+159273	Psarades
+159363	Meliti
+159384	Itea
+159443	Agios Germanos
+159495	Oliveira de Azeméis
+159598	Eleftheres
+159656	Kato Kleines
+159674	Alexandroupolis
+159725	Napels
+159740	Nalband
+159807	Kratero
+159841	Altıağac
+159856	Conza della Campania
+159882	Paroreio
+159995	Mesoropi
+160024	Skopos
+160287	Agia Paraskevi
+160461	Castellana Grotte
+160550	Mikro Souli
+160552	Neos Kafkasos
+160672	Fanari
+160691	Evropos
+160732	Chrysopetra
+160811	Real Sitio de San Ildefonso
+160835	Zəyəm
+160870	Nigrita
+160948	Niki
+161101	Dolno Rodevo
+161262	Draviskos
+161377	Morra De Sanctis
+161534	Chinaz
+161560	Andretta
+161611	Qırmızı Samux
+161720	Dzjalal-Abad
+161736	Qovlar
+161738	Goumenissa
+162061	Pethelinos
+162122	Akhum
+162350	Sant'Angelo a Scala
+162459	Kormista
+162556	Triantafyllia
+162651	Koronouda
+162707	Milea
+162728	Kilkis
+163004	Livadia
+163283	Skoutari
+163287	Zarkadia
+163376	Torre Le Nocelle
+163438	Santa Maria a Vico
+163496	Voreino
+163505	Symvoli
+163574	Nurafshon
+163694	Lightstreet
+163807	Strymoniko
+164025	Pentapoli
+164288	Dafnoudi
+164483	Provatas
+164633	San Leucio del Sannio
+164840	Archangelos
+164942	Emmanouil Pappas
+165035	Cherso
+165036	Sant'Agata de' Goti
+165162	Vurğun
+165307	Lefkonas
+165333	Agio Pnevma
+165371	Notia
+165391	Öğürlü
+165553	Luz i Madh
+165729	Komotini
+165770	Yangiabad
+165787	Apice
+166705	Ariano Irpino
+166749	Shpatë
+166832	Drosato
+167100	Vamvakofyto
+167156	Iraklia
+167218	Marco de Canaveses
+167222	Aksu
+167259	Roda de Berà
+167979	Chortero
+168219	Vathylakkos
+168416	Sadachlo
+168697	Qeha
+168704	Fragneto l'Abate
+168880	Tasjkent
+168952	Grebllesh
+169142	Picall
+169182	Madison Center
+169237	Daias
+169323	Damjan-Fortuz
+169331	Ano Poroia
+169370	Bathorë
+169402	Guilford Center
+169536	Ano Vrontou
+169924	Spigno Saturnia
+170193	el Prat de Llobregat
+170366	Vairano Patenora
+170386	Arslanbob
+170453	Central Waterford
+170669	Babrru
+170919	Staro Konyarevo
+171022	Shëngjin i Vogël
+171082	Agkistro
+171531	Selitë Mali
+171576	Petritsj
+172397	Prata Sannita
+172550	Bastar i Mesëm
+172907	Zall-Mner
+172991	Wallingford Center
+173261	Capriati a Volturno
+173614	Mner i Siperm
+175891	Gotse Deltsjev
+176966	LaPorte
+177243	Lerida
+177250	Fontana Liri
+177294	Signagi
+177557	Khudat
+177819	Achaltsiche
+177855	Batoemi
+177967	Kardzjali
+178327	Kodzjori
+179198	Tsqneti
+180073	Tsjepelare
+180332	Štip
+180628	Montorio nei Frentani
+181344	Chŏngjin
+181510	Tsagveri
+182041	Koboeleti
+182212	zagarolo
+182270	Mtscheta
+182304	Bordzjomi
+183080	Zojz
+183356	Vaticaan-Stad
+183435	Naroedzja
+183527	Broad Brook
+183594	Kočani
+183757	Ozoergeti
+183920	Mal i Jushit
+183972	Lecce nei Marsi
+184116	Roccaspinalveti
+184284	La Bisbal d'Empordà
+184974	Gerona
+185263	Oereki
+185291	Chasjoeri
+185651	Blagoëvgrad
+185915	Bërdicë e Mesme
+186048	Bërdicë e Sipërme
+186705	Filipovtsi
+186998	Vakouf
+187275	St. Bonaventure
+187544	Magliano de' Marsi
+187650	Sjorapani
+187944	Massa d'Albe
+188441	Boriç i Vogël
+188485	Rilaklooster
+188558	Boriç i Madh
+188673	Urë e Shtrenjtë
+188780	Omaraj
+188983	Casalbordino
+189306	Ajamil de Cameros
+190048	Pazardzjik
+190088	Bzhetë-Makaj
+190230	Koelasji
+190277	Khetagurovo
+190564	Calcata
+190625	Ouzem
+190749	Koplik i Sipërm
+190833	Kaçanik
+191105	Roccamontepiano
+191473	Pescosansonesco
+191714	Doepnitsa
+191844	Koetaisi
+193019	Şımkent
+193195	Zjujince
+193506	Choni
+193531	Kunya-Urgench
+193854	Bukarevac
+194327	Pasanaoeri
+195352	Torrevecchia Teatina
+196954	Arıs
+197395	Zjuzjeljica
+197518	Zjbevac
+198013	Buceljevo
+198021	Preobrazjenje
+198310	Amélie-les-Bains
+199329	Boergas
+199359	Escaldes-Engordany
+199822	Ambrolaoeri
+200024	Baños de Ebro
+200506	La Massana
+200953	Argelès-Plage
+201474	Sangüesa
+202193	Klašnjice
+202462	Panevlje
+203044	Glavska
+204153	Torricella Sicura
+204161	Nessebar
+204804	Bobovišta
+205486	Ax-3 Domaines
+205549	Vielha e Mijaran
+205634	Zjitoradje
+206073	Dzjvari
+206484	Vrangel'
+206739	Village of Clarkston
+209415	Majac
+209623	Boejnaksk
+210471	De Witt
+210520	Nachodka
+210545	Krpejce
+210716	Vitoria-Gasteiz
+210852	Mizoer
+211057	Bioci
+211192	Lantarón
+211526	Bisjkek
+211579	Château de Montségur
+211665	Voyenno-Antonovskoye
+211823	Zjabljane
+213078	Podujevo
+213388	Zaguzjane
+214079	Zjdeglovo
+214348	Prekoradja
+214441	Guberevac
+215622	Machatsjkala
+215965	Masurovac
+217001	Kambelevci
+217059	Roncesvalles
+217444	Ljuberadja
+217501	Žirče
+217884	Fiastra
+217919	Yubari
+217991	Gorčinci
+218647	Zaluzjnje
+218800	Peterlaš
+218843	Arrasate
+219228	Zjivkovo
+219677	Mačina
+219836	Zjitni Potok
+220021	Donja Lokošnica
+220310	Gudaoeta
+220531	Gornja Lokošnica
+221241	Poljska Rzjana
+221321	Zjegrova
+221332	Baćica
+221363	Oeroes-Martan
+221418	Lovetsj
+221875	Llodio
+222049	Sjali
+222378	Visočka Rzjana
+222513	Pitsoenda
+222709	Mrča
+223421	Caso
+223959	Medjugorje
+224480	Izvor
+224605	Gueñes
+225363	Zjalica
+226008	Nova Bozjurna
+226226	Targovisjte
+226457	Pretezjana
+226559	Bekova
+226732	Oyschara
+227128	Allande
+227465	Osmakova
+227724	Tiodže
+227933	Argoen
+228040	Langreo
+228120	Provincie Macerata
+228300	Plužine
+228444	Karaboelak
+228691	Medjuhana
+228720	San Sebastian
+230328	Mijoska
+230514	Goedermes
+231972	Tyrnyaoez
+232480	Montecatini
+232517	Pschoe
+233064	Scheggia e Pascelupo
+234182	District Adlerski
+234280	Vrazjogrnci
+235414	Drajinac
+235421	Pluzjina
+236191	Belja
+236436	Luzjane
+237072	Tuleš
+237325	Munajsji
+237487	Mečji Do
+238262	Zjlne
+238304	Cavriglia
+238907	Zjukovac
+239569	Stublica
+240266	Dobritsj
+240874	Osija
+241248	Počekovina
+241375	Chilik
+241398	Sotsji
+241816	Džajići
+242228	Sophia-Antipolis
+242713	Lukomir
+243501	Aqtau
+243543	Gornji Bogovići
+243918	Montopoli in Val d'Arno
+244042	Maćija
+244110	Krasnaja Poljana
+244156	Metikoš
+245359	Belforte all'Isauro
+246351	Brojnići
+246750	Oplanići
+247360	Hadrovići
+247532	Držanlije
+247897	Miločaj
+248230	Oessoeriejsk
+248371	Zjupanjevac
+248530	Poggio a Caiano
+248583	Žunovnica
+248668	San Remo
+249485	Šuica
+249680	Kizljar
+249753	Roese
+250166	Baluga
+250529	Maiolo
+250591	Buggiano
+250784	Montecatini Terme
+251277	Mrkovići
+251550	Chiesanuova
+251668	Montegiardino
+251682	Massa e Cozzile
+252095	Medjuvršje
+252274	Castelvittorio
+252944	Skrte
+253138	Korićna
+253412	Medjureč
+253805	Mahala Višnjica
+253819	Mišević
+254032	Dražev Dol
+254428	Voljavče
+254863	Pobrđe Orahovo
+255180	Velika Daljegošta
+255680	Posjolok Svobodi
+255742	Joezjno-Koerilsk
+256076	Lještansko
+256987	Santarcangelo di Romagna
+257635	St. Clair
+257802	Cisano sul Neva
+258041	Contis
+258103	Babine Gornje
+258256	Žedanjsko
+258366	Toeapse
+258694	Gatteo
+258745	Nasino
+259605	Tičići
+259817	Plazjane
+260158	Riccò del Golfo di Spezia
+260523	Follo
+260897	Voljavica
+261078	Obljaj
+261108	Fiumalbo
+261163	Constanța
+261344	Piazza al Serchio
+262874	Tsjerkessk
+264139	Zjabare
+264948	Castiglione Chiavarese
+265680	Zjdrelo
+266137	Lama Mocogno
+266911	Jošje
+267222	Adige-Habl
+267907	Bratačić
+268499	San Colombano Certénoli
+268784	Četerezje
+269348	Cengio
+269744	Abadzechskaja
+270178	Banovići
+270269	Genua
+270347	Simeiz
+270440	Castelmagno
+270503	Zelenokoemsk
+271062	Tulezj
+271432	Koreiz
+271470	Boekarest
+271648	Castelnovo ne' Monti
+271689	Gaspra
+272825	Miljanovci
+273218	Monteveglio
+273297	San Lazzaro di Savena
+273668	Medicina
+274207	Ponijevo
+274809	Jalta
+275425	Massandra
+275561	Bistarac Donji
+275875	Cransac
+276603	Fiorano Modenese
+276670	Elva
+278168	Monchiero
+279508	Zjitkovica
+279965	Majkop
+279971	Sebastopol
+280851	Nabrdje
+281713	Lesignano de' Bagni
+283232	Koezjorskaja
+283578	Zabrezjje
+283886	Varano de' Melegari
+284354	Zjabar
+284788	Brnjičani
+285066	Neive
+285816	Nautschnyj
+286091	Novorossiejsk
+286231	Mrdjenovac
+286305	Kostolac
+286405	Kisiljevo
+286885	Causse du Larzac
+287082	Brallo di Pregola
+287308	Bachtsjisaraj
+287335	Neftekoemsk
+287440	Pozjezjeno
+287963	Gornji Hrgovi
+289284	Masi Torello
+289809	Belgrado
+289978	Luserna San Giovanni
+290074	Kerep
+290397	Tresigallo
+290660	Bletsjepsin
+290680	Montegrosso d'Asti
+292211	Holmskaja
+292383	Mačvanski Pričinović
+292600	Qızılorda
+293103	Giaginskaja
+293242	Brodac
+294415	Koerganinsk
+294982	Godiasco
+295800	Rocca Susella
+297156	Kalenderovci Gornji
+297251	Șcebetovka
+297557	La Salle les Alpes
+297614	Ariano nel Polesine
+298165	Zasavica I
+298209	Rjazanskaja
+298513	Cres (stad)
+299766	Riva presso Chieri
+300052	Jablonovski
+300622	Montebello della Battaglia
+301066	Casei Gerola
+301347	Pragelato
+301374	Borgonovo Val Tidone
+301442	Taldıqorğan
+302293	Rivarolo del Re ed Uniti
+302340	Feodosia
+303875	Birchwood Village
+304445	Turijn
+304832	Bressana Bottarone
+305223	Gornje Kolibe
+305571	Alpe d'Huez
+306614	Krušedol Selo
+306909	Virgilio
+306949	Almese
+307422	Zinasco
+310001	Leinì
+310569	Pescarolo ed Uniti
+311282	St. Michael
+311652	San Maurizio Canavese
+312437	Cirié
+313151	Casalbuttano ed Uniti
+313864	Gradina Donja
+314891	Piove di Sacco
+314947	Lenino
+315054	Mazzè
+316350	Ripalta Cremasca
+316558	Ronco all'Adige
+317384	Kertsj
+319151	Mali Bač
+320162	Pont-Canavese
+320740	Mira
+320830	Galați
+320839	Venetië
+321413	Molaly
+321748	Sečje selo
+321988	Milaan
+322131	Boffalora sopra Ticino
+322506	Rodano
+322651	Nova vas nad Dragonjo
+322806	Marcallo con Casone
+323162	Spinea
+323269	Stari trg ob Kolpi
+323316	Dollard-des-Ormeaux
+323369	Arcugnano
+323486	Deskova vas
+323760	Montecchio Maggiore
+323767	Nova vas pri Jelšanah
+324306	Jelenja vas
+324343	Mount Royal
+324847	Robecchetto con Induno
+325045	Jesolo
+325201	Borgoricco
+325408	Cavaion Veronese
+325582	Dragovanja vas
+325969	Cusano Milanino
+326048	Jerneja vas
+326092	Sjevtsjenkove
+326496	Marcon
+326539	Čudno selo
+326797	Rhêmes-Notre-Dame
+326946	Vojna vas
+327102	Dolenja vas pri Črnomlju
+327472	Cazzago San Martino
+327706	Gavardo
+328270	San Dorligo della Valle
+328375	Crosa
+328390	Vaprio d'Agogna
+328589	Caldogno
+328721	Andorno Micca
+328830	Petrova vas
+328937	Bioglio
+329050	Srednja vas pri Dragi
+329051	Ručetna vas
+329387	Stranska vas pri Semiču
+329417	Nestoplja vas
+329679	Moverna vas
+330206	Toscolano-Maderno
+330305	Nadanje selo
+330364	Fontaneto d'Agogna
+330558	Usmate Velate
+330635	Triëst
+330875	Šalka vas
+331145	Trivero
+331392	Klinja vas
+331412	Verrès
+331600	Fagnano Olona
+331669	Slamna vas
+331737	Konca vas
+332082	Dragomlja vas
+332172	Bušinja vas
+332269	Bereča vas
+332544	Tezze sul Brenta
+332658	Cavaria con Premezzo
+333025	Bojanja vas
+333046	Focşani
+333182	St. Stephen
+333218	Pugled
+333363	Dolenja vas
+333478	Ivanić Grad
+333819	Ponzano Veneto
+334102	Castelletto sopra Ticino
+334218	Breda di Piave
+334237	Monrupino
+334254	Lugumerci
+334327	Emarèse
+334338	Vertemate con Minoprio
+334363	Brissogne
+334564	Loria
+334565	Goriča vas
+334692	Vinja vas
+335128	Matenja vas
+335152	Podturn pri Dolenjskih Toplicah
+335434	Tavernole sul Mella
+335509	Drganja sela
+335570	Caprino Bergamasco
+335606	Duino-Aurisina
+335620	Châtillon
+335656	Jurna vas
+336229	Meniška vas
+336272	Stara vas
+336476	Prè-Saint-Didier
+336769	Krajna vas
+336969	San Maurizio d'Opaglio
+337289	Jurka vas
+337393	Vavta vas
+337466	Sveti Gregor
+337517	Škrjanče pri Novem mestu
+337605	Roisan
+337630	Nemška vas na Blokah
+337742	Kolenča vas
+337888	Endine Gaiano
+338190	Šmihel pod Nanosom
+338447	Češča vas
+338623	Novo mesto
+338723	Antey-Saint-André
+339081	Stavča vas
+339098	Varallo Sesia
+339253	Smolenja vas
+339401	Primča vas
+339752	Tomislavci
+339844	Črneča vas
+339915	Štrukljeva vas
+340369	Dolenja Stara vas
+340511	Nova vas
+340676	Ždinja vas
+340691	Valmadrera
+340737	Dečja vas pri Zagradcu
+340778	Ayteke Bi
+340807	Nova vas pri Mokricah
+340814	Malenska vas
+340822	Šmalčja vas
+340826	Dešeča vas
+341035	Opatje selo
+341121	Tichoretsk
+341240	Zdenska vas
+341415	Vrhovska vas
+341559	Cocquio-Trevisago
+341590	Poštena vas
+341598	Družinska vas
+341607	Campolongo Tapogliano
+341641	Sobenja vas
+341665	Valična vas
+341682	Fogliano Redipuglia
+341839	Cerete
+341899	Bušeča vas
+341962	Biška vas
+341986	Artmanja vas
+342200	Dolenja vas pri Mirni Peči
+342208	Marinča vas
+342328	Mrzlava vas
+342399	Tomažja vas
+342613	Dečja vas
+342751	Rima San Giuseppe
+342807	Gorenja vas pri Šmarjeti
+342843	Račja vas
+342885	Dobruška vas
+342892	Oltre il Colle
+342912	Ornuška vas
+342991	Župeča vas
+343370	Knežja vas
+343414	Dolnja Stara vas
+343490	Isola dei Pescatori
+343612	Gržeča vas
+343670	Dolenja Nemška vas
+343842	Laveno-Mombello
+343998	Čužnja vas
+344098	Stehanja vas
+344357	Piancogno
+344363	Gorenja Nemška vas
+344381	Velika vas pri Krškem
+344450	San Fior
+344501	Chamonix
+344551	Les Ancizes-Comps
+344561	Gorenja vas pri Leskovcu
+344575	Račje selo
+344673	Artiža vas
+344689	Godega di Sant'Urbano
+344751	Oliveto Lario
+344861	Mala vas pri Grosupljem
+344890	Boga vas
+344998	Bogaraš
+345010	Stranska vas ob Višnjici
+345144	Ponova vas
+345208	Iška vas
+345254	Kriška vas
+345373	Dizzasco
+345395	Radohova vas
+345598	Dolga Njiva pri Šentlovren
+345628	Martinja vas pri Mokronogu
+345770	Dolenja vas pri Krškem
+345825	Pristavlja vas
+346083	Dolenja vas pri Temenici
+346088	Arnovo selo
+346246	Petrušnja vas
+346458	Dolenja Lepa vas
+346459	Campione d'Italia
+346473	Gorenja Lepa vas
+346732	Mala Stara vas
+346912	Velika Stara vas
+347299	Dednja vas
+347559	Vitna vas
+347571	Dolenja vas pri Polici
+347779	Pavlova vas
+347922	Bosentino
+347988	Gorenja vas pri Polici
+348069	Nova vas ob Sotli
+349135	Budna vas
+349558	Bizeljska vas
+349781	Primorsko-Achtarsk
+350013	Mrčna sela
+350254	Dolenja vas pri Polhovem Gradcu
+350653	Trente
+351173	Beura-Cardezza
+351209	Saviore dell'Adamello
+351826	Berzo Demo
+352307	Albaredo per San Marco
+352916	Sv. Ožbolt
+353206	Bognanco
+353390	Ravenska vas
+353483	Caderzone
+353592	Colico
+353681	Zavrh pod Šmarno Goro
+353685	Depala vas
+353798	Zalog pod Sv. Trojico
+354335	Gravedona
+354668	Potoška vas
+355108	Piateda
+355383	Chies d'Alpago
+355673	Lukovica
+355920	Poggiridenti
+355964	Sodna vas
+356036	Sv. Ema
+356546	Tarutyne
+356633	San Michele all'Adige
+356775	Vršna vas
+356856	Gabrje pod Špilkom
+357155	Genève
+357227	Villa di Tirano
+357246	Krasnie Barrikadi
+357380	Laška vas pri Štorah
+357408	Prožinska vas
+357726	Dolenja vas
+357795	Šentjur pri Celju
+358151	Sion
+358307	Bodrišna vas
+358628	Ojstriška vas
+358648	Salurn
+358688	Dobriša vas
+359010	Oneşti
+359070	Drešinja vas
+359155	Latkova vas
+359237	Sv. Florijan
+359292	Lipovec pri Škofji vasi
+359314	Arja vas
+359427	Orla vas
+359622	Spodnji Gabrnik
+359623	Čača vas
+359711	Škofja vas
+359720	Šmiklavž pri Škofji vasi
+360055	Altrei
+360068	Slatina v Rožni dolini
+360069	Stiška vas
+360083	Orova vas
+360355	Castellavazzo
+360661	Šmartno v Rožni dolini
+360672	Srednja vas v Bohinju
+360789	Lačja vas
+360872	Višnja vas
+361002	Borodino
+361209	Nova vas
+361220	Lušečka vas
+361223	Čadramska vas
+361496	Žiganja vas
+361591	Neumarkt
+361679	Konjiška vas
+361715	Truden
+362000	Montan
+362151	Paška vas
+362155	Draža vas
+362668	Auer
+362701	Janškovo selo
+362760	Astrachan
+363044	Falcade
+363127	Nova vas pri Lescah
+363148	Tsjoelakivka
+363256	Dravinjski vrh
+363386	Radana vas
+363518	Lom pod Storžičem
+363642	Lokanja vas
+363652	Lancova vas
+363718	Vrhole pri Slovenskih Konjicah
+363721	Lovrenc na Dravskem polju
+363739	Župečja vas
+364035	Spodnja Nova vas
+364040	Nova vas pri Markovcih
+364238	Dragonja vas
+364247	Cibiana di Cadore
+364777	Branzoll
+364988	Koroška vas na Pohorju
+365096	Pfatten
+365113	Deutschnofen
+365323	Vodo di Cadore
+365447	Kungota
+365524	Leifers
+365588	Welschnofen
+365624	Paka
+365737	Gerečja vas
+365824	Borca di Cadore
+366358	Šentilj pod Turjakom
+366426	Laurein
+366657	San Vito di Cadore
+366759	Sauris
+366801	Hotinja vas
+366878	Mala vas pri Ormožu
+366925	Tiers
+367269	Tomaška vas
+367515	Odessa
+367655	Bozen
+367871	Sankt Moritz
+368141	Malborghetto Valbruna
+368289	Stročja vas
+368860	Terlan
+369048	Jenesien
+369267	Tîrgu Mureş
+369297	Nals
+369498	Bukovska vas
+369577	Corvara
+369601	Vinička vas
+369655	Moxee
+369697	Sëlva
+369846	Auronzo di Cadore
+370018	Tisens
+370046	Kastelruth
+370422	Ribniško selo
+370432	Urtijëi
+370759	Stara Nova vas
+370767	Gargazon
+370806	Sankt Pankraz
+370859	Mölten
+370931	Comelico Superiore
+370968	Bleiburg
+371231	Waidbruck
+371250	Stilfs
+371316	Vučja vas
+371592	Sv. Boštjan
+371648	Vöran
+371836	Lajen
+371902	Burgstall
+372138	Sv. Duh na Ostrem Vrhu
+372147	Otsjakiv
+372224	Latsch
+372405	Laas
+372468	Prad am Stilfserjoch
+372562	Schluderbach
+372732	Klagenfurt
+372826	Schlanders
+372901	Villanders
+372947	Tscherms
+373115	Dolzjanskaja
+373230	Cherson
+373243	Căușeni
+373324	Klausen
+373353	Sarntal
+373427	Taufers im Münstertal
+373473	Hafling
+373546	Naturns
+373786	Marling
+374034	Polička vas
+374146	Schluderns
+374255	Beiuș
+374276	Feldthurns
+374302	Meran
+374358	Vanča vas
+374409	Dražen Vrh
+374635	Algund
+374653	Šentilj
+374842	Partschins
+374944	Mals
+374961	Schenna
+375452	Sexten
+375818	Brixen
+375929	Vratja vas
+376057	Mareo
+376167	Čikečka vas
+376331	Toblach
+376455	Innichen
+376723	Niederdorf
+376763	Vahrn
+376977	Lüsen
+377471	Welsberg-Taisten
+377548	Olang
+377941	Natz-Schabs
+378102	Ilanz/Glion
+378312	Prosečka vas
+378525	Sankt Martin in Passeier
+378558	Sankt Lorenzen
+378799	Percha
+378879	Mühlbach
+378959	Bruneck
+378973	Rodeneck
+379336	Kiens
+379378	Graun im Vinschgau
+379503	Sankt Leonhard in Passeier
+379532	Pfalzen
+380154	Terenten
+380207	Moos in Passeier
+380208	Tighina
+381332	Șevcenkove
+381429	Ratschings
+381781	Freienfeld
+382417	Mühlwald
+382477	Sterzing
+383059	Sand in Taufers
+383529	Piatra Neamt
+383701	Reile's Acres
+383838	Murten
+384157	Muri bij Bern
+384833	Joezjno-Sachalinsk
+386679	Brenner
+388122	Prettau
+389512	Wengi bei Büren
+389553	Küssnacht am Rigi
+389760	Marioepol
+390158	Atıraw
+391603	Biel
+392170	Grigoriopol
+392821	Iași
+393488	Doedtsjany
+394872	Rostov aan de Don
+395288	Chresjtsjqtytske
+395719	Starotsjerkasskaja
+403514	Novotsjerkassk
+406273	Boedapest
+407135	Saint Pierre Quiberon
+408442	Bazel
+411332	Tschortomlyk
+412117	Bad Goisern am Hallstättersee
+415273	Sjachty
+415456	Tūghyl
+416175	Radolfzell am Bodensee
+417332	Rîbnița
+417502	Bushel
+418040	Berkh
+419172	Penmarc'h
+422231	Hor
+423104	Kryvy Rih
+423170	Ulaanbaatar
+426528	Weißenbach an der Triesting
+427232	Freiburg im Breisgau
+427768	Baden bei Wien
+429679	Grafing bij München
+430004	Ratschings
+430491	Kobyletska Poliana
+433208	Nizjnja Krinka
+433924	Jasinoevata
+434504	München
+437565	Tacinskaja
+438323	Wenen
+439043	Molodiya
+439176	Verchniy Baskoentsjak
+439258	Shalanki
+440482	Langouët
+440664	Koson'
+442586	Tsjernivtsi
+443004	Beresowo
+443909	Fukersberg
+444595	Njoe-Jork
+445111	Lahr/Schwarzwald
+447986	Zahattya
+449036	Wełyki Łuczki
+449155	Velikaya Dobron’
+449168	Tysaashvan'
+449432	Koloĉava
+450262	Ulm-Jungingen
+450940	Ouessant
+451132	Chabarovsk
+451315	Rakoszyno
+451335	Dnjepropetrovsk
+454834	Serednje
+456208	Loehansk
+456928	Straatsburg
+457369	Bachmoet
+457374	Smidovitsj
+457833	Storozhnytsya
+458694	Oezjhorod
+459965	Dagsburg
+459992	Subotsi
+460076	Onokiwci
+460576	Poroŝkovo
+460906	Novyj Rogačik
+461652	Eislingen/Fils
+462217	Huklyvyj
+462239	Srednjaja Achtoeba
+462389	Wolgograd
+463371	Otynia
+463459	valtice
+463562	Abdij Königsbronn
+463892	Oeman
+465452	Birobidzjan
+467606	Saint-Sulpice
+467629	Slovjansk
+467812	Parijs
+470834	Wœrth
+473801	Zaritsjne
+473883	Sjanky
+475286	Boetsjatsj
+475292	Krementsjoek
+477457	Crèvecœur-en-Auge
+477774	Halytsj
+477886	Elton
+478357	rouhling
+480042	Reichenbach am Regen
+482769	Boersjtyn
+483706	Vyskov
+484563	Ilovlja
+485138	Sosiw
+486506	Drohobytsj
+487181	Markt Kastl
+489135	Archara
+489761	Piwniczna Zdrój
+489913	Tsjerkasy
+490267	Neurenberg
+492259	Chornyi Ostriv
+494459	Iwonicz Zdrój
+496238	Rabka Zdrój
+496274	Luxemburg
+497882	Sjtsjyrets
+498986	Aarlen
+500421	Komsomolske
+501321	Smirnych
+501573	Teschen
+501851	Wertheim am Main
+502024	Redange
+504272	Bielsko-Biała
+506927	Berdytsjiv
+509280	Karlstadt am Main
+509411	Mariënbad
+509852	Praag-Zbraslav
+510042	Charkov
+510053	Simmern/Hunsrück
+510838	Bastenaken
+511945	Auschwitz
+512560	Temirtaū
+513433	Nieuwe Stad
+513813	Oude Stad
+513840	Praag
+513854	Kamysjin
+515514	Hanau
+515549	Zell
+518103	Dobrotwir
+519056	Karlsbad
+520262	Zjytomyr
+520810	Blagovesjtsjensk
+520990	Sankt Vith
+523527	Lądek Zdrój
+523986	Amel
+524425	Prebuz
+524689	Dowaai
+525813	Mizotsj
+526054	Duszniki Zdrój
+526071	Polanica Zdrój
+526188	Büllingen
+526226	Nechaevskaja
+526935	Malmedy
+528046	Bergen
+528391	Montreuil-sur-Mer
+528564	Namen
+530330	Theresienstadt
+530474	Waręż
+530692	Hoei
+531125	Saint-Séverin
+531159	Jurbeke
+531482	Schwarzenberg/Erzgeb.
+531822	Marbeek
+531846	Boetsja
+532082	Belœil
+532483	Gembloers
+532531	Lauter/Sa.
+534009	Robeke
+534089	Nijvel
+534335	Hoscha
+534500	Doornik
+534628	s-Gravenbrakel
+534732	Limburg
+535551	Aat
+535853	Luik
+535864	Rijsel
+536031	Ariën-aan-de-Leie
+536127	Haverskerke
+536212	Borodjanka
+536339	Stegers
+536444	Saalfeld/Saale
+537766	Steenbeke
+538273	Eigenbrakel
+538358	Armentiers
+538569	Blaringem
+538708	Robaais
+539137	Steenwerk
+539233	Niepkerke
+539266	Steenput
+539456	Stollberg/Erzgeb.
+539554	Bettenhoven
+539862	Waver
+539912	Blendeke
+539977	Jedlina Zdrój
+540116	Geldenaken
+540125	Hazebroek
+540131	Toerkonje
+540229	Strazele
+540286	Ruisscheure
+540550	Meteren
+540562	Dottenijs
+540814	Blieberg
+540840	Vloesberg
+540898	Graven
+541148	Moeskroen
+541283	Sint-Omaars
+541586	Ronk
+541652	Vleteren
+541709	Hondegem
+541771	Loetsk
+541801	's Gravenvoeren
+541913	Erlbach-Kirchberg
+542005	Sint-Janskappel
+542085	Mesen
+542103	Waldkirchen/Erzgeb.
+542412	Busbeke
+542450	Scheij
+542534	Klaarmares
+542546	Zuid-Wervik
+542643	Aken
+542713	Eke
+542895	Berten
+543121	Bavinkhove
+543125	Halewijn
+543448	Godewaarsvelde
+543658	Terdegem
+543878	Kassel
+543892	Watermaal-Bosvoorde
+543913	Krasnaja Jaroega
+543918	Ukkel
+543966	Szczawno Zdrój
+544064	Sperleke
+544122	Noordpene
+544222	Marburg
+544283	Heene
+544606	Oudergem
+544660	Vorst
+544959	Brighton
+545129	Sint-Gertrudis-Pede
+545146	Sint-Gillis
+545168	Klein Eiland
+545457	Elsene
+545738	Kuregem
+545962	Sint-Lambrechts-Woluwe
+546134	Timovskoe
+546221	Sint-Jans-Molenbeek
+546369	Brussel
+546520	Sint-Joost-ten-Node
+546580	Sint-Pieters-Woluwe
+546614	Ledringem
+546866	Merkegem
+547088	Sint-Agatha-Berchem
+547264	Bollezele
+547381	Schaarbeek
+547674	Geitberg
+547696	Brussel (Laken)
+547741	Houtkerke
+547777	Ouderwijk
+548285	Ekelsbeke
+548709	Brussel (Haren)
+548726	Sint-Pietersbroek
+549277	Neder-over-Heembeek
+549484	Strombeek
+549642	Vlaamse Televisie Maatschappij
+549960	Soemy
+550352	Oostkappel
+550827	Keulen
+551157	Rekspoede
+551932	Stene
+552043	Broekkerke
+552410	Bieren
+552852	Sint-Winoksbergen
+552996	Hooimille
+553257	Ooie
+553309	Hondschote
+553837	Grevelingen
+554484	Kapelle
+554502	Koudekerke-Dorp
+554841	Berg aan de Maas
+555374	Groot-Sinten
+555826	Nieuw-Koudekerke
+556111	Fort-Mardijk
+556500	Duinkerke
+556515	Leffrinkhoeke
+557122	Nizjyn
+557464	Gijvelde
+557824	Brugsepoort
+557851	Zuidkote
+557980	Schönau-Berzdorf auf dem Eigen
+558718	Brayduinen
+560398	Aginskoje
+561810	Tunbridge Wells
+563291	Selsted
+563431	Meißen
+564131	Ak-Dovoerak
+566224	Oostende
+566557	Antwerpen
+568449	Mosjtsjena
+569870	Mariaburg
+570087	Kaart
+570820	Terhole
+570823	Lillo Kruisweg
+571264	Ovroetsj
+571491	Sluis 13
+572427	Bad Frankenhausen/Kyffhäuser
+572519	Chilok
+572997	Zandvlietse Hoek
+574176	Boxberg/Oberlausitz
+574853	Witten-Herbede
+575180	Mülheim an der Ruhr
+575679	Essenhoek
+575743	Kreiel
+575934	's-Heerenhoek
+576576	's-Heer Abtskerke
+576909	Halle
+577255	's-Heer Arendskerke
+577672	's-Heer Hendrikskinderen
+577778	Tsjernihiv
+577887	Londen
+578114	Roebtsovsk
+578308	Gelre
+578316	Het Laar
+578433	Slavoetytsj
+578539	't Broek
+579041	Mortel
+579437	Balasjov
+579631	Kremsel
+579919	Hoge Neerstraat
+580095	Etten en Leur
+580134	Harrow
+580308	Basaleg
+580582	Heikant (Overloon)
+580698	Sanderbanken
+581125	Anna Land
+582115	Karimskoe
+582158	Heikant (Sambeek)
+582337	Dongensevaart
+583298	Hoogeind (Rijkevoort)
+583617	't Hoekje
+583721	Voronezj
+583954	Malinovoe Ozero
+584109	Hloechiv
+584676	Kaa-Hem
+585238	Marx
+585310	Baboesjkin
+585557	Huifkens
+585731	OudHeusden
+585771	Nohoval
+585822	Gernrode am Harz
+585829	Bèèrs
+585871	Koersk
+586708	Katwijk aan de Maas
+586886	Wijk en Aalburg
+587067	Breedeweg
+587581	Kleine Koolwijk
+587683	Op Andel
+587730	Castlecove
+587772	's-Gravendeel
+588119	Kleef
+588146	Boschkant
+588602	Crossbarry
+588733	Little Holland
+589090	West Nieuwland
+589329	Alphen aan de Maas
+589475	Oelan-Oede
+589526	Westeinde
+589934	Emmerik
+590269	Rhoonseveer
+591076	Bishop's Stortford
+591414	St David's
+591752	Carnisselande
+591955	Krimpen a/d Lek
+592388	Beek
+593915	Cahirciveen
+594353	Gorno-Altajsk
+594662	Nieuwerkerk a/d IJssel
+595054	Nertsjinsk
+595178	Rylane
+595247	't Beijersche
+595850	Gooi en vechtstreek
+597205	Mozyr
+598427	Den Haag
+598752	Ballinacourty
+598805	Mordowo
+599893	Gneeveguilla
+600427	Dún Chaoin
+600501	Koudekerk a/d Rijn
+600846	Hoven
+600983	Toeran
+601651	Tramore
+601810	Baile an Fheirtéaraigh
+602715	Ballygall
+602791	Fethard-on-Sea
+603046	Currans
+603214	Katwijk Aan Zee
+603446	Loenen
+603679	Feothanach
+603684	Oud-Over
+604210	Warschau
+604316	Kilmeadan
+604391	Calslagen
+604520	's-Graveland
+604724	Bunschoten-Spakenburg
+604851	Bury St. Edmunds
+605165	Wenum-Wiesel
+605814	Bazarniy Karaboelak
+606624	Irkoetsk
+607472	Inschawino
+608340	Frankfurt an der Oder
+609161	Almere
+609571	Ballyheigue
+610546	Spaarndam-Oost
+610646	Spaarndam
+610654	't Harde
+610805	Bredi
+611304	Homel
+612101	Velsen
+612205	Kilmoganny
+612717	Ketzin/Havel
+614246	Berlijn
+614432	Akswijk
+614562	Biejsk
+614601	's-Heerenbroek
+615241	Nienhagen (Nedersaksen)
+615521	Royal Sutton Coldfield
+616930	Emmelkamp
+617023	Jelets
+617960	Nienburg/Weser
+618053	De Nollen
+618178	't Kruis
+618899	de Wijk
+620253	Novaja Ljada
+621252	't Veld
+621301	Zesmijlsbrug
+621490	't Westeinde
+621964	Newmarket-on-Fergus
+622735	Coolkenno
+622894	Uschumun
+623008	Salihorsk
+623756	De Stolpen
+623849	't Haantje
+624526	Blagovesjtsjenka
+625039	Toomevara
+625267	Milltown Malbay
+626597	2e Valthermond
+627063	Mitsjoerinsk
+627102	Scariff
+627561	Sjeregesj
+627821	Noord-Stroe
+627910	Ypecolsga
+627927	Viljoetsjinsk
+627937	Ardcroney
+627955	Lahinch
+628112	Borris-in-Ossory
+628404	Ennistymon
+629226	De Knijpe
+629241	Orjol
+629331	Kilnaboy
+629603	Bezentsjoek
+630218	Newcastle-under-Lyme
+630564	Zeijerveen
+630668	Sloetsk
+631393	Zeijerveld
+631523	IJsbrechtum
+631696	Zeijen
+631785	Oldeboorn
+631839	Oosterboorn
+632189	Poppenhuizen
+632223	Abbengawier
+632231	Petropavlovsk-Kamtsjatski
+632283	Oude Schouw
+632303	Speers
+632319	Nijeklooster
+632320	Sijbrandaburen
+632321	Klein Wieren
+632322	Groot Wieren
+632323	Sorremorre
+632325	Nieuw Annerveen
+632529	Warniahuizen
+632590	Terzool
+632704	Goingahuizen
+632756	Gotum
+632874	Poppingawier
+632895	Zuiderend
+632959	Flansum
+633015	Deersum
+633076	Engwerd
+633243	Grouw
+633326	Novokoejbysjevsk
+633397	Het Vliet
+633419	Bernsterburen
+633420	Hornsterburen
+633724	Waaxens
+633794	Britswert
+633996	Roordahuizum
+634006	Idaard
+634040	Kubaard
+634152	Jeth
+634366	Aegum
+634410	Eernewoude
+634447	Baranavitsjy
+634704	Kinvara
+634744	Wytgaard
+634825	Schelum
+634853	Naarderburen
+634941	Nikolajevsk aan de Amoer
+634951	Babrujsk
+635075	Wartena
+635112	Siegerswoude
+635145	Wergea
+635306	Volkovisk
+635404	Huins
+635513	Suameerderheide
+635566	Hijlaard
+635612	Welsrijp
+635633	Witveen
+635778	Jouwerswijk
+636042	Het Veen
+636180	Suameer
+636272	Hoogzand
+636597	Kleinegeest
+636716	Schingen
+636717	Dronrijp
+636718	Schuilenburg
+636793	Noordermeer
+637059	Marssum
+637088	Eestrum
+637162	Tietjerk
+637196	Qostanay
+637312	Zwartewegsend
+637337	Menaldum
+637430	Noordbergum
+637436	Llanfairpwll­gwyngyllgogerychwyrndrobwllllantysiliogogogoch
+637464	Rijperkerk
+637566	Engelum
+637571	't Waar
+637613	Veenwoudsterwal
+637775	Zevenhuizen
+637807	Beetgum
+637889	Beetgumermolen
+637906	Veenwouden
+637994	Giekerkerhoek
+638156	Cornjum
+638161	Berlikum
+638250	An Spidéal
+638297	Zwagerbosch
+638364	Bearna
+638380	Wijns
+638381	Oenkerk
+638386	Oostwolder Hamrik
+638475	Molenend
+638551	Roodkerk
+638829	Ros an Mhíl
+638849	Oudkerk
+638913	Valom
+639021	Brjansk
+639135	Broeksterwoude
+639245	Finkum
+639338	Graauwedijk
+639400	Akkerwoude
+639442	Kökşetaw
+639588	Oude Leije
+639641	Casla
+639773	Driesum
+639807	Rinsumageest
+639919	Dantumawoude
+639920	Wouterswoude
+640059	Wetsinge
+640308	Janum
+640623	Sjoesjenskoe
+640685	Cill Chiaráin
+641014	Hogebeintum
+641072	Aalsum
+641267	Farebuorren
+641405	Ros Muc
+641451	Blija
+641669	Metslawier
+641718	Barnaoel
+641754	Niawier
+641758	Flatow
+641785	Lutje Saaksum
+642042	Morra
+642251	Boizenburg/Elbe
+643181	Oest-Bargoezin
+643855	Moksjan
+644098	Castletown-Geoghegan
+644160	St. Helens
+644239	Magdagatsji
+645359	Ljubochna
+645667	An Mám
+646016	Toljatti
+647347	Ballynacargy
+647603	Stade
+647610	Navahroedak
+648934	Tuar Mhic Éadaigh
+649937	Mezjdoeretsjensk
+650199	Minoesinsk
+650644	Starotimosjkino
+651221	Termonbarry
+651600	Novokoeznetsk
+652318	Soezoen
+653209	Bitosj
+653293	Talmenka
+654061	Kiltimagh
+655025	Koeragino
+655518	Mulrany
+655574	Mahiljow
+656053	Gob an Choire
+656691	Sáile
+656923	Jerofej Pavlovitsj
+656935	Bansin
+657575	Krasnozjorskoe
+658587	Kadosjkino
+659178	Tubbercurry
+660245	Greifswald
+661216	Doohamlet
+661599	Bangor Erris
+662379	Ust'-Uda
+662944	Toela
+663181	Binghamstown
+663728	Béal an Mhuirthead
+664418	Varėna
+664843	Ballinode
+665604	Béal Deirg
+666347	Oeljanovsk
+666440	Drumcliffe
+666842	Gdansk
+667023	Ordinskoe
+667785	Potsjinok
+667911	Javas
+668119	Noerlat
+668211	Cliffoney
+669076	Gvardeyskoe
+669487	Vorsja
+669747	Kaloega
+670360	Toeloen
+670373	Jasnaja Poljana
+670767	Goesev
+671349	Rjazan
+671486	Teileann
+671562	Tsjernysjevskoje
+671815	Vilkaviškis
+671898	Leninsk-Koeznetski
+672077	White Abbey
+672268	Kaap Arkona
+672788	Gleann Cholm Cille
+673453	Oefa
+674364	Na Gleannta
+674955	Lifford
+676072	Stoepino
+676286	Koertamysj
+676371	Promisjlennaja
+676385	Dorogoboezj
+676475	Serpoechov
+676766	Moskaljonki
+676767	Donskoe
+676987	An Clochán Liath
+677377	Boeinsk
+677382	Walker-on-Tyne
+677506	Verchnedneprovskiy
+678039	Lesnoj
+678578	Åbenrå
+678691	Gaoth Dobhair
+679322	Sovjetsk
+679673	Atagaj
+680180	An Fál Carrach
+680668	Tsjeljabinsk
+680872	Zlato-oest
+681212	Vitebsk
+681241	Doechovsjtsjina
+681977	Sjoemicha
+682060	Penpoint
+682481	Tauragė
+682538	Fakse
+683563	Mosjkovo
+683694	Tsjani
+683723	Turnberry Golf Club
+685450	Skanör-Falsterbo
+685576	Laisjevo
+685725	Koelebaki
+686506	Koergan
+686549	Glemmingebro
+687383	Polatsk
+687413	Karabasj
+687626	Gessie villastad
+687665	Sjoemerlja
+687846	Kanasj
+688712	Tsjeroesti
+688998	Ramenskoje
+689136	Moerom
+689811	Toetsjkovo
+689857	Velizj
+689969	Sargatskoe
+690553	Nizjnekamsk
+690581	Lesnoj Gorodok
+691322	Kopenhagen
+691349	Ljoebertsy
+691898	Mamadysj
+691922	Novoivanovskoe
+692616	Naberezjnye Tsjelny
+692936	Moskou
+693042	Tisul'
+693136	Jelaboega
+693293	Berwick-upon-Tweed
+693654	Elektrostal
+693777	Nizjneangarsk
+693802	Balasjicha
+694194	Orechovo-Zoejevo
+694316	Radviliškis
+695452	Jasjkino
+696001	Chimki
+696237	Mytisjtsji
+696293	Koroljov
+696582	Petoesjki
+697062	Schodnja
+697833	Telšiai
+698156	Poesjkino
+699859	Snezjinsk
+700020	Sjadrinsk
+700510	Novotsjeboksarsk
+700536	Isjim
+700616	Klippans bruk
+700890	Vasilsoersk
+700902	Tsjeboksary
+700980	Frjanovo
+701425	Gellerup
+701767	Iksja
+701806	Solnetsjnogorsk
+701808	Zoebtsov
+702158	Sjuhalla och del av Vrängö
+702300	Jaja
+702307	Gorochovets
+702401	Biržai
+703186	Dzerzjinsk
+703547	Rzjev
+703695	Atsjinsk
+704058	Sebezj
+704314	Höryda
+704523	Sergiev Posad
+704679	Mažeikiai
+704680	Naujoji Akmenė
+704746	Kljoetsji
+705040	Poestosjka
+705115	Velikije Loeki
+706144	Golisjmanovo
+706581	Pereswet
+706592	Soezdal
+707050	Rešetnikovo
+707413	Sarapoel
+707854	Zavodo-oekovsk
+709420	Krasno-oefimsk
+709788	Josjkar-Ola
+709875	Verchnieje Sergi
+710080	Nerjoengri
+710113	Nizjnieje Sergi
+711113	Boda glasbruk
+711200	Doebna
+712333	Kamysjlov
+712435	Izjevsk
+712458	Jekaterinenburg
+712654	Skrea strand
+713262	Historisch centrum van Riga
+713345	Pisjma
+713529	Verchnjaja Pysjma
+713551	Bezjanitsy
+713698	Sredneoeralsk
+714082	Novorzjev
+714221	Torzjok
+714832	Ferrindonald
+715231	Soeksoen
+715243	Ostasjkov
+715331	Tjoemen
+715393	Aabybro
+715704	Rostov Veliki
+716679	Kalasjnikovo
+717376	Kasjin
+717875	Koengoer
+718047	Achachork
+718147	Kinesjma
+718194	Crask of Aigas
+718989	Oeglitsj
+719776	Achterneed
+720767	Gotenburg
+720812	Ochansk
+721256	Porchov
+721489	Bezjetsk
+721727	Petsjory
+721871	Ardvannie
+721936	Võru vald
+721998	Alapajevsk
+723293	Staraja Roessa
+723778	Verchnjaja Salda
+723784	Toerinsk
+724253	Overjata
+724987	Barantsjinskiy
+725279	Nižneivkino
+725432	Steòrnabhagh
+726209	Koesjva
+726221	Tsjoesovoj
+727010	Verchnjaja Toera
+727395	Borovitsji
+727541	Okoelovka
+727731	Achylyness
+728026	Koelotino
+728032	Jenisejsk
+728772	Veliki Novgorod
+729083	Kirovo-Tsjepetsk
+729751	Nykyrka
+729808	Nizjnjaja Toera
+730760	Loega
+731010	Klepp stasjon
+731508	Gilja
+731528	Goebacha
+732677	Nevlunghavn
+733153	Grødem
+733188	Koedymkar
+734706	Tsjoedovo
+734719	Neboltsji
+734904	Tsjerepovets
+735209	Tsjagoda
+735380	Sosva
+735723	Kadoey
+736257	Hoppstad
+737727	Ochotsk
+737777	Slangsvold
+738153	Akkerhaug
+738547	Svetlopoljansk
+739201	Kirisji
+739521	Stava
+739571	Hjukse
+740243	Gatsjina
+740719	Kommoenar
+740867	Tichvin
+741067	Taytsi
+741209	Krasny Bor
+741315	Hjälstaby en Vängsta
+741454	Tjarlevo
+741700	Vinterbro
+741708	Gostilitsi
+742056	Färna en Bäck
+742227	Petro-Slavjanka
+742617	Rudsgrendi
+742975	Oeptar
+743224	Volchov
+743285	Skarde
+743400	Sint-Petersburg
+743916	Ladoga
+744061	Lundermoen
+744077	Vsevolozjsk
+744213	Belozersk
+744383	Moerino
+744855	Borgen
+745394	Halhjem
+745822	Smoljatsjkovo
+746467	Krokeidet
+746478	Skogrand
+746505	Nordvik
+746966	Ploganes
+747573	Eidsvoll Verk
+747884	Eidsvoll
+748515	Sipoo
+749633	Hausvik
+749670	Loviisa
+751989	Hyvinkää
+752344	Stamneshella
+753033	Nirob
+753134	Lalsk
+753634	Ertsevo
+754992	Nizjnevartovsk
+755239	Vazjini
+755603	Chanty-Mansiejsk
+755847	Koeloy
+756528	Lærdal
+757845	Soergoet
+757938	Vannsätter
+757939	Marmaverken
+758026	Sjipitsino
+760863	Norddalsfjord
+761943	Poedozj
+761980	Vereide
+762906	Roeskeala
+764070	Sjenkoersk
+764662	Skálabotnur
+765168	Store Standal
+768361	Brekken
+768428	Fagerhaug
+769425	Soesoeman
+770157	Rennebu
+770280	Angvik
+770478	Pindoesji
+770618	Sejmtsjan
+771747	Mjaoendzja
+772024	Emtsa
+774998	Blagoevo
+775116	Vikhammer
+776016	Oechta
+776366	Melandsjøen
+776577	Knarrlagsund
+777130	Viljoejsk
+777176	Råkvågen
+777326	Moeravlenko
+777598	Voektyl
+777762	Lysøysund
+777962	Hissjö
+778225	Keflavik
+778588	Sunnan
+778776	Kópavogsbær
+778925	Reykjavik
+779570	Toera
+779980	Katoenino
+780095	Providenia
+780607	Oest-Nera
+781776	Gravvik
+781987	Stekenjokk
+782071	Petsjora
+783171	Zyrjanka
+783348	Påläng
+783627	Ajchal
+783710	Verchnjaja Inta
+783782	Oesinsk
+784173	Oeëlen
+784298	Hedenäset
+784408	Adolfström
+784592	Jäkkvik
+784667	Oedatsjny
+784781	Melfjorden
+784805	Salechard
+785135	Charp
+785495	Sørarnøy
+785512	Kandalaksja
+785868	Vorkoeta
+785901	Verchojansk
+785943	Narjan-Mar
+785952	Keräntöjärvi
+786058	Å
+786106	Montsjegorsk
+786251	Rørvika
+786305	Tranøy
+786484	Laukvik
+786541	Hergot
+786773	Klakksjorda
+786917	Moermasji
+787053	Moermansk
+787120	Å
+787157	Å
+787245	Vangsvik
+787307	Finnfjordbotn
+787405	Vidjaevo
+787465	Šuoššjávri
+787505	Doedinka
+787632	Petsjenga
+787776	Váljohka
+787981	Oest-Koeyga
+788396	Olonkinstad
+788431	Nizjnejansk
+788445	Barentszburg

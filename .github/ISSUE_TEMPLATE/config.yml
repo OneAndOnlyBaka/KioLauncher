@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/OneAndOnlyBaka/KioLauncher/security/advisories/new
+    about: Please report security problems privately here, not in a public issue.
+  - name: Known security problems
+    url: https://github.com/OneAndOnlyBaka/KioLauncher/blob/main/docs/security.md
+    about: What is known already, and what to do about it.

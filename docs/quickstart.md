@@ -1,0 +1,131 @@
+# Quickstart
+
+From a tablet in its box to a panel that Home Assistant can switch, dim and send messages to.
+Allow about fifteen minutes. Everything here is explained at length in the
+[user guide](user-guide.md).
+
+![Home screen with tiles](img/home.png)
+
+## What you need
+
+- A tablet with Android 11 or newer. Google services are not needed.
+- Home Assistant with the **MQTT integration** and a broker (for example the Mosquitto add-on).
+- A broker user for the tablet: name and password.
+- Optional, but it saves typing: a computer with `adb`.
+
+## 1. Get the app
+
+There is no published release yet. Build the APK on a computer with JDK 21 and the Android SDK:
+
+```sh
+git clone https://github.com/OneAndOnlyBaka/KioLauncher.git
+cd KioLauncher
+./gradlew assembleDebug
+```
+
+The APK is then at `app/build/outputs/apk/debug/app-debug.apk`.
+
+### With Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their release page and tells you
+about updates. **It needs a published release, so this works from the first release on**, and has not been tried yet.
+
+1. Install Obtainium on the tablet, from its GitHub page or from F-Droid.
+2. **Add app**, and as the app source URL enter `https://github.com/OneAndOnlyBaka/KioLauncher`.
+3. A release holds two apps. In the additional options, under **Filter links by regex**, enter `KioLauncher-v` for the
+   launcher.
+4. **Add**, then install it, and go on with "Without a computer" below.
+5. Only if you want the telephone: add the same address a second time, with the filter `KioLauncher-Phone`.
+
+Update both apps together: the launcher works only with a phone app signed with the same key. An app you built
+yourself has another key than the release, so Android refuses the update. Save a
+[backup](user-guide.md#backup-and-moving-to-another-tablet), uninstall your build, and set the permissions and passwords anew.
+
+## 2. Install it and give it its rights
+
+Pick one of the two ways.
+
+**With a computer (ADB).** Switch on USB debugging on the tablet, connect it, and run:
+
+```sh
+scripts/provision.sh app/build/outputs/apk/debug/app-debug.apk
+```
+
+This installs the launcher, makes it the home app and grants the permissions for brightness,
+overlays, notifications and the home network. Then switch on the launcher's accessibility service
+on the tablet: Android settings → Accessibility → KioLauncher.
+
+**Without a computer.** Copy the APK to the tablet and install it. Then:
+
+1. Press the home button and choose **KioLauncher** as the home app, "Always".
+2. Android settings → Accessibility → **KioLauncher** → on.
+3. Open the launcher's **Settings** (head line, top right) → **Device**. It lists what is
+   still missing and takes you to each Android page: "Modify system settings" and "Display over
+   other apps".
+4. Android settings → Security → Screen lock → **None**, so the tablet wakes straight into the
+   launcher.
+
+What the accessibility service is used for, and what it cannot do, is described in the
+[software architecture](architecture.md#protections).
+
+## 3. Connect it to Home Assistant
+
+Open **Settings** → **Connection** and enter the broker's address, port, user name and password.
+There is no Save button: what you enter is taken over by itself.
+
+Typing on a tablet is tedious, so there is a second way: **Settings → Connection → Setup by browser** shows an
+address and a six-digit code. Open the address on your computer, exactly as shown and with `https://`. The browser warns, because the tablet made its
+certificate itself: compare the fingerprint with the one on the tablet and continue. Enter the code and
+fill in **Connection** there; the other settings have pages of their own. Switch the page off when you are done.
+
+On Android 17 and later the launcher asks once for permission to reach devices in the local
+network. Allow it; without it every connection times out.
+
+The settings show "Connected." below the fields once the broker has accepted the tablet. Then
+look in Home Assistant under **Settings → Devices & services → MQTT**: the tablet is there as a
+device, named after its model.
+
+## 4. Try it
+
+In Home Assistant, open the tablet's device page.
+
+- Switch the **Display** light off and on, and change its brightness.
+- Send a message with answer buttons. Under **Developer tools → Actions** choose `mqtt.publish`
+  and enter (replace `abcd1234` with the tablet's id, which is part of every topic of the device):
+
+  ```yaml
+  topic: kiolauncher/abcd1234/notify
+  payload: >-
+    {"id": "door", "title": "Front door", "message": "Somebody rang the bell.",
+     "actions": [{"id": "open", "label": "Open"}, {"id": "ignore", "label": "Ignore"}],
+     "wake": true}
+  ```
+
+  ![Message card with two answers](img/message.png)
+
+  Touching an answer publishes it on `kiolauncher/abcd1234/notify/response` and triggers the
+  tablet's event entity; an automation can react to either.
+
+## 5. Make it yours
+
+- **Tiles:** touch **Edit** (or hold a tile) to add, remove and move tiles.
+- **Dashboard:** Settings → Home screen → the address of a Home Assistant dashboard. It becomes a
+  page beside the tiles; in **Wall display** mode it is the start page.
+- **Clock:** Settings → Rest screen and clock → choose a style and after how long it appears.
+
+## Where next
+
+- [User guide](user-guide.md): every function, with pictures.
+- [Home Assistant guide](homeassistant.md): all entities and topics, example automations.
+- [Known security problems](security.md): read them before the tablet goes on a
+  network you share with others.
+
+## If it does not work
+
+| What you see | Likely reason |
+|---|---|
+| "Not connected: …" in the settings | Wrong address or port; broker user not allowed; on Android 17 the local-network permission was refused |
+| The tablet does not appear in Home Assistant | MQTT discovery is off in Home Assistant's MQTT integration, or the broker user may not write [the topics the launcher uses](homeassistant.md#topics) |
+| The display does not switch off from Home Assistant | The accessibility service is off (some systems switch it off after an app update) |
+| Android's lock screen appears after waking | The system's screen lock is not set to "None" |
+| Brightness does not change | "Modify system settings" has not been allowed |

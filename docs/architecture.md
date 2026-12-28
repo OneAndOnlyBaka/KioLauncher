@@ -1,0 +1,576 @@
+# Software architecture
+
+This document describes how KioLauncher is built: what runs where, which parts talk to each other,
+and why the main decisions were taken. It is written for people who want to change the code or
+judge it. For using the launcher see the [user guide](user-guide.md); for the MQTT interface see
+[homeassistant.md](homeassistant.md).
+
+- [System context](#system-context)
+- [Build structure](#build-structure)
+- [Inside the launcher](#inside-the-launcher)
+- [Home Assistant link](#home-assistant-link)
+- [Device control: two levels of rights](#device-control-two-levels-of-rights)
+- [Lock and rest screen](#lock-and-rest-screen)
+- [Alarms and timers](#alarms-and-timers)
+- [Telephone](#telephone)
+- [Data on the tablet](#data-on-the-tablet)
+- [Design decisions](#design-decisions)
+- [Tests](#tests)
+
+## System context
+
+The launcher is the home app of the tablet. Everything it needs from outside lives in the home
+network; nothing goes to a cloud service of the project, and no Google services are used.
+
+```mermaid
+flowchart LR
+    subgraph tablet["Tablet (Android 11+)"]
+        L["KioLauncher<br/>home app"]
+        P["KioLauncher Phone<br/>optional app"]
+        S["Squeezelite<br/>optional, from F-Droid"]
+        A["Other apps<br/>on tiles"]
+    end
+    B[("MQTT broker")]
+    HA["Home Assistant"]
+    MA["Music Assistant"]
+    PBX["Telephone system<br/>Asterisk, FRITZ!Box"]
+
+    L <-->|"MQTT 3.1.1, optional TLS"| B
+    B <--> HA
+    L -->|"dashboard in a WebView"| HA
+    L -->|"WebSocket and REST with access token"| HA
+    L -.->|"Messenger IPC"| P
+    P <-->|"SIP and RTP"| PBX
+    L -.->|"start and stop intents"| S
+    S <-->|"Slimproto"| MA
+    HA --- MA
+    L -->|"starts"| A
+```
+
+| Link | Used for | Needed |
+|---|---|---|
+| MQTT | Commands, states, discovery, messages, timers, alarms, settings | For anything Home Assistant does with the tablet |
+| WebView | The dashboard page and the read-only dashboard on the rest screen | If a dashboard address is set |
+| WebSocket and REST to Home Assistant | Voice assistant, announcements, music for alarms, weather, playing title | Only for those features; needs a long-lived access token |
+| IPC to the phone app | Calls | Only with the phone app installed |
+| Intents to Squeezelite | Starting and stopping the player service | Only with Squeezelite installed |
+
+Alarms, timers, the clock and the tiles work without any of these links.
+
+## Build structure
+
+One Gradle build with two application modules and one shared source folder.
+
+```mermaid
+flowchart TB
+    subgraph build["Gradle build"]
+        app[":app<br/>io.github.oneandonlybaka.kiolauncher"]
+        phone[":phone<br/>…kiolauncher.phone"]
+        api["phone-api/src<br/>PhoneModel, PhoneWire"]
+    end
+    api -->|"compiled into"| app
+    api -->|"compiled into"| phone
+    phone --> linphone["Linphone SDK"]
+    app --> libs["Compose, DataStore, HiveMQ MQTT client,<br/>OkHttp, kotlinx.serialization"]
+```
+
+- `:app` is the launcher. Kotlin, Jetpack Compose with Material 3, `minSdk` 30, no native code.
+- `:phone` is the telephone. It exists as an app of its own because the SIP library is several
+  times the size of the launcher and most tablets do not need it.
+- `phone-api/src` holds the data model and the wire format both apps share. It is not a module:
+  both apps add the folder to their source set, so there is no library to publish or version.
+
+Both APKs must be signed with the same key; that is how they recognise each other
+(see [Telephone](#telephone)).
+
+## Inside the launcher
+
+`KioApp` (the `Application` class) creates every long-lived object once and wires them together.
+There is no dependency-injection framework; objects get what they need through their constructors,
+and they talk through Kotlin `StateFlow`s and callbacks. The user interface observes those flows.
+
+```mermaid
+flowchart TB
+    subgraph ui["User interface (Compose)"]
+        main["MainActivity, ui<br/>pager: tiles, dashboard"]
+        rest["Rest screen<br/>clocks, pattern pad"]
+        cards["Cards: messages, alarms,<br/>timers, calls, assistant"]
+        overlay["OverlayHost<br/>cards above other apps"]
+        settingsUi["Settings"]
+    end
+
+    subgraph core["Application core (KioApp)"]
+        lock["LockController"]
+        dimmer["Dimmer"]
+        notif["NotificationCenter"]
+        alarms["AlarmCenter"]
+        timers["TimerCenter"]
+        sleep["SleepTimer, Silence"]
+        assist["AssistController"]
+        announcer["Announcer"]
+        phoneLink["PhoneLink"]
+    end
+
+    subgraph ha["Home Assistant link"]
+        bridge["HaBridge"]
+        mqtt["MqttLink in MqttService"]
+        socket["HaSocket<br/>WebSocket API"]
+        sensors["SensorPublisher"]
+    end
+
+    subgraph device["Device"]
+        display["DisplayControl"]
+        acc["KioAccessibilityService"]
+        admin["KioAdminReceiver<br/>device owner"]
+        wake["Wakeups<br/>AlarmManager"]
+        motion["MotionWatch<br/>front camera"]
+    end
+
+    subgraph data["Data"]
+        settings["Settings<br/>DataStore"]
+        secrets["Secrets<br/>Android Keystore"]
+    end
+
+    ui --> core
+    overlay --> cards
+    core --> device
+    core --> data
+    bridge --> mqtt
+    bridge --> core
+    bridge --> sensors
+    assist --> socket
+    announcer --> socket
+    alarms --> wake
+    timers --> wake
+    sleep --> wake
+    sleep --> socket
+    display --> acc
+    display --> admin
+    ha --> data
+```
+
+### Packages
+
+All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
+
+| Package | Responsibility |
+|---|---|
+| `KioApp.kt`, `MainActivity.kt` | Wiring of all parts; the one activity |
+| `ui` (files directly in it) | What the activity shows: the pages, the screens opened from them, the overlays above |
+| `ui/home` | Tile grid, all-apps list, edit mode, head line |
+| `ui/dashboard` | The WebView, its error handling and recovery |
+| `ui/clock` | Clock styles, the Black Forest scene, the table with photos, newspaper and pocket watch, alarm and timer pages, time and date formats |
+| `ui/lock` | Rest screen and pattern pad |
+| `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant |
+| `ui/settings`, `ui/about`, `ui/theme`, `ui/dim` | Settings, licences, colour schemes, quick panel with the media row |
+| `apps` | Installed apps, tiles and their order, icon packs |
+| `mqtt` | Connection, topics, discovery payloads, and `HaBridge`, which maps topics to actions |
+| `assist`, `announce`, `music`, `weather` | Everything that uses Home Assistant's WebSocket and REST API |
+| `alarm`, `timer` | Alarms and timers, their storage, the ringer, music alarms |
+| `photos` | The slide show of the clock style "Photos": its three sources (folder, album in Home Assistant, uploads), the order, which prints lie on the table |
+| `sleep` | The sleep timer and how it silences the tablet |
+| `backup` | Settings and alarms as a file, and what may be taken from one |
+| `notify` | Message cards from Home Assistant, kept across restarts |
+| `lock` | Lock state and the pattern hash |
+| `device` | Display, brightness, volumes, accessibility service, device admin, lock guard, screen timeout |
+| `sensors` | Device sensors for Home Assistant, motion detection, audio meter |
+| `sip` | The launcher's side of the telephone: `PhoneLink`, call commands, music ducking |
+| `setup` | The small web server for first-time setup |
+| `data` | Settings, secrets, remote configuration as JSON, background image |
+
+### Process and lifetime
+
+The launcher runs in one process. `MqttService` is a foreground service that keeps the process and
+the broker connection alive while another app is in front; `BootReceiver` starts it after a
+restart. The overlay window (`OverlayHost`) shows the same Compose cards above other apps that the
+activity shows when the launcher itself is in front.
+
+## Home Assistant link
+
+`HaBridge` is the only place that knows MQTT topics. Incoming messages are parsed into typed
+commands (`LightCommand`, `ShowCommand`, `NotifyCommand`, `CallCommand`, …) by small pure functions
+that are unit-tested, and then handed to the part that carries them out. Outgoing states are
+retained, so Home Assistant sees the current values after its own restart.
+
+The topic scheme is `kiolauncher/<device id>/…`, or `<prefix>/…` if one was entered in the settings:
+
+| Topic | Direction | Content |
+|---|---|---|
+| `availability` | out | `online` / `offline` (last will; published before the launcher leaves a broker on purpose) |
+| `state/<key>` | out | Retained value of one entity |
+| `set/<key>` | in | Command for one entity |
+| `command/error` | out | What was wrong with a command |
+| `config`, `config/set`, `config/error` | out, in, out | All non-secret settings as JSON |
+| `notify`, `notify/response` | in, out | Message cards and the answers |
+| `announce`, `announce/error` | in, out | Something to speak or play |
+| `alarm/set`, `alarm/vacation`, `alarm/command`, `alarm/event`, `alarms` | in, in, in, out, out | Alarms |
+| `timer/set`, `timer/command`, `timer/event`, `timers` | in, in, out, out | Timers |
+| `call/command` | in | Telephone |
+
+On every connect the launcher publishes its discovery messages, so the tablet appears in Home
+Assistant as one device with its entities. Entities exist only for sensors the tablet really has.
+
+A message with answer buttons, end to end:
+
+```mermaid
+sequenceDiagram
+    participant HA as Home Assistant
+    participant B as MQTT broker
+    participant Br as HaBridge
+    participant N as NotificationCenter
+    participant UI as Card (activity or overlay)
+    actor U as Person
+
+    HA->>B: publish notify {id, title, message, actions}
+    B->>Br: message
+    Br->>N: NotifyCommand.Show
+    N->>N: store in notifications.json
+    N-->>UI: messages flow changes
+    Note over UI: launcher in front: card in the activity,<br/>otherwise in the overlay window
+    U->>UI: touches "Open"
+    UI->>N: answer(id, action)
+    N->>Br: onResult
+    Br->>B: publish notify/response {id, action}
+    B->>HA: event entity fires
+```
+
+## Device control: two levels of rights
+
+Switching the display off and keeping a lock in place are not things an ordinary Android app may
+do. The launcher supports two ways of getting the rights and picks what is available at run time.
+
+```mermaid
+flowchart LR
+    dc["DisplayControl / LockController"]
+    dc -->|"if device owner"| owner["Device owner<br/>lockNow, lock task mode,<br/>keyguard disabled"]
+    dc -->|"otherwise"| service["Accessibility service<br/>lock-screen action,<br/>foreground app events,<br/>lock guard window"]
+    dc --> common["Both: wake lock to switch on,<br/>WRITE_SETTINGS for brightness,<br/>overlay for cards"]
+```
+
+| Function | Device owner (set with ADB) | Accessibility service |
+|---|---|---|
+| Display off | `DevicePolicyManager.lockNow()` | `GLOBAL_ACTION_LOCK_SCREEN` |
+| Display on | Wake lock | Wake lock |
+| Holding the lock | Lock task mode | The launcher returns to the front when another app appears, and an invisible window (`LockGuard`) takes all touches so the task bar and the notification shade cannot be used |
+| Knowing the app in front | – | Window-state events |
+
+The accessibility service is configured as narrowly as Android allows: it receives only
+window-state changes and cannot read window content (`canRetrieveWindowContent="false"`).
+
+Device owner mode is implemented but has not been tested on a device.
+
+## Lock and rest screen
+
+`LockController` holds two independent facts: whether the rest screen is showing and whether the
+pattern is required. The rest screen shows a clock or a read-only dashboard; a touch asks for the
+pattern if one is set.
+
+If the launcher locks while its dashboard is in use (`caughtInUse`), the rest screen draws nothing
+and only lays its touch layer over the page, which therefore stays as it was and need not load again.
+`home_after_lock` turns this off. When it locks over another app, the tiles or the settings, the clock or
+the read-only dashboard appears.
+
+The clock style "Photos" shows one of three sources, and the text in `photoFolder` tells which (`PhotoKind`). `PhotoPlaces`
+passes the slide show on to it:
+
+- `PhotoFolder`: a folder from Android's folder picker (`OpenDocumentTree`), which needs no permission for files and
+  grants reading of that one folder. It can only be chosen at the tablet, where Android asks.
+- `PhotoAlbum`: a folder among Home Assistant's media, read over the WebSocket API (`media_source/browse_media`,
+  `resolve_media`). Each photo is fetched when its turn comes and kept scaled down, the last 500 of them. If the
+  connection is lost, the album shrinks to what is kept, and Home Assistant is tried again every minute. Home Assistant
+  does not say when a picture was changed, so a kept one is fetched anew after a week.
+- `PhotoUploads`: photos sent over the setup page, scaled down to the display on arrival.
+
+`PhotoFacts` reads the day and the coordinates of the shot from the file, and `PlaceNames` turns the coordinates into the name
+written on the print. It looks them up in a list from GeoNames in the assets, so no server learns where a photo was taken. The list
+has every populated place in Europe and elsewhere those with more than 500 people; `scripts/place_names.py` makes it. It is read
+from beginning to end for each photo and not kept in memory. The place whose edge is nearest counts, its size reckoned from
+its population, up to 15 km away. Copies of photos are JPEG, the format to which Android 11 can add the facts.
+
+`PhotoFrame.run()` is called by the clock itself and cancelled when it goes out of sight, so nothing is read or
+fetched in the background. `PhotoReader` decodes each photo at half the length of the screen at most, and five are in
+memory at the most, since a small display has 1 GB in all. A JPEG stored in several passes (progressive, or one colour after the other) has to be unpacked as a
+whole, so for it, as for other formats, the largest size allowed follows the device's memory.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open
+    Open --> Resting: idle time over / show clock
+    Open --> Locked: display off / lock command / idle with pattern
+    Resting --> Open: touch (no pattern set)
+    Locked --> PatternPad: touch
+    PatternPad --> Open: right pattern
+    PatternPad --> Locked: cancel or timeout
+    PatternPad --> Blocked: 5 wrong patterns
+    Blocked --> PatternPad: after 30 s
+    Locked --> Open: unlock command from Home Assistant
+```
+
+While locked, cards for messages, ringing alarms, timers and calls stay usable; whether a call may
+be answered and whether the assistant may be used without the pattern are settings.
+
+## Alarms and timers
+
+Both are stored on the tablet and scheduled through `AlarmManager` (`Wakeups`), so they fire from
+deep sleep and after a restart, without network. A music alarm asks Music Assistant to play, but
+does not trust that it worked: `AudioMeter` measures whether sound really leaves the tablet.
+
+```mermaid
+sequenceDiagram
+    participant AM as AlarmManager
+    participant AC as AlarmCenter
+    participant D as DisplayControl
+    participant MA as MusicAlarm
+    participant HA as Home Assistant
+    participant R as Ringer
+
+    AM->>AC: alarm time reached
+    AC->>D: display on, brighten slowly
+    AC-->>MA: alarm with music
+    MA->>HA: music_assistant.play_media on this tablet's player
+    alt sound arrives within 15 s
+        Note over MA: music plays, tone stays silent
+    else nothing audible
+        MA-->>R: failed
+        R->>R: ring the alarm tone, rising volume
+    end
+    AC->>HA: alarm event "ringing" (MQTT)
+    opt nobody answers for 3 min
+        AC->>HA: alarm event "unanswered" (MQTT)
+        AC->>R: if the alarm insists: the tone instead of music, up to full volume
+    end
+```
+
+An insisting alarm comes back like a snoozed one, at most twice. `FullVolume` writes down the
+alarm volume before it raises it, so that it is put back even if the launcher ends in between.
+
+The sleep timer uses `Wakeups` too. No single way silences every player, so `Silence` goes
+several: it takes the audio focus and gives it back, sends the pause key, `pause` and `stop` to the media sessions
+that play on the tablet, and stops the tablet's own player through Home Assistant.
+
+## Telephone
+
+The launcher shows the call cards and holds the settings; the phone app only speaks SIP. It keeps
+neither calls nor the account: on every connection the launcher sends the account and password again.
+
+```mermaid
+sequenceDiagram
+    participant L as PhoneLink (launcher)
+    participant S as PhoneService (phone app)
+    participant P as Phone (Linphone)
+    participant X as Telephone system
+
+    L->>S: bindService
+    Note over L,S: each side checks that the other<br/>is signed with the same key
+    L->>S: HELLO (reply channel)
+    L->>S: LINE (server, user, password)
+    S->>P: line()
+    P->>X: REGISTER
+    S-->>L: STATE (status ready)
+    X->>P: INVITE (door station)
+    S-->>L: STATE (call ringing, caller)
+    Note over L: call card, display on, music turned down
+    L->>S: COMMAND answer
+    L->>S: COMMAND keys (door code)
+    P->>X: DTMF
+    L->>S: COMMAND hangup
+```
+
+`Phone` keeps at most two calls: one in front and one behind it (knocking or on hold). A third
+caller gets "busy". The transport between the apps is Android's `Messenger`, with the whole state
+sent on every change instead of deltas, so a reconnect needs no resynchronisation.
+
+## Data on the tablet
+
+| What | Where | Protection |
+|---|---|---|
+| Settings | Jetpack DataStore (preferences) | App-private storage |
+| MQTT password, Home Assistant token, SIP password, pattern hash | SharedPreferences `secrets` | AES-GCM with a key in the Android Keystore; the pattern additionally as a salted PBKDF2 hash |
+| Alarms, timers, open messages | JSON files in app-private storage | App-private storage |
+| Background image | Scaled copy in app-private storage | App-private storage |
+| Dashboard login | WebView storage | App-private storage |
+
+Backups are switched off (`allowBackup="false"`). Secrets never leave the tablet over MQTT.
+
+## Protections
+
+What is built in against misuse. What is still a problem is in [known problems](security.md).
+
+**Secrets**
+- MQTT password, Home Assistant token and SIP password are stored encrypted (AES-GCM, key in the
+  Android Keystore) and are neither readable nor settable over MQTT; nor is the key of an uploaded
+  certificate for the setup page. The setup page and the
+  settings never show a stored secret, only whether one is stored.
+- The pattern is stored as a salted PBKDF2-HMAC-SHA256 hash and compared in constant time.
+- Android backups are off, so settings and secrets do not leave the tablet that way.
+- The phone app keeps neither calls nor the account, which it receives on each connection. The
+  telephone library runs without its databases.
+
+**Input from MQTT**
+- Every payload is parsed into a typed command; unknown keys and invalid values are refused and
+  reported on an error topic. Texts are cut to fixed lengths, lists are limited (four answer
+  buttons, six door buttons), numbers have ranges.
+- Addresses must be `http` or `https`. Downloads are limited to 20 MB; a background must be served
+  as an image.
+- The access token is added to a download only for a path on the Home Assistant server itself,
+  never for a full address taken from a message.
+- Remote settings can be switched off as a whole at the tablet. The broker credentials, the token,
+  the SIP account, the topic prefix, the pattern, the switch for the pattern lock, the switches for unlocking and
+  for calls from Home Assistant and the accepted broker certificate are not remote settings.
+- While the tablet waits for the wake word itself, there is no connection for sound at all: it is
+  opened after the detection. About ten seconds of sound wait in memory for it, so that a sentence
+  spoken without a pause arrives whole; nothing is written to storage. A constant stream
+  to Home Assistant instead cannot be chosen from there.
+- The Home Assistant address, to which the token and the assistant's microphone go, can be set at
+  the tablet and on the setup page only. `config/set` refuses it and says so on `config/error`.
+  Left empty, the server of a dashboard entered there is stored; a dashboard address
+  set over MQTT later does not move it. A first dashboard address that came over MQTT never becomes it by itself:
+  the settings and the setup page show that server and ask to have it entered (`DashboardUrl.homeAssistant`).
+  A backup without a Home Assistant address can bring one from its dashboard; its servers are named before, and a stored token is dropped then.
+- `UNLOCK` works only with "Home Assistant may unlock", which is off by default and neither readable nor settable over MQTT.
+- The number of the door intercom and the key tones of its buttons are set at the tablet or on the setup
+  page, or come with a backup restored there, never over MQTT, so `door` over MQTT can only call that intercom and send those codes. For that call the microphone
+  is switched off from the start.
+- `dial` and `answer` on `call/command` are ignored unless "Home Assistant may start and answer
+  calls" is on. That switch is off by default and is neither readable nor settable over MQTT.
+  Ending, declining and holding a call and the door codes work without it.
+- What is wrong with a command is reported on `command/error` with fixed texts, never with what was sent.
+  `UNLOCK`, `dial` and `answer` are not commented on at all, or the answer would give away how their
+  switches stand. At most 30 reports a minute.
+- Which page is in front and the path of the open dashboard view are published. The path is given only
+  for the dashboard's own host and port, without query and fragment, and not for `/auth/` and `/api/`, where Home Assistant
+  hands around codes that let somebody in. Whoever may read the tablet's topics can follow what is opened on the panel.
+
+**Android surface**
+- The accessibility service receives window-state changes only and cannot read window content.
+- Notification access is used for four things: the number of waiting notifications per app, never
+  sender or text; pausing whatever plays when the sleep timer ends, for which only the state of the media sessions is
+  looked at (Home Assistant can set that timer, also while the panel is locked); pausing a film whose app was just left for the launcher, for which the state, the
+  kind of sound, whether an album is named, and what the app declares about itself are looked at, at that
+  moment (which apps were in front since the launcher was is held in memory until then); and, only while the quick panel is open, title, artist, app and state of what
+  plays on the tablet, with play, pause and skip. Titles are cut to a fixed length and are not
+  stored, logged or sent over MQTT. The quick panel does not exist while the panel is locked;
+  without a pattern lock, anybody at the screen can control what plays.
+- The quick panel asks Home Assistant for the tablet's own player over a connection of its own,
+  signed in with the token, to the address set at the tablet or on the setup page. It ends when the quick panel closes.
+- Motion detection compares pictures on the tablet and neither stores nor sends them.
+- Exported components are limited to what Android requires (home activity, accessibility service,
+  notification listener, device admin receiver), each guarded by the matching system permission.
+- The phone service checks on every message that the sender is the launcher and is signed with
+  the same key.
+
+**Certificates**
+- MQTT over TLS uses version 1.2 or 1.3. A certificate Android does not trust makes the connection
+  fail until somebody accepts exactly that one at the tablet or on the setup page; a changed one is refused again.
+- Besides the authorities Android brings along, the launcher trusts those somebody installed in
+  Android's settings, for the dashboard, Home Assistant, the broker and downloads alike. Only where a broker certificate was accepted at the
+  tablet or on the setup page does nothing but that one count. That is what makes a
+  home server with an authority of its own work without plain HTTP. It also means that whoever
+  holds the key of an installed authority can read and change these connections, the access token
+  included. Installing one takes somebody at the unlocked tablet.
+- An authority of one's own belongs in the user store. The WebView counts everything in Android's
+  system store as a public authority and refuses its certificates for names that exist only at home.
+
+**Dashboard**
+- Over MQTT the dashboard can be moved to another page, not to another server: an address is taken
+  only if it is on a server that an address entered at the tablet or on the setup page already points to. A tablet
+  without any address takes the first one.
+- The WebView does not follow links, redirects or forms that leave the host of the configured
+  address. A sign-in through another host therefore does not work in the panel.
+- No JavaScript interface is exposed to pages. TLS errors are not skipped: a bad certificate
+  cancels the load, and `CertificateProblem` picks the text that says why. Pages cannot open further windows.
+- To change the view without loading the page anew, the launcher runs a fixed script of its own in the
+  open Home Assistant page: only on the same scheme, host and port, with the path passed as an
+  escaped text (`ViewSwitch`). If the page does not follow, the address is loaded instead.
+- The read-only dashboard on the rest screen, and the dashboard page that stays in sight when the panel
+  locks, are covered by a layer that takes every touch. While locked, keys of a keyboard are dropped
+  except Back, volume and the like. Home Assistant's sign-in page is never left in sight.
+
+**Photos from Home Assistant**
+- The album is chosen at the tablet or on the setup page, never over MQTT.
+- Pictures are fetched only from the configured Home Assistant (same scheme, host and port), without following redirects. The
+  address is signed by Home Assistant, so the token does not go along (`AlbumJson.address`).
+- A token that was refused is not tried again until it or the address changes, since Home Assistant can ban a device for that.
+- The kept copies carry of the camera's notes only the day and the place to about a kilometre.
+- Another choice deletes the photos kept from the album before, and gives back the access to a folder.
+
+**Backup**
+- A file is written and read only from the settings at the tablet or, after signing in, on the setup page; never over MQTT. Passwords, the token, the
+  pattern, the accepted certificate and the choice of the photos are not in it.
+- Restoring drops a stored password or the token before the new address is stored, if the server it
+  belongs to changes: broker (host, port, or encryption switched off), Home Assistant (scheme, host, port) or telephone
+  system (host, transport). Unknown servers are named before anything is replaced.
+- A file can take permissions from Home Assistant (settings, unlocking, calls) but not give them, and
+  cannot switch on the constant microphone stream.
+- Size, depth and every value are checked; what does not fit is left out and named.
+
+**Setup web page**
+- Off by default; can be switched on only at the tablet, never over MQTT.
+- Whoever has signed in can change every setting, those Home Assistant may not change included: the servers,
+  the switches for unlocking and calls, the constant microphone stream. The exceptions: the pattern can only be set, changed and
+  removed at the tablet, and the lock switch is refused while there is none. Tiles and alarms are not on the page (a restored backup
+  replaces them).
+- What the page shows and what it takes are the same list (`SetupForm`), one area at a time; a field that is not in it, or not
+  offered on this tablet, is ignored, and a switch that was not on the page yet when it was opened keeps its value. Values follow the rules for Home Assistant (`ConfigJson.apply`) wherever these cover them. One invalid value
+  and nothing of the area is stored. A unit test fails if a setting is missing on the page,
+  apart from the few it names, such as the choice of the photos, which has a page of its own (`PhotoPage`).
+- When the broker changes, the accepted broker certificate is dropped, as at the tablet.
+- Permissions are Android's: the page only says that one is missing, the tablet asks.
+- HTTPS only, TLS 1.2 and 1.3. A call without encryption gets a redirect and nothing else.
+- The tablet makes the certificate itself (`SelfSigned`): P-256, 825 days, the longest Apple documents for
+  its systems, for servers only and no authority. Its key is created in the Android Keystore and cannot be
+  read out. It is made anew only when it has expired, or was made with a clock that was ahead. The tablet
+  shows the SHA-256 fingerprint to compare with the browser's.
+- An uploaded certificate is checked before it is used: key and certificate belong together, not expired, for
+  servers, RSA from 2048 bits or P-256/P-384. It is stored encrypted like the passwords, is never replaced by
+  itself, is not in the backup, and can be dropped on the page and at the tablet.
+- Switching off closes open connections; a certificate still on its way is not taken any more.
+- Needs a random six-digit code shown on the tablet. Five wrong codes switch it off. It also
+  switches itself off after 30 minutes without use, on "Save and switch off" and on every restart.
+- Session cookie with `Secure`, `HttpOnly` and `SameSite=Strict`; form posts from another origin are refused;
+  request head and body are limited in size, and a request has 30 seconds, a whole connection about 40. Only somebody signed in may send files, for which there are two minutes more; a picture may have 10 MB.
+- Photos for the slide show may have 500 MB together and take 15 minutes. They are written to storage while they arrive (`Multipart`),
+  never held in memory together. Each is decoded and stored anew, which drops what the camera noted except for the day and the place, rounded to a hundredth of a degree (about a kilometre). File names
+  are cleaned, at most 500 photos are kept, and about 300 MB of storage stay free.
+- A backup sent there changes nothing before a second page has been confirmed. An id used once ties the answer
+  to the backup that was shown, and one that waits is dropped when the page goes off.
+
+**Lock**
+- Five wrong patterns block the pad for 30 seconds.
+- Locking closes open dialogs, which would lie above the lock. Settings left open are closed when Home
+  Assistant unlocks: they ask for the pattern.
+- With the accessibility service, an invisible window takes all touches while locked, so the task
+  bar, the status bar and the notification shade cannot be used; any other app that comes to the
+  front is covered by the launcher again.
+
+**Build and logs**
+- Dependencies come from Maven Central and Google's repository with fixed versions, but without
+  Gradle's dependency verification.
+- The phone app and the launcher trust each other because they are signed with the same key, so
+  that key must stay private.
+- Diagnostic lines in Android's log hold no secrets or message payloads as far as a search for
+  obvious cases showed.
+
+## Design decisions
+
+| Decision | Reason | Price |
+|---|---|---|
+| MQTT with discovery instead of a custom Home Assistant integration | Nothing to install in Home Assistant; works with any broker | Authorisation is only as fine as the broker's access rules |
+| Dashboard in a WebView instead of own cards | Every dashboard works as it is | A large, memory-hungry component; the launcher has to recover from a crashed renderer |
+| Accessibility service as an alternative to device owner | Setup without a computer | A weaker lock, and a permission people are rightly wary of |
+| Own alarm clock instead of Home Assistant's | Rings without network and server | A second place where alarms live |
+| Wake word detected on the tablet (microWakeWord models, LiteRT) | No constant microphone stream through the network, no engine needed in Home Assistant | Up to 7 MB of native code per processor type; three fixed English phrases |
+| Telephone as a second app | Launcher stays small | Two APKs that must share a signing key |
+| Squeezelite not bundled | No GPL code to build and ship; updates come from F-Droid | One more app to install |
+| No dependency-injection framework, one activity | Few moving parts for a small code base | `KioApp` knows everything |
+| Clock scenes drawn in code (Compose canvas) | No image assets to license, scales to any panel | Drawing code is long |
+
+## Tests
+
+Unit tests (`app/src/test`, 45 test classes) cover what can be tested without a device: discovery
+payloads, parsers for every MQTT command, settings as JSON, the pattern hash, alarm and timer
+arithmetic, tile order, time formats. Run them with `./gradlew test`.
+
+Everything that needs a device was tested by hand and with scripts over ADB on one tablet, against
+a backend in containers (`dev/compose.yaml`: Mosquitto, Home Assistant, Music Assistant, speech
+services; `dev/setup-asterisk.sh` for a telephone system). There are no instrumented tests.

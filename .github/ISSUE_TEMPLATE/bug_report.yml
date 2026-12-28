@@ -1,0 +1,59 @@
+name: Something does not work
+description: Report a problem with the launcher or the telephone app
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. **Leave out passwords, access tokens, door codes, addresses of your network and private photos**, and look through logs and screenshots before you attach them.
+        The [troubleshooting table](https://github.com/OneAndOnlyBaka/KioLauncher/blob/main/docs/user-guide.md#troubleshooting) may already have the answer. Security problems go [here](https://github.com/OneAndOnlyBaka/KioLauncher/security/advisories/new), privately.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be made to happen again?
+      placeholder: |
+        1. Open …
+        2. Touch …
+  - type: dropdown
+    id: part
+    attributes:
+      label: What is it about?
+      multiple: true
+      options:
+        - Home screen, dashboard, settings
+        - Clock, rest screen, photo frame
+        - Alarms, timers, sleep timer
+        - Home Assistant and MQTT
+        - Voice assistant, music, announcements
+        - Lock
+        - Setup page in the browser, backup
+        - Telephone app
+        - Building or installing
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Settings → Device → About KioLauncher. If you built it yourself, the commit as well.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Maker and model, Android 14 or LineageOS 21
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots, a log, versions of Home Assistant and the broker, the payload you sent.

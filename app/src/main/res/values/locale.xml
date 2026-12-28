@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language the texts beside this file are written in. Dates and weekdays are written
+         in it as well, so that a system language without a translation does not mix two languages. -->
+    <string name="ui_language" translatable="false">en</string>
+</resources>

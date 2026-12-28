@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.oneandonlybaka.kiolauncher.phone
+
+import android.app.Service
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.Message
+import android.os.Messenger
+import android.os.Process
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneWire
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+
+/**
+ * The telephone, as a service the launcher binds to. It lives as long as the launcher holds on to
+ * it, keeps neither calls nor the password (the account comes with every connection) and listens to nobody
+ * but the launcher signed with the same key.
+ */
+class PhoneService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private lateinit var phone: Phone
+    private var client: Messenger? = null
+    private var told: PhoneWire.State? = null
+    private val inbox = Messenger(
+        Handler(Looper.getMainLooper()) { message ->
+            take(message)
+            true
+        },
+    )
+
+    override fun onCreate() {
+        super.onCreate()
+        PhoneCore.forgetCalls(this)
+        phone = Phone(applicationContext, scope)
+        scope.launch { combine(phone.status, phone.call) { _, _ -> }.collect { tell() } }
+        // The permissions are given in another window; nothing reports that, so it is looked up.
+        scope.launch {
+            var network = phone.hasNetwork
+            while (true) {
+                delay(PERMISSION_POLL_MS)
+                // With the home network just opened, the telephone system can be reached now.
+                if (!network && phone.hasNetwork) phone.retry()
+                network = phone.hasNetwork
+                tell()
+            }
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder = inbox.binder
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        client = null
+        told = null
+        // The launcher is gone (closed, updated or crashed): no telephone without it.
+        phone.close()
+        return false
+    }
+
+    override fun onDestroy() {
+        phone.close()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun trusted(uid: Int): Boolean {
+        if (uid == Process.myUid()) return true
+        return packageManager.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH &&
+            packageManager.getPackagesForUid(uid)?.contains(PhoneWire.LAUNCHER) == true
+    }
+
+    private fun take(message: Message) {
+        if (!trusted(message.sendingUid)) return
+        when (message.what) {
+            PhoneWire.HELLO -> {
+                client = message.replyTo
+                told = null
+                tell()
+            }
+            PhoneWire.LINE -> phone.line(PhoneWire.line(message.data))
+            PhoneWire.COMMAND -> carryOut(message.data)
+        }
+    }
+
+    private fun carryOut(command: Bundle) {
+        val text = command.getString(PhoneWire.TEXT).orEmpty()
+        val flag = command.getBoolean(PhoneWire.FLAG)
+        when (command.getString(PhoneWire.DO)) {
+            "answer" -> phone.answer()
+            "hangup" -> phone.hangUp()
+            "decline" -> phone.decline()
+            "hold" -> phone.hold(flag)
+            "swap" -> phone.swap()
+            "dial" -> phone.dial(text)
+            "keys" -> phone.keys(text)
+            "door" -> phone.door(text, command.getString(PhoneWire.MORE).orEmpty())
+            "mute" -> phone.setMuted(flag)
+        }
+    }
+
+    /** Sends the whole state to the launcher, if it differs from what it was told last. */
+    private fun tell() {
+        val to = client ?: return
+        val state = PhoneWire.State(phone.status.value, phone.call.value, phone.hasMicrophone, phone.hasNetwork)
+        if (state == told) return
+        val sent = runCatching { to.send(Message.obtain(null, PhoneWire.STATE).apply { data = PhoneWire.state(state) }) }.isSuccess
+        if (sent) told = state else client = null
+    }
+
+    private companion object {
+        const val PERMISSION_POLL_MS = 3_000L
+    }
+}

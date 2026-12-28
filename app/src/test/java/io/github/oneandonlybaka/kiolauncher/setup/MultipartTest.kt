@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.oneandonlybaka.kiolauncher.setup
+
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class MultipartTest {
+    /** Hands out only a few bytes at a time, as a slow network does. */
+    private class Drops(private val input: InputStream, private val most: Int) : InputStream() {
+        override fun read() = input.read()
+        override fun read(to: ByteArray, offset: Int, length: Int) = input.read(to, offset, minOf(length, most))
+    }
+
+    private fun part(name: String, file: String?, content: String) =
+        "--b1\r\nContent-Disposition: form-data; name=\"$name\"${file?.let { "; filename=\"$it\"" }.orEmpty()}\r\nContent-Type: image/jpeg\r\n\r\n$content\r\n"
+
+    private fun read(body: String, most: Long = 1_000, drops: Int = 1_000, size: Int = 64): List<Pair<String, String?>> {
+        val form = Multipart(Drops(body.byteInputStream(), drops), "b1", size)
+        return generateSequence { form.nextFile("photo") }.map { name ->
+            val out = ByteArrayOutputStream()
+            name to out.takeIf { form.copy(it, most) }?.toString("UTF-8")
+        }.toList()
+    }
+
+    private val body = part("photo", "ä 1.jpg", "one\r\n--b\r\n\r\n") + part("other", "x", "no") + part("photo", null, "no file") +
+        part("photo", "2.jpg", "") + part("photo", "3.jpg", "three".repeat(100)) + "--b1--\r\n"
+
+    @Test
+    fun findsEveryFileHoweverItArrives() {
+        val wanted = listOf("ä 1.jpg" to "one\r\n--b\r\n\r\n", "2.jpg" to "", "3.jpg" to "three".repeat(100))
+        for (drops in listOf(1, 2, 7, 1_000)) for (size in listOf(1, 13, 64, 5_000)) assertEquals("$drops $size", wanted, read(body, drops = drops, size = size))
+    }
+
+    @Test
+    fun whatIsTooLargeIsPassedOver() =
+        assertEquals(listOf("ä 1.jpg" to "one\r\n--b\r\n\r\n", "2.jpg" to "", "3.jpg" to null), read(body, most = 20))
+
+    @Test
+    fun filesThatAreNotLookedAtAreSkipped() {
+        val form = Multipart(body.byteInputStream(), "b1")
+        assertEquals(listOf("ä 1.jpg", "2.jpg", "3.jpg"), generateSequence { form.nextFile("photo") }.toList())
+    }
+
+    @Test
+    fun aCutOffFormEnds() {
+        assertEquals(listOf("1.jpg" to null), read(part("photo", "1.jpg", "one").dropLast(1)))
+        assertEquals(emptyList<Any>(), read("nonsense"))
+        assertEquals(emptyList<Any>(), read("--b1--\r\n"))
+        assertEquals(emptyList<Any>(), read("--b1\r\nX: " + "y".repeat(10_000)))
+        val short = Multipart(Limited(body.dropLast(20).byteInputStream(), 10_000), "b1")
+        assertThrows(IOException::class.java) { while (short.nextFile("photo") != null) Unit }
+    }
+
+    @Test
+    fun theFormSaysWhatPartsIt() {
+        fun of(type: String) = Multipart.boundary(HttpRequest("POST", "/", mapOf("content-type" to type), ByteArray(0)))
+        assertEquals("b1", of("multipart/form-data; boundary=b1"))
+        assertEquals("b1", of("multipart/form-data; boundary=\"b1\"; x=y"))
+        assertNull(of("multipart/form-data"))
+        assertNull(of("multipart/form-data; boundary=" + "b".repeat(200)))
+        assertNull(of("text/plain; boundary=b1"))
+    }
+
+    @Test
+    fun aLargeFormIsReadWhileItArrives() {
+        val text = "POST /photos/upload HTTP/1.1\r\nContent-Length: 50000\r\n\r\n" + "x".repeat(50_000) + "more"
+        val got = SetupHttp.read(text.byteInputStream(), streamed = { if (it.path == "/photos/upload") 60_000L else 0L })!!
+        assertEquals(0, got.body.size)
+        assertEquals(50_000, got.rest!!.readBytes().size)
+        assertNull(SetupHttp.read(text.byteInputStream(), streamed = { 40_000L }) { 0 })
+    }
+}

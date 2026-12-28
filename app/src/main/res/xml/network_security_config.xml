@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<network-security-config>
+    <!--
+        Home Assistant and the broker often have a certificate from an authority of one's own. If it
+        was installed on the tablet, in Android's settings, it counts here as well; by default
+        Android leaves it out for apps. Plain HTTP stays possible for servers at home.
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
