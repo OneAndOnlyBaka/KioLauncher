@@ -53,8 +53,6 @@ interface LauncherHost {
 
     fun askCamera()
 
-    fun pinWhileLocked(locked: Boolean)
-
     fun hideStatusBar(hide: Boolean)
 
     /** Closes dialogs, also those of a web page: windows of their own that would lie above the rest screen. */
@@ -153,7 +151,6 @@ private fun DashboardEffects(
             remotePages.lockedView ?: if (config.restDisplay == RestDisplay.Dashboard) config.restDashboardUrl.ifEmpty { config.dashboardUrl } else "",
         )
     }
-    LaunchedEffect(mode.locked) { host.pinWhileLocked(mode.locked) }
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
             when (event) {
@@ -217,7 +214,7 @@ private fun ShownEffect(
     remotePages: RemotePages,
     pageHeld: Boolean,
 ) {
-    val restingOnDashboard = mode.resting && !pageHeld && host.restDashboard.error == null &&
+    val restingOnDashboard = mode.resting && !pageHeld && host.restDashboard.error == null && !host.restDashboard.refused &&
         (remotePages.lockedView != null || config.restDisplay == RestDisplay.Dashboard)
     val page = when {
         pageHeld || restingOnDashboard -> ShownPage.Dashboard

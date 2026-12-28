@@ -35,7 +35,7 @@ flowchart LR
     MA["Music Assistant"]
     PBX["Telephone system<br/>Asterisk, FRITZ!Box"]
 
-    L <-->|"MQTT 3.1.1, optional TLS"| B
+    L <-->|"MQTT 3.1.1 over TLS, plain only if allowed"| B
     B <--> HA
     L -->|"dashboard in a WebView"| HA
     L -->|"WebSocket and REST with access token"| HA
@@ -200,6 +200,7 @@ The topic scheme is `kiolauncher/<device id>/…`, or `<prefix>/…` if one was 
 | `state/<key>` | out | Retained value of one entity |
 | `set/<key>` | in | Command for one entity |
 | `command/error` | out | What was wrong with a command |
+| `set/check_signature`, `state/signature` | in, out | Trying the key for signed commands, signed both ways |
 | `config`, `config/set`, `config/error` | out, in, out | All non-secret settings as JSON |
 | `notify`, `notify/response` | in, out | Message cards and the answers |
 | `announce`, `announce/error` | in, out | Something to speak or play |
@@ -251,13 +252,13 @@ flowchart LR
 |---|---|---|
 | Display off | `DevicePolicyManager.lockNow()` | `GLOBAL_ACTION_LOCK_SCREEN` |
 | Display on | Wake lock | Wake lock |
-| Holding the lock | Lock task mode | The launcher returns to the front when another app appears, and an invisible window (`LockGuard`) takes all touches so the task bar and the notification shade cannot be used |
+| Holding the lock | Lock task mode with only the launcher allowed. Android pins only what is in front, so the launcher comes to the front when it locks behind another app (`KioApp.comeToFrontWhenLocking`) and pins itself whenever it is resumed locked (`MainActivity.pinWhileLocked`) | The launcher returns to the front when another app appears, and an invisible window (`LockGuard`) takes all touches so the task bar and the notification shade cannot be used |
 | Knowing the app in front | – | Window-state events |
 
 The accessibility service is configured as narrowly as Android allows: it receives only
 window-state changes and cannot read window content (`canRetrieveWindowContent="false"`).
 
-Device owner mode is implemented but has not been tested on a device.
+Device owner mode has been tried in emulators only (Android 16 and 17), not on a real tablet.
 
 ## Lock and rest screen
 
@@ -300,8 +301,9 @@ stateDiagram-v2
     Resting --> Open: touch (no pattern set)
     Locked --> PatternPad: touch
     PatternPad --> Open: right pattern
+    PatternPad --> Open: password for a forgotten pattern (removes the pattern)
     PatternPad --> Locked: cancel or timeout
-    PatternPad --> Blocked: 5 wrong patterns
+    PatternPad --> Blocked: 5 wrong patterns or passwords
     Blocked --> PatternPad: after 30 s
     Locked --> Open: unlock command from Home Assistant
 ```
@@ -385,7 +387,7 @@ sent on every change instead of deltas, so a reconnect needs no resynchronisatio
 | What | Where | Protection |
 |---|---|---|
 | Settings | Jetpack DataStore (preferences) | App-private storage |
-| MQTT password, Home Assistant token, SIP password, pattern hash | SharedPreferences `secrets` | AES-GCM with a key in the Android Keystore; the pattern additionally as a salted PBKDF2 hash |
+| MQTT password, Home Assistant token, SIP password, pattern hash, hash of the password for a forgotten pattern | SharedPreferences `secrets` | AES-GCM with a key in the Android Keystore; the pattern and its password additionally as salted PBKDF2 hashes |
 | Alarms, timers, open messages | JSON files in app-private storage | App-private storage |
 | Background image | Scaled copy in app-private storage | App-private storage |
 | Dashboard login | WebView storage | App-private storage |
@@ -402,6 +404,12 @@ What is built in against misuse. What is still a problem is in [known problems](
   certificate for the setup page. The setup page and the
   settings never show a stored secret, only whether one is stored.
 - The pattern is stored as a salted PBKDF2-HMAC-SHA256 hash and compared in constant time.
+- A first pattern is stored only together with a password for the day it is forgotten (`RecoveryPassword`, salted
+  PBKDF2 with 200 000 rounds). The right password removes the pattern and itself and unlocks; wrong ones are counted
+  with wrong patterns. It is typed on keys the launcher draws (`RecoveryEntry`): Android's keyboard is another app's
+  window, which the lock guard covers, key events are dropped while locked, and no other app's keyboard is to see this password.
+  So the password is made of what those keys have. Like the pattern it exists only at the tablet: not over MQTT,
+  not on the setup page, not in the backup.
 - Android backups are off, so settings and secrets do not leave the tablet that way.
 - The phone app keeps neither calls nor the account, which it receives on each connection. The
   telephone library runs without its databases.
@@ -414,7 +422,8 @@ What is built in against misuse. What is still a problem is in [known problems](
   as an image.
 - The access token is added to a download only for a path on the Home Assistant server itself,
   never for a full address taken from a message.
-- Remote settings can be switched off as a whole at the tablet. The broker credentials, the token,
+- Remote settings are off by default and are switched on, as a whole, at the tablet or on the setup page. Signed commands are on by default,
+  and the launcher makes its key at the first start (`KioApp.ensureDeviceIdentity`); an installation of version 0.1.0 goes on without until somebody sets them up (`signedOnlyStored`). The broker credentials, the token,
   the SIP account, the topic prefix, the pattern, the switch for the pattern lock, the switches for unlocking and
   for calls from Home Assistant and the accepted broker certificate are not remote settings.
 - While the tablet waits for the wake word itself, there is no connection for sound at all: it is
@@ -434,6 +443,22 @@ What is built in against misuse. What is still a problem is in [known problems](
 - `dial` and `answer` on `call/command` are ignored unless "Home Assistant may start and answer
   calls" is on. That switch is off by default and is neither readable nor settable over MQTT.
   Ending, declining and holding a call and the door codes work without it.
+- **Signed commands.** With "Only accept signed commands" on, `HaBridge.onMessage` passes on only what `SignatureGate` let
+  through: an envelope `{"p", "t", "s"}` whose signature fits the key, the topic it arrived on, the time and the text
+  (`Signature.mac`, built like an HMAC out of SHA-256 over texts, because that is all a Home Assistant template can compute), not older
+  or newer than a minute, not seen before and not from before the launcher started. That is decided at one place, before anybody
+  looks at what a message says; only `homeassistant/status` is taken unsigned. With the switch off an unsigned message counts as before,
+  an envelope must still be good. The key is made on the tablet, kept in `Secrets` and leaves it only in the file for Home Assistant
+  (`SignatureFile`), saved at the tablet or downloaded from the setup page: never over MQTT, not in the backup, not logged. The
+  switch cannot be set over MQTT and is not published, though whoever reads at the broker can tell how it stands from the announced entities,
+  which carry a template then, and from the refusals. It is not in the backup, and can be switched on only after Home Assistant
+  has signed once with the current key (`SignatureSetup.required`), at the tablet and on the setup page alike. A new key leaves the switch on.
+  Entities sign through a `command_template` (`Discovery`); the answer on `notify/response` carries the tablet's signature.
+  In the file the key sits inside a macro that cannot be imported, and that macro uses filters only, which a template that imports
+  the file "with context" cannot replace by functions of its own. The time comes from a function, which can be replaced, so `kio_sign`
+  compares it with the clock by a filter and signs only for the present moment. Message, time and signature of a command that was taken are
+  not kept; only the time of the last one is, so that none from before a restart is taken again. Once the key has been found good, a check
+  that fails changes nothing, because anybody at the broker can send one.
 - What is wrong with a command is reported on `command/error` with fixed texts, never with what was sent.
   `UNLOCK`, `dial` and `answer` are not commented on at all, or the answer would give away how their
   switches stand. At most 30 reports a minute.
@@ -458,6 +483,18 @@ What is built in against misuse. What is still a problem is in [known problems](
   notification listener, device admin receiver), each guarded by the matching system permission.
 - The phone service checks on every message that the sender is the launcher and is signed with
   the same key.
+
+**Encryption**
+- No connection that would carry a password, the token or commands goes without encryption unless somebody has switched on "Allow
+  unencrypted connections" at the tablet or on the setup page. It cannot be read or set over MQTT, and a backup can only switch it off. `HaBridge` then does not
+  connect, and `DashboardController` neither loads an `http` address nor follows a link or redirect to one. A page that came
+  without encryption is replaced when the switch goes off or its address changes to `https`, also while another app is in front.
+- `MqttLink` decides about every reconnect by itself, so a connection that is waiting to try again does not come back once
+  the settings no longer allow it.
+- A connection to Home Assistant that began with `https` does not go on to an `http` address a server redirects it to
+  (`StayEncrypted`, and `HaSocket` before it sends the token).
+- Whatever sends the token gets address and token together from `HomeAccess`, which leaves the token out where it may not go.
+- An installation from version 0.1.0 that used such a connection keeps it (`Settings.read`); the settings mark it.
 
 **Certificates**
 - MQTT over TLS uses version 1.2 or 1.3. A certificate Android does not trust makes the connection
@@ -495,28 +532,32 @@ What is built in against misuse. What is still a problem is in [known problems](
 - Another choice deletes the photos kept from the album before, and gives back the access to a folder.
 
 **Backup**
+- A file is encrypted with AES-256-GCM, so one that was changed does not open. The key is made from the password with
+  PBKDF2 (HMAC-SHA-256, 600,000 rounds, a random salt per file). Files from before there was a password are still read, with a warning.
 - A file is written and read only from the settings at the tablet or, after signing in, on the setup page; never over MQTT. Passwords, the token, the
   pattern, the accepted certificate and the choice of the photos are not in it.
 - Restoring drops a stored password or the token before the new address is stored, if the server it
   belongs to changes: broker (host, port, or encryption switched off), Home Assistant (scheme, host, port) or telephone
-  system (host, transport). Unknown servers are named before anything is replaced.
-- A file can take permissions from Home Assistant (settings, unlocking, calls) but not give them, and
+  system (host, or TLS given up). Unknown servers are named before anything is replaced.
+- A file can take permissions away (settings, unlocking and calls by Home Assistant, unencrypted connections) but not give them, and
   cannot switch on the constant microphone stream.
 - Size, depth and every value are checked; what does not fit is left out and named.
 
 **Setup web page**
 - Off by default; can be switched on only at the tablet, never over MQTT.
 - Whoever has signed in can change every setting, those Home Assistant may not change included: the servers,
-  the switches for unlocking and calls, the constant microphone stream. The exceptions: the pattern can only be set, changed and
+  the switches for unlocking and calls, the constant microphone stream. The exceptions: the pattern and the password for a forgotten pattern can only be set, changed and
   removed at the tablet, and the lock switch is refused while there is none. Tiles and alarms are not on the page (a restored backup
   replaces them).
 - What the page shows and what it takes are the same list (`SetupForm`), one area at a time; a field that is not in it, or not
   offered on this tablet, is ignored, and a switch that was not on the page yet when it was opened keeps its value. Values follow the rules for Home Assistant (`ConfigJson.apply`) wherever these cover them. One invalid value
   and nothing of the area is stored. A unit test fails if a setting is missing on the page,
   apart from the few it names, such as the choice of the photos, which has a page of its own (`PhotoPage`).
-- When the broker changes, the accepted broker certificate is dropped, as at the tablet.
+- When the broker changes, the accepted broker certificate is dropped, as at the tablet. When the broker, Home Assistant or the
+  telephone system changes or gives up its encryption, another broker certificate is accepted, or unencrypted connections are allowed for a server that was held back until then, the stored password or token is
+  dropped before the change is stored, unless a new one came with the same form.
 - Permissions are Android's: the page only says that one is missing, the tablet asks.
-- HTTPS only, TLS 1.2 and 1.3. A call without encryption gets a redirect and nothing else.
+- HTTPS only, TLS 1.2 and 1.3. A call without encryption gets no answer.
 - The tablet makes the certificate itself (`SelfSigned`): P-256, 825 days, the longest Apple documents for
   its systems, for servers only and no authority. Its key is created in the Android Keystore and cannot be
   read out. It is made anew only when it has expired, or was made with a clock that was ahead. The tablet
@@ -526,7 +567,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   itself, is not in the backup, and can be dropped on the page and at the tablet.
 - Switching off closes open connections; a certificate still on its way is not taken any more.
 - Needs a random six-digit code shown on the tablet. Five wrong codes switch it off. It also
-  switches itself off after 30 minutes without use, on "Save and switch off" and on every restart.
+  switches itself off after 10 minutes without use, on "Save and switch off" and on every restart.
 - Session cookie with `Secure`, `HttpOnly` and `SameSite=Strict`; form posts from another origin are refused;
   request head and body are limited in size, and a request has 30 seconds, a whole connection about 40. Only somebody signed in may send files, for which there are two minutes more; a picture may have 10 MB.
 - Photos for the slide show may have 500 MB together and take 15 minutes. They are written to storage while they arrive (`Multipart`),
@@ -536,7 +577,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   to the backup that was shown, and one that waits is dropped when the page goes off.
 
 **Lock**
-- Five wrong patterns block the pad for 30 seconds.
+- Five wrong patterns or passwords for a forgotten pattern, counted together, block the pad for 30 seconds.
 - Locking closes open dialogs, which would lie above the lock. Settings left open are closed when Home
   Assistant unlocks: they ask for the pattern.
 - With the accessibility service, an invisible window takes all touches while locked, so the task

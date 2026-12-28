@@ -38,6 +38,16 @@ class Secrets(context: Context) {
         _patternHash.value = value
     }
 
+    private val _recoveryHash = MutableStateFlow(read(KEY_RECOVERY))
+
+    /** Salted hash of the password that removes a forgotten pattern, empty if none is set. */
+    val recoveryHash: StateFlow<String> = _recoveryHash
+
+    fun setRecoveryHash(value: String) {
+        write(KEY_RECOVERY, value)
+        _recoveryHash.value = value
+    }
+
     private val _haToken = MutableStateFlow(read(KEY_HA_TOKEN))
 
     /** Long-lived access token for Home Assistant; empty if none is stored. */
@@ -66,6 +76,16 @@ class Secrets(context: Context) {
     fun setSetupIdentity(value: String) {
         write(KEY_SETUP_IDENTITY, value)
         _setupIdentity.value = value
+    }
+
+    private val _signatureKey = MutableStateFlow(read(KEY_SIGNATURE))
+
+    /** The key Home Assistant signs its commands with, see `mqtt/Signature.kt`; empty while signatures are not set up. */
+    val signatureKey: StateFlow<String> = _signatureKey
+
+    fun setSignatureKey(value: String) {
+        write(KEY_SIGNATURE, value)
+        _signatureKey.value = value
     }
 
     private fun read(name: String): String {
@@ -107,9 +127,11 @@ class Secrets(context: Context) {
         const val KEY_ALIAS = "kio-secrets"
         const val KEY_MQTT_PASSWORD = "mqtt_password"
         const val KEY_PATTERN = "pattern"
+        const val KEY_RECOVERY = "pattern_recovery"
         const val KEY_HA_TOKEN = "ha_token"
         const val KEY_SIP_PASSWORD = "sip_password"
         const val KEY_SETUP_IDENTITY = "setup_identity"
+        const val KEY_SIGNATURE = "signature_key"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val IV_LEN = 12
         const val TAG_BITS = 128

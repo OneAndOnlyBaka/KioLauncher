@@ -40,6 +40,8 @@ import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -98,13 +100,33 @@ class HaBridge(
 
     val status: StateFlow<MqttStatus> = link.status
 
+    /** Only the time of the last signed command that was taken, so that none of before a restart is taken again. */
+    private val signedBefore = this.context.getSharedPreferences("signed_commands", Context.MODE_PRIVATE)
+
+    // A time from the future is not believed: the clock was wrong then, and would shut out everything until it is reached.
+    private var latestSigned = signedBefore.getLong(LATEST_SIGNED, Long.MIN_VALUE)
+        .takeIf { it <= System.currentTimeMillis() + Signature.WINDOW_MS } ?: Long.MIN_VALUE
+    private val gate = SignatureGate(latestSigned)
+    private val gateSince = SystemClock.elapsedRealtime()
+    private val _signatureCheck = MutableStateFlow<SignatureCheck?>(null)
+
+    /** How the last press of "Check signature" in Home Assistant ended; null if there was none since the launcher started. */
+    val signatureCheck: StateFlow<SignatureCheck?> = _signatureCheck
+
     /** Who takes what Home Assistant asks of the telephone; returns what is wrong with it, null, or [UNTOLD]. */
     @Volatile var onCallCommand: ((String) -> String?)? = null
 
     @Volatile private var topics: Topics? = null
     @Volatile private var device: DeviceInfo? = null
-    @Volatile private var remoteConfig = true
+    // Closed until the stored settings arrive, so that nothing depends on the order of what happens before.
+    @Volatile private var remoteConfig = false
     @Volatile private var remoteUnlock = false
+    @Volatile private var signedOnly = true
+    @Volatile private var signatureChecked = false
+    /** Whether the entities were last announced as signing ones; null before the first time. */
+    private var announcedSigned: Boolean? = null
+    /** The key the entities were last announced for. */
+    private var announcedKey: String? = null
     /** Sensors whose values are not to leave the tablet. */
     @Volatile private var withheld: Set<String> = emptySet()
     @Volatile private var lastTouchSent = 0L
@@ -119,6 +141,9 @@ class HaBridge(
     private val notifyLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
     private val announceLimit = RateLimit(ANNOUNCEMENTS_PER_WINDOW, LIMIT_WINDOW_MS)
     private val reportLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+
+    /** For checks of the signature that fail, apart from the reports: rubbish must not use up what a real check needs to be answered. */
+    private val checkLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
     private val timerLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
 
     /** Discovery topic to message for the entities of all alarms, as last announced to Home Assistant. */
@@ -150,8 +175,8 @@ class HaBridge(
         scope.launch { dimmer.night.collect { setState(Keys.NIGHT, onOff(it)) } }
         scope.launch { display.state.collect { setState(Keys.DISPLAY, LightCommand.state(it.on, it.brightness)) } }
         scope.launch {
-            combine(settings.config, secrets.mqttPassword) { config, password -> config to password }
-                .collect { (config, password) -> apply(config, password) }
+            combine(settings.config, secrets.mqttPassword, secrets.signatureKey) { config, password, key -> Triple(config, password, key) }
+                .collect { (config, password, key) -> apply(config, password, key) }
         }
     }
 
@@ -192,7 +217,16 @@ class HaBridge(
 
     /** Reports what happened to a message: type is "action", "dismissed" or "timeout". */
     fun publishNotifyResult(type: String, id: String, action: String?) {
-        topics?.let { link.publish(it.notifyResponse, NotifyJson.response(type, id, action), retain = false) }
+        topics?.let { link.publish(it.notifyResponse, sealed(it.notifyResponse, NotifyJson.response(type, id, action)), retain = false) }
+    }
+
+    /**
+     * [json] with the tablet's signature, if there is a key: an answer may open a door, so Home Assistant
+     * can make sure it is the tablet's (`kio_valid` in [SignatureFile]).
+     */
+    private fun sealed(topic: String, json: String): String {
+        val key = secrets.signatureKey.value
+        return if (key.isEmpty()) json else Signature.sealed(key, topic, json, System.currentTimeMillis())
     }
 
     fun publishAlarmEvent(type: String, alarm: Alarm) {
@@ -241,8 +275,8 @@ class HaBridge(
     private fun alarmEntities(t: Topics, d: DeviceInfo, alarm: Alarm, sounds: AlarmSounds): List<Pair<String, String>> {
         val name = alarmName(alarm)
         return listOf(
-            Discovery.alarmSwitch(t, d, alarm.id, name, names.alarm(name)),
-            Discovery.alarmSound(t, d, alarm.id, name, names.alarmSound(name), sounds.options(alarm).keys),
+            Discovery.alarmSwitch(t, d, alarm.id, name, names.alarm(name), signedOnly),
+            Discovery.alarmSound(t, d, alarm.id, name, names.alarmSound(name), sounds.options(alarm).keys, signedOnly),
         )
     }
 
@@ -273,8 +307,18 @@ class HaBridge(
     private fun onOff(on: Boolean) = if (on) ON else OFF
 
     /** Takes over changed settings: the states of their entities, the gates, and the broker connection. */
-    private fun apply(config: Config, password: String) {
+    private fun apply(config: Config, password: String, key: String) {
         publishSettings(config)
+        signedOnly = config.signedOnly
+        signatureChecked = config.signatureChecked
+        if (key != announcedKey) {
+            // The answer to the last check was signed with the old key: Home Assistant is to see that it no longer fits.
+            if (announcedKey != null) {
+                if (key.isNotEmpty()) setState(Keys.SIGNATURE, checkAnswer(config, key, CHECK_NEW_KEY))
+                _signatureCheck.value = null
+            }
+            announcedKey = key
+        }
         synchronized(states) { withheld = Discovery.withheld(config.hiddenEntities, config.motionEnabled) }
         remoteConfig = config.remoteConfig
         remoteUnlock = config.lockRemoteUnlock
@@ -283,6 +327,11 @@ class HaBridge(
         if (config.mqttHost.isBlank() || !Topics.isValidDeviceId(config.deviceId)) {
             topics = null
             link.configure(null)
+            return
+        }
+        if (!config.mqttTls && !config.allowPlain) {
+            topics = null
+            link.configure(null, without = MqttStatus.Unprotected)
             return
         }
         connect(config, password)
@@ -339,6 +388,8 @@ class HaBridge(
         t, d, sensors.caps.copy(motion = motion.available), player = Squeezelite.isInstalled(context),
         hidden = withheld,
         translate = names::of,
+        signature = secrets.signatureKey.value.isNotEmpty(),
+        signed = signedOnly,
     )
 
     /**
@@ -358,6 +409,10 @@ class HaBridge(
         val t = topics ?: return
         val d = device ?: return
         for (topic in Discovery.retired(t)) link.publish(topic, "", retain = true)
+        // The light is another kind of light when it signs, and Home Assistant only takes that for a new entity.
+        val signed = signedOnly
+        if (announcedSigned != null && announcedSigned != signed) link.publish(Discovery.lightTopic(t), "", retain = true)
+        announcedSigned = signed
         for ((topic, payload) in discovery(t, d)) link.publish(topic, payload, retain = true)
         synchronized(this) {
             announcedAlarms = emptyMap()
@@ -377,12 +432,30 @@ class HaBridge(
     }
 
     /** Hands what arrived to whoever is in charge of its topic. */
-    private fun onMessage(topic: String, payload: String) {
+    private fun onMessage(topic: String, received: String) {
         if (topic == Topics.HA_STATUS) {
-            if (payload == Topics.ONLINE) announce()
+            // Unsigned on purpose: it is Home Assistant's own message, and all it does is have the entities announced again.
+            if (received == Topics.ONLINE) announce()
             return
         }
         val t = topics ?: return
+        // The one place where it is decided whether a message counts, before anybody looks at what it says.
+        val verdict = gate.check(
+            secrets.signatureKey.value, topic, received, System.currentTimeMillis(), SystemClock.elapsedRealtime() - gateSince,
+        )
+        if (verdict is Verdict.Good && verdict.time > latestSigned) {
+            latestSigned = verdict.time
+            signedBefore.edit().putLong(LATEST_SIGNED, verdict.time).apply()
+        }
+        if (topic == t.command(Keys.CHECK_SIGNATURE)) return onSignatureCheck(verdict)
+        val payload = when (verdict) {
+            is Verdict.Good -> verdict.text
+            // As long as signatures are not asked for, what comes without one is taken as before.
+            Verdict.Unsigned -> if (signedOnly) return refuse(t, topic, UNSIGNED) else received
+            Verdict.Forged -> return refuse(t, topic, FORGED)
+            is Verdict.OffTime -> return refuse(t, topic, "signed ${verdict.seconds} s ago, at most ${Signature.WINDOW_MS / SECOND_MS} s count")
+            Verdict.Repeated -> return refuse(t, topic, REPEATED)
+        }
         when (topic) {
             t.notify -> report(t, "notify", onNotify(payload))
             t.announce -> onAnnouncement(payload)
@@ -395,6 +468,41 @@ class HaBridge(
             t.callCommand -> report(t, "call/command", onCallCommand?.invoke(payload))
             else -> t.commandKey(topic)?.let { key -> report(t, "set/$key", onCommand(t, key, payload)) }
         }
+    }
+
+    private fun refuse(t: Topics, topic: String, problem: String) = report(t, topic.removePrefix(t.base + "/"), problem)
+
+    /**
+     * Somebody pressed "Check signature" in Home Assistant. What became of it is shown in the settings; if it was
+     * good, the tablet answers with its own signature, and from then on signatures may be asked for.
+     */
+    private fun onSignatureCheck(verdict: Verdict) {
+        val key = secrets.signatureKey.value
+        if (key.isEmpty()) return
+        val (check, answer) = when (verdict) {
+            is Verdict.Good -> SignatureCheck.Fine(System.currentTimeMillis()) to CHECK_OK
+            Verdict.Unsigned -> SignatureCheck.Unsigned to "not signed"
+            Verdict.Forged -> SignatureCheck.WrongKey to "wrong key"
+            is Verdict.OffTime -> SignatureCheck.ClockOff(verdict.seconds) to "clocks differ"
+            Verdict.Repeated -> return
+        }
+        if (verdict !is Verdict.Good) {
+            // Anybody at the broker can send a check that fails. Once the key has been found good, such a one says
+            // nothing about it, and must not talk the owner into switching signatures off.
+            if (signatureChecked || _signatureCheck.value is SignatureCheck.Fine || !checkLimit.allow(SystemClock.elapsedRealtime())) return
+        }
+        _signatureCheck.value = check
+        scope.launch {
+            // The answer tells Home Assistant how its message fared, signed, so that it can tell whether the tablet's key is its own.
+            setState(Keys.SIGNATURE, checkAnswer(settings.config.first(), key, answer))
+            // Only for the key that was tried: it may have been replaced in the meantime.
+            if (verdict is Verdict.Good) settings.update { if (secrets.signatureKey.value == key) it.copy(signatureChecked = true) else it }
+        }
+    }
+
+    private fun checkAnswer(config: Config, key: String, state: String): String {
+        val topic = Topics(config.deviceId, config.mqttTopic).state(Keys.SIGNATURE)
+        return Signature.sealed(key, topic, buildJsonObject { put("state", state) }.toString(), System.currentTimeMillis())
     }
 
     /** Says on [Topics.commandError] what was wrong with a message to [topic], and clears that after the next good one. */
@@ -582,6 +690,13 @@ class HaBridge(
         private const val ANNOUNCEMENTS_PER_WINDOW = 12
         private const val MAX_REPORTED_TOPIC = 64
         private const val NOT_UNDERSTOOD = "not understood"
+        private const val UNSIGNED = "not signed"
+        private const val FORGED = "signature does not fit"
+        private const val REPEATED = "sent before, or signed before the launcher started"
+        private const val CHECK_OK = "OK"
+        private const val CHECK_NEW_KEY = "new key"
+        private const val LATEST_SIGNED = "latest"
+        private const val SECOND_MS = 1000L
         private const val TOO_MANY = "too many within a minute"
         private const val EXPECTED_SWITCH = "expected ON or OFF"
         private const val PATH_RULE = "a path starts with / and stays on the dashboard's server"

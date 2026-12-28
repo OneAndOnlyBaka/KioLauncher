@@ -31,6 +31,7 @@ import io.github.oneandonlybaka.kiolauncher.data.BackgroundSpec
 import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Mode
+import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 
 private const val MAX_DIM_PERCENT = 100f
 
@@ -87,7 +88,8 @@ private fun DashboardAddress(form: SettingsFormState) {
         label = { Text(stringResource(R.string.dashboard_url)) },
         placeholder = { Text("http://homeassistant.local:8123/lovelace/0") },
         supportingText = {
-            Text(stringResource(if (valid) R.string.dashboard_url_hint else R.string.dashboard_url_invalid))
+            val refused = !form.allowPlain && Plaintext.isPlain(form.dashboardUrlNormalized.orEmpty())
+            Text(stringResource(if (refused) R.string.plain_address_refused else if (valid) R.string.dashboard_url_hint else R.string.dashboard_url_invalid))
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth(),

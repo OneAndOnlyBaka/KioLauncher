@@ -71,6 +71,8 @@ internal class SettingsFormState(
     background: MutableState<String>,
     backgroundDim: MutableState<Float>,
     backgroundBlur: MutableState<Float>,
+    allowPlain: MutableState<Boolean>,
+    signedOnly: MutableState<Boolean>,
     remoteConfig: MutableState<Boolean>,
     backgroundImportFailed: MutableState<Boolean>,
     showLicenses: MutableState<Boolean>,
@@ -101,6 +103,8 @@ internal class SettingsFormState(
     lockEnabled: MutableState<Boolean>,
     hasPattern: MutableState<Boolean>,
     showPatternSetup: MutableState<Boolean>,
+    hasRecovery: MutableState<Boolean>,
+    showRecoverySetup: MutableState<Boolean>,
     timerTone: MutableState<String>,
     timersOnLock: MutableState<Boolean>,
     homeAfterLock: MutableState<Boolean>,
@@ -162,6 +166,8 @@ internal class SettingsFormState(
     var background by background
     var backgroundDim by backgroundDim
     var backgroundBlur by backgroundBlur
+    var allowPlain by allowPlain
+    var signedOnly by signedOnly
     var remoteConfig by remoteConfig
     var backgroundImportFailed by backgroundImportFailed
     var showLicenses by showLicenses
@@ -198,6 +204,10 @@ internal class SettingsFormState(
     var lockEnabled by lockEnabled
     var hasPattern by hasPattern
     var showPatternSetup by showPatternSetup
+
+    /** Whether there is a password that removes a forgotten pattern, and whether one is being typed alone, without a new pattern. */
+    var hasRecovery by hasRecovery
+    var showRecoverySetup by showRecoverySetup
     var timerTone by timerTone
     var timersOnLock by timersOnLock
     var homeAfterLock by homeAfterLock
@@ -277,6 +287,8 @@ internal class SettingsFormState(
             mqttUser = mqttUser.trim(),
             mqttTopic = if (mqttTopicValid) mqttTopic.trim() else stored.mqttTopic,
             deviceName = deviceName.trim(),
+            allowPlain = allowPlain,
+            signedOnly = signedOnly,
             remoteConfig = remoteConfig,
             haUrl = when {
                 haUrlNormalized == null || haUrl.isBlank() && dashboardUrlNormalized == null -> stored.haUrl
@@ -413,6 +425,8 @@ internal fun rememberSettingsFormState(config: Config, lock: LockController): Se
         background = rememberSaveable { mutableStateOf(config.background) },
         backgroundDim = rememberSaveable { mutableStateOf(config.backgroundDim.toFloat()) },
         backgroundBlur = rememberSaveable { mutableStateOf(config.backgroundBlur.toFloat()) },
+        allowPlain = rememberSaveable { mutableStateOf(config.allowPlain) },
+        signedOnly = rememberSaveable { mutableStateOf(config.signedOnly) },
         remoteConfig = rememberSaveable { mutableStateOf(config.remoteConfig) },
         backgroundImportFailed = rememberSaveable { mutableStateOf(false) },
         showLicenses = rememberSaveable { mutableStateOf(false) },
@@ -443,6 +457,8 @@ internal fun rememberSettingsFormState(config: Config, lock: LockController): Se
         lockEnabled = rememberSaveable { mutableStateOf(config.lockEnabled) },
         hasPattern = remember { mutableStateOf(lock.hasPattern) },
         showPatternSetup = remember { mutableStateOf(false) },
+        hasRecovery = remember { mutableStateOf(lock.hasRecovery) },
+        showRecoverySetup = remember { mutableStateOf(false) },
         timerTone = rememberSaveable { mutableStateOf(config.timerTone) },
         timersOnLock = rememberSaveable { mutableStateOf(config.timersOnLock) },
         homeAfterLock = rememberSaveable { mutableStateOf(config.homeAfterLock) },

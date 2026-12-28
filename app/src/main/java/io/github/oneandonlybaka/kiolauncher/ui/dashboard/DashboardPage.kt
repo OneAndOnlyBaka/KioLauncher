@@ -64,6 +64,12 @@ fun DashboardPage(
                 onClick = onOpenSettings,
             )
 
+            controller.refused -> Message(
+                text = stringResource(R.string.dashboard_plain, url),
+                button = stringResource(R.string.settings),
+                onClick = onOpenSettings,
+            )
+
             error != null -> Message(
                 text = controller.certificateProblem?.let { stringResource(it.text, DashboardUrl.origin(url)) }
                     ?: stringResource(R.string.dashboard_unreachable, url, error),

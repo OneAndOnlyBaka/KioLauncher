@@ -7,6 +7,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
 import io.github.oneandonlybaka.kiolauncher.assist.MusicDuck
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.music.HaPlayer
@@ -38,7 +39,7 @@ class CallQuiet(private val context: Context, private val settings: Settings, pr
         val token = secrets.haToken.value
         if (entity.isEmpty() || token.isEmpty()) return
         // Without Home Assistant the call goes on all the same, only the music stays as loud as it was.
-        val opened = runCatching { HaSocket.connect(config.haUrl, token) }.getOrNull() ?: return
+        val opened = runCatching { HaSocket.connect(HomeAccess.of(config, token)) }.getOrNull() ?: return
         socket = opened
         duck = MusicDuck(HaPlayer(opened, entity)).also { runCatching { it.lower() } }
     }

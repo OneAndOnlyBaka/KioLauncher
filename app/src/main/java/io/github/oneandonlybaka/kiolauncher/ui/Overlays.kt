@@ -151,6 +151,7 @@ private fun RestLayer(
         onWake = vm.lock::wake,
         blockedSeconds = vm.lock::blockedSeconds,
         onPattern = vm.lock::tryUnlock,
+        onForgotten = (vm.lock::recover).takeIf { vm.lock.hasRecovery },
     )
 }
 

@@ -14,7 +14,7 @@ class SettingsPartsTest {
     @Test
     fun nothingNeedsAttentionWhenAllIsWell() {
         val sections = sectionsNeedingAttention(
-            MqttStatus.Connected, deviceInOrder, phoneEnabled = true, PhoneStatus.Ready, phoneNeedsSetup = false,
+            MqttStatus.Connected, plaintext = false, deviceInOrder, phoneEnabled = true, PhoneStatus.Ready, phoneNeedsSetup = false,
         )
         assertEquals(emptySet<Section>(), sections)
     }
@@ -22,7 +22,15 @@ class SettingsPartsTest {
     @Test
     fun failedBrokerMarksConnection() {
         val sections = sectionsNeedingAttention(
-            MqttStatus.Failed("refused"), deviceInOrder, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false,
+            MqttStatus.Failed("refused"), plaintext = false, deviceInOrder, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false,
+        )
+        assertEquals(setOf(Section.Connection), sections)
+    }
+
+    @Test
+    fun unencryptedConnectionsMarkConnection() {
+        val sections = sectionsNeedingAttention(
+            MqttStatus.Connected, plaintext = true, deviceInOrder, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false,
         )
         assertEquals(setOf(Section.Connection), sections)
     }
@@ -36,7 +44,7 @@ class SettingsPartsTest {
         )
         for (device in troubled) {
             val sections = sectionsNeedingAttention(
-                MqttStatus.Off, device, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false,
+                MqttStatus.Off, plaintext = false, device, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false,
             )
             assertEquals(setOf(Section.Device), sections)
         }
@@ -45,13 +53,13 @@ class SettingsPartsTest {
     @Test
     fun phoneTroubleCountsOnlyWhileThePhoneIsOn() {
         for (status in listOf(PhoneStatus.Failed("no route"), PhoneStatus.Missing)) {
-            val on = sectionsNeedingAttention(MqttStatus.Off, deviceInOrder, phoneEnabled = true, status, phoneNeedsSetup = false)
-            val off = sectionsNeedingAttention(MqttStatus.Off, deviceInOrder, phoneEnabled = false, status, phoneNeedsSetup = true)
+            val on = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = true, status, phoneNeedsSetup = false)
+            val off = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = false, status, phoneNeedsSetup = true)
             assertEquals(setOf(Section.Phone), on)
             assertEquals(emptySet<Section>(), off)
         }
         val needsSetup = sectionsNeedingAttention(
-            MqttStatus.Off, deviceInOrder, phoneEnabled = true, PhoneStatus.Ready, phoneNeedsSetup = true,
+            MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = true, PhoneStatus.Ready, phoneNeedsSetup = true,
         )
         assertEquals(setOf(Section.Phone), needsSetup)
     }

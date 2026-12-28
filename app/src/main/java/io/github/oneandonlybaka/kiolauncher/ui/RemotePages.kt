@@ -75,7 +75,8 @@ class RemotePages(private val vm: HomeViewModel, private val dashboard: Dashboar
             // The lock is never opened from here: at most the clock comes back.
             locked -> lockedView = if (last.locked) last.lockedView else null
             else -> {
-                dashboard.show(last.url)
+                // What was there may have come without encryption and no longer be allowed: then the page stays as it is.
+                if (dashboard.allows(last.url)) dashboard.show(last.url)
                 vm.show(Screen.Home)
                 vm.pageRequest = last.page
                 if (last.resting) vm.lock.rest() else vm.lock.wake()

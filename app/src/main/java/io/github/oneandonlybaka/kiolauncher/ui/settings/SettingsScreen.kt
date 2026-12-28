@@ -54,7 +54,7 @@ import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.alarm.Tone
 import io.github.oneandonlybaka.kiolauncher.apps.IconPack
 import io.github.oneandonlybaka.kiolauncher.data.Config
-import io.github.oneandonlybaka.kiolauncher.data.Secrets
+import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.device.ControlTier
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
@@ -100,7 +100,7 @@ fun SettingsScreen(
     onImportImage: (Uri, done: (Boolean) -> Unit) -> Unit,
     device: DeviceStatus,
     onRemoveDeviceOwner: () -> Unit,
-    onSave: (Config, mqttPassword: String?, haToken: String?) -> Unit,
+    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
     onBack: () -> Unit,
     lock: LockController,
     tones: List<Tone>,
@@ -143,7 +143,7 @@ private fun SettingsForm(
     onImportImage: (Uri, done: (Boolean) -> Unit) -> Unit,
     device: DeviceStatus,
     onRemoveDeviceOwner: () -> Unit,
-    onSave: (Config, mqttPassword: String?, haToken: String?) -> Unit,
+    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
     onBack: () -> Unit,
     lock: LockController,
     tones: List<Tone>,
@@ -159,12 +159,14 @@ private fun SettingsForm(
     val form = rememberSettingsFormState(config, lock)
     val app = kioApp()
     var editing by remember { mutableStateOf(false) }
-    AutoSave(form, config, editing, app.secrets, onSave, onStale)
+    AutoSave(form, config, editing, onSave, onStale)
 
     var section by sectionState
     val phoneStatus by app.phone.status.collectAsStateWithLifecycle()
     val phoneNeedsSetup by app.phone.needsSetup.collectAsStateWithLifecycle()
-    val attention = sectionsNeedingAttention(mqttStatus, device, form.sipEnabled, phoneStatus, phoneNeedsSetup)
+    // Commands that need no signature, or a key Home Assistant has not shown yet, are open ends like an unencrypted connection.
+    val unsigned = config.mqttHost.isNotBlank() && !(config.signedOnly && config.signatureChecked)
+    val attention = sectionsNeedingAttention(mqttStatus, Plaintext.wanted(config).isNotEmpty() || unsigned, device, form.sipEnabled, phoneStatus, phoneNeedsSetup)
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -193,7 +195,7 @@ private fun SettingsForm(
         }
         if (form.showLicenses) LicensesScreen(onBack = { form.showLicenses = false })
         if (form.showTimerTonePicker) TimerTonePickerOverlay(form, tones)
-        if (form.showPatternSetup) PatternSetupOverlay(form, lock)
+        if (form.showPatternSetup || form.showRecoverySetup) PatternSetupOverlay(form, lock)
     }
 }
 
@@ -209,8 +211,7 @@ private fun AutoSave(
     form: SettingsFormState,
     config: Config,
     editing: Boolean,
-    secrets: Secrets,
-    onSave: (Config, mqttPassword: String?, haToken: String?) -> Unit,
+    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
     onStale: () -> Unit,
 ) {
     // Measured against the stored settings this form knows, not against the latest: what a restored
@@ -228,14 +229,11 @@ private fun AutoSave(
     val pending = draft != sent || newPassword != null || newToken != null || newSipPassword != null
     val commit by rememberUpdatedState {
         if (pending) {
-            if (newSipPassword != null) {
-                secrets.setSipPassword(newSipPassword)
-                sentSipPassword = newSipPassword
-            }
+            if (newSipPassword != null) sentSipPassword = newSipPassword
             if (newPassword != null) sentPassword = newPassword
             if (newToken != null) sentToken = newToken
             sent = draft
-            onSave(form.draft(config), newPassword, newToken)
+            onSave(form.draft(config), newPassword, newToken, newSipPassword)
         }
     }
     LaunchedEffect(draft, form.mqttPassword, form.haToken, form.sipPassword, editing, form.mqttTopicTyping) {
@@ -262,12 +260,14 @@ private fun AutoSave(
 /** The sections in which something is missing or failing; they get a dot in the menu. */
 internal fun sectionsNeedingAttention(
     mqttStatus: MqttStatus,
+    plaintext: Boolean,
     device: DeviceStatus,
     phoneEnabled: Boolean,
     phoneStatus: PhoneStatus,
     phoneNeedsSetup: Boolean,
 ): Set<Section> = buildSet {
-    if (mqttStatus is MqttStatus.Failed) add(Section.Connection)
+    // Unencrypted connections stay marked while they are allowed too: it is a state to get out of.
+    if (mqttStatus is MqttStatus.Failed || plaintext) add(Section.Connection)
     if (device.tier == ControlTier.None || !device.canSetBrightness || device.systemLockSecure) add(Section.Device)
     val phoneTroubled = phoneNeedsSetup || phoneStatus is PhoneStatus.Failed || phoneStatus == PhoneStatus.Missing
     if (phoneEnabled && phoneTroubled) add(Section.Phone)

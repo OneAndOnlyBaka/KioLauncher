@@ -11,8 +11,10 @@ import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.ConfigJson
 import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
 import io.github.oneandonlybaka.kiolauncher.data.Mode
+import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
 import io.github.oneandonlybaka.kiolauncher.mqtt.CertPin
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
@@ -164,7 +166,7 @@ internal object SetupForm {
     fun rows(section: SetupSection, config: Config, offer: SetupOffer): List<SetupRow> = when (section) {
         SetupSection.Connection -> connection(config, offer)
         SetupSection.Home -> home(config, offer)
-        SetupSection.Rest -> rest()
+        SetupSection.Rest -> rest(config)
         SetupSection.Display -> display(offer)
         SetupSection.Lock -> lock(offer)
         SetupSection.Sound -> sound(config, offer)
@@ -209,18 +211,33 @@ internal object SetupForm {
         add(Note(Caption(R.string.ha_access_hint)))
         add(homeAssistant(config))
         add(SetupField(HA_TOKEN, Caption(R.string.assist_token), FieldKind.Secret, Caption(R.string.assist_token_hint)))
+        add(Heading(R.string.plain_title))
+        add(switch("allow_plain", R.string.allow_plain, R.string.allow_plain_hint, read = { it.allowPlain }) { copy(allowPlain = it) })
+        add(Heading(R.string.signature_title))
+        add(Note(Caption(R.string.signature_hint)))
+        // Offered only where it cannot lock Home Assistant out: after it has signed once. The key itself is below the form.
+        if (SignatureSetup.mayRequire(config)) {
+            add(switch("signed_only", R.string.signed_only, R.string.signed_only_hint, read = { it.signedOnly }) { copy(signedOnly = SignatureSetup.required(this, it)) })
+        } else {
+            add(Note(Caption(R.string.signed_only_locked)))
+        }
+        if (!config.signedOnly) add(Note(Caption(R.string.signed_only_off)))
     }
 
     /** The address the token goes to, with a word on what an empty one means or what is wrong with this one. */
     private fun homeAssistant(config: Config): SetupField {
         val dashboard = DashboardUrl.origin(config.dashboardUrl)
         val hint = when {
-            config.haUrl.startsWith("http://") -> Caption(R.string.assist_url_plain)
+            Plaintext.isPlain(config.haUrl) -> Caption(if (config.allowPlain) R.string.assist_url_plain else R.string.plain_address_refused)
             config.haUrl.isEmpty() && dashboard.isNotEmpty() -> Caption(R.string.assist_url_confirm, listOf(dashboard))
             else -> Caption(R.string.assist_url_hint)
         }
         return address("ha_url", R.string.assist_url, hint, { it.haUrl }) { copy(haUrl = it) }
     }
+
+    /** Why the page at [url] is not loaded, or the usual [hint]. */
+    private fun plainOr(config: Config, url: String, hint: Int) =
+        Caption(if (!config.allowPlain && Plaintext.isPlain(url)) R.string.plain_address_refused else hint)
 
     /**
      * To accept the certificate the broker shows, or to forget the accepted one. What is sent back is
@@ -243,7 +260,7 @@ internal object SetupForm {
 
     private fun home(config: Config, offer: SetupOffer): List<SetupRow> = listOf(
         choice("mode", R.string.mode, listOf(Mode.Desk.id to Caption(R.string.mode_desk), Mode.Wall.id to Caption(R.string.mode_wall))) { it.mode.id },
-        address("dashboard_url", R.string.dashboard_url, Caption(R.string.dashboard_url_hint), { it.dashboardUrl }) { copy(dashboardUrl = it) },
+        address("dashboard_url", R.string.dashboard_url, plainOr(config, config.dashboardUrl, R.string.dashboard_url_hint), { it.dashboardUrl }) { copy(dashboardUrl = it) },
         choice("color_theme", R.string.look, ColorTheme.entries.map { it.id to Caption(colorThemeLabel(it)) }) { it.colorTheme.id },
         text("accent_color", R.string.accent_color, R.string.accent_color_hint) { it.accentColor },
         choice(
@@ -260,10 +277,10 @@ internal object SetupForm {
         flag("show_battery", R.string.status_show_battery) { it.showBattery },
     )
 
-    private fun rest(): List<SetupRow> = buildList {
+    private fun rest(config: Config): List<SetupRow> = buildList {
         val displays = listOf(RestDisplay.Clock.id to Caption(R.string.rest_clock), RestDisplay.Dashboard.id to Caption(R.string.rest_dashboard))
         add(choice("rest_display", R.string.rest_screen, displays) { it.restDisplay.id })
-        add(address("rest_dashboard_url", R.string.rest_dashboard_url, Caption(R.string.rest_dashboard_hint), { it.restDashboardUrl }) { copy(restDashboardUrl = it) })
+        add(address("rest_dashboard_url", R.string.rest_dashboard_url, plainOr(config, config.restDashboardUrl, R.string.rest_dashboard_hint), { it.restDashboardUrl }) { copy(restDashboardUrl = it) })
         add(choice("clock_style", R.string.setup_web_clock, CLOCKS) { it.clockStyle.id })
         add(choice("clock_color", R.string.setup_web_clock_color, COLORS) { it.clockColor.id })
         add(choice("forest_color", R.string.forest_color, COLORS) { it.forestColor.id })

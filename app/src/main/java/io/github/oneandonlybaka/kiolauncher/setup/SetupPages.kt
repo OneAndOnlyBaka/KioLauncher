@@ -3,9 +3,12 @@ package io.github.oneandonlybaka.kiolauncher.setup
 
 import android.content.Context
 import io.github.oneandonlybaka.kiolauncher.R
+import io.github.oneandonlybaka.kiolauncher.backup.SealedBackup
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureCheck
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
 import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
 import java.time.Instant
@@ -20,6 +23,8 @@ internal class SetupPages(
     private val secrets: Secrets,
     private val mqttStatus: () -> MqttStatus,
     private val phoneStatus: () -> PhoneStatus,
+    private val signature: SignatureSetup,
+    private val signatureCheck: () -> SignatureCheck?,
 ) {
     /** A text of the launcher in the tablet's language, safe for the page. */
     fun text(id: Int, vararg args: Any) = SetupHttp.escape(context.getString(id, *args))
@@ -71,6 +76,7 @@ internal class SetupPages(
             append("<button type=\"submit\" name=\"then\" value=\"stay\">${text(R.string.save)}</button>")
             append("<button type=\"submit\" name=\"then\" value=\"off\" class=\"alt\">${text(R.string.setup_web_save_off)}</button>")
             append("</form>")
+            if (section == SetupSection.Connection) signature(config)
             if (section == SetupSection.Home) picture()
             if (section == SetupSection.Device) backup()
         },
@@ -83,19 +89,40 @@ internal class SetupPages(
         append("<button type=\"submit\" class=\"alt\">${text(R.string.setup_web_picture_use)}</button></form>")
     }
 
+    /** Making the key and getting it to Home Assistant. Whoever is on this page may have it: they can change every setting anyway. */
+    private fun StringBuilder.signature(config: Config) {
+        append("<h2>${text(R.string.signature_key_title)}</h2>")
+        val line = signature.line(config)
+        if (line == null) {
+            append("<form method=\"post\" action=\"$SIGNATURE_NEW\"><button type=\"submit\" class=\"alt\">${text(R.string.signature_create)}</button></form>")
+            return
+        }
+        append("<p>${SetupHttp.escape(signature.status(config, signatureCheck()))}</p>")
+        append("<form method=\"post\" action=\"$SIGNATURE_FILE\"><small>${text(R.string.signature_file_hint)}</small>")
+        append("<button type=\"submit\" class=\"alt\">${text(R.string.signature_save_file)}</button></form>")
+        append("<p><small>${text(R.string.signature_line_hint)}</small><br><code>${SetupHttp.escape(line)}</code></p>")
+        append("<form method=\"post\" action=\"$SIGNATURE_NEW\"><small>${text(R.string.signature_new_key_hint)}</small>")
+        append("<button type=\"submit\" class=\"alt\">${text(R.string.signature_new_key)}</button></form>")
+    }
+
     private fun StringBuilder.backup() {
         append("<h2>${text(R.string.backup)}</h2><small>${text(R.string.backup_hint)}</small>")
-        append("<p><a href=\"/backup\">${text(R.string.backup_save)}</a></p>")
+        append("<form method=\"post\" action=\"/backup\"><label>${text(R.string.backup_password)}")
+        append("<input type=\"text\" name=\"$BACKUP_PASSWORD\" autocomplete=\"off\" autocapitalize=\"none\" minlength=\"${SealedBackup.MIN_PASSWORD}\" maxlength=\"${SealedBackup.MAX_PASSWORD}\" required>")
+        append("<small>${text(R.string.backup_password_hint, SealedBackup.MIN_PASSWORD)}</small></label>")
+        append("<button type=\"submit\" class=\"alt\">${text(R.string.backup_save)}</button></form>")
         append("<form method=\"post\" action=\"/restore\" enctype=\"multipart/form-data\">")
         append("<label>${text(R.string.backup_restore)}<input type=\"file\" name=\"$BACKUP_FILE\" required></label>")
+        append("<label>${text(R.string.backup_password_of_file)}<input type=\"password\" name=\"$BACKUP_PASSWORD\" autocomplete=\"new-password\"></label>")
         append("<button type=\"submit\" class=\"alt\">${text(R.string.setup_web_login)}</button></form>")
     }
 
     /** Asks before a backup replaces everything on the tablet called [tablet]. [id] tells which backup was shown. */
-    fun restore(id: String, tablet: String, alarms: Int, newServers: List<String>, sameTablet: Boolean) = page(
+    fun restore(id: String, tablet: String, alarms: Int, newServers: List<String>, sameTablet: Boolean, sealed: Boolean) = page(
         SetupSection.Device.path,
         buildString {
             append("<h2>${SetupHttp.escape(tablet)}</h2><p>${text(R.string.backup_question, alarms)}</p>")
+            if (!sealed) append("<p class=\"err\">${text(R.string.backup_unprotected)}</p>")
             if (newServers.isNotEmpty()) append("<p>${text(R.string.backup_new_servers, newServers.joinToString())}</p>")
             append("<form method=\"post\" action=\"/restore/confirm\"><input type=\"hidden\" name=\"id\" value=\"$id\">")
             if (sameTablet) {
@@ -192,6 +219,7 @@ internal class SetupPages(
         MqttStatus.Off -> text(R.string.mqtt_status_off)
         MqttStatus.Connecting -> text(R.string.mqtt_status_connecting)
         MqttStatus.Connected -> text(R.string.mqtt_status_connected)
+        MqttStatus.Unprotected -> text(R.string.mqtt_status_plain)
         is MqttStatus.Failed -> text(R.string.mqtt_status_failed, status.reason)
     }
 
@@ -220,9 +248,12 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem}nav a{padding:.45rem .8rem;border-radi
     companion object {
         const val PICTURE_FILE = "picture"
         const val BACKUP_FILE = "backup"
+        const val BACKUP_PASSWORD = "backup_password"
         const val CERTIFICATE_FILE = "certificate"
         const val KEY_FILE = "key"
         const val CERTIFICATE_PASSWORD = "password"
+        const val SIGNATURE_FILE = "/signature/file"
+        const val SIGNATURE_NEW = "/signature/new"
 
         /** Whose certificate it is and how long it lasts, for the page and for the tablet. */
         fun certificateText(context: Context, shown: SetupServer.Shown): String {

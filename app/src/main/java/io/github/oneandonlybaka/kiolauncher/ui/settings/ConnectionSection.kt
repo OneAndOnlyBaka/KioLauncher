@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.ui.settings
 
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,9 @@ import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaFailure
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
+import io.github.oneandonlybaka.kiolauncher.data.Config
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
+import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.device.LocalNetwork
 import io.github.oneandonlybaka.kiolauncher.mqtt.CertPin
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
@@ -59,7 +63,13 @@ internal fun ConnectionSection(
     SectionTitle(stringResource(R.string.mqtt))
     Hint(mqttStatusText(mqttStatus))
     BrokerAddress(form)
-    SwitchRow(stringResource(R.string.mqtt_tls), form.mqttTls) { form.mqttTls = it }
+    SwitchRow(stringResource(R.string.mqtt_tls), form.mqttTls) { on ->
+        form.mqttTls = on
+        // The usual port goes with it; one of the broker's own stays.
+        if (form.mqttPortNumber == (if (on) Config.PLAIN_MQTT_PORT else Config.DEFAULT_MQTT_PORT)) {
+            form.mqttPort = (if (on) Config.DEFAULT_MQTT_PORT else Config.PLAIN_MQTT_PORT).toString()
+        }
+    }
     BrokerCertificate(form, offered = (mqttStatus as? MqttStatus.Failed)?.certificate)
     BrokerAccount(form, hasMqttPassword)
     OutlinedTextField(
@@ -92,9 +102,39 @@ internal fun ConnectionSection(
     HomeAssistantAccess(form, hasHaToken)
     if (hasHaToken) AccessCheck()
 
+    SectionTitle(stringResource(R.string.plain_title))
+    AllowPlaintext(form)
+
+    SectionTitle(stringResource(R.string.signature_title))
+    SignedCommands(form)
+
     SectionTitle(stringResource(R.string.setup_web))
     SetupWeb()
 }
+
+/** The consent to unencrypted connections, and as long as there are any, which. */
+@Composable
+private fun AllowPlaintext(form: SettingsFormState) {
+    SwitchRowWithHint(stringResource(R.string.allow_plain), stringResource(R.string.allow_plain_hint), form.allowPlain) { form.allowPlain = it }
+    val config by kioApp().settings.config.collectAsStateWithLifecycle(null)
+    val wanted = config?.let(Plaintext::wanted).orEmpty()
+    if (wanted.isNotEmpty()) {
+        val names = wanted.map { stringResource(it.label) }.joinToString()
+        Text(
+            stringResource(if (form.allowPlain) R.string.plain_in_use else R.string.plain_refused, names),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+@get:StringRes
+private val Plaintext.label
+    get() = when (this) {
+        Plaintext.Broker -> R.string.mqtt_host
+        Plaintext.HomeAssistant -> R.string.assist_url
+        Plaintext.Dashboard -> R.string.dashboard_url
+    }
 
 @Composable
 private fun BrokerAddress(form: SettingsFormState) {
@@ -175,7 +215,7 @@ private fun BrokerAccount(form: SettingsFormState, hasMqttPassword: Boolean) {
 @Composable
 private fun HomeAssistantAccess(form: SettingsFormState, hasHaToken: Boolean) {
     val address = form.haUrlNormalized
-    val tokenInTheClear = address.orEmpty().startsWith("http://") && (hasHaToken || form.haToken.isNotEmpty())
+    val plain = Plaintext.isPlain(address.orEmpty())
     OutlinedTextField(
         value = form.haUrl,
         onValueChange = { form.haUrl = it },
@@ -186,7 +226,13 @@ private fun HomeAssistantAccess(form: SettingsFormState, hasHaToken: Boolean) {
             val toConfirm = form.haUrlToConfirm
             Text(
                 if (toConfirm.isNotEmpty()) stringResource(R.string.assist_url_confirm, toConfirm)
-                else stringResource(if (tokenInTheClear) R.string.assist_url_plain else R.string.assist_url_hint),
+                else stringResource(
+                    when {
+                        plain && !form.allowPlain -> R.string.plain_address_refused
+                        plain && (hasHaToken || form.haToken.isNotEmpty()) -> R.string.assist_url_plain
+                        else -> R.string.assist_url_hint
+                    },
+                ),
             )
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
@@ -221,7 +267,7 @@ private fun AccessCheck() {
             busy = true
             result = R.string.mqtt_status_connecting
             scope.launch {
-                result = accessResult(app.settings.config.first().haUrl, app.secrets.haToken.value)
+                result = accessResult(HomeAccess.of(app.settings.config.first(), app.secrets.haToken.value))
                 busy = false
             }
         },
@@ -230,12 +276,13 @@ private fun AccessCheck() {
     result?.let { Hint(stringResource(it, "Home Assistant")) }
 }
 
-private suspend fun accessResult(address: String, token: String): Int = try {
-    HaSocket.connect(address, token).close()
+private suspend fun accessResult(home: HomeAccess): Int = try {
+    HaSocket.connect(home).close()
     R.string.ha_check_ok
 } catch (e: HaException) {
     when (e.failure) {
         HaFailure.NoAddress -> R.string.assist_problem_address
+        HaFailure.Plain -> R.string.assist_problem_plain
         HaFailure.NoToken -> R.string.assist_problem_token
         HaFailure.BadToken -> R.string.assist_problem_bad_token
         HaFailure.BadCertificate -> R.string.certificate_unknown

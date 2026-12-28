@@ -35,6 +35,8 @@ class EntityNames(private val context: Context) {
             Keys.BACKGROUND to R.string.entity_background,
             Keys.RELOAD_BACKGROUND to R.string.entity_reload_background,
             Keys.LOCK to R.string.entity_lock,
+            Keys.CHECK_SIGNATURE to R.string.entity_check_signature,
+            Keys.SIGNATURE to R.string.entity_signature,
             Keys.NIGHT to R.string.entity_night_mode,
             Keys.WEATHER_ENTITY to R.string.entity_weather_entity,
             Keys.PLAYER_ENTITY to R.string.entity_player_entity,

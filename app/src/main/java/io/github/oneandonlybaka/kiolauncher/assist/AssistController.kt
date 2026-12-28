@@ -14,6 +14,7 @@ import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWordDetector
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.music.HaPlayer
@@ -48,7 +49,7 @@ enum class AssistPhase(val id: String) {
 }
 
 /** What went wrong, for a message in the user's language; [detail] is Home Assistant's own text if any. */
-enum class AssistProblem { None, NoMicrophone, NoAddress, NoToken, Unreachable, BadCertificate, BadToken, NotUnderstood, Pipeline }
+enum class AssistProblem { None, NoMicrophone, NoAddress, Plain, NoToken, Unreachable, BadCertificate, BadToken, NotUnderstood, Pipeline }
 
 data class AssistState(
     val phase: AssistPhase = AssistPhase.Idle,
@@ -100,7 +101,7 @@ class AssistController(
                 val wanted =
                     config.assistEnabled && config.assistWakeWord && token.isNotEmpty() && (!isLocked || config.assistWhenLocked)
                 // The others only restart the waiting, so that it never goes on with an old word or address.
-                wanted to listOf(config.assistEchoCancel, config.assistWakeWordModel, config.haUrl, token)
+                wanted to listOf(config.assistEchoCancel, config.assistWakeWordModel, HomeAccess.of(config, token))
             }.distinctUntilChanged().collect { (wanted, _) ->
                 wakeLoop?.cancelAndJoin()
                 if (waiting) {
@@ -224,9 +225,9 @@ class AssistController(
      */
     private suspend fun converse(config: Config, remoteWakeWord: Boolean = false, called: Called? = null): Boolean {
         if (!hasMicrophone) return fail(AssistProblem.NoMicrophone, quiet = remoteWakeWord)
-        val base = config.haUrl
+        val home = HomeAccess.of(config, secrets.haToken.value)
         val socket = try {
-            HaSocket.connect(base, secrets.haToken.value)
+            HaSocket.connect(home)
         } catch (e: HaException) {
             Log.d(TAG, "no connection: ${e.failure} ${e.message}")
             called?.recording?.close()
@@ -248,7 +249,7 @@ class AssistController(
             var conversation: String? = null
             var first = true
             while (true) {
-                val result = runPipeline(socket, base, config, remoteWakeWord && first, called.takeIf { first }, conversation) {
+                val result = runPipeline(socket, home.url, config, remoteWakeWord && first, called.takeIf { first }, conversation) {
                     // Music gets quieter from the moment the assistant is addressed.
                     if (!focused) focused = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
                     // Squeezelite ignores the audio focus; its volume is lowered through Home Assistant instead.
@@ -278,6 +279,7 @@ class AssistController(
 
     private fun problemOf(failure: HaFailure) = when (failure) {
         HaFailure.NoAddress -> AssistProblem.NoAddress
+        HaFailure.Plain -> AssistProblem.Plain
         HaFailure.NoToken -> AssistProblem.NoToken
         HaFailure.Unreachable -> AssistProblem.Unreachable
         HaFailure.BadCertificate -> AssistProblem.BadCertificate
@@ -322,7 +324,7 @@ class AssistController(
             fail(AssistProblem.Unreachable, quiet = wakeWord && _state.value.phase == AssistPhase.WakeWord)
             return null
         }
-        run.speech?.let { play(if (it.startsWith("/")) base.trimEnd('/') + it else it) }
+        run.speech?.let { play(if (it.startsWith("/")) base + it else it) }
         return answer
     }
 

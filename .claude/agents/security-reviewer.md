@@ -14,15 +14,15 @@ and the code around it. Do not trust the summary you were given; read the code.
 ## The model in one paragraph
 
 The tablet sits in a home network. The MQTT broker is trusted completely and messages are not
-signed, so **everything reachable from an MQTT topic is reachable by anybody with a broker
-login**. Other attackers in scope: a person at the screen, a device in the network, another app
+signed unless the user has switched on "Only accept signed commands" (`mqtt/Signature.kt`, checked at one place in `HaBridge.onMessage`), so **everything reachable from an MQTT topic is reachable by anybody with a broker
+login**: review as if the switch were off. Other attackers in scope: a person at the screen, a device in the network, another app
 on the tablet. Out of scope: somebody with ADB or the tablet in hand, a compromised Home Assistant.
 
 ## Check, in this order
 
 1. **Invariants.** None of these may become readable or settable over MQTT or the setup page's
    unauthenticated part: broker credentials, the Home Assistant token, the SIP account and
-   password, the pattern, the switch for the pattern lock, the switches that allow unlocking
+   password, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking
    and calls over MQTT, the accepted broker certificate. The Home Assistant address and the door
    intercom's number and codes may be read but not set. The setup web page may be switched on
    only at the tablet.

@@ -21,8 +21,10 @@ import io.github.oneandonlybaka.kiolauncher.apps.TileOrder
 import io.github.oneandonlybaka.kiolauncher.data.Background
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.device.ControlTier
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * What the launcher may currently do to the tablet, shown in the settings.
@@ -158,11 +161,31 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         updateTiles { TileOrder.move(it, visible, packageName, delta) }
     }
 
-    /** Saves the settings form. Tiles are edited elsewhere and are left as they are. */
-    fun saveSettings(form: Config, mqttPassword: String?, haToken: String?) = viewModelScope.launch {
-        if (mqttPassword != null) graph.secrets.setMqttPassword(mqttPassword)
-        if (haToken != null) graph.secrets.setHaToken(haToken.trim())
-        settings.update { form.copy(tiles = it.tiles, deviceId = it.deviceId) }
+    /**
+     * Saves the settings form; a secret that is null stays as it is. Tiles are edited elsewhere and are left as they are.
+     *
+     * What was typed is stored only after the addresses, and what it replaces goes before them: neither may
+     * reach the other's server for a moment. Not to be broken off in between, or the secret would be gone.
+     */
+    fun saveSettings(form: Config, mqttPassword: String?, haToken: String?, sipPassword: String?) = viewModelScope.launch {
+        withContext(NonCancellable) {
+            val secrets = graph.secrets
+            if (mqttPassword != null) secrets.setMqttPassword("")
+            if (haToken != null) secrets.setHaToken("")
+            if (sipPassword != null) secrets.setSipPassword("")
+            settings.update {
+                // What the form does not decide stays, and it cannot ask for signatures before Home Assistant has shown one.
+                form.copy(
+                    tiles = it.tiles,
+                    deviceId = it.deviceId,
+                    signatureChecked = it.signatureChecked,
+                    signedOnly = SignatureSetup.required(it, form.signedOnly),
+                )
+            }
+            mqttPassword?.let(secrets::setMqttPassword)
+            haToken?.let { secrets.setHaToken(it.trim()) }
+            sipPassword?.let(secrets::setSipPassword)
+        }
     }
 
     fun deviceStatus() = DeviceStatus(

@@ -20,6 +20,9 @@ object Keys {
     const val BATTERY_TEMPERATURE = "battery_temperature"
     const val BATTERY_HEALTH = "battery_health"
     const val DISPLAY = "display"
+    /** The button that sends a signed message to try the key, and the sensor that shows the tablet's signed answer. */
+    const val CHECK_SIGNATURE = "check_signature"
+    const val SIGNATURE = "signature"
     const val NOTIFY_RESPONSE = "notify_response"
     const val LOCK = "lock"
     const val NIGHT = "night_mode"

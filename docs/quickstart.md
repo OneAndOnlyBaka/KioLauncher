@@ -89,6 +89,22 @@ What the accessibility service is used for, and what it cannot do, is described 
 Open **Settings** → **Connection** and enter the broker's address, port, user name and password.
 There is no Save button: what you enter is taken over by itself.
 
+The connection is encrypted unless you decide otherwise. If your broker does not offer TLS, switch "Encrypted connection (TLS)" off, which also
+changes the port from 8883 to 1883, and switch on **Allow unencrypted connections** further down. The same switch is needed
+if the address of Home Assistant or of the dashboard begins with `http://`. Passwords and the access token can then be read by anybody in
+your network, so set up encryption when you can: see [Securing the connection](homeassistant.md#securing-the-connection).
+
+**Home Assistant cannot command the tablet yet.** The tablet shows up there and reports its states, but it carries
+out only [signed commands](homeassistant.md#signed-commands), so that a login at the broker alone is not enough to
+control it. Press **Save file for Home Assistant** under Settings → Connection → "Signed commands" (or download the
+file on the setup page), put it into Home Assistant as `config/custom_templates/kiolauncher.jinja`, run the action
+`homeassistant.reload_custom_templates` and press **Check signature** on the tablet's device page. That takes a few
+minutes; [the steps in detail](homeassistant.md#signed-commands). If you would rather do without, switch "Only accept
+signed commands" off at the tablet: whoever may publish at your broker can then control the tablet.
+
+Home Assistant also changes no settings and creates or changes no alarms of the tablet until you switch on "Allow Home
+Assistant to change settings" in the same place; switching an alarm on or off, snoozing and dismissing work without.
+
 Typing on a tablet is tedious, so there is a second way: **Settings → Connection → Setup by browser** shows an
 address and a six-digit code. Open the address on your computer, exactly as shown and with `https://`. The browser warns, because the tablet made its
 certificate itself: compare the fingerprint with the one on the tablet and continue. Enter the code and

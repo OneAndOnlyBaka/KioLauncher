@@ -65,14 +65,14 @@ enter another one.
 **What to do:** delete the device in Home Assistant and clear its topics, for example with
 `mosquitto_sub -h <broker> -t 'kiolauncher/<id>/#' --retained-only --remove-retained -W 5`.
 
-### A backup file can be read by whoever has it
+### An old backup file can be read by whoever has it
 
-The file from Settings → Device → Backup is not encrypted. It holds no passwords, but the addresses of your
-servers, user names, phone numbers, door codes, alarms and vacations. Android's file picker also offers
-the cloud storage of installed apps. From the page of "Setup by browser" the file ends up in
-the download folder of that computer or phone.
+Backups are locked with a password you choose. Files made by version 0.1.0 and before are not. They hold no
+passwords, but the addresses of your servers, user names, phone numbers, door codes, alarms and vacations.
+They may lie in the cloud storage of an app Android's file picker offered, or in the download folder of the
+computer or phone that opened the page of "Setup by browser".
 
-**What to do:** save it where only you get at it, and delete it once the new tablet is set up.
+**What to do:** make a new backup and delete the old files.
 
 ## Where data goes
 
@@ -81,8 +81,9 @@ the download folder of that computer or phone.
 | MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages | Once a broker is entered |
 | Home Assistant | Speech for the assistant, sentences to be spoken, requests for weather, music and the photos of a chosen album | When the function is used; the list of stations and playlists also at the start and every six hours, while Home Assistant may change settings; speech after the wake word, or all the time if Home Assistant listens for it |
 | Telephone system | Calls and their sound, no video | With the telephone set up |
-| The place you choose for a backup | Settings, tiles and alarms, without passwords, token, pattern, pictures and the choice of the photos | When you save a backup |
-| The browser signed in to the setup page | All settings, numbers to call and door codes included, never stored passwords; the names of uploaded photos and of the folders among the media of Home Assistant; the backup if it is downloaded | While the page is on |
+| The place you choose for a backup | Settings, tiles and alarms, locked with a password; without passwords, token, pattern, pictures and the choice of the photos | When you save a backup |
+| The place you choose for the file `kiolauncher.jinja`, and Home Assistant once it is there | The key for [signed commands](homeassistant.md#signed-commands) and the beginning of the tablet's topics | When you save the file at the tablet or download it from the setup page |
+| The browser signed in to the setup page | All settings, numbers to call and door codes included, never stored passwords; the key for signed commands, as one line on the page and in the file if it is downloaded; the names of uploaded photos and of the folders among the media of Home Assistant; the backup if it is downloaded | While the page is on |
 | Any address named in a background or announcement | A request that reveals the network's address | When Home Assistant sends such an address |
 
 **Beyond your network** data goes where these servers send it. If the assistant in Home Assistant
@@ -100,7 +101,7 @@ only. That was one moment, not a recording of all traffic.
 
 Settings, alarms, timers, unanswered messages, the background picture, uploaded photos, up to 500 photos of an album in Home Assistant, which photos were chosen and which was shown last, the list of radio stations
 and playlists (their names also go to the broker, see above), and the dashboard's login and cache. All of it is private
-to the apps, passwords and the token are encrypted in addition, and Android backups are off. Messages
+to the apps, passwords, the token and the key for signed commands are encrypted in addition (of the pattern and the password for a forgotten pattern only hashes are kept), and Android backups are off. Of signed commands the tablet keeps only the time of the last one it took. Messages
 are deleted once answered, closed or timed out.
 
 The phone app keeps neither calls nor the account. Versions before 26 December 2026 kept a list of

@@ -47,6 +47,7 @@ launcher's settings; `<tablet>` stands for the prefix Home Assistant gave the ta
 | Foreground app, Audio playing | sensor | Foreground app needs the accessibility service. Audio playing measures the sound that really goes to the speaker if the launcher has the microphone permission; without it, it is on as long as an app holds a music stream open |
 | Accessibility service | binary sensor | Off if Android has switched the launcher's service off |
 | Wi-Fi signal, IP address, Free storage, Free memory, Last boot, Launcher version | sensor | Diagnostics |
+| Check signature, Signature | button, sensor | Only once a key for [signed commands](#signed-commands) exists. The button sends a signed message to try the key; the sensor shows the tablet's signed answer: `OK`, `wrong key`, `clocks differ` or `not signed` |
 
 Single sensors can be switched off in the launcher's settings; they then disappear from Home Assistant. Their values are no
 longer published, and what the connected broker had kept of them is cleared. With "Active timers" goes its
@@ -59,16 +60,145 @@ and Home Assistant keeps an id once it is given, so automations go on working.
 ## Securing the connection
 
 The launcher signs in to the broker with a user name and password. With "Encrypted connection
-(TLS)" switched on in its settings, everything between tablet and broker is encrypted, and the
+(TLS)", which is on by default, everything between tablet and broker is encrypted, and the
 broker has to show a certificate. One that Android trusts (a public one such as Let's Encrypt) is
 accepted by itself; this path has not been tested. With a certificate of your own the connection
 fails at first unless its authority is installed in Android, and the settings show the certificate's SHA-256 fingerprint with a button to trust
 it. Compare it with the broker's
 (`openssl x509 -in server.crt -noout -fingerprint -sha256`) before you touch the button. The
 tablet then accepts exactly that certificate until the broker's address is changed. Without TLS,
-messages and the password cross the network readable; that is only acceptable on a network you trust. Messages are not signed one by one:
-whoever may publish to the broker can command the panel, so give the launcher its own broker user
-and limit by access rules who may write to its topics.
+messages and the password cross the network readable, so the tablet does not connect at all until "Allow unencrypted connections" is switched on
+at the tablet or on its setup page. The same goes for an `http` address of Home Assistant, which is not sent the token, and an `http` dashboard, which is not loaded.
+Home Assistant can neither read nor set this switch.
+
+Encryption and the password protect the way to the broker. They do not tell the tablet who wrote a message: whoever may
+publish to its topics can command the panel. So give the launcher its own broker user, limit by access rules who may
+write to its topics, and switch on [signed commands](#signed-commands).
+
+## Signed commands
+
+With signed commands the tablet carries out only what Home Assistant has signed with a key the two share. Somebody
+who merely has a login at the broker can then no longer unlock the panel, open the door or change anything else. It is
+off until you set it up.
+
+![The part "Signed commands" in the settings under Connection](img/signature.png)
+
+**Who has what**
+
+| | Tablet | Home Assistant | Broker |
+|---|---|---|---|
+| The key | Makes it: 256 random bits, a different one on every tablet. Stored encrypted with the Android Keystore | Has it in the file `config/custom_templates/kiolauncher.jinja`, which the tablet writes | Never sees it |
+| Commands | Checks the signature | Signs | Passes them on |
+| Answers to messages | Signs | Can check the signature | Passes them on |
+
+It is one shared key, not a pair of a private and a public one: Home Assistant signs in a template, and templates can
+compute a hash but nothing more. So whoever can read the file in Home Assistant can sign like Home Assistant. The key
+is never sent over MQTT, is not in the backup and is not logged. Home Assistant 2025.4 or newer is needed.
+
+**Setting it up**
+
+The launcher makes its key at the first start and accepts only signed commands from then on: until
+Home Assistant has the file, the tablet reports its states but carries out nothing, and `command/error` says
+`not signed`. A launcher updated from version 0.1.0 goes on accepting unsigned commands, says so in red in the settings, and has
+the button **Set up signature** to make a key.
+
+1. **At the tablet:** Settings → Connection → "Signed commands". With
+   **Save file for Home Assistant** the tablet writes the finished file `kiolauncher.jinja` where you choose. On the
+   [setup page](user-guide.md#setup-by-browser) the same is under Connection → "Key for Home Assistant", and the file
+   is downloaded by the browser. Nothing has to be typed.
+2. **In Home Assistant:** put the file into the folder `custom_templates` inside the configuration folder (create the
+   folder if it is not there), so that it is `config/custom_templates/kiolauncher.jinja`. Then run the action
+   `homeassistant.reload_custom_templates` under Developer tools → Actions. A restart is not needed.
+3. **Try it:** press the button **Check signature** on the tablet's device page in Home Assistant.
+   - The tablet shows the result in the settings: "The signature fits" with the time, or what is wrong: another
+     key, clocks that are too far apart, or a message that arrived without a signature. Once a check has
+     succeeded, a failed one changes nothing on the tablet or on the sensor until there is a new key, because
+     anybody at the broker can send one; what is wrong with a command is then on `command/error`.
+   - The tablet answers with its own signature, and the sensor **Signature** in Home Assistant shows `OK`. Both
+     directions are tried with that.
+4. **At the tablet:** **Only accept signed commands** is on by default. Where it is off, switch it on: that
+   is possible only after a check has succeeded, so nobody locks Home Assistant out by mistake, and until then
+   unsigned commands count. The entities are announced anew and sign by themselves from then on. It can be switched
+   off at any time, at the tablet or on the setup page, never over MQTT.
+5. **Your own automations** that publish to the tablet's topics have to sign what they send:
+
+   ```yaml
+   - action: mqtt.publish
+     data:
+       topic: kiolauncher/<id>/notify
+       payload: >
+         {% from 'kiolauncher.jinja' import kio_sign %}
+         {{ kio_sign('kiolauncher/<id>/notify',
+                     {"id": "door", "title": "Front door", "message": "Someone rang",
+                      "actions": [{"id": "open", "label": "Open"}], "timeout": 60, "wake": true}) }}
+   ```
+
+   `kio_sign(topic, payload)` takes the topic the message goes to and what it says: a text, a number, or a list or
+   mapping, which is sent as JSON. The topic is part of the signature, so it must be the same as in `topic`. Every
+   example on this page works that way: wrap its payload in `kio_sign`. Actions on entities (`light.turn_on`,
+   `button.press`, `notify.send_message`, …) need no change.
+
+**Checking the tablet's answers.** Once there is a key, the tablet signs what it publishes on `notify/response`. Before
+an automation does something that matters, such as opening the door, it can make sure the answer is the tablet's:
+
+```yaml
+- alias: Open the door from the tablet
+  triggers:
+    - trigger: mqtt
+      topic: kiolauncher/<id>/notify/response
+  conditions:
+    - condition: template
+      value_template: >
+        {% from 'kiolauncher.jinja' import kio_valid %}
+        {{ kio_valid(trigger.topic, trigger.payload) == 'yes'
+           and trigger.payload_json.id == 'door' and trigger.payload_json.action == 'open' }}
+  actions:
+    - action: lock.open
+      target:
+        entity_id: lock.front_door
+```
+
+`kio_valid(topic, payload)` gives `yes` for a message the tablet signed for that topic within the last 60 seconds, and
+`no` otherwise. The event entity "Message response" does not check; use the MQTT trigger where it matters.
+
+The signature proves that somebody tapped the button at the tablet, not who put the card there. As long as "Only
+accept signed commands" is off, anybody at the broker can send a card with the id `door` and the action `open` and
+wait for a tap. An automation like the one above belongs to a tablet where the switch is on.
+
+**More tablets, a new key, a lost tablet**
+
+- **A second tablet** makes its own key. The file is already there, so do not replace it: **Line for an existing
+  file** at the tablet (or the line on the setup page) shows one line such as `'kiolauncher/<id>': '<key>',`. Add it to
+  the list of keys at the top of the file, reload the templates and check.
+- **A new key:** **New key** at the tablet. The old key stops working at once and the switch stays on, so nothing
+  gets in until Home Assistant has the new line or file. Replace it, reload, check.
+- **A tablet is lost or given away:** delete its line from the file and reload. Also delete its broker user.
+- **After a reinstallation, or a backup put back on another tablet**, there is no key: set it up again. A tablet that
+  got another topic prefix needs its line changed, as the line starts with the prefix.
+- **Something does not work:** the tablet refuses, and [`command/error`](#topics) says why: `not signed`,
+  `signature does not fit` (another key, another topic, or changed on the way), `signed … s ago` (the clocks differ by
+  more than a minute) or `sent before, or signed before the launcher started`. If the file is missing in Home
+  Assistant, an entity that is used shows an error there and sends nothing. At the tablet the switch can always be
+  switched off again.
+
+**How it works, and what it does not cover**
+
+- A signed message is `{"p": "<what it says>", "t": <milliseconds since 1970>, "s": "<signature>"}`. The signature is
+  `sha256(key + "\n2\n" + sha256(key + "\n1\n" + t + "\n" + topic + "\n" + p))` in lower-case hex. It covers the topic, so a command for one
+  tablet or one purpose is good for nothing else.
+- The tablet accepts a signed message if its time is within 60 seconds of the tablet's clock, once only, and not if
+  it was signed before the launcher last started or before the last signed message the tablet took. Both clocks have to be right; in the first minute after a start of
+  the launcher a command can be refused if Home Assistant's clock is behind.
+- `kio_sign` signs for the present moment only. It compares the time it is given with Home Assistant's clock, so
+  a template cannot have commands signed for later. It signs nothing for a topic with a line break in it.
+- `homeassistant/status` is not signed: all it does is make the tablet announce its entities again.
+- With the switch on, the display's light is announced as another kind of MQTT light, the only kind that can sign.
+  Home Assistant takes that only for a new entity, so the tablet removes the light and announces it again when the
+  switch changes. It keeps its id (`light.<tablet>_display`), but what you changed on it in Home Assistant (name,
+  area, icon) is gone, and a changed id is the standard one again.
+- What stays open is described under [security](security.md#a-broker-login-is-enough-to-command-the-panel): whoever
+  may write discovery topics below `homeassistant/` can plant an entity that signs, everybody who may log in to Home
+  Assistant can have things signed, and whoever reads Home Assistant's configuration files reads the key.
 
 ## Topics
 
@@ -90,6 +220,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 |---|---|---|
 | `availability` | from tablet | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off) |
 | `state/<key>`, `set/<key>` | both | State and command of each entity |
+| `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
 | `notify` | to tablet | A message, see below |
 | `notify/response` | from tablet | What happened to a message |
@@ -103,7 +234,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 `command/error` names the topic and the reason when the tablet refuses something, for example
 `set/show: expected dashboard, apps, clock, back or JSON; a path starts with / and stays on the dashboard's server`.
 It covers `set/…`, `notify`, `timer/…`, `alarm/command` and `call/command`; the other topics have an error topic of
-their own. The next command that is carried out clears it with an empty message. It is not retained, so
+their own. A message that is refused for its [signature](#signed-commands) is reported here whatever its topic. The next command that is carried out clears it with an empty message. It is not retained, so
 listen to it while you try things out. Two things get no answer, neither when refused nor when carried out: `UNLOCK`, and starting or answering a call.
 Whether the tablet allows them is shown at the tablet and on the setup page only.
 
@@ -128,7 +259,8 @@ Cards that are waiting for an answer outlast a restart of the launcher or the ta
 `timeout` shortly after the start.
 
 The answer triggers the event entity and is published on `notify/response`, for example
-`{"event_type": "action", "id": "door", "action": "open"}`.
+`{"event_type": "action", "id": "door", "action": "open"}`. With a key for [signed commands](#signed-commands) two
+fields follow, `t` and `s`, with which Home Assistant can check that the answer is the tablet's.
 
 ```yaml
 automation:
@@ -746,5 +878,5 @@ Assistant still works and does not change it.
 The dashboard addresses (`dashboard_url`, `rest_dashboard_url`) can be changed to another page on
 the same server, not to another server; that is done at the tablet or on the setup page. A tablet without any address
 yet takes the first one from Home Assistant. `set/lock` with `UNLOCK` works only while "Home
-Assistant may unlock" is on in the lock settings. It is off by default; tablets set up when it was on by default keep it on. The whole remote configuration can be switched off on
-the tablet.
+Assistant may unlock" is on in the lock settings. It is off by default; tablets set up when it was on by default keep it on. The whole remote configuration is off in a new
+installation and is switched on at the tablet or on the setup page ("Allow Home Assistant to change settings"); tablets set up when it was on by default keep it on.

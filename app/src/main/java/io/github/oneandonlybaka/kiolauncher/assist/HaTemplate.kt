@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.assist
 
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -12,11 +13,11 @@ import kotlinx.serialization.json.put
 /** Templates that Home Assistant renders, and renders again whenever what they show changes. */
 object HaTemplate {
     /**
-     * Connects to Home Assistant at [base] and hands every rendering of [template] to [onResult],
+     * Connects to Home Assistant and hands every rendering of [template] to [onResult],
      * until Home Assistant refuses the template or the connection ends.
      */
-    suspend fun watch(base: String, token: String, template: String, onResult: (JsonElement) -> Unit) {
-        val socket = HaSocket.connect(base, token)
+    suspend fun watch(home: HomeAccess, template: String, onResult: (JsonElement) -> Unit) {
+        val socket = HaSocket.connect(home)
         try {
             watch(socket, template, onResult)
         } finally {

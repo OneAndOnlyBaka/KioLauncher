@@ -29,6 +29,7 @@ class Settings(context: Context) {
      * an empty one used to mean "the server of the dashboard" and is now written down as that.
      * Only once, so that a dashboard address set over MQTT later can never become it.
      */
+    // Must not store the device id: an installation counts as new, and asks for signed commands, until it has one.
     suspend fun pinHomeAssistantOnce() {
         store.edit { prefs ->
             if (prefs[KEY_HA_URL_PINNED] != true) {
@@ -42,7 +43,17 @@ class Settings(context: Context) {
         store.edit { prefs -> write(prefs, transform(read(prefs))) }
     }
 
-    private fun read(prefs: Preferences) = Config(
+    /**
+     * An installation from before unencrypted connections had to be allowed goes on with those it has: what
+     * it uses then counts as allowed, until the first change writes that down. Nothing that arrives
+     * later can allow it, as every change stores the switch as well.
+     */
+    private fun read(prefs: Preferences): Config {
+        val config = stored(prefs)
+        return if (KEY_ALLOW_PLAIN in prefs) config else Plaintext.fromBefore(config)
+    }
+
+    private fun stored(prefs: Preferences) = Config(
         tiles = TileOrder.decode(prefs[KEY_TILES]),
         mode = Mode.fromId(prefs[KEY_MODE]),
         dashboardUrl = prefs[KEY_DASHBOARD_URL].orEmpty(),
@@ -51,6 +62,9 @@ class Settings(context: Context) {
         mqttHost = prefs[KEY_MQTT_HOST].orEmpty(),
         mqttPort = prefs[KEY_MQTT_PORT] ?: DEFAULTS.mqttPort,
         mqttTls = prefs[KEY_MQTT_TLS] ?: DEFAULTS.mqttTls,
+        allowPlain = prefs[KEY_ALLOW_PLAIN] ?: DEFAULTS.allowPlain,
+        signedOnly = signedOnlyStored(prefs[KEY_SIGNED_ONLY], hasDeviceId = KEY_DEVICE_ID in prefs),
+        signatureChecked = prefs[KEY_SIGNATURE_CHECKED] ?: DEFAULTS.signatureChecked,
         mqttUser = prefs[KEY_MQTT_USER].orEmpty(),
         mqttTopic = prefs[KEY_MQTT_TOPIC].orEmpty(),
         background = prefs[KEY_BACKGROUND].orEmpty(),
@@ -133,6 +147,9 @@ class Settings(context: Context) {
         prefs[KEY_MQTT_HOST] = config.mqttHost
         prefs[KEY_MQTT_PORT] = config.mqttPort
         prefs[KEY_MQTT_TLS] = config.mqttTls
+        prefs[KEY_ALLOW_PLAIN] = config.allowPlain
+        prefs[KEY_SIGNED_ONLY] = config.signedOnly
+        prefs[KEY_SIGNATURE_CHECKED] = config.signatureChecked
         prefs[KEY_MQTT_USER] = config.mqttUser
         prefs[KEY_MQTT_TOPIC] = config.mqttTopic
         prefs[KEY_BACKGROUND] = config.background
@@ -214,6 +231,9 @@ class Settings(context: Context) {
         val KEY_MQTT_HOST = stringPreferencesKey("mqtt_host")
         val KEY_MQTT_PORT = intPreferencesKey("mqtt_port")
         val KEY_MQTT_TLS = booleanPreferencesKey("mqtt_tls")
+        val KEY_ALLOW_PLAIN = booleanPreferencesKey("allow_plain")
+        val KEY_SIGNED_ONLY = booleanPreferencesKey("signed_only")
+        val KEY_SIGNATURE_CHECKED = booleanPreferencesKey("signature_checked")
         val KEY_MQTT_USER = stringPreferencesKey("mqtt_user")
         val KEY_MQTT_TOPIC = stringPreferencesKey("mqtt_topic")
         val KEY_BACKGROUND = stringPreferencesKey("background")
@@ -286,3 +306,10 @@ class Settings(context: Context) {
         val KEY_SHOW_BATTERY = booleanPreferencesKey("show_battery")
     }
 }
+
+/**
+ * Whether only signed commands are taken, from what is stored. An installation from before there were signatures has
+ * a device id but no switch, and goes on taking unsigned commands until somebody sets signatures up; a new one has
+ * stored nothing at all yet, and asks for them. The device id and the switch are always written together.
+ */
+internal fun signedOnlyStored(stored: Boolean?, hasDeviceId: Boolean): Boolean = stored ?: !hasDeviceId

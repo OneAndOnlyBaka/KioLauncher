@@ -4,6 +4,7 @@ package io.github.oneandonlybaka.kiolauncher.music
 import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaTemplate
 import io.github.oneandonlybaka.kiolauncher.data.Config
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -32,14 +33,14 @@ class NowPlaying(
     private val _line = MutableStateFlow<String?>(null)
     val line: StateFlow<String?> = _line
 
-    private data class Source(val entity: String, val base: String, val token: String)
+    private data class Source(val entity: String, val home: HomeAccess)
 
     fun start() {
         scope.launch(Dispatchers.IO) {
             val source = combine(settings.config, secrets.haToken, wanted) { config, token, wanted ->
                 val entity = config.playerEntity.trim()
                 if (!wanted || !config.clockShowTitle || !HaPlayer.isEntity(entity) || token.isBlank()) null
-                else Source(entity, config.haUrl, token)
+                else Source(entity, HomeAccess.of(config, token))
             }.distinctUntilChanged()
             source.collectLatest { now ->
                 _line.value = null
@@ -60,7 +61,7 @@ class NowPlaying(
     private suspend fun watch(source: Source) {
         val e = source.entity
         val template = "{{ [states('$e'), state_attr('$e', 'media_artist'), state_attr('$e', 'media_title')] | to_json }}"
-        HaTemplate.watch(source.base, source.token, template) { result ->
+        HaTemplate.watch(source.home, template) { result ->
             _line.value = parse(result)?.let { (state, artist, title) -> format(state, artist, title) }
         }
     }

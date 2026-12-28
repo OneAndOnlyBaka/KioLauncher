@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +46,11 @@ fun PatternPrompt(
     /** Checks the pattern; may take seconds, the pad waits for it without holding up the display. */
     onPattern: suspend (List<Int>) -> Boolean,
     onCancel: () -> Unit,
+    /** Takes the password that removes a forgotten pattern; null where none has been set. */
+    onForgotten: (suspend (String) -> Boolean)? = null,
 ) {
+    var typing by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -71,10 +76,43 @@ fun PatternPrompt(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                promptText(blocked = blocked, checking = checking, wrong = wrong),
+                promptText(blocked = blocked, checking = checking, wrong = wrong, typing = typing),
                 style = MaterialTheme.typography.titleLarge,
                 color = if (wrong || blocked > 0) MaterialTheme.colorScheme.error else color,
             )
+            if (typing && onForgotten != null) {
+                RecoveryEntry(
+                    typed = typed,
+                    color = color,
+                    enabled = blocked == 0 && !checking,
+                    onTyped = {
+                        attempts++
+                        wrong = false
+                        typed = it
+                    },
+                    onDone = {
+                        attempts++
+                        checking = true
+                        val password = typed
+                        typed = ""
+                        scope.launch {
+                            try {
+                                wrong = !onForgotten(password)
+                            } finally {
+                                checking = false
+                                blocked = blockedSeconds()
+                            }
+                        }
+                    },
+                    onBack = {
+                        attempts++
+                        wrong = false
+                        typed = ""
+                        typing = false
+                    },
+                )
+                return@Column
+            }
             PatternPad(
                 color = color,
                 enabled = blocked == 0 && !checking,
@@ -96,8 +134,17 @@ fun PatternPrompt(
                     .size(340.dp)
                     .clip(RoundedCornerShape(24.dp)),
             )
-            TextButton(onClick = onCancel) {
-                Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(onClick = onCancel) {
+                    Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium)
+                }
+                if (onForgotten != null) {
+                    TextButton(onClick = {
+                        attempts++
+                        wrong = false
+                        typing = true
+                    }) { Text(stringResource(R.string.pattern_forgotten), style = MaterialTheme.typography.titleMedium) }
+                }
             }
         }
     }
@@ -105,9 +152,10 @@ fun PatternPrompt(
 
 /** What the prompt says above the pad. */
 @Composable
-private fun promptText(blocked: Int, checking: Boolean, wrong: Boolean): String = when {
+private fun promptText(blocked: Int, checking: Boolean, wrong: Boolean, typing: Boolean): String = when {
     blocked > 0 -> stringResource(R.string.pattern_blocked, blocked)
     checking -> stringResource(R.string.pattern_checking)
-    wrong -> stringResource(R.string.pattern_wrong)
+    wrong -> stringResource(if (typing) R.string.recovery_wrong else R.string.pattern_wrong)
+    typing -> stringResource(R.string.recovery_enter)
     else -> stringResource(R.string.pattern_draw)
 }

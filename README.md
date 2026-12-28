@@ -56,8 +56,8 @@ and dim the display and ask you questions.
 **Setup and everyday use**
 
 - **Setup by browser:** nearly all settings, photos and the backup, on an encrypted page the tablet offers when you ask it to.
-- **Backup** of settings, tiles and alarms to a file, for the same or another tablet.
-- **A pattern lock** that keeps guests and children out, with messages, alarms and calls still answerable.
+- **Backup** of settings, tiles and alarms to a file with a password, for the same or another tablet.
+- **A pattern lock** that keeps guests and children out, with messages, alarms and calls still answerable, and a password for the day the pattern is forgotten.
 - Works without ADB through Android's accessibility service, or with ADB by one script.
 - Eight languages, 12 and 24 hour clocks, seven colour schemes, icon packs.
 
@@ -153,9 +153,11 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **The wake word** knows three English phrases and has been tried with a computer voice, not yet
   measured with people, distance and noise.
 - **Encrypted MQTT** has been tested only with a broker certificate of its own, accepted at the
-  tablet. **Device owner mode** is implemented and untested.
-- **Security depends on your broker.** MQTT messages are not signed: whoever may publish to the
-  tablet's topics can command it, press its door buttons and, if you allow it, unlock it. Secrets, the Home
+  tablet. **Device owner mode**, which holds the pattern lock more firmly, has been tried in emulators only.
+- **Security depends on your broker where signed commands are off.** The launcher accepts only commands Home Assistant has signed, which takes
+  a file in Home Assistant before anything can be controlled; where that is switched off, it takes what anybody sends who may publish to the
+  tablet's topics: commands, door buttons and, if you allow it, unlocking. [Signed commands](docs/homeassistant.md#signed-commands)
+  close that for everybody who can only publish to the tablet's topics (who may also write Home Assistant's discovery topics can still have a command signed, see [security](docs/security.md)); they have been tried in an emulator against one Home Assistant only. Secrets, the Home
   Assistant address, the door intercom's number and codes, and starting or answering calls are
   kept out of its reach. Read the
   [known security problems](docs/security.md) and what to do about them.
@@ -181,6 +183,7 @@ Report **security problems** privately, with
 | [Software architecture](docs/architecture.md) | How it is built, with diagrams, and why; what protects the tablet |
 | [Known security problems](docs/security.md) | What is a problem today, who can use it, what to do about it |
 | [Privacy](docs/privacy.md) | What the panel learns about the people around it and where that goes |
+| [Cyber Resilience Act](docs/cra.md) | Whether the EU's CRA applies to the launcher, and how it measures up to the requirements anyway |
 
 ## Requirements
 

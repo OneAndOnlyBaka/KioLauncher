@@ -186,11 +186,11 @@ private fun SettingsPage(
                 vm.removeDeviceOwner()
                 host.deviceStatusChanged()
             },
-            onSave = { form, password, token ->
+            onSave = { form, password, token, sipPassword ->
                 // The settings save by themselves and stay open; a permission is
                 // asked for at the moment the function that needs it is switched on.
                 val before = config
-                vm.saveSettings(form, password, token)
+                vm.saveSettings(form, password, token, sipPassword)
                 askForNewPermission(vm, host, before, form)
             },
             onBack = onBack,
@@ -219,5 +219,6 @@ fun SettingsPatternPrompt(lock: LockController, onUnlocked: () -> Unit, onCancel
         blockedSeconds = lock::blockedSeconds,
         onPattern = { pattern -> lock.check(pattern).also { ok -> if (ok) onUnlocked() } },
         onCancel = onCancel,
+        onForgotten = if (lock.hasRecovery) ({ password -> lock.recover(password).also { ok -> if (ok) onUnlocked() } }) else null,
     )
 }

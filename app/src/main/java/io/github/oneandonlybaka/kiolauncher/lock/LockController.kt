@@ -7,10 +7,13 @@ import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.device.DisplayControl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,7 +47,18 @@ class LockController(
      */
     val caughtInUse: StateFlow<Boolean> = _caughtInUse
 
+    /** False until the launcher, after its start, has read whether it is to be locked. */
+    private val _decided = MutableStateFlow(false)
+    val decided: StateFlow<Boolean> = _decided
+
     val hasPattern: Boolean get() = secrets.patternHash.value.isNotEmpty()
+
+    /** Whether there is a pattern, and a password for it, as they change: the password removes both while the settings may be open. */
+    val patternSet: Flow<Boolean> = secrets.patternHash.map { it.isNotEmpty() }
+    val recoverySet: Flow<Boolean> = secrets.recoveryHash.map { it.isNotEmpty() }
+
+    /** Whether there is a password for the day the pattern is forgotten. */
+    val hasRecovery: Boolean get() = secrets.recoveryHash.value.isNotEmpty()
 
     private var failures = 0
     @Volatile private var blockedUntil = 0L
@@ -58,7 +72,10 @@ class LockController(
             val first = settings.config.first()
             lockEnabled = first.lockEnabled
             idleSeconds = first.idleSeconds
+            // Left over from a set-up that was cut short: a password that belongs to no pattern.
+            if (!hasPattern && hasRecovery) secrets.setRecoveryHash("")
             lock(asked = { false })
+            _decided.value = true
             settings.config.collect {
                 lockEnabled = it.lockEnabled
                 idleSeconds = it.idleSeconds
@@ -140,13 +157,45 @@ class LockController(
                 if (right && PatternHash.outdated(stored)) secrets.setPatternHash(PatternHash.hash(pattern))
             }
         }
+        counted(ok)
+        return ok
+    }
+
+    /** Wrong patterns and wrong passwords are counted together: the password is no second row of tries. */
+    private fun counted(ok: Boolean) {
         if (ok) {
             failures = 0
         } else if (++failures >= MAX_FAILURES) {
             failures = 0
             blockedUntil = SystemClock.elapsedRealtime() + BLOCK_MS
         }
+    }
+
+    /**
+     * The pattern is forgotten: the right password removes it, and its own hash with it, and opens the launcher.
+     * A new pattern, with a new password, is set in the settings afterwards.
+     */
+    suspend fun recover(password: String): Boolean {
+        if (blockedSeconds() > 0) return false
+        val ok = withContext(Dispatchers.Default) { RecoveryPassword.verify(password, secrets.recoveryHash.value) }
+        counted(ok)
+        if (ok) {
+            setPattern(null)
+            release()
+        }
         return ok
+    }
+
+    /**
+     * Stores a new pattern, a new password for the day it is forgotten, or both. The hashes are slow, so not on the
+     * main thread; and whoever closes the dialog meanwhile does not cut it in half. The password comes first: there
+     * is to be no pattern without one. False if there would be a password without a pattern.
+     */
+    suspend fun store(pattern: List<Int>?, password: String?): Boolean = withContext(NonCancellable + Dispatchers.Default) {
+        if (pattern == null && !hasPattern) return@withContext false
+        if (password != null) secrets.setRecoveryHash(RecoveryPassword.hash(password))
+        if (pattern != null) secrets.setPatternHash(PatternHash.hash(pattern))
+        true
     }
 
     suspend fun tryUnlock(pattern: List<Int>): Boolean {
@@ -168,7 +217,11 @@ class LockController(
 
     fun setPattern(pattern: List<Int>?) {
         secrets.setPatternHash(pattern?.let(PatternHash::hash).orEmpty())
-        if (pattern == null) _locked.value = false
+        if (pattern == null) {
+            // A password without a pattern would open nothing, and the next pattern gets its own.
+            secrets.setRecoveryHash("")
+            _locked.value = false
+        }
     }
 
     @Synchronized

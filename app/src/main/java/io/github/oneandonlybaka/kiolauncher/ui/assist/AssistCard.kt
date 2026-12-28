@@ -110,6 +110,7 @@ private fun phaseText(phase: AssistPhase): Int = when (phase) {
 private fun problemText(problem: AssistProblem): Int = when (problem) {
     AssistProblem.NoMicrophone -> R.string.assist_problem_microphone
     AssistProblem.NoAddress -> R.string.assist_problem_address
+    AssistProblem.Plain -> R.string.assist_problem_plain
     AssistProblem.NoToken -> R.string.assist_problem_token
     AssistProblem.BadToken -> R.string.assist_problem_bad_token
     AssistProblem.BadCertificate -> R.string.certificate_unknown

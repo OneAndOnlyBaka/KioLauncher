@@ -38,12 +38,14 @@ import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.device.Dimmer
+import io.github.oneandonlybaka.kiolauncher.device.ControlTier
 import io.github.oneandonlybaka.kiolauncher.device.DisplayControl
 import io.github.oneandonlybaka.kiolauncher.device.KioAccessibilityService
 import io.github.oneandonlybaka.kiolauncher.device.LockGuard
 import io.github.oneandonlybaka.kiolauncher.device.ScreenTimeout
 import io.github.oneandonlybaka.kiolauncher.device.UnlockActivity
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.HaBridge
 import io.github.oneandonlybaka.kiolauncher.mqtt.Keys
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowCommand
@@ -202,7 +204,14 @@ class KioApp : Application() {
         if (button != null) phone.door(button.keys, config.sipDoorNumber)
     }
 
-    val setupServer by lazy { SetupServer(this, settings, secrets, backup, background, photoAlbum, photoUploads, { bridge.status.value }, { phone.status.value }, ::setupOffer) }
+    val signature by lazy { SignatureSetup(this, settings, secrets) }
+
+    val setupServer by lazy {
+        SetupServer(
+            this, settings, secrets, backup, background, photoAlbum, photoUploads, { bridge.status.value }, { phone.status.value },
+            signature, { bridge.signatureCheck.value }, ::setupOffer,
+        )
+    }
 
     private fun setupOffer() = SetupOffer(
         tones = Ringer.tones(this).map { it.uri to it.title },
@@ -256,6 +265,7 @@ class KioApp : Application() {
             bridge.start()
             KioAccessibilityService.onForeground = ::onForegroundApp
             guardAndroidWhileLocked()
+            comeToFrontWhenLocking()
             background.start()
             watchOverlay()
             motion.start()
@@ -318,6 +328,8 @@ class KioApp : Application() {
                 deviceName = config.deviceName.ifBlank { Build.MODEL },
             )
         }
+        // Signatures are asked for from the first start, so the key has to be there for the file Home Assistant needs.
+        if (settings.config.first().signedOnly && !signature.hasKey) signature.newKey()
     }
 
     private fun newDeviceId(): String {
@@ -349,6 +361,16 @@ class KioApp : Application() {
                 timers.check()
             }
         }, timeChanged)
+    }
+
+    /**
+     * As device owner the launcher pins itself while locked, which Android allows only to what is in front. So it
+     * comes to the front when it locks behind another app; a device owner may do that from the background.
+     */
+    private fun comeToFrontWhenLocking() = scope.launch(Dispatchers.Main) {
+        lock.locked.collect { locked ->
+            if (locked && !launcherInFront.value && display.tier == ControlTier.DeviceOwner) bringLauncherToFront()
+        }
     }
 
     /** Locked without device owner rights: nothing of Android's own may be touched meanwhile. */

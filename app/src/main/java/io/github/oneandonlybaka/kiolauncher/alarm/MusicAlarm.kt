@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.music.HaPlayer
@@ -130,7 +131,7 @@ class MusicAlarm(
             if (!HaPlayer.isEntity(entity)) return null
             Squeezelite.start(context)
             val connection = try {
-                HaSocket.connect(config.haUrl, secrets.haToken.value)
+                HaSocket.connect(HomeAccess.of(config, secrets.haToken.value))
             } catch (e: HaException) {
                 Log.d(TAG, "no connection: ${e.failure}")
                 return null

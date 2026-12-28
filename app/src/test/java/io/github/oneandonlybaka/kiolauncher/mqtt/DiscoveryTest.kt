@@ -26,6 +26,56 @@ class DiscoveryTest {
         assertEquals("", hidden[topic])
     }
 
+    private fun parsed(messages: List<Pair<String, String>>) =
+        messages.filter { it.second.isNotEmpty() }.associate { it.first to Json.parseToJsonElement(it.second).jsonObject }
+
+    @Test
+    fun nothingIsSignedUnlessAskedFor() {
+        val all = parsed(Discovery.messages(topics, device, SensorCaps()))
+        assertTrue(all.values.none { "command_template" in it || "command_on_template" in it })
+        assertEquals("json", all["homeassistant/light/kiolauncher_ab12cd34/display/config"]!!["schema"]!!.jsonPrimitive.content)
+        // Without a key there is nothing to try it with.
+        assertTrue(all.keys.none { "signature" in it })
+    }
+
+    @Test
+    fun theKeyCanBeTriedBeforeSignaturesAreAskedFor() {
+        val all = parsed(Discovery.messages(topics, device, SensorCaps(), signature = true))
+        val check = all["homeassistant/button/kiolauncher_ab12cd34/check_signature/config"]!!
+        assertEquals(
+            "{% from 'kiolauncher.jinja' import kio_sign %}{{ kio_sign('kiolauncher/ab12cd34/set/check_signature', value) }}",
+            check["command_template"]!!.jsonPrimitive.content,
+        )
+        val answer = all["homeassistant/sensor/kiolauncher_ab12cd34/signature/config"]!!
+        assertTrue(answer["value_template"]!!.jsonPrimitive.content.contains("kio_valid('kiolauncher/ab12cd34/state/signature', value, 0)"))
+        assertEquals(2, all.values.count { "command_template" in it || "value_template" in it })
+        // The sensor is not one of those that can be kept from Home Assistant: it is how the key is tried.
+        assertFalse(Discovery.catalog(SensorCaps(), player = true).any { it.first == Keys.SIGNATURE })
+    }
+
+    @Test
+    fun everythingThatSendsSignsOnceAskedFor() {
+        val all = parsed(Discovery.messages(topics, device, SensorCaps(), player = true, signature = true, signed = true)) +
+            parsed(listOf(Discovery.alarmSwitch(topics, device, "a", "Work", signed = true), Discovery.alarmSound(topics, device, "a", "Work", "x", listOf("y"), signed = true)))
+        val sending = all.filterValues { "command_topic" in it }
+        assertTrue(sending.size > 20)
+        for ((topic, entity) in sending) {
+            val command = entity["command_topic"]!!.jsonPrimitive.content
+            val template = (entity["command_template"] ?: entity["command_on_template"])?.jsonPrimitive?.content
+            assertTrue(topic, template != null && template.contains("kio_sign('$command', "))
+        }
+        // The light writes its command itself, in the tablet's percent.
+        val light = all["homeassistant/light/kiolauncher_ab12cd34/display/config"]!!
+        assertEquals("template", light["schema"]!!.jsonPrimitive.content)
+        assertTrue(light["command_on_template"]!!.jsonPrimitive.content.contains("brightness=((brightness / 2.55) | round | int)"))
+        assertTrue(light["command_off_template"]!!.jsonPrimitive.content.contains("{'state': 'OFF'}"))
+        assertFalse("brightness_scale" in light)
+        // The entity stays the same one.
+        val plain = parsed(Discovery.messages(topics, device, SensorCaps()))["homeassistant/light/kiolauncher_ab12cd34/display/config"]!!
+        assertEquals(plain["unique_id"], light["unique_id"])
+        assertEquals(plain["default_entity_id"], light["default_entity_id"])
+    }
+
     @Test
     fun soundOfAnAlarmIsAChoiceOfItsOwn() {
         val (topic, payload) = Discovery.alarmSound(topics, device, "sound_x", "Work", "Wecker Work: Klang", listOf("Standard", "Radio \"1\""))

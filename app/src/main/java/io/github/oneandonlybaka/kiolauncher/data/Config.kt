@@ -78,7 +78,20 @@ data class Config(
     /** Broker host; MQTT is off while this is empty. */
     val mqttHost: String = "",
     val mqttPort: Int = DEFAULT_MQTT_PORT,
-    val mqttTls: Boolean = false,
+    val mqttTls: Boolean = true,
+    /**
+     * Whether the broker, Home Assistant and the dashboard may be reached without encryption, see [Plaintext].
+     * Off by default and never set over MQTT, nor switched on by a backup.
+     */
+    val allowPlain: Boolean = false,
+    /**
+     * Whether only commands signed with the key in [Secrets.signatureKey] are carried out. On in a new installation,
+     * which makes its key at the first start: until Home Assistant has the file, it commands nothing. Set at the
+     * tablet or on the setup page only, and switched on again only after [signatureChecked]: never over MQTT, not in the backup.
+     */
+    val signedOnly: Boolean = true,
+    /** Home Assistant has shown once that it signs with the current key. Kept by the launcher itself, nobody sets it. */
+    val signatureChecked: Boolean = false,
     val mqttUser: String = "",
     /** First level of all topics instead of `kiolauncher/<deviceId>`; empty = that. Never set over MQTT. */
     val mqttTopic: String = "",
@@ -88,8 +101,8 @@ data class Config(
     val backgroundDim: Int = 40,
     /** Blur radius of a background image, 0..[MAX_BLUR]. */
     val backgroundBlur: Int = 0,
-    /** Whether Home Assistant may change settings. Can only be switched on the tablet. */
-    val remoteConfig: Boolean = true,
+    /** Whether Home Assistant may change settings. Off until somebody switches it on, at the tablet or on the setup page. */
+    val remoteConfig: Boolean = false,
     /** Whether the pattern lock is in use (a pattern must also be set). Only switchable on the tablet. */
     val lockEnabled: Boolean = false,
     /** What the rest/lock screen shows. */
@@ -215,7 +228,10 @@ data class Config(
     val showBattery: Boolean = false,
 ) {
     companion object {
-        const val DEFAULT_MQTT_PORT = 1883
+        const val DEFAULT_MQTT_PORT = 8883
+
+        /** The usual port of a broker without encryption. */
+        const val PLAIN_MQTT_PORT = 1883
         const val MAX_BLUR = 25
         const val MAX_IDLE_SECONDS = 24 * 3600
         val PHOTO_SECONDS = 10..3600

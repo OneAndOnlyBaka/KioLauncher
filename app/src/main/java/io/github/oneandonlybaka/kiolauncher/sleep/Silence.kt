@@ -10,6 +10,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.device.KioNotificationListener
@@ -78,7 +79,7 @@ class Silence(context: Context, private val settings: Settings, private val secr
         val entity = config.playerEntity.trim()
         if (!HaPlayer.isEntity(entity) || secrets.haToken.value.isEmpty()) return false
         val socket = try {
-            HaSocket.connect(config.haUrl, secrets.haToken.value)
+            HaSocket.connect(HomeAccess.of(config, secrets.haToken.value))
         } catch (_: HaException) {
             return false
         }

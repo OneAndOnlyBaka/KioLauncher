@@ -5,6 +5,7 @@ import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaFailure
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
 import io.github.oneandonlybaka.kiolauncher.assist.HaTemplate
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +30,7 @@ import kotlinx.serialization.json.JsonElement
  * Assistant is asked, which also takes the commands.
  */
 class HomePlayback(settings: Settings, secrets: Secrets, private val scope: CoroutineScope) {
-    private data class Source(val entity: String, val base: String, val token: String)
+    private data class Source(val entity: String, val home: HomeAccess)
 
     @Volatile
     private var player: HaPlayer? = null
@@ -38,7 +39,7 @@ class HomePlayback(settings: Settings, secrets: Secrets, private val scope: Coro
     @OptIn(ExperimentalCoroutinesApi::class)
     val current: Flow<Playback?> = combine(settings.config, secrets.haToken) { config, token ->
         val entity = config.playerEntity.trim()
-        if (HaPlayer.isEntity(entity) && token.isNotBlank()) Source(entity, config.haUrl, token) else null
+        if (HaPlayer.isEntity(entity) && token.isNotBlank()) Source(entity, HomeAccess.of(config, token)) else null
     }
         .distinctUntilChanged()
         .flatMapLatest { source -> if (source == null) flowOf(null) else watch(source) }
@@ -48,7 +49,7 @@ class HomePlayback(settings: Settings, secrets: Secrets, private val scope: Coro
     private fun watch(source: Source): Flow<Playback?> = channelFlow {
         while (isActive) {
             try {
-                val socket = HaSocket.connect(source.base, source.token)
+                val socket = HaSocket.connect(source.home)
                 try {
                     player = HaPlayer(socket, source.entity)
                     HaTemplate.watch(socket, template(source.entity)) { trySend(parse(it)) }

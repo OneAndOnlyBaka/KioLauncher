@@ -11,6 +11,7 @@ import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
 import io.github.oneandonlybaka.kiolauncher.assist.MusicDuck
 import io.github.oneandonlybaka.kiolauncher.data.Config
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.data.text
@@ -37,6 +38,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import io.github.oneandonlybaka.kiolauncher.assist.StayEncrypted.stayEncrypted
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
@@ -86,11 +88,10 @@ class Announcer(
     private suspend fun play(item: Announcement): String {
         if (item.wake) onWake()
         val config = settings.config.first()
-        val base = config.haUrl
-        val token = secrets.haToken.value
+        val home = HomeAccess.of(config, secrets.haToken.value)
         // The connection is needed for the voice and to turn the music down; a plain sound plays without it.
         val socket = try {
-            HaSocket.connect(base, token)
+            HaSocket.connect(home)
         } catch (e: HaException) {
             if (item.message.isNotEmpty()) return "no connection to Home Assistant for the speech: ${e.failure}"
             null
@@ -100,11 +101,11 @@ class Announcer(
         val duck = socket?.let { MusicDuck(HaPlayer(it, config.playerEntity.trim())) }
         try {
             // Asked for first: the voice takes a moment, and the chime should not wait for it.
-            val speech = if (item.message.isEmpty() || socket == null) null else speechUrl(socket, base, token, config, item)
+            val speech = if (item.message.isEmpty() || socket == null) null else speechUrl(socket, home, config, item)
             if (item.message.isNotEmpty() && speech == null && item.url.isEmpty()) return NO_SPEECH
             audio.requestAudioFocus(focus)
             duck?.lower()
-            return playSoundAndSpeech(item, base, token, speech)
+            return playSoundAndSpeech(item, home, speech)
         } finally {
             withContext(NonCancellable) {
                 audio.abandonAudioFocusRequest(focus)
@@ -124,12 +125,12 @@ class Announcer(
     }
 
     /** The sound first, then the sentence. Returns what went wrong, or an empty text. */
-    private suspend fun playSoundAndSpeech(item: Announcement, base: String, token: String, speech: String?): String {
+    private suspend fun playSoundAndSpeech(item: Announcement, home: HomeAccess, speech: String?): String {
         var problem = ""
         if (item.url.isNotEmpty()) {
             // The token goes along only to Home Assistant itself, never to another server.
-            val soundToken = token.takeIf { item.url.startsWith("/") && it.isNotEmpty() }
-            if (!playUrl(Announcement.resolve(base, item.url), soundToken)) problem = "the sound could not be played"
+            val soundToken = home.token.takeIf { item.url.startsWith("/") && it.isNotEmpty() }
+            if (!playUrl(Announcement.resolve(home.url, item.url), soundToken)) problem = "the sound could not be played"
         }
         if (item.message.isNotEmpty()) {
             if (speech == null) problem = NO_SPEECH
@@ -141,7 +142,7 @@ class Announcer(
     private class Voice(val engine: String, val language: String, val voice: String)
 
     /** Has Home Assistant speak the sentence and returns where the sound can be fetched. */
-    private suspend fun speechUrl(socket: HaSocket, base: String, token: String, config: Config, item: Announcement): String? {
+    private suspend fun speechUrl(socket: HaSocket, home: HomeAccess, config: Config, item: Announcement): String? {
         val voice = if (item.engine.isEmpty()) assistantVoice(socket, config, item.language) else Voice(item.engine, item.language, "")
         if (voice.engine.isEmpty()) return null
         val body = buildJsonObject {
@@ -153,8 +154,8 @@ class Announcer(
         return withContext(Dispatchers.IO) {
             runCatching {
                 val request = Request.Builder()
-                    .url(base.trimEnd('/') + "/api/tts_get_url")
-                    .header("Authorization", "Bearer $token")
+                    .url(home.url + "/api/tts_get_url")
+                    .header("Authorization", "Bearer ${home.token}")
                     .post(body.toString().toRequestBody("application/json".toMediaType()))
                     .build()
                 client.newCall(request).execute().use { response ->
@@ -164,7 +165,7 @@ class Announcer(
                     }
                     val json = Json.parseToJsonElement(response.body.string()) as? JsonObject
                     // The path, taken from the address the tablet itself reaches Home Assistant at.
-                    (json?.get("path") as? JsonPrimitive)?.content?.let { base.trimEnd('/') + it }
+                    (json?.get("path") as? JsonPrimitive)?.content?.let { home.url + it }
                         ?: (json?.get("url") as? JsonPrimitive)?.content
                 }
             }.getOrNull()
@@ -259,7 +260,7 @@ class Announcer(
             .build()
 
         private val client by lazy {
-            OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
+            OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).stayEncrypted().build()
         }
     }
 }

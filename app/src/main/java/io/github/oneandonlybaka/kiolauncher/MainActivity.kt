@@ -2,6 +2,7 @@
 package io.github.oneandonlybaka.kiolauncher
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -37,6 +38,7 @@ import io.github.oneandonlybaka.kiolauncher.ui.LauncherRoot
 import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
 import io.github.oneandonlybaka.kiolauncher.ui.dashboard.DashboardController
 import io.github.oneandonlybaka.kiolauncher.ui.home.HomeViewModel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -100,7 +102,6 @@ class MainActivity : ComponentActivity() {
 
         override fun askCamera() = this@MainActivity.askCamera.launch(Manifest.permission.CAMERA)
 
-        override fun pinWhileLocked(locked: Boolean) = this@MainActivity.pinWhileLocked(locked)
 
         override fun hideStatusBar(hide: Boolean) = this@MainActivity.hideStatusBar(hide)
 
@@ -124,6 +125,17 @@ class MainActivity : ComponentActivity() {
         MqttService.start(this, microphone = true)
         // The wish to light the display (see handleWake) is fulfilled once it is lit.
         lifecycleScope.launch { vm.display.state.collect { if (it.on) setTurnScreenOn(false) } }
+        // Here and not where the pages are drawn: nothing is drawn while another app is in front, and a page
+        // that came without encryption must go as soon as that is no longer allowed.
+        lifecycleScope.launch {
+            vm.config.collect { config ->
+                val allowed = config?.allowPlain == true
+                dashboard.allowPlain = allowed
+                restDashboard.allowPlain = allowed
+            }
+        }
+        // Here too: the lock must hold whether or not anything is drawn.
+        lifecycleScope.launch { combine(vm.lock.locked, vm.lock.decided) { locked, _ -> locked }.collect(::pinWhileLocked) }
         setContent { LauncherRoot(vm, application as KioApp, host) }
     }
 
@@ -141,6 +153,13 @@ class MainActivity : ComponentActivity() {
         resumeCount++
         vm.setInFront(true)
         LockGuard.target = guardTarget
+        // Android pins only what is in front: locked behind another app, the launcher is pinned as it comes back.
+        pinWhileLocked(vm.lock.locked.value)
+    }
+
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        if (isTopResumedActivity) pinWhileLocked(vm.lock.locked.value)
     }
 
     override fun onPause() {
@@ -173,17 +192,23 @@ class MainActivity : ComponentActivity() {
 
     /**
      * As device owner, pins the launcher while it is locked so Home, Recents and the status bar
-     * cannot be used to get around the lock. Without device owner rights the accessibility
-     * service brings the launcher back instead.
+     * cannot be used to get around the lock, and no other app can be started. Without device owner
+     * rights the accessibility service brings the launcher back instead.
      */
     private fun pinWhileLocked(locked: Boolean) {
         val policy = getSystemService(DevicePolicyManager::class.java)
         if (!policy.isDeviceOwnerApp(packageName)) return
+        // A launcher that was started anew has not read yet whether it is locked: what was pinned stays so until it has.
+        if (!locked && !vm.lock.decided.value) return
         runCatching {
-            if (locked) {
-                policy.setLockTaskPackages(ComponentName(this, KioAdminReceiver::class.java), arrayOf(packageName))
+            val pinned = getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+            if (locked && !pinned) {
+                val admin = ComponentName(this, KioAdminReceiver::class.java)
+                policy.setLockTaskPackages(admin, arrayOf(packageName))
+                // Nothing of Android's own: by default the power menu stays, and with it the way into safe mode.
+                policy.setLockTaskFeatures(admin, DevicePolicyManager.LOCK_TASK_FEATURE_NONE)
                 startLockTask()
-            } else {
+            } else if (!locked && pinned) {
                 stopLockTask()
             }
         }

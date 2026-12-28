@@ -8,6 +8,7 @@ import io.github.oneandonlybaka.kiolauncher.data.BackgroundSpec
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.ConfigJson
 import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
+import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.data.textOrNull
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import kotlinx.serialization.json.Json
@@ -21,12 +22,37 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 /** What was kept for one server and may not go to another. */
-enum class Forgotten { MqttPassword, HaToken, SipPassword }
+enum class Forgotten {
+    MqttPassword, HaToken, SipPassword;
+
+    companion object {
+        /** What was stored with [before] and has to go once [after] is in effect. */
+        fun between(before: Config, after: Config): Set<Forgotten> = buildSet {
+            // Accepting another certificate decides as well whom the password goes to.
+            val newCertificate = after.mqttCertPin.isNotEmpty() && after.mqttCertPin != before.mqttCertPin
+            // So does allowing what was held back until now: the password and the token would go out readable at once.
+            val nowAllowed = after.allowPlain && !before.allowPlain
+            if (!sameBroker(before, after) || newCertificate || nowAllowed && Plaintext.Broker in Plaintext.wanted(after)) add(MqttPassword)
+            if (!DashboardUrl.origin(after.haUrl).equals(DashboardUrl.origin(before.haUrl), ignoreCase = true) ||
+                nowAllowed && Plaintext.HomeAssistant in Plaintext.wanted(after)
+            ) {
+                add(HaToken)
+            }
+            // Another way to the same server is no other server, unless it gives up the encryption.
+            if (before.sipServer != after.sipServer || before.sipTransport == "tls" && after.sipTransport != "tls") add(SipPassword)
+        }
+
+        /** The same broker, reached no less protected than before. */
+        fun sameBroker(before: Config, after: Config): Boolean =
+            after.mqttHost == before.mqttHost && after.mqttPort == before.mqttPort && (after.mqttTls || !before.mqttTls)
+    }
+}
 
 /**
  * Settings and alarms as one JSON file, to put them back or on another tablet. Passwords, the
  * access token, the pattern and the accepted broker certificate are not in it, nor is
- * where the photos come from: a folder or uploaded photos are only on one tablet.
+ * where the photos come from: a folder or uploaded photos are only on one tablet. What is written
+ * to a file is locked with a password, see [SealedBackup]; files from before that are still read.
  *
  * The part Home Assistant can read too is written and checked by [ConfigJson]; what is settable at
  * the tablet only stands beside it and is dealt with here.
@@ -50,6 +76,7 @@ object Backup {
                 put("mqtt_host", config.mqttHost)
                 put("mqtt_port", config.mqttPort)
                 put("mqtt_tls", config.mqttTls)
+                put("allow_plain", config.allowPlain)
                 put("mqtt_user", config.mqttUser)
                 put("remote_config", config.remoteConfig)
                 put("lock_remote_unlock", config.lockRemoteUnlock)
@@ -94,19 +121,11 @@ object Backup {
         fields.permissions()
         // Without an address of its own Home Assistant is where the dashboard is, and there the token goes.
         val config = fields.config.let { it.copy(haUrl = DashboardUrl.homeAssistant(it.haUrl, it.dashboardUrl, current)) }
-        val home = DashboardUrl.origin(current.haUrl)
-        val sameBroker = config.mqttHost == current.mqttHost && config.mqttPort == current.mqttPort && (config.mqttTls || !current.mqttTls)
-        val sameHome = home.isNotEmpty() && DashboardUrl.origin(config.haUrl).equals(home, ignoreCase = true)
-        val samePhone = config.sipServer == current.sipServer && config.sipTransport == current.sipTransport
         return Result(
             // A certificate was accepted for one broker; another one has to show its own.
-            config = if (sameBroker && config.mqttTls) config else config.copy(mqttCertPin = ""),
+            config = if (Forgotten.sameBroker(current, config) && config.mqttTls) config else config.copy(mqttCertPin = ""),
             skipped = (shared.errors.map { it.substringAfter('\'', it).substringBefore('\'').take(MAX_KEY) } + fields.skipped).take(MAX_SKIPPED),
-            forget = buildSet {
-                if (!sameBroker) add(Forgotten.MqttPassword)
-                if (!sameHome) add(Forgotten.HaToken)
-                if (!samePhone) add(Forgotten.SipPassword)
-            },
+            forget = Forgotten.between(current, config),
         )
     }
 
@@ -184,6 +203,7 @@ object Backup {
 
         /** What gives Home Assistant power over the tablet can be taken away by a file, but not given. */
         fun permissions() {
+            take("allow_plain") { value -> bool(value)?.let { copy(allowPlain = allowPlain && it) } }
             take("remote_config") { value -> bool(value)?.let { copy(remoteConfig = remoteConfig && it) } }
             take("lock_remote_unlock") { value -> bool(value)?.let { copy(lockRemoteUnlock = lockRemoteUnlock && it) } }
             take("sip_remote_calls") { value -> bool(value)?.let { copy(sipRemoteCalls = sipRemoteCalls && it) } }
@@ -203,7 +223,7 @@ object Backup {
         private fun address(value: JsonElement): String? = line(value)?.let(DashboardUrl::normalize)
     }
 
-    private const val MARK = "kiolauncher_backup"
+    internal const val MARK = "kiolauncher_backup"
     private const val VERSION = 1
 
     /** In the shared part, but Home Assistant may not set them, or not freely. */

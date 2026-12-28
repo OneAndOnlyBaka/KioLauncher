@@ -20,8 +20,8 @@ class BackupTest {
     /** Every setting differs from its default, so that one that is forgotten shows. */
     private val full = Config(
         tiles = listOf("a.b"), mode = Mode.Wall, dashboardUrl = "https://ha.example/lovelace", deviceId = "ab12cd34",
-        deviceName = "Kitchen", mqttHost = "broker.example", mqttPort = 8883, mqttTls = true, mqttUser = "kio", mqttTopic = "kitchen",
-        background = "#102030", backgroundDim = 10, backgroundBlur = 5, remoteConfig = false, lockEnabled = true,
+        deviceName = "Kitchen", mqttHost = "broker.example", mqttPort = 8884, mqttTls = false, allowPlain = true, signedOnly = false, signatureChecked = true, mqttUser = "kio", mqttTopic = "kitchen",
+        background = "#102030", backgroundDim = 10, backgroundBlur = 5, remoteConfig = true, lockEnabled = true,
         restDisplay = RestDisplay.Dashboard, restDashboardUrl = "https://ha.example/rest", clockStyle = ClockStyle.Forest,
         clockColor = ClockColor.Amber, forestColor = ClockColor.Blue, photoFolder = "content://photos", photoSeconds = 90, photoCaptions = false, colorTheme = ColorTheme.Rose, accentColor = "#AABBCC",
         iconPack = "icons.pack", idleSeconds = 60, clockLines = listOf("one"), hiddenEntities = setOf("battery"), idleDimSeconds = 30,
@@ -51,7 +51,14 @@ class BackupTest {
         assertEquals(emptyList<String>(), result.skipped)
         val restored = values(result.config)
         val changed = values(full).filter { (name, value) -> restored[name] != value }.keys
-        assertEquals(setOf("lockEnabled", "mqttCertPin", "sipRemoteCalls", "lockRemoteUnlock", "photoFolder"), changed)
+        assertEquals(
+            setOf("lockEnabled", "mqttCertPin", "allowPlain", "signedOnly", "signatureChecked", "remoteConfig", "sipRemoteCalls", "lockRemoteUnlock", "photoFolder"),
+            changed,
+        )
+        // Nothing about signatures is in the file, and putting one back leaves them as they are on the tablet.
+        assertFalse(Backup.encode(full, alarms).contains("sign", ignoreCase = true))
+        val strict = Config(signedOnly = true, signatureChecked = true)
+        assertTrue(Backup.apply(strict, content(Config()), replaces = true).config.let { it.signedOnly && it.signatureChecked })
         assertEquals(alarms, content().alarms)
     }
 
@@ -64,9 +71,25 @@ class BackupTest {
     }
 
     @Test
+    fun allowingUnencryptedConnectionsDoesNotReleaseWhatWasHeldBack() {
+        val held = Config(mqttHost = "broker.example", mqttPort = 1883, mqttTls = false, haUrl = "http://ha.example:8123")
+        assertEquals(setOf(Forgotten.MqttPassword, Forgotten.HaToken), Forgotten.between(held, held.copy(allowPlain = true)))
+        // Only what would go out readable: an encrypted server keeps its secret.
+        val mixed = held.copy(mqttTls = true, mqttPort = 8883)
+        assertEquals(setOf(Forgotten.HaToken), Forgotten.between(mixed, mixed.copy(allowPlain = true)))
+        val safe = mixed.copy(haUrl = "https://ha.example")
+        assertEquals(emptySet<Forgotten>(), Forgotten.between(safe, safe.copy(allowPlain = true)))
+        // Staying allowed or switching off takes nothing away.
+        val allowed = held.copy(allowPlain = true)
+        assertEquals(emptySet<Forgotten>(), Forgotten.between(allowed, allowed))
+        assertEquals(emptySet<Forgotten>(), Forgotten.between(allowed, held))
+    }
+
+    @Test
     fun secretsDoNotFollowToAnotherServer() {
-        assertEquals(emptySet<Forgotten>(), Backup.apply(full, content(), replaces = true).forget)
-        assertEquals("AA:BB", Backup.apply(full, content(), replaces = true).config.mqttCertPin)
+        val full = full.copy(mqttTls = true)
+        assertEquals(emptySet<Forgotten>(), Backup.apply(full, content(full), replaces = true).forget)
+        assertEquals("AA:BB", Backup.apply(full, content(full), replaces = true).config.mqttCertPin)
         fun forget(from: Config) = Backup.apply(full, content(from), replaces = true).forget
         assertEquals(setOf(Forgotten.HaToken), forget(full.copy(haUrl = "http://ha.example")))
         assertEquals(setOf(Forgotten.SipPassword), forget(full.copy(sipServer = "other.example")))
@@ -115,11 +138,12 @@ class BackupTest {
     }
 
     @Test
-    fun aFileGivesHomeAssistantNoNewPower() {
-        val strict = Config(remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false)
-        val open = content(Config(remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true))
+    fun aFileGivesNoPermissions() {
+        val strict = Config(remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false, allowPlain = false)
+        val open = content(Config(remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, allowPlain = true))
         val config = Backup.apply(strict, open, replaces = true).config
-        assertFalse(config.remoteConfig || config.lockRemoteUnlock || config.sipRemoteCalls)
+        assertFalse(config.remoteConfig || config.lockRemoteUnlock || config.sipRemoteCalls || config.allowPlain)
+        assertFalse(Backup.apply(Config(allowPlain = true), content(Config()), replaces = true).config.allowPlain)
     }
 
     @Test
@@ -132,7 +156,7 @@ class BackupTest {
 
     @Test
     fun badValuesAreNamedAndTheRestIsTaken() {
-        val text = Backup.encode(full, alarms).replace("8883", "99999").replace("\"broker.example\"", "\"bro ker\"").replace("\"wall\"", "\"wing\"")
+        val text = Backup.encode(full, alarms).replace("8884", "99999").replace("\"broker.example\"", "\"bro ker\"").replace("\"wall\"", "\"wing\"")
         val result = Backup.apply(Config(), Backup.parse(text)!!, replaces = true)
         assertEquals(listOf("mode", "mqtt_host", "mqtt_port"), result.skipped)
         assertEquals("", result.config.mqttHost)

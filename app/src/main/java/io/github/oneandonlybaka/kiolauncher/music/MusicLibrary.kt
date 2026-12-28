@@ -7,6 +7,7 @@ import io.github.oneandonlybaka.kiolauncher.alarm.AlarmMusic
 import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaFailure
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.data.text
@@ -73,7 +74,7 @@ class MusicLibrary(context: Context, private val settings: Settings, private val
 
     /** Fetches the list again and again, for Home Assistant offers it too; at once when the access changes. */
     suspend fun keepCurrent() {
-        combine(settings.config, secrets.haToken) { config, token -> listOf(config.remoteConfig, config.playerEntity, config.haUrl, token) }
+        combine(settings.config, secrets.haToken) { config, token -> listOf(config.remoteConfig, config.playerEntity, HomeAccess.of(config, token)) }
             .distinctUntilChanged()
             .collectLatest {
                 while (settings.config.first().remoteConfig && configured()) {
@@ -89,7 +90,7 @@ class MusicLibrary(context: Context, private val settings: Settings, private val
         val config = settings.config.first()
         if (!HaPlayer.isEntity(config.playerEntity.trim())) return MusicProblem.NoPlayer
         val socket = try {
-            HaSocket.connect(config.haUrl, secrets.haToken.value)
+            HaSocket.connect(HomeAccess.of(config, secrets.haToken.value))
         } catch (e: HaException) {
             return problemOf(e.failure)
         }
@@ -113,7 +114,7 @@ class MusicLibrary(context: Context, private val settings: Settings, private val
     }
 
     private fun problemOf(failure: HaFailure) = when (failure) {
-        HaFailure.NoAddress -> MusicProblem.NoAddress
+        HaFailure.NoAddress, HaFailure.Plain -> MusicProblem.NoAddress
         HaFailure.NoToken -> MusicProblem.NoToken
         HaFailure.Unreachable -> MusicProblem.Unreachable
         HaFailure.BadCertificate -> MusicProblem.BadCertificate

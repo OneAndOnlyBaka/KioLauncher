@@ -8,19 +8,18 @@ the people around it is in [privacy](privacy.md).
 
 | Problem | Who can use it | Severity |
 |---|---|---|
-| [A broker login is enough to command the panel](#a-broker-login-is-enough-to-command-the-panel) | Anybody who may publish to the tablet's topics | Medium |
-| [Traffic is unencrypted unless you set it up](#traffic-is-unencrypted-unless-you-set-it-up) | Anybody who can read your network's traffic | Medium |
-| [The setup web page can be imitated if the browser's warning is ignored](#the-setup-web-page-can-be-imitated-if-the-browsers-warning-is-ignored) | Somebody in your network, while the page is on; also if it is opened as `http://` | Low |
-| [A backup file is trusted](#a-backup-file-is-trusted) | Somebody who gets you to restore their file | Low |
+| [A broker login is enough to command the panel](#a-broker-login-is-enough-to-command-the-panel) | Anybody who may publish to the tablet's topics, where signed commands were switched off; less with them | Medium |
+| [Unencrypted connections can be allowed](#unencrypted-connections-can-be-allowed) | Anybody who can read your network's traffic, once you have allowed them | Medium |
+| [The setup web page can be imitated if the browser's warning is ignored](#the-setup-web-page-can-be-imitated-if-the-browsers-warning-is-ignored) | Somebody in your network, while the page is on | Low |
+| [A backup file without a password is trusted](#a-backup-file-without-a-password-is-trusted) | Somebody who gets you to restore their file | Low |
 | [The pattern lock can be passed](#the-pattern-lock-can-be-passed) | Somebody alone with the tablet for a while | Low |
 
 ## A broker login is enough to command the panel
 
-MQTT messages are not signed. The tablet cannot tell Home Assistant from anybody else who may
-publish to its topics. Such a person can
+The launcher accepts only [signed commands](homeassistant.md#signed-commands) unless that is switched off. Where
+it is, the tablet cannot tell Home Assistant from anybody else who may publish to its topics. Such a person can
 
-- **unlock the panel** without the pattern, if "Home Assistant may unlock" is on. It is off by default, but on tablets
-  set up when it was on by default it still is until you switch it off;
+- **unlock the panel** without the pattern, if "Home Assistant may unlock" is on. It is off by default;
 - **open the door**, if the telephone and a door button are set up: `door` calls the intercom and
   sends the code, and there is no switch against it;
 - create, change, delete, switch off and pause alarms, so that one does not ring;
@@ -36,6 +35,9 @@ Music Assistant's radio stations and playlists are there too.
 
 **What to do**
 
+- Set up [signed commands](homeassistant.md#signed-commands) and switch on "Only accept signed commands". The tablet
+  then carries out only what Home Assistant signed with the key the two share, for this tablet and this topic, within
+  the last minute and once. Reading the topics stays possible.
 - Give each tablet its own broker user, and let only Home Assistant's user write to the tablets'
   topics. For Mosquitto:
 
@@ -56,78 +58,129 @@ Music Assistant's radio stations and playlists are there too.
 - Leave "Home Assistant may unlock" off, or switch it off if no automation needs it, and leave "Home Assistant may
   start and answer calls" off: with the latter on, a broker login can also listen to the room through a
   telephone call.
-- Switch the remote settings off once the tablet is set up, if you do not use them. The switch
+- Leave the remote settings off if you do not use them (they are off by default), or switch them off once the tablet is set up. The switch
   of each alarm in Home Assistant goes on working.
 - Do not expose the broker to the internet.
 
-*What stays:* a tablet must be able to write its own topics, so its stolen login still commands
-that tablet. It can also announce an entity in Home Assistant that commands another one once
-somebody uses it.
+*What stays without signed commands:* a tablet must be able to write its own topics, so its stolen login still commands
+that tablet.
 
-## Traffic is unencrypted unless you set it up
+*What stays with them:*
 
-MQTT without TLS is the default, and `http` is accepted for the dashboard and Home Assistant. The
-MQTT password, the Home Assistant access token and all commands then cross the network readable.
-The token gives full access to Home Assistant with the rights of its user. The settings warn about
-a token with an `http` address, but nothing forces encryption.
+- **Whoever may write discovery topics below `homeassistant/`** can announce an entity of their own whose template
+  signs a command for any tablet in the file. The command is signed when somebody uses that entity, or when an
+  automation does. A tablet's own broker user may write such topics for its own entities, so a stolen tablet login is
+  enough for this, and it can also announce one of that tablet's own entities anew with another template: nothing
+  new appears then, and the switch you use every day signs something else. Look at devices and entities that appear
+  or change in Home Assistant without your doing, and make a new key after you found one.
+- **Everybody who may log in to Home Assistant** can have things signed, by using the entities or by writing a
+  template. Signatures keep out those who have only the broker; they do not sort Home Assistant's users. The file
+  signs for the present moment only, so nobody can take signatures for later along.
+- **What the tablet reports is not signed**, apart from `notify/response` and the answer to the check. A broker login
+  can still make up motion, the state of the lock, an alarm or any other state of the tablet towards Home Assistant.
+  Do not let an automation do something that matters on such a state alone.
+- **Whoever can read Home Assistant's configuration files**, or a backup of them, reads the key in
+  `custom_templates/kiolauncher.jinja`, and so does whoever gets the file on its way from the tablet. Make a new key at
+  the tablet if the file may have got into the wrong hands.
+- **Whoever is on the tablet's setup page** can download the key or replace it; see below for when somebody else can be.
+- **An answer of the tablet** (`notify/response`) that Home Assistant checks counts for 60 seconds, and Home Assistant
+  does not remember which ones it has seen: somebody who records one can send it again within that minute.
+- **Messages are not hidden by the signature.** Only TLS keeps them from being read.
+- **Before the first check that fits**, a broker login can make the tablet say that the key is wrong or that the
+  check arrived without a signature, by sending such a check itself. That is no reason to switch signatures off: a
+  check that fits always replaces the message, and from then on failed ones no longer show.
+- **Whoever can set the tablet's clock back**, have the launcher started anew and publish at the broker can send a
+  recorded command of that earlier moment once more. Android takes the time from the network without proof.
+- A command can be refused in the first minute after the launcher starts, or when the clocks of tablet and Home
+  Assistant are more than a minute apart: an alarm automation that relies on the tablet should not depend on that minute.
+
+## Unencrypted connections can be allowed
+
+The launcher connects to a broker without TLS, sends the access token to an `http` address and loads an `http`
+dashboard only if "Allow unencrypted connections" (Settings → Connection) is on. It is off by default, and the settings mark it with a red dot while it is on. While
+it is on, the MQTT password, the access token, the sign-in at the dashboard and all commands to such servers cross the network
+readable. The token gives full access to Home Assistant with the rights of its user.
+
+The switch does not cover two things:
+
+- **Calls.** The telephone signs in over UDP by default, or TCP, and the sound of a call is not encrypted unless "TLS" is
+  chosen and the telephone system offers it. The password itself is not sent, but whoever records the sign-in can
+  try passwords against it.
+- **Pictures and sounds** that Home Assistant names by an `http` address, for a message, the background or an announcement.
+  Neither the password nor the token goes along.
 
 **What to do**
 
-- Switch on TLS for the broker and use `https` for Home Assistant.
+- Switch on TLS for the broker, use `https` for Home Assistant and the dashboard, and switch "Allow unencrypted connections" off.
+  Then change the MQTT password and make a new token: the old ones may have been read.
 - If the tablet asks whether to trust the broker's certificate, compare the fingerprint with the
   broker's before accepting (`openssl x509 -in server.crt -noout -fingerprint -sha256`).
   Accepting it unseen may mean accepting an attacker's.
 - Create the token for a separate Home Assistant user, not for an administrator.
+- Use "TLS" for the telephone if your telephone system offers it, and a long password.
 
 ## The setup web page can be imitated if the browser's warning is ignored
 
 The page is encrypted, but with a certificate the tablet made itself, which no browser knows. The browser
 warns at the first visit, and the warning looks the same whether the page is the tablet's or that of
 somebody in between. Whoever clicks it away without comparing may give the code, and with it the page, to
-that person. They can then read what is typed there, enter servers of their own and so be sent the **stored**
-passwords or token, take the backup, see which folders there are among the media of Home Assistant, add or delete uploaded photos, change all settings, switch the pattern lock off, let Home Assistant
-unlock and start calls, or put in another certificate.
-
-It also works **without any warning** if the address is opened with `http://` or without the `https://`: the
-tablet only answers such a call with the way to the encrypted page, but somebody in between can answer first
-with a page of their own. A certificate your devices trust does not help against that.
+that person. They can then read what is typed there, take a backup, see which folders there are among the
+media of Home Assistant, add or delete uploaded photos, change all settings, switch the pattern lock off, let
+Home Assistant unlock and start calls, download the key for signed commands or replace it, switch "Only accept
+signed commands" off, or put in another certificate. They do not get the stored passwords or
+the token: these are deleted as soon as another server is entered, another broker certificate is accepted or unencrypted
+connections are allowed on the page.
 
 Whoever had the page once can also leave a certificate there whose key they keep, and imitate the page later
 under the fingerprint the tablet shows.
 
-This takes somebody in your network at the time you use the page. The page is off by default, can be
-switched on only at the tablet, and switches itself off after 30 minutes without use.
+The tablet does not answer at all without encryption. A page that does open with `http://` is somebody
+else's, and there the browser does not warn.
 
-**What to do:** type the address exactly as the tablet shows it, with `https://`; a page that asks for the code
-without `https://` in the address is not the tablet's. Before you
+This risk is accepted, because the page is meant to be used once: it is off by default, can be switched on only at
+the tablet, and switches itself off after 10 minutes without use.
+
+**What to do:** type the address exactly as the tablet shows it, with `https://`. Before you
 continue past the warning, compare the SHA-256 fingerprint of the certificate in
 the browser with the one on the tablet. Or upload a certificate your devices trust, then there is no warning
 to click away. If the tablet says that a certificate of your own is in use and you uploaded none, press "Use
-the tablet's certificate again" there. Press "Save and switch the page off" when done.
+the tablet's certificate again" there. Press "Save and switch the page off" when done, and leave the page off after that.
+If somebody else may have been on the page, make a new key for signed commands at the tablet.
 
-## A backup file is trusted
+## A backup file without a password is trusted
 
-A backup is not signed. One that somebody else has made or changed can name their servers, and the
-passwords and the token typed in after restoring it would go there. The launcher forgets
-what it had stored for a server that changes and shows the new servers before anything is replaced, but
-it cannot tell whether they are the right ones. The file is not encrypted either, see [privacy](privacy.md#a-backup-file-can-be-read-by-whoever-has-it).
+Backups are locked with a password, and a file that was changed does not open. Files made by version 0.1.0 and before have
+none, and they can still be restored. One that somebody else has made or changed can name their servers, and the
+passwords and the token typed in after restoring it would go there. The launcher says that the file has no
+password, forgets what it had stored for a server that changes and shows the new servers before anything is
+replaced, but it cannot tell whether they are the right ones.
 
-**What to do:** restore only files of your own, and read the servers named in the question.
+A password protects the file only as well as it was chosen: whoever has the file can try passwords as long as they like.
+
+**What to do:** restore only files of your own, and read the servers named in the question. Make a new
+backup with a long password and delete the old files.
 
 ## The pattern lock can be passed
 
 The lock keeps out guests and children, not somebody with time or a computer:
 
 - The pattern leaves traces on the glass.
-- Whoever reaches Android's settings can switch the accessibility service off, and the lock then
-  no longer covers other apps and the system bars.
+- The password for a forgotten pattern is a second way in. Whoever knows or guesses it removes the pattern; five
+  wrong tries, patterns and passwords together, block the pad for half a minute, which leaves about 14 000 tries a day.
+  Choose one that is not a word or a date.
+- Without device owner rights the lock rests on the accessibility service. Whoever reaches Android's settings can
+  switch that off, and the lock then no longer covers other apps and the system bars. Some systems switch it off
+  themselves after an update.
 - ADB access passes it.
 
-Device owner mode would pin the launcher more firmly. It is implemented but **has not been tested
-on a device**.
+As [device owner](user-guide.md#a-firmer-lock-device-owner) the launcher pins itself while it is locked: Home, the
+overview, the notification shade and the power menu do nothing, no other app can be started, and it comes back
+locked after a restart. This has been tried **in emulators only** (Android 16 and 17), never on a real tablet, and
+not with the telephone app. The traces on the glass and ADB stay, and so does Android's safe mode: on many tablets
+holding a key while it starts brings it up without any added app, and so without the launcher and its lock.
 
 **What to do:** do not rely on the pattern where a stranger is alone with the tablet, and leave USB
-debugging off when you do not need it.
+debugging off when you do not need it. Where the lock matters, make the launcher device owner.
 
 ## Reporting a problem
 

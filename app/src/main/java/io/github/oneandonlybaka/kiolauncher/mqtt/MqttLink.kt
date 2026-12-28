@@ -9,7 +9,6 @@ import com.hivemq.client.mqtt.datatypes.MqttQos
 import com.hivemq.client.mqtt.mqtt3.Mqtt3AsyncClient
 import com.hivemq.client.mqtt.mqtt3.Mqtt3ClientBuilder
 import java.util.concurrent.CompletableFuture
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +33,9 @@ sealed interface MqttStatus {
     data object Off : MqttStatus
     data object Connecting : MqttStatus
     data object Connected : MqttStatus
+
+    /** Not tried: it would not be encrypted, and nobody has allowed that. */
+    data object Unprotected : MqttStatus
 
     /**
      * Not connected; the client keeps retrying on its own.
@@ -60,19 +62,22 @@ class MqttLink(
     @Volatile private var client: Mqtt3AsyncClient? = null
 
     /**
-     * Connects with [newParams], or disconnects if null. Does nothing if unchanged. What is
+     * Connects with [newParams], or disconnects if null and says [without] it as the status. Does nothing if unchanged. What is
      * retained under [retired] is removed first, over the connection there is until now, and the
      * tablet is reported as offline there: the last will only comes when a connection breaks.
      */
     @Synchronized
-    fun configure(newParams: MqttParams?, retired: List<String> = emptyList()) {
-        if (newParams == params) return
+    fun configure(newParams: MqttParams?, retired: List<String> = emptyList(), without: MqttStatus = MqttStatus.Off) {
+        if (newParams == params) {
+            if (newParams == null) _status.value = without
+            return
+        }
         val left = params?.takeIf { _status.value == MqttStatus.Connected }?.let { farewell(it.willTopic, retired) }.orEmpty()
         params = newParams
         val parted = client?.let { part(it, left) }
         client = null
         if (newParams == null) {
-            _status.value = MqttStatus.Off
+            _status.value = without
             return
         }
         _status.value = MqttStatus.Connecting
@@ -120,10 +125,6 @@ class MqttLink(
             .identifier(params.clientId)
             .serverHost(params.host)
             .serverPort(params.port)
-            .automaticReconnect()
-            .initialDelay(RECONNECT_FIRST_SECONDS, TimeUnit.SECONDS)
-            .maxDelay(RECONNECT_MAX_SECONDS, TimeUnit.SECONDS)
-            .applyAutomaticReconnect()
             .willPublish()
             .topic(params.willTopic)
             .payload(Topics.OFFLINE.toByteArray())
@@ -131,7 +132,11 @@ class MqttLink(
             .retain(true)
             .applyWillPublish()
             .addConnectedListener {
-                if (client !== self) return@addConnectedListener // superseded by a newer configuration
+                if (client !== self) {
+                    // Superseded by a newer configuration: this connection may be one that is no longer allowed.
+                    runCatching { self.disconnect() }
+                    return@addConnectedListener
+                }
                 _status.value = MqttStatus.Connected
                 subscribe(self, params.subscriptions)
                 onConnected()
@@ -144,6 +149,11 @@ class MqttLink(
                 // Left on, the library would keep the subscriptions of the lost connection and add those
                 // of [subscribe]: after each reconnect every command would be carried out once more.
                 context.reconnector.resubscribeIfSessionExpired(false)
+                // The library would reconnect by itself without asking again. Meanwhile the settings may have
+                // changed, and then the password must not go to the old broker, or go without encryption, once more.
+                val due = CompletableFuture<Unit>()
+                timer.postDelayed({ due.complete(Unit) }, reconnectDelayMs(context.reconnector.attempts))
+                context.reconnector.reconnectWhen(due) { _, _ -> if (client !== self) context.reconnector.reconnect(false) }
                 val cause = context.cause
                 _status.value = MqttStatus.Failed(cause.message ?: cause.javaClass.simpleName, unknownCertificate.getAndSet(null))
             }
@@ -198,7 +208,11 @@ class MqttLink(
         private const val KEEP_ALIVE_SECONDS = 30
         private const val PARTING_MS = 3_000L
         private val TLS_VERSIONS = listOf("TLSv1.3", "TLSv1.2")
-        private const val RECONNECT_FIRST_SECONDS = 1L
-        private const val RECONNECT_MAX_SECONDS = 30L
+        private const val RECONNECT_FIRST_MS = 1_000L
+        private const val RECONNECT_MAX_MS = 30_000L
+
+        /** How long to wait before trying again after [attempts] tries in vain: twice as long each time, up to half a minute. */
+        fun reconnectDelayMs(attempts: Int): Long =
+            if (attempts >= 5) RECONNECT_MAX_MS else (RECONNECT_FIRST_MS shl attempts.coerceAtLeast(0)).coerceAtMost(RECONNECT_MAX_MS)
     }
 }

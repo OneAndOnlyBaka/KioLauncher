@@ -118,6 +118,7 @@ fun RestScreen(
     onWake: () -> Unit,
     blockedSeconds: () -> Int,
     onPattern: suspend (List<Int>) -> Boolean,
+    onForgotten: (suspend (String) -> Boolean)?,
     /** Room to leave free at the end of the clock's line, where message cards lie. */
     clearEnd: Dp = 0.dp,
 ) {
@@ -133,7 +134,7 @@ fun RestScreen(
             .background(if (pageHeld) Color.Transparent else Color.Black),
     ) {
         val nowMillis = remember(now) { System.currentTimeMillis() }
-        val dashboardShown = pageHeld || config.restDisplay == RestDisplay.Dashboard && restDashboard.error == null
+        val dashboardShown = pageHeld || config.restDisplay == RestDisplay.Dashboard && restDashboard.error == null && !restDashboard.refused
         val forest = config.clockStyle == ClockStyle.Forest && !dashboardShown
         val photos = config.clockStyle == ClockStyle.Photos && !dashboardShown
         if (pageHeld) {
@@ -170,7 +171,7 @@ fun RestScreen(
         )
 
         if (locked && askPattern) {
-            PatternPrompt(color = Color.White, blockedSeconds = blockedSeconds, onPattern = onPattern, onCancel = { askPattern = false })
+            PatternPrompt(color = Color.White, blockedSeconds = blockedSeconds, onPattern = onPattern, onCancel = { askPattern = false }, onForgotten = onForgotten)
         }
     }
 }

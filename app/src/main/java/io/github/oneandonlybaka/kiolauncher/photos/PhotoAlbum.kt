@@ -7,6 +7,7 @@ import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaFailure
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import java.io.File
@@ -33,8 +34,6 @@ import okhttp3.Request
  * slide show goes on without a connection. Only one album is kept at a time.
  */
 class PhotoAlbum(private val context: Context, private val settings: Settings, private val secrets: Secrets) : PhotoSource {
-    private data class Access(val base: String, val token: String)
-
     /** Either the [page], or why there is none: a [failure] to connect, or neither if Home Assistant cannot open the folder. */
     class Opened(val page: AlbumPage?, val failure: HaFailure? = null)
 
@@ -58,13 +57,13 @@ class PhotoAlbum(private val context: Context, private val settings: Settings, p
     private var indexRead = false
 
     /** What the last look at an album was for and when; whether it [reached] Home Assistant. */
-    private var askedFor: Pair<Access, String>? = null
+    private var askedFor: Pair<HomeAccess, String>? = null
     private var askedAt = 0L
     @Volatile private var reached = false
     override val cutOff get() = !reached
 
     /** Asking again with a refused token could get the tablet banned by Home Assistant. */
-    @Volatile private var refused: Access? = null
+    @Volatile private var refused: HomeAccess? = null
 
     /** What lies in the folder [id], for choosing one; an empty id stands for all sources. */
     suspend fun open(id: String): Opened = withContext(Dispatchers.IO) {
@@ -104,7 +103,7 @@ class PhotoAlbum(private val context: Context, private val settings: Settings, p
     override suspend fun list(folder: String): List<Photo>? = withContext(Dispatchers.IO) {
         mutex.withLock {
             val access = access()
-            val before = stored()?.takeIf { it.album == folder && it.server == access.base }
+            val before = stored()?.takeIf { it.album == folder && it.server == access.url }
             val now = SystemClock.elapsedRealtime()
             val justAsked = askedFor == access to folder && now - askedAt < ASK_AGAIN_MS
             val found = if (justAsked) before?.photos.takeIf { reached } else lookUp(access, folder)
@@ -114,7 +113,7 @@ class PhotoAlbum(private val context: Context, private val settings: Settings, p
                 reached = found != null
                 // Something else may have been chosen meanwhile, and this one's photos are to be gone.
                 if (found != null) {
-                    if (settings.config.first().photoFolder == folder) store(AlbumIndex(access.base, folder, found)) else askedFor = null
+                    if (settings.config.first().photoFolder == folder) store(AlbumIndex(access.url, folder, found)) else askedFor = null
                 }
             }
             // Without a connection it goes on with those that are here.
@@ -149,12 +148,12 @@ class PhotoAlbum(private val context: Context, private val settings: Settings, p
         askedAt = SystemClock.elapsedRealtime()
     }
 
-    private suspend fun access() = Access(settings.config.first().haUrl.trim().trimEnd('/'), secrets.haToken.value)
+    private suspend fun access() = HomeAccess.of(settings.config.first(), secrets.haToken.value)
 
-    private suspend fun connect(access: Access): HaSocket {
+    private suspend fun connect(access: HomeAccess): HaSocket {
         if (access == refused) throw HaException(HaFailure.BadToken)
         return try {
-            HaSocket.connect(access.base, access.token)
+            HaSocket.connect(access)
         } catch (e: HaException) {
             if (e.failure == HaFailure.BadToken) refused = access
             throw e
@@ -166,7 +165,7 @@ class PhotoAlbum(private val context: Context, private val settings: Settings, p
         socket.call("media_source/browse_media", BROWSE_TIMEOUT_MS) { if (id.isNotEmpty()) put("media_content_id", id) } ?: throw SourceGone()
 
     /** All photos of the album; null if Home Assistant or the album cannot be reached. */
-    private suspend fun lookUp(access: Access, album: String): List<Photo>? {
+    private suspend fun lookUp(access: HomeAccess, album: String): List<Photo>? {
         val socket = try {
             connect(access)
         } catch (e: HaException) {
@@ -183,7 +182,7 @@ class PhotoAlbum(private val context: Context, private val settings: Settings, p
     }
 
     /** Fetches the photo into [file]. Leaves that as it is if Home Assistant has no picture for it. */
-    private suspend fun fetch(access: Access, photo: Photo, file: File) {
+    private suspend fun fetch(access: HomeAccess, photo: Photo, file: File) {
         dir.mkdirs()
         if (dir.usableSpace < MIN_FREE_BYTES) return
         val socket = connect(access)
@@ -193,7 +192,7 @@ class PhotoAlbum(private val context: Context, private val settings: Settings, p
         } finally {
             socket.close()
         }
-        val address = AlbumJson.address(answer, access.base) ?: return
+        val address = AlbumJson.address(answer, access.url) ?: return
         // The address is signed, so the token need not go along.
         val request = runCatching { Request.Builder().url(address).build() }.getOrNull() ?: return
         try {

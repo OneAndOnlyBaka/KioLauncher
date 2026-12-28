@@ -6,12 +6,18 @@ import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.backup.Backup
 import io.github.oneandonlybaka.kiolauncher.backup.BackupFiles
+import io.github.oneandonlybaka.kiolauncher.backup.Forgotten
+import io.github.oneandonlybaka.kiolauncher.backup.SealedBackup
+import io.github.oneandonlybaka.kiolauncher.backup.forget
 import io.github.oneandonlybaka.kiolauncher.data.BackgroundSpec
 import io.github.oneandonlybaka.kiolauncher.data.BackgroundStore
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureCheck
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureFile
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoAlbum
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoUploads
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
@@ -42,10 +48,11 @@ import kotlinx.coroutines.withContext
  * A small web page for the settings of a tablet, so that nobody needs ADB or the on-screen
  * keyboard, and for taking a backup away or putting one back.
  *
- * It is off until somebody switches it on at the tablet, and off again after a restart, after half
- * an hour without use, after too many wrong codes or by the button on the page. Whoever opens the
+ * It is off until somebody switches it on at the tablet, and off again after a restart, after ten
+ * minutes without use, after too many wrong codes or by the button on the page. Whoever opens the
  * page needs the code the tablet shows. The connection is encrypted with a certificate the tablet
  * made itself. Browsers do not know it and warn, so the tablet shows its fingerprint to compare.
+ * Whoever comes without encryption gets no answer at all, not even the way to the right address.
  */
 class SetupServer(
     context: Context,
@@ -57,6 +64,8 @@ class SetupServer(
     uploads: PhotoUploads,
     mqttStatus: () -> MqttStatus,
     phoneStatus: () -> PhoneStatus,
+    private val signature: SignatureSetup,
+    signatureCheck: () -> SignatureCheck?,
     private val offer: () -> SetupOffer,
 ) {
     /** What the tablet shows while the page can be reached. */
@@ -95,7 +104,7 @@ class SetupServer(
     /** A backup that was sent and waits for the answer whether it may replace everything, with an id of its own. */
     private var waiting: Pair<String, Backup.Content>? = null
     @Volatile private var lastUse = 0L
-    private val pages = SetupPages(context, secrets, mqttStatus, phoneStatus)
+    private val pages = SetupPages(context, secrets, mqttStatus, phoneStatus, signature, signatureCheck)
     private val photos = PhotoPage(context, settings, album, uploads, ::tellTheTablet)
 
     /** Opens the page. Returns false if there is no certificate or no port to be had. */
@@ -188,7 +197,7 @@ class SetupServer(
         runCatching {
             connections[client] = System.nanoTime() + CONNECTION_NANOS
             client.soTimeout = REQUEST_TIMEOUT_MS
-            if (!Tls.begins(client, REQUEST_TIMEOUT_MS)) return@runCatching sendToTls(client)
+            if (!Tls.begins(client, REQUEST_TIMEOUT_MS)) return@runCatching
             val factory = identity?.second ?: return@runCatching
             Tls.answer(factory, client).use {
                 val request = SetupHttp.read(it.getInputStream(), { head -> streamed(head, client) }) { head -> longest(head, client) }
@@ -205,13 +214,6 @@ class SetupServer(
         connections.remove(client)
         runCatching { client.close() }
         after?.invoke()
-    }
-
-    /** Whoever typed the address without https gets to the page all the same; nothing else is answered in the clear. */
-    private fun sendToTls(client: Socket) {
-        val host = SetupHttp.read(client.getInputStream()) { 0 }?.headers?.get("host")
-        val headers = if (host != null && HOST.matches(host)) listOf("Location: https://$host/") else return
-        client.getOutputStream().apply { write(SetupHttp.response(HTTP_SEE_OTHER, headers = headers)); flush() }
     }
 
     /** Only somebody who has entered the code may send whole files. */
@@ -245,8 +247,11 @@ class SetupServer(
             section != null -> save(section, request)
             request.path == "/background" -> takePicture(request) to null
             request.path in PhotoPage.TARGETS -> photos(request) to null
+            request.path == "/backup" -> download(request) to null
             request.path == "/restore" -> askToRestore(request) to null
             request.path == "/restore/confirm" -> restore(request) to null
+            request.path == SetupPages.SIGNATURE_FILE -> signatureFile() to null
+            request.path == SetupPages.SIGNATURE_NEW -> newSignatureKey() to null
             request.path == "/certificate" -> takeCertificate(request) to null
             request.path == "/certificate/reset" -> resetCertificate() to null
             else -> SetupHttp.response(HTTP_NOT_FOUND) to null
@@ -261,7 +266,6 @@ class SetupServer(
             section != null -> page(section)
             path == "/certificate" -> SetupHttp.response(HTTP_OK, pages.certificate(current.certificate))
             path == PhotoPage.PATH -> SetupHttp.response(HTTP_OK, pages.photos(photos.show()))
-            path == "/backup" -> download()
             // Where the forms go stays in the address bar; reloading or typing it leads back to the page.
             path in FORM_TARGETS || path in PhotoPage.TARGETS -> toStart()
             else -> SetupHttp.response(HTTP_NOT_FOUND)
@@ -331,23 +335,43 @@ class SetupServer(
 
     private fun toStart(): ByteArray = SetupHttp.response(HTTP_SEE_OTHER, headers = listOf("Location: /"))
 
-    private fun download(): ByteArray {
+    /** The file that lets Home Assistant sign: the only way the key leaves the tablet. */
+    private fun signatureFile(): ByteArray {
         lastUse = System.nanoTime()
+        val text = signature.file(runBlocking { settings.config.first() }) ?: return toStart()
+        val headers = listOf("Content-Disposition: attachment; filename=\"${SignatureFile.NAME}\"")
+        return SetupHttp.response(HTTP_OK, text, headers, type = "application/octet-stream")
+    }
+
+    private fun newSignatureKey(): ByteArray {
+        lastUse = System.nanoTime()
+        runBlocking { signature.newKey() }
+        return page(SetupSection.Connection, notice = pages.text(R.string.setup_web_saved))
+    }
+
+    /** A backup, locked with the password that was typed on the page. */
+    private fun download(request: HttpRequest): ByteArray {
+        lastUse = System.nanoTime()
+        val password = SetupHttp.form(request)[SetupPages.BACKUP_PASSWORD].orEmpty()
+        if (!SealedBackup.isPassword(password)) return page(SetupSection.Device, problem = pages.text(R.string.backup_password_hint, SealedBackup.MIN_PASSWORD))
         val name = "kiolauncher-${LocalDate.now()}.json"
         val headers = listOf("Content-Disposition: attachment; filename=\"$name\"")
-        return SetupHttp.response(HTTP_OK, runBlocking { backup.text() }, headers, type = "application/json")
+        return SetupHttp.response(HTTP_OK, runBlocking { backup.text(password) }, headers, type = "application/json")
     }
 
     /** Keeps the backup that was sent and shows what it would do. Nothing is changed yet. */
     private fun askToRestore(request: HttpRequest): ByteArray {
         lastUse = System.nanoTime()
-        val content = SetupHttp.file(request, SetupPages.BACKUP_FILE)?.takeIf { it.size <= Backup.MAX_LENGTH }?.let { Backup.parse(String(it, Charsets.UTF_8)) }
+        val found = SetupHttp.file(request, SetupPages.BACKUP_FILE)?.let { backup.look(String(it, Charsets.UTF_8)) }
             ?: return page(SetupSection.Device, problem = pages.text(R.string.backup_unreadable))
+        val password = SetupHttp.file(request, SetupPages.BACKUP_PASSWORD)?.let { String(it, Charsets.UTF_8) }.orEmpty()
+        val content = runBlocking { backup.open(found, password) }
+            ?: return page(SetupSection.Device, problem = pages.text(R.string.backup_wrong_password))
         val id = token()
         // The page may have been switched off meanwhile; then nothing stays behind.
         if (!synchronized(lock) { signedIn(request).also { if (it) waiting = id to content } }) return toStart()
         val config = runBlocking { settings.config.first() }
-        val page = pages.restore(id, config.deviceName, content.alarms.size, Backup.newServers(config, content), content.deviceId == config.deviceId)
+        val page = pages.restore(id, config.deviceName, content.alarms.size, Backup.newServers(config, content), content.deviceId == config.deviceId, found.sealed)
         return SetupHttp.response(HTTP_OK, page)
     }
 
@@ -399,19 +423,35 @@ class SetupServer(
             val dropped = secrets.filterTo(HashSet()) { !sent[it].isNullOrEmpty() }
             return SetupHttp.response(HTTP_OK, pages.form(section, config, offer, sent - secrets, result.errors, dropped)) to null
         }
-        result.secrets[SetupForm.MQTT_PASSWORD]?.let(secrets::setMqttPassword)
-        result.secrets[SetupForm.HA_TOKEN]?.let(secrets::setHaToken)
-        result.secrets[SetupForm.SIP_PASSWORD]?.let(secrets::setSipPassword)
-        runBlocking {
+        val lost = runBlocking {
+            var forgotten = emptySet<Forgotten>()
             // Once more on what is stored by now: Home Assistant may have changed something meanwhile.
-            settings.update { now -> SetupForm.apply(section, now, sent, offer).config }
+            settings.update { now ->
+                val next = SetupForm.apply(section, now, sent, offer).config
+                // Before the new addresses are stored: what was kept for one server must not reach another for a moment.
+                forgotten = Forgotten.between(now, next).filterTo(HashSet()) { kept(it).value.isNotEmpty() }
+                secrets.forget(forgotten)
+                next
+            }
+            // And what was typed only now, or the old server would get it.
+            result.secrets[SetupForm.MQTT_PASSWORD]?.let(secrets::setMqttPassword)
+            result.secrets[SetupForm.HA_TOKEN]?.let(secrets::setHaToken)
+            result.secrets[SetupForm.SIP_PASSWORD]?.let(secrets::setSipPassword)
             tellTheTablet()
+            forgotten.any { kept(it).value.isEmpty() }
         }
-        return if (sent["then"] == "off") {
+        // With something still to enter the page stays on, whatever the button said.
+        return if (sent["then"] == "off" && !lost) {
             SetupHttp.response(HTTP_OK, pages.message(R.string.setup_web_saved_off)) to ::stop
         } else {
-            page(section, notice = pages.text(R.string.setup_web_saved)) to null
+            page(section, notice = pages.text(R.string.setup_web_saved), problem = if (lost) pages.text(R.string.setup_web_secret_dropped) else null) to null
         }
+    }
+
+    private fun kept(secret: Forgotten) = when (secret) {
+        Forgotten.MqttPassword -> secrets.mqttPassword
+        Forgotten.HaToken -> secrets.haToken
+        Forgotten.SipPassword -> secrets.sipPassword
     }
 
     /** A form post must come from the page itself, not from some other site open in the same browser. */
@@ -440,22 +480,24 @@ class SetupServer(
 
     private companion object {
         val PORTS = 8765..8769
-        val FORM_TARGETS = setOf("/login", "/background", "/restore", "/restore/confirm", "/certificate/reset")
+        val FORM_TARGETS = setOf(
+            "/login", "/background", "/backup", "/restore", "/restore/confirm", "/certificate/reset",
+            SetupPages.SIGNATURE_FILE, SetupPages.SIGNATURE_NEW,
+        )
 
         /** What may be sent where: the files, and what the browser writes around them. */
         val UPLOADS = mapOf(
-            "/restore" to Backup.MAX_LENGTH + 4_096,
+            "/restore" to SealedBackup.MAX_FILE + 4_096,
             "/background" to 10 * 1024 * 1024 + 4_096,
             "/certificate" to 2 * CertificateUpload.MAX_FILE + 4_096,
         )
         const val COOKIE = "kio_setup"
         const val MAX_FAILURES = 5
-        const val IDLE_NANOS = 30L * 60 * 1_000_000_000
+        const val IDLE_NANOS = 10L * 60 * 1_000_000_000
 
         /** For a whole connection, from the first byte to the last. */
         const val CONNECTION_NANOS = 40L * 1_000_000_000
         const val TAG = "SetupServer"
-        val HOST = Regex("[A-Za-z0-9.-]{1,253}:[0-9]{1,5}")
         const val IDLE_CHECK_MS = 10_000L
         const val REQUEST_TIMEOUT_MS = 10_000
         const val WRONG_CODE_DELAY_MS = 800L

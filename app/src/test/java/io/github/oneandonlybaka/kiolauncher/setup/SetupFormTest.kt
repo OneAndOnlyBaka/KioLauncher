@@ -47,9 +47,9 @@ class SetupFormTest {
     @Test
     fun everySettingIsOnThePage() {
         // The tiles are arranged on the home screen; the id never changes; the pipeline has no field on the tablet either;
-        // access to a folder is granted by Android at the tablet.
-        val elsewhere = setOf("tiles", "deviceId", "assistPipeline", "photoFolder")
-        val before = Config(deviceId = "id", mqttTls = true, mqttHost = "broker")
+        // access to a folder is granted by Android at the tablet; whether Home Assistant has signed once is kept by the launcher.
+        val elsewhere = setOf("tiles", "deviceId", "assistPipeline", "photoFolder", "signatureChecked")
+        val before = Config(deviceId = "id", mqttTls = true, mqttHost = "broker", signedOnly = true)
         val tries = listOf(SetupForm.ON, "", "7", "30", "90", "http://ha.example/x", "weather.home", "media_player.hall", "#102030", "07:15", "name", "Name=1")
         val changed = HashSet<String>()
         for (section in SetupSection.entries) for (field in fields(section, before)) {
@@ -59,6 +59,16 @@ class SetupFormTest {
             }
         }
         assertEquals(properties.map { it.name }.toSet() - elsewhere, changed)
+    }
+
+    @Test
+    fun signaturesCannotBeAskedForBeforeHomeAssistantHasShownOne() {
+        val fresh = Config(deviceId = "id", signedOnly = false)
+        assertTrue(fields(SetupSection.Connection, fresh).none { it.name == "signed_only" })
+        assertFalse(send(SetupSection.Connection, fresh, "signed_only" to SetupForm.ON).config.signedOnly)
+        val checked = fresh.copy(signatureChecked = true)
+        assertTrue(send(SetupSection.Connection, checked, "signed_only" to SetupForm.ON).config.signedOnly)
+        assertFalse(send(SetupSection.Connection, checked.copy(signedOnly = true), "signed_only" to null).config.signedOnly)
     }
 
     @Test

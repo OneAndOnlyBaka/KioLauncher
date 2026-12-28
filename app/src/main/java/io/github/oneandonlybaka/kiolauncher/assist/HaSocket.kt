@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.assist
 
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
@@ -12,6 +13,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import okhttp3.OkHttpClient
+import io.github.oneandonlybaka.kiolauncher.assist.StayEncrypted.stayEncrypted
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -24,7 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.SSLPeerUnverifiedException
 
 /** Why a connection to Home Assistant did not come about; shown to the user in their language. */
-enum class HaFailure { NoAddress, NoToken, Unreachable, BadCertificate, BadToken }
+enum class HaFailure { NoAddress, Plain, NoToken, Unreachable, BadCertificate, BadToken }
 
 class HaException(val failure: HaFailure, detail: String? = null) : Exception(detail ?: failure.name)
 
@@ -99,6 +101,7 @@ class HaSocket private constructor(private val socket: WebSocket) {
             OkHttpClient.Builder()
                 .connectTimeout(8, TimeUnit.SECONDS)
                 .pingInterval(25, TimeUnit.SECONDS)
+                .stayEncrypted()
                 .build()
         }
 
@@ -106,15 +109,29 @@ class HaSocket private constructor(private val socket: WebSocket) {
         internal fun isCertificateProblem(error: Throwable): Boolean =
             generateSequence(error) { it.cause }.take(MAX_CAUSES).any { it is CertificateException || it is SSLPeerUnverifiedException }
 
-        /** [baseUrl] like `http://homeassistant.local:8123`; [token] is a long-lived access token. */
-        suspend fun connect(baseUrl: String, token: String): HaSocket {
-            if (baseUrl.isBlank()) throw HaException(HaFailure.NoAddress)
-            if (token.isBlank()) throw HaException(HaFailure.NoToken)
-            val url = baseUrl.trimEnd('/') + "/api/websocket"
+        suspend fun connect(home: HomeAccess): HaSocket {
+            if (home.url.isBlank()) throw HaException(HaFailure.NoAddress)
+            if (home.withheld) throw HaException(HaFailure.Plain)
+            if (home.token.isBlank()) throw HaException(HaFailure.NoToken)
+            val url = home.url + "/api/websocket"
+            val request = runCatching { Request.Builder().url(url).build() }
+                .getOrElse { throw HaException(HaFailure.NoAddress) }
             val ready = CompletableDeferred<HaSocket>()
             var created: HaSocket? = null
 
             val listener = object : WebSocketListener() {
+                /** Set once the connection is known to have ended up where the token may go. */
+                @Volatile private var arrived = false
+
+                // A WebSocket is not asked at [StayEncrypted] on its way, so it is asked here, before the token is sent.
+                override fun onOpen(webSocket: WebSocket, response: Response) {
+                    arrived = StayEncrypted.allows(request.isHttps, response.request.isHttps)
+                    if (!arrived) {
+                        webSocket.cancel()
+                        gone("redirected to an address without encryption", HaFailure.Plain)
+                    }
+                }
+
                 override fun onMessage(webSocket: WebSocket, text: String) {
                     // Taken apart it needs several times its length, which a small device may not have.
                     if (text.length > MAX_MESSAGE) {
@@ -123,10 +140,10 @@ class HaSocket private constructor(private val socket: WebSocket) {
                     }
                     val message = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return
                     when ((message["type"] as? JsonPrimitive)?.content) {
-                        "auth_required" -> webSocket.send(
+                        "auth_required" -> if (arrived) webSocket.send(
                             buildJsonObject {
                                 put("type", "auth")
-                                put("access_token", token)
+                                put("access_token", home.token)
                             }.toString(),
                         )
                         "auth_ok" -> HaSocket(webSocket).also { created = it }.let(ready::complete)
@@ -150,8 +167,6 @@ class HaSocket private constructor(private val socket: WebSocket) {
                     }
                 }
             }
-            val request = runCatching { Request.Builder().url(url).build() }
-                .getOrElse { throw HaException(HaFailure.NoAddress) }
             val socket = client.newWebSocket(request, listener)
             // Whoever stops waiting never gets to close the connection, so it must not come about.
             return try {

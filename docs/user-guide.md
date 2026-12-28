@@ -73,6 +73,8 @@ and stay signed in. Leave the address empty to use the launcher without a dashbo
 Home Assistant can bring the dashboard to the front, on a view of its choice, for instance the
 door camera when the bell rings, and send the tablet back to where it was afterwards.
 
+An address with `http://` is loaded only if "Allow unencrypted connections" is on under Settings → Connection; the page says so otherwise.
+
 If the page cannot be loaded, the launcher says why and tries again by itself.
 
 ## Rest screen and clocks
@@ -156,6 +158,16 @@ when the display goes off, after the idle time, on restart and when Home Assista
 on the locked screen shows the pad. Five wrong patterns block it for half a minute. The same pattern
 guards the settings.
 
+**If the pattern is forgotten.** Together with the first pattern you set a password of at least 8 characters:
+letters without accents, digits and `- _ . ! ? @ # + *`. "Forgot the pattern?" under the pad asks for it, on keys
+the launcher draws itself: the lock keeps fingers off Android's keyboard, and no keyboard app gets to see this password. The right password removes
+the pattern, and itself with it, and opens the tablet; set a new pattern in the settings afterwards. Wrong passwords
+count with wrong patterns: five of either block the pad for half a minute. Write the password down somewhere else.
+Without pattern and password only deleting the launcher's data in Android's settings opens it again, and with
+them go all settings; as device owner not even that can be reached from the locked tablet. A pattern that was set
+before there was such a password goes on working: Settings → Lock says that the password is missing and has the
+button to set it. The password can be changed there at any time, and is removed with the pattern.
+
 The launcher stays where it was: after the pattern you are back on the same page and the same view
 of the dashboard. If the dashboard was open when the tablet locked, it even stays in sight, live
 but only to look at. Over the tiles, the settings or another app the rest screen covers everything,
@@ -170,6 +182,30 @@ shows the rest screen. The switch also works without a pattern, whenever the dis
 While locked you can still answer messages, stop alarms and timers and, if you allow it, take
 calls and use the assistant. If you allow it, Home Assistant can unlock without the pattern;
 settings that were left open are closed then, because they ask for it.
+
+### A firmer lock: device owner
+
+Without more, the lock rests on the accessibility service, which brings the launcher back to the front and keeps
+Android's bars from being touched. As *device owner* the launcher can have Android itself hold the lock: while
+locked, Home, the overview, the notification shade and the power menu do nothing and no other app can be started,
+also when the tablet locks while another app is in front, and after a restart. Messages, alarms and timers still
+show above the lock. Unlocked, everything is as usual.
+
+The launcher comes to the front the moment it locks. That also happens when the idle time runs out while you
+watch a film in another app, because touches there do not count: set no idle time, or a long one, on a tablet
+that is used like that.
+
+Android lets an app become device owner only from a computer, and only while no account is set up on the tablet:
+
+```sh
+adb shell dpm set-device-owner io.github.oneandonlybaka.kiolauncher/.device.KioAdminReceiver
+```
+
+Settings → Device then shows "Device owner", and has the button that gives the rights back. Android does not let
+the launcher be uninstalled while it is device owner: give the rights back first.
+
+This has been tried in emulators only (Android 16 and 17), never on a real tablet. Make a backup of the settings
+before you try it.
 
 The lock keeps guests and children from using the tablet. It does not protect against somebody
 with time, tools or a computer; see the [known security problems](security.md#the-pattern-lock-can-be-passed).
@@ -360,11 +396,11 @@ keeps its stored value until it is.
 
 | Area | What you set there |
 |---|---|
-| **Connection** | MQTT broker, port, TLS, user, password and topic prefix; the tablet's name in Home Assistant; whether Home Assistant may change settings; address and access token of Home Assistant (needed for the voice assistant, weather, music alarms, announcements, the playing title and the music buttons in the quick panel); setup by browser |
+| **Connection** | MQTT broker, port, TLS, user, password and topic prefix; the tablet's name in Home Assistant; whether Home Assistant may change settings (off by default); whether [unencrypted connections](security.md#unencrypted-connections-can-be-allowed) are allowed (off by default; a red dot stays at the area while there are any); [signed commands](homeassistant.md#signed-commands): making the key, the file for Home Assistant, the result of the last check, and "Only accept signed commands" (on in a new installation; once off, it can be switched on again after a check has succeeded; a red dot stays at the area while unsigned commands are accepted or Home Assistant has not shown the key yet); address and access token of Home Assistant (needed for the voice assistant, weather, music alarms, announcements, the playing title and the music buttons in the quick panel); setup by browser |
 | **Home screen** | Wall or desk display; dashboard address; colour scheme, accent colour, icon pack; background image or colour, darkened and blurred; Android's status bar and the battery level |
 | **Rest screen and clock** | Clock or read-only dashboard; clock style and colour, forest colour, where the photos come from, seconds per photo, place and date on the photos; idle time; lines below the clock; playing title; weather entity |
 | **Display** | Brightness by the light in the room; wake at approach or movement; dimming when idle; display timeout; night mode with its own brightness, clock style and colour |
-| **Lock** | Set, change or remove the pattern and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls; whether Home Assistant may unlock (off by default) |
+| **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls; whether Home Assistant may unlock (off by default) |
 | **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers |
 | **Telephone (SIP)** | Account and transport; door intercom and its buttons; numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
 | **Device** | Which level of rights is active and what is missing, with links to the Android pages; other apps' notifications; pausing videos when leaving their app (on by default); which sensors are reported to Home Assistant; motion detection by camera; [backup](#backup-and-moving-to-another-tablet); version and licences |
@@ -381,11 +417,15 @@ settings are open on the tablet appears there at once, unless you are in the mid
 Settings → Device → **Backup** saves settings, tiles and alarms to a file and restores them from
 one. Android's file picker asks where: on the tablet, on a USB stick, or wherever an installed app offers.
 
+The file is encrypted with a password of at least 8 characters that you choose when saving and enter again when
+restoring. **Without the password the file is lost**: nobody can open it, and it cannot be reset. Files made by version 0.1.0
+and before have no password. They can still be restored; the launcher then says that somebody may have read or changed them.
+
 The same works from a computer or phone: the page of [Setup by browser](#setup-by-browser) downloads the backup and takes
 one back, with the same question before anything is replaced.
 
-Not in the file are the passwords, the access token, the pattern, the pictures and photos and the choice of the photos. It is not encrypted and holds
-addresses, user names, phone numbers and door codes, so keep it safe.
+Not in the file are the passwords, the access token, the pattern and its password, the key for [signed commands](homeassistant.md#signed-commands) and its switch, the pictures and photos and the choice of the photos. It does hold
+addresses, user names, phone numbers and door codes.
 
 Restoring replaces **all** settings and alarms. Before that you are shown how many alarms the file holds and which servers in the file this tablet does
 not know yet: restore only files of your own, as the passwords you enter afterwards go to these servers. With a file from
@@ -395,14 +435,14 @@ own name and entities.
 
 Afterwards:
 
-- Enter the passwords and the token again. On the same tablet they stay, unless the file names another server.
+- Accept the broker's certificate again, if it has one of its own.
+- Enter the passwords and the token again. On the same tablet they stay, unless the file names another server or gives up the encryption.
 - Sign in to Home Assistant on the dashboard page again, on another tablet or after the launcher was uninstalled.
 - Set a pattern and switch the lock on, if there is none. The lock of the tablet stays as it is.
-- Look at the switches that give Home Assistant power: changing settings, unlocking, calls. A
+- Look at the switches that give Home Assistant power: changing settings, unlocking, calls, and at "Allow unencrypted connections". A
   file can switch these off, but not on. Nor can it have the wake word listened for in Home Assistant.
 - Choose the photos for the clock again.
 - Permissions, apps and icon packs are not in the file; tiles of apps that are missing show once these are installed.
-- Accept the broker's certificate again, if it has one of its own.
 
 ## Setup by browser
 
@@ -416,22 +456,24 @@ to be typed once more.
 Also there:
 
 - **Connection** shows whether the broker connection stands, and lets you trust or forget a broker certificate
-  Android does not know.
+  Android does not know. Under "Key for Home Assistant" it makes the key for [signed commands](homeassistant.md#signed-commands),
+  downloads the file for Home Assistant and shows the line for a file that is there already.
 - **Home screen** takes a picture from your computer or phone as the background (JPEG, PNG or WebP, up to 10 MB).
 - **Lock** has the switch for the pattern lock once a pattern is set.
 - **Photos** chooses an album from Home Assistant for the clock style [Photos](#photo-frame), and takes, lists and deletes uploaded photos.
 - **Device** downloads a [backup](#backup-and-moving-to-another-tablet) or restores one.
 
-Only at the tablet: setting, changing and removing the pattern, a photo folder on the tablet, tiles, alarms, Android's permissions and the
+Only at the tablet: setting, changing and removing the pattern and the password for a forgotten pattern, a photo folder on the tablet, tiles, alarms, Android's permissions and the
 accessibility service. If something you switch on needs the microphone or the camera and Android has not
 allowed it yet, the page says so; the tablet asks when its settings are open. Stored passwords and the token are
-never shown; the page can replace them, but not delete them.
+never shown; the page can replace them. If you enter another broker, Home Assistant or telephone server there, or switch the
+encryption to it off, or accept another broker certificate, or allow unencrypted connections while a broker without TLS or an `http` address of Home Assistant is entered, the password or token stored for it is deleted; type it in the same step.
 
 The page is off unless you switch it on at the tablet. It switches itself off with "Save and
-switch the page off", after 30 minutes without use, after five wrong codes and whenever the
+switch the page off", after 10 minutes without use, after five wrong codes and whenever the
 launcher restarts.
 
-**The certificate.** The page is encrypted (HTTPS); a call with `http://` is only sent on to the encrypted page.
+**The certificate.** The page is encrypted (HTTPS); a call with `http://` gets no answer.
 The tablet makes the certificate itself, so the browser warns at the first visit. The tablet shows the
 certificate's SHA-256 fingerprint: compare it with the one in the browser's certificate details before you
 continue. The certificate lasts 825 days. It is made anew only when it has expired, the next time you switch
@@ -463,10 +505,12 @@ speakers. Corrections are welcome.
 - Developed and tested on **one tablet** (Android 17, landscape). It also runs on a small smart display
   with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried. Portrait and Android 12 to 16
   have not been tested.
-- **Device owner mode** is implemented but untested.
+- **Device owner mode** has been tried in emulators only (Android 16 and 17), not on a real tablet and not together
+  with the telephone app.
 - The **telephone** has been tested against Asterisk only, not with a FRITZ!Box or a real door
   intercom.
 - **Encrypted MQTT** has been tested with a broker that has a certificate of its own, accepted at the tablet; not with a publicly trusted certificate.
+- **Signed commands** have been tried in an emulator against one Home Assistant (2026.10 in a container), not yet in daily use.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
@@ -496,6 +540,13 @@ speakers. Corrections are welcome.
 | Voice assistant, weather or music alarms do not work | Settings → Connection → **Check access** tries the address and token of Home Assistant and names the problem |
 | A server log shows a TLS connection from the tablet that failed with "certificate unknown" | The tablet refused that server's certificate. It makes up to three kinds of connection: to the broker, to the dashboard and to Home Assistant (address and token). The certificate accepted for the broker counts for the broker only; the other two need the authority's certificate in Android. Until you accept the broker's certificate, its log shows this as well. Other apps on the tablet connect on their own |
 | Home Assistant sends something and nothing happens | Listen to [`command/error`](homeassistant.md#topics) while you try it |
+| Nothing Home Assistant sends has any effect on a newly installed tablet, and its entities show an error about `kiolauncher.jinja` | The tablet accepts only signed commands, and Home Assistant does not have its key yet: put the file from Settings → Connection → "Signed commands" into Home Assistant, see [signed commands](homeassistant.md#signed-commands). Or switch "Only accept signed commands" off |
+| Settings changed in Home Assistant do not arrive, `config/error` or `command/error` says remote settings are off | "Allow Home Assistant to change settings" is off, as it is by default: switch it on under Settings → Connection |
+| `command/error` says `not signed` or `signature does not fit`, or "Check signature" ends with another key | "Only accept signed commands" is on and Home Assistant does not sign with this tablet's key. Put the tablet's current file, or its line, into `config/custom_templates/kiolauncher.jinja`, run `homeassistant.reload_custom_templates` and press **Check signature**; your own `mqtt.publish` automations have to use `kio_sign`. See [signed commands](homeassistant.md#signed-commands). The switch can always be switched off at the tablet |
+| "Check signature" in Home Assistant shows an error, or the tablet goes on saying "Not checked yet" | The file is not in `config/custom_templates`, or the templates were not reloaded, so Home Assistant sent nothing |
+| "The clocks of the tablet and Home Assistant are … seconds apart", or `signed … s ago` | A signed command counts for a minute. Set the time on both; a tablet without network time drifts |
+| The display's light in Home Assistant does nothing after "Only accept signed commands" was switched | Home Assistant still has the other kind of light. Restart Home Assistant, or switch the switch off and on again while the tablet is connected |
+| "Not connected: without encryption (TLS) …", or "Not used: this address is not encrypted" | The server is to be reached without encryption and nobody has allowed that. Use TLS and `https`, or switch on "Allow unencrypted connections" under Settings → Connection |
 | "Connection refused" at the broker | Nothing answers at that address and port, so user and password were not even sent. Is it the broker's address? Does the broker offer TLS on that port (often 8883; 1883 is without)? Does a firewall between the networks let the tablet through? |
 | No music can be chosen for an alarm | The tablet's player is not entered: Settings → Voice and sound → "Music player of this tablet in Home Assistant", or the entity "Music player entity" in Home Assistant |
 | A music alarm rings the tone instead | Is Squeezelite running and known to Music Assistant? Are the token and the player entity set? |

@@ -32,6 +32,7 @@ one line each:
 | Structure, a protection, a decision | `docs/architecture.md`: text, "Protections" and the Mermaid diagrams |
 | A problem that appeared, or is solved | `docs/security.md`: only what is a problem now; delete what is solved |
 | What is shown, stored or sent about people | `docs/privacy.md` |
+| A default that matters for security, how updates arrive, what is recorded, how problems are reported, anything earned with the project | `docs/cra.md`: the tables there |
 | What the launcher can or cannot do, what was tested | `README.md` |
 | The look of a screen that has a picture | `docs/img`, skill `doc-screenshots` |
 | How to build, test or drive the tablet | `CLAUDE.md` and the skills in `.claude/skills` |

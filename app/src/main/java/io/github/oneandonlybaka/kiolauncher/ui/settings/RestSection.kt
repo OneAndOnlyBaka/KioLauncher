@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.data.ClockColor
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
+import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoFolder
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoKind
@@ -80,7 +81,10 @@ private fun RestDisplayChoice(form: SettingsFormState) {
             singleLine = true,
             isError = form.restDashboardUrlNormalized == null,
             label = { Text(stringResource(R.string.rest_dashboard_url)) },
-            supportingText = { Text(stringResource(R.string.rest_dashboard_hint)) },
+            supportingText = {
+                val refused = !form.allowPlain && Plaintext.isPlain(form.restDashboardUrlNormalized.orEmpty())
+                Text(stringResource(if (refused) R.string.plain_address_refused else R.string.rest_dashboard_hint))
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth(),
         )

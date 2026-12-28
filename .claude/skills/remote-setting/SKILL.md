@@ -13,16 +13,16 @@ Paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 
 ## 0. First: may this be remote at all?
 
-Whoever may publish to the broker can use it; messages are not signed (see `docs/security.md`).
+Whoever may publish to the broker can use it unless the user has switched on signed commands, which are off by default (see `docs/security.md`).
 So before anything else:
 
 - **Never remote, neither readable nor settable:** broker credentials, the Home Assistant token,
-  the SIP account and password, the pattern, the switch for the pattern lock, the switches that
+  the SIP account and password, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that
   allow calls and unlocking over MQTT (`sipRemoteCalls`, `lockRemoteUnlock`), the accepted
-  broker certificate (`mqttCertPin`), the setup web page. An address that arrives over MQTT must
+  broker certificate (`mqttCertPin`), the switch for unencrypted connections (`allowPlain`), the key for signed commands and its switch (`Secrets.signatureKey`, `signedOnly`), the setup web page. An address that arrives over MQTT must
   pass `DashboardUrl.remoteAllowed` (same server as one entered at the tablet or on the setup page). The Home Assistant address and
   the door intercom's number and codes are readable but not settable (`LOCAL_ONLY` in
-  `ConfigJson`). Code that sends the token uses `config.haUrl` only, never the dashboard address.
+  `ConfigJson`). Code that sends the token gets it with the address from `HomeAccess`, never from the dashboard address.
 - **Think twice** about anything that decides where the tablet sends a secret or what it loads
   (addresses), anything that opens the microphone or the camera, and anything that weakens the
   lock. If it has to be remote, bind it to a switch that can only be set at the tablet or on the setup page, and add a
@@ -61,6 +61,10 @@ for something that is remote already, follows the skill `security-finding`.
   parsed in `mqtt/SettingCommand.kt` (with a test); for anything else handle the
   command in `onMessage`. Settings entities are refused while remote settings are switched off on
   the tablet; plain commands (display, messages, timers) are not.
+- Signatures need nothing here: `onMessage` checks them before it hands a message on, and `Discovery.message` gives
+  every entity with a `command_topic` its signing template (a test goes through all of them). An entity kind that
+  writes its command itself, as the light does, needs templates of its own in `SignatureFile`. An answer of the
+  tablet that an automation may act on goes out through `sealed`, as `notify/response` does.
 - Test in `mqtt/DiscoveryTest.kt`.
 - An entity that only exists on some tablets (a sensor) is announced only where it exists.
 

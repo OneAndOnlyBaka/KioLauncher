@@ -59,6 +59,7 @@ fun mqttStatusText(status: MqttStatus): String = when (status) {
     MqttStatus.Off -> stringResource(R.string.mqtt_status_off)
     MqttStatus.Connecting -> stringResource(R.string.mqtt_status_connecting)
     MqttStatus.Connected -> stringResource(R.string.mqtt_status_connected)
+    MqttStatus.Unprotected -> stringResource(R.string.mqtt_status_plain)
     is MqttStatus.Failed -> stringResource(R.string.mqtt_status_failed, status.reason)
 }
 

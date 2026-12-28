@@ -10,6 +10,7 @@ import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
 import io.github.oneandonlybaka.kiolauncher.sleep.SleepTimer
 import java.text.Normalizer
 import java.util.Locale
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -55,7 +56,11 @@ object Discovery {
         catalog: MutableList<Pair<String, String>>? = null,
         /** The name of an entity in the tablet's language, by its key; null keeps the English one. */
         translate: (String) -> String? = { null },
-    ): List<Pair<String, String>> = Entities(topics, device, hidden, catalog, translate).apply {
+        /** Whether Home Assistant has a key to sign with: then there is a button to try it and a sensor for the answer. */
+        signature: Boolean = false,
+        /** Whether everything Home Assistant sends is to be signed, see [SignatureFile]. */
+        signed: Boolean = false,
+    ): List<Pair<String, String>> = Entities(topics, device, hidden, catalog, translate, signed).apply {
         dashboard()
         announcements()
         pageSwitching()
@@ -77,6 +82,7 @@ object Discovery {
         activity()
         environment(caps)
         diagnostics()
+        signature(signature)
     }.messages
 
     /** Key and name of every sensor this tablet offers, for switching single ones off in the settings. */
@@ -100,21 +106,31 @@ object Discovery {
     }
 
     /** The switch that enables or disables one alarm. Alarms come and go, so these are announced one by one. */
-    fun alarmSwitch(topics: Topics, device: DeviceInfo, alarmId: String, name: String, label: String = "Alarm $name"): Pair<String, String> =
-        message(topics, device, "switch", Keys.alarm(alarmId), "Alarm $name", label) {
+    fun alarmSwitch(
+        topics: Topics, device: DeviceInfo, alarmId: String, name: String, label: String = "Alarm $name", signed: Boolean = false,
+    ): Pair<String, String> =
+        message(topics, device, "switch", Keys.alarm(alarmId), "Alarm $name", label, signed) {
             put("state_topic", topics.state(Keys.alarm(alarmId)))
             put("command_topic", topics.command(Keys.alarm(alarmId)))
             put("icon", "mdi:alarm")
         }
 
     /** The choice what one alarm wakes with, out of the names in [options]. */
-    fun alarmSound(topics: Topics, device: DeviceInfo, alarmId: String, name: String, label: String, options: Collection<String>): Pair<String, String> =
-        message(topics, device, "select", Keys.wakeSound(alarmId), "Alarm $name sound", label) {
+    fun alarmSound(
+        topics: Topics, device: DeviceInfo, alarmId: String, name: String, label: String, options: Collection<String>, signed: Boolean = false,
+    ): Pair<String, String> =
+        message(topics, device, "select", Keys.wakeSound(alarmId), "Alarm $name sound", label, signed) {
             put("state_topic", topics.state(Keys.wakeSound(alarmId)))
             put("command_topic", topics.command(Keys.wakeSound(alarmId)))
             putJsonArray("options") { options.forEach { add(JsonPrimitive(it)) } }
             put("icon", "mdi:music-note")
         }
+
+    /**
+     * Where the display's light is announced. Home Assistant does not take up another kind of light for an entity it
+     * has: the old one has to be taken away first, see [display][Entities.display].
+     */
+    fun lightTopic(topics: Topics) = "$PREFIX/light/${topics.node}/${Keys.DISPLAY}/config"
 
     /** Discovery topics of entities that earlier versions announced; cleared with an empty payload. */
     fun retired(topics: Topics): List<String> =
@@ -129,6 +145,8 @@ object Discovery {
         name: String,
         /** What Home Assistant shows. */
         label: String,
+        /** Whether what the entity sends is wrapped and signed by a template in Home Assistant. */
+        signed: Boolean,
         extra: JsonObjectBuilder.() -> Unit,
     ): Pair<String, String> {
         // Not the topic's node: the entities stay the same ones when the topics are renamed.
@@ -148,8 +166,17 @@ object Discovery {
             }
             extra()
         }
-        return "$PREFIX/$component/${topics.node}/$key/config" to payload.toString()
+        // Every kind of entity that sends something takes a template for it, except the light, which brings its own.
+        val command = (payload["command_topic"] as? JsonPrimitive)?.content
+        val whole = if (signed && command != null && TEMPLATES.none(payload::containsKey)) {
+            JsonObject(payload + ("command_template" to JsonPrimitive(SignatureFile.sign(command))))
+        } else {
+            payload
+        }
+        return "$PREFIX/$component/${topics.node}/$key/config" to whole.toString()
     }
+
+    private val TEMPLATES = setOf("command_template", "command_on_template")
 
     /** `Küche 2` to `kuche_2`: the characters Home Assistant allows in the id of an entity. */
     internal fun slug(text: String): String =
@@ -169,12 +196,13 @@ object Discovery {
         private val hidden: Set<String>,
         private val catalog: MutableList<Pair<String, String>>?,
         private val translate: (String) -> String?,
+        private val signed: Boolean,
     ) {
         val messages = ArrayList<Pair<String, String>>()
 
         private fun entity(component: String, key: String, name: String, extra: JsonObjectBuilder.() -> Unit) {
             val label = translate(key) ?: name
-            val message = message(topics, device, component, key, name, label, extra)
+            val message = message(topics, device, component, key, name, label, signed, extra)
             val hideable = component == "sensor" || component == "binary_sensor"
             if (hideable) catalog?.add(key to label)
             messages += if (hideable && key in hidden) message.first to "" else message
@@ -410,13 +438,49 @@ object Discovery {
 
         /** The display as a light: on/off and brightness in percent. */
         fun display() = entity("light", Keys.DISPLAY, "Display") {
-            put("schema", "json")
+            val command = topics.command(Keys.DISPLAY)
             put("state_topic", topics.state(Keys.DISPLAY))
-            put("command_topic", topics.command(Keys.DISPLAY))
-            put("brightness", true)
-            put("brightness_scale", 100)
-            putJsonArray("supported_color_modes") { add(JsonPrimitive("brightness")) }
+            put("command_topic", command)
+            if (signed) {
+                // The JSON kind of light sends its command as it is; only this kind lets a template write it.
+                put("schema", "template")
+                put("command_on_template", SignatureFile.light(command, on = true))
+                put("command_off_template", SignatureFile.light(command, on = false))
+                put("state_template", "{{ value_json.state | lower }}")
+                put("brightness_template", "{{ (value_json.brightness * 2.55) | round | int }}")
+            } else {
+                put("schema", "json")
+                put("brightness", true)
+                put("brightness_scale", 100)
+                putJsonArray("supported_color_modes") { add(JsonPrimitive("brightness")) }
+            }
             put("icon", "mdi:tablet")
+        }
+
+        /**
+         * The button that has Home Assistant send a signed message, and the sensor that shows whether the tablet's signed
+         * answer fits. Both are signed whether or not the rest is: with them the key is tried before it is needed.
+         * Without a key there is neither.
+         */
+        fun signature(present: Boolean) {
+            if (!present) return
+            val check = message(
+                topics, device, "button", Keys.CHECK_SIGNATURE, "Check signature",
+                translate(Keys.CHECK_SIGNATURE) ?: "Check signature", signed = true,
+            ) {
+                put("command_topic", topics.command(Keys.CHECK_SIGNATURE))
+                put("entity_category", "diagnostic")
+                put("icon", "mdi:shield-key")
+            }
+            val result = message(
+                topics, device, "sensor", Keys.SIGNATURE, "Signature", translate(Keys.SIGNATURE) ?: "Signature", signed = false,
+            ) {
+                put("state_topic", topics.state(Keys.SIGNATURE))
+                put("value_template", SignatureFile.verified(topics.state(Keys.SIGNATURE)))
+                put("entity_category", "diagnostic")
+                put("icon", "mdi:shield-check")
+            }
+            messages += listOf(check, result)
         }
 
         fun volumes() {

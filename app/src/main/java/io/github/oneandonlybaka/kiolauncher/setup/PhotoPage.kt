@@ -172,6 +172,7 @@ internal class PhotoPage(
         fun problem(context: Context, failure: HaFailure?): String = when (failure) {
             null -> context.getString(R.string.photo_album_failed)
             HaFailure.NoAddress, HaFailure.NoToken, HaFailure.BadToken -> context.getString(R.string.music_problem_access)
+            HaFailure.Plain -> context.getString(R.string.assist_problem_plain)
             HaFailure.BadCertificate -> context.getString(R.string.certificate_unknown, "Home Assistant")
             HaFailure.Unreachable -> context.getString(R.string.assist_problem_unreachable)
         }

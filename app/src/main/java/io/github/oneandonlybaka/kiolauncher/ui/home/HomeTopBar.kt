@@ -139,7 +139,7 @@ private fun PageButtons(
     onSettings: () -> Unit,
 ) {
     // Only worth a glance when something is wrong.
-    if (mqttStatus is MqttStatus.Failed || mqttStatus == MqttStatus.Connecting) {
+    if (mqttStatus is MqttStatus.Failed || mqttStatus == MqttStatus.Connecting || mqttStatus == MqttStatus.Unprotected) {
         Text(
             stringResource(R.string.mqtt_status_short_offline),
             style = MaterialTheme.typography.titleMedium,

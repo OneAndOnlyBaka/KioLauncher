@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
+import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import java.io.ByteArrayInputStream
 
 /**
@@ -39,9 +40,25 @@ class DashboardController(private val context: Context) {
     var certificateProblem by mutableStateOf<CertificateProblem?>(null)
         private set
 
+    /** The address is not encrypted and nobody has allowed that, so nothing is loaded. */
+    var refused by mutableStateOf(false)
+        private set
+
+    /** Whether pages may be loaded without encryption. Read by the web view's threads too. */
+    @Volatile var allowPlain = false
+        set(value) {
+            if (field == value) return
+            field = value
+            // The page that is there may have come without encryption although the address asked for has it:
+            // it was loaded before the address changed, or a redirect led to it.
+            if (Plaintext.isPlain(url) || shownPlain()) reload()
+        }
+
     /** The address of the page that is really there, also after moving on inside the dashboard; empty if there is none. */
     var shownAddress by mutableStateOf("")
         private set
+
+    private fun shownPlain() = shownAddress.startsWith("http://", ignoreCase = true)
 
     /** The address that is loaded, or empty. */
     var url = ""
@@ -92,7 +109,7 @@ class DashboardController(private val context: Context) {
          * would show where one has ended up.
          */
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-            request.isForMainFrame && !DashboardUrl.sameHost(request.url.toString(), url)
+            request.isForMainFrame && leaves(request.url.toString())
 
         /**
          * A form that is sent off does not ask above. This is asked for every request, on
@@ -101,7 +118,7 @@ class DashboardController(private val context: Context) {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val scheme = request.url.scheme?.lowercase()
             val leaves = request.isForMainFrame && (scheme == "http" || scheme == "https") &&
-                !DashboardUrl.sameHost(request.url.toString(), url)
+                leaves(request.url.toString())
             return if (leaves) WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0))) else null
         }
 
@@ -111,7 +128,10 @@ class DashboardController(private val context: Context) {
 
         /** Also called when the dashboard changes its view without loading a page. */
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
-            if (view === webView && error == null) shownAddress = url
+            if (view !== webView) return
+            // Whatever way a page without encryption has found into the view, it does not stay.
+            if (!allows(url) && url.startsWith("http://", ignoreCase = true)) return refuse()
+            if (error == null) shownAddress = url
         }
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -141,6 +161,9 @@ class DashboardController(private val context: Context) {
         }
     }
 
+    /** Off the dashboard's server, or off the encryption. */
+    private fun leaves(to: String) = !DashboardUrl.sameHost(to, url) || !allowPlain && Plaintext.isPlain(to)
+
     private fun discard(view: WebView) {
         view.detachFromParent()
         runCatching { view.destroy() }
@@ -162,7 +185,9 @@ class DashboardController(private val context: Context) {
      * asked for last says nothing: somebody may have moved on inside the dashboard since.
      */
     fun show(newUrl: String) {
-        val there = if (loading || newUrl.isEmpty()) newUrl == url else !switching && DashboardUrl.isShowing(newUrl, shownAddress)
+        val there = if (loading || newUrl.isEmpty()) newUrl == url else !switching && DashboardUrl.isShowing(newUrl, shownAddress) &&
+            // The same server with and without encryption are two pages: the one that is there must not stay for the other.
+            Plaintext.isPlain(newUrl) == shownPlain()
         val open = !loading && error == null && url.isNotEmpty()
         url = newUrl
         if (there) return
@@ -194,8 +219,12 @@ class DashboardController(private val context: Context) {
     fun reload() {
         cancelPending()
         error = null
-        if (url.isEmpty()) {
+        refused = false
+        if (!allows(url)) {
+            refuse()
+        } else if (url.isEmpty()) {
             loading = false
+            shownAddress = ""
             webView.loadUrl(BLANK_PAGE)
         } else {
             loading = true
@@ -204,6 +233,19 @@ class DashboardController(private val context: Context) {
             handler.postDelayed(timeout, LOAD_TIMEOUT_MS)
         }
     }
+
+    /** Empties the view and says why, instead of showing a page that would come without encryption. */
+    private fun refuse() {
+        cancelPending()
+        refused = true
+        loading = false
+        shownAddress = ""
+        webView.stopLoading()
+        webView.loadUrl(BLANK_PAGE)
+    }
+
+    /** Whether [address] may be loaded as things are. */
+    fun allows(address: String) = allowPlain || !Plaintext.isPlain(address)
 
     /**
      * Starts over at [startUrl], or at the page last asked for, with a new view: a page that no
@@ -218,6 +260,10 @@ class DashboardController(private val context: Context) {
     /** Steps back inside the dashboard; returns false if there is nothing to go back to. */
     fun goBack(): Boolean {
         if (error != null || !webView.canGoBack()) return false
+        // What is behind may be from the time when pages without encryption were allowed.
+        val pages = webView.copyBackForwardList()
+        val behind = pages.getItemAtIndex(pages.currentIndex - 1)?.url.orEmpty()
+        if (!allows(behind) && behind.startsWith("http://", ignoreCase = true)) return false
         webView.goBack()
         return true
     }

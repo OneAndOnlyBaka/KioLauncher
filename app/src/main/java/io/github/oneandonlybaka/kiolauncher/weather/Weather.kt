@@ -4,6 +4,7 @@ package io.github.oneandonlybaka.kiolauncher.weather
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaTemplate
+import io.github.oneandonlybaka.kiolauncher.data.HomeAccess
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import java.text.DecimalFormatSymbols
@@ -47,14 +48,14 @@ class Weather(
     private val _now = MutableStateFlow<WeatherNow?>(null)
     val now: StateFlow<WeatherNow?> = _now
 
-    private data class Source(val entity: String, val base: String, val token: String)
+    private data class Source(val entity: String, val home: HomeAccess)
 
     fun start() {
         scope.launch(Dispatchers.IO) {
             val source = combine(settings.config, secrets.haToken, wanted) { config, token, wanted ->
                 val entity = config.weatherEntity.trim()
                 if (!wanted || !isEntity(entity) || token.isBlank()) null
-                else Source(entity, config.haUrl, token)
+                else Source(entity, HomeAccess.of(config, token))
             }.distinctUntilChanged()
             source.collectLatest { from ->
                 _now.value = null
@@ -75,7 +76,7 @@ class Weather(
     private suspend fun watch(source: Source) {
         val e = source.entity
         val template = "{{ [states('$e'), state_attr('$e', 'temperature'), state_attr('$e', 'temperature_unit')] | to_json }}"
-        HaTemplate.watch(source.base, source.token, template) { _now.value = parse(it) }
+        HaTemplate.watch(source.home, template) { _now.value = parse(it) }
     }
 
     companion object {
