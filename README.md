@@ -79,7 +79,7 @@ Fully Kiosk Browser or WallPanel does that with less setup and far more hardware
 - **Tested on one tablet** (Android 17, landscape). It also runs on a small smart display with
   LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 and portrait should work but have not been tried. Tablets differ; expect to find things.
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
-  Installing them with Obtainium has been tried on one tablet, updating not yet.
+  Installing with Obtainium has been tried on two devices, updating not yet.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. No video. On the test tablet, echo is handled by
   letting only one side be heard at a time.
@@ -133,8 +133,12 @@ Report **security problems** privately, with
 
 The [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page has the APKs of the launcher and of the
 optional phone app. [Obtainium](https://github.com/ImranR98/Obtainium) can install them from there and tell you
-about updates, without an app store. Both ways are in the [quickstart](docs/quickstart.md#1-get-the-app). Or
-[build it yourself](#building).
+about updates, without an app store. With Obtainium on the tablet, these links add the apps to it:
+
+- [Add the launcher to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%7D%22%7D)
+- [Add the phone app to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%7D%22%7D)
+
+Both ways are explained in the [quickstart](docs/quickstart.md#1-get-the-app). Or [build it yourself](#building).
 
 ## Building
 

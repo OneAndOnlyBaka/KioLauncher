@@ -21,15 +21,24 @@ Download `KioLauncher-v….apk` from the [Releases](https://github.com/OneAndOnl
 ### With Obtainium
 
 [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their release page and tells you
-about updates. Installing both apps this way has been tried on one tablet (Android 17); an update has not, as there has been only one release.
+about updates. Installing both apps this way has been tried on one tablet (Android 17), the launcher alone also on a
+device with Android 11; an update has not, as there has been only one release.
 
 1. Install Obtainium on the tablet, from its GitHub page or from F-Droid.
-2. Touch **Add app** and enter `https://github.com/OneAndOnlyBaka/KioLauncher` as the app source URL.
-3. A release holds two apps. Scroll down to **Filter links by regex** and enter `KioLauncher-v` for the launcher.
-4. Scroll up again and touch the plus sign beside the address. Obtainium downloads the app once to recognise it, which takes a moment.
-5. Touch **Install**. The first time, Android asks whether Obtainium may install apps: allow it, go back, and
-   confirm the installation. Then go on with "Without a computer" below.
-6. Only if you want the telephone: **Add app** again with the same address and the filter `KioLauncher-Phone`.
+2. Open this page on the tablet and touch [Add the launcher to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%7D%22%7D). Obtainium asks whether to import the app: touch **Continue**.
+3. Open the new entry and touch **Install**. The first time, Android asks whether Obtainium may install apps: allow it, go back, and
+   confirm the installation. Stay in Obtainium until Android has asked; if the question gets lost behind another app, the
+   installation waits for ever. Then stop Obtainium in Android's app settings, open it again and touch **Install** once more.
+   Then go on with "Without a computer" below.
+4. Only if you want the telephone: do the same with [Add the phone app to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%7D%22%7D).
+
+The links have been tried up to the point where Obtainium offers the right APK, not with an installation. They lead over a page of the
+Obtainium project, which has statistics and advertising of its own. To do without them, add the app by hand:
+
+1. Touch **Add app** and enter `https://github.com/OneAndOnlyBaka/KioLauncher` as the app source URL.
+2. A release holds two apps. Scroll down to **Filter links by regex** and enter `KioLauncher-v` for the launcher or
+   `KioLauncher-Phone` for the phone app.
+3. Scroll up again and touch the plus sign beside the address. Obtainium downloads the app once to recognise it, which takes a moment.
 
 Update both apps together: the launcher works only with a phone app signed with the same key. An app you built
 yourself has another key than the release, so Android refuses the update. Save a
