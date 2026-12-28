@@ -396,9 +396,11 @@ own name and entities.
 Afterwards:
 
 - Enter the passwords and the token again. On the same tablet they stay, unless the file names another server.
+- Sign in to Home Assistant on the dashboard page again, on another tablet or after the launcher was uninstalled.
 - Set a pattern and switch the lock on, if there is none. The lock of the tablet stays as it is.
 - Look at the switches that give Home Assistant power: changing settings, unlocking, calls. A
   file can switch these off, but not on. Nor can it have the wake word listened for in Home Assistant.
+- Choose the photos for the clock again.
 - Permissions, apps and icon packs are not in the file; tiles of apps that are missing show once these are installed.
 - Accept the broker's certificate again, if it has one of its own.
 

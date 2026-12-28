@@ -79,7 +79,7 @@ Fully Kiosk Browser or WallPanel does that with less setup and far more hardware
 - **Tested on one tablet** (Android 17, landscape). It also runs on a small smart display with
   LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 and portrait should work but have not been tried. Tablets differ; expect to find things.
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
-  Obtainium should fetch them from there and tell you about updates; that has not been tried yet.
+  Installing them with Obtainium has been tried on one tablet, updating not yet.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. No video. On the test tablet, echo is handled by
   letting only one side be heard at a time.

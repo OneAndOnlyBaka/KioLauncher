@@ -21,14 +21,15 @@ Download `KioLauncher-v….apk` from the [Releases](https://github.com/OneAndOnl
 ### With Obtainium
 
 [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their release page and tells you
-about updates. This way has not been tried yet.
+about updates. Installing both apps this way has been tried on one tablet (Android 17); an update has not, as there has been only one release.
 
 1. Install Obtainium on the tablet, from its GitHub page or from F-Droid.
-2. **Add app**, and as the app source URL enter `https://github.com/OneAndOnlyBaka/KioLauncher`.
-3. A release holds two apps. In the additional options, under **Filter links by regex**, enter `KioLauncher-v` for the
-   launcher.
-4. **Add**, then install it, and go on with "Without a computer" below.
-5. Only if you want the telephone: add the same address a second time, with the filter `KioLauncher-Phone`.
+2. Touch **Add app** and enter `https://github.com/OneAndOnlyBaka/KioLauncher` as the app source URL.
+3. A release holds two apps. Scroll down to **Filter links by regex** and enter `KioLauncher-v` for the launcher.
+4. Scroll up again and touch the plus sign beside the address. Obtainium downloads the app once to recognise it, which takes a moment.
+5. Touch **Install**. The first time, Android asks whether Obtainium may install apps: allow it, go back, and
+   confirm the installation. Then go on with "Without a computer" below.
+6. Only if you want the telephone: **Add app** again with the same address and the filter `KioLauncher-Phone`.
 
 Update both apps together: the launcher works only with a phone app signed with the same key. An app you built
 yourself has another key than the release, so Android refuses the update. Save a
