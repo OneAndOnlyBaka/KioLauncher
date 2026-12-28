@@ -140,7 +140,7 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **Tested on one tablet** (Android 17, landscape). It also runs on a small smart display with
   LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 and portrait should work but have not been tried. Tablets differ; expect to find things.
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
-  Installing with Obtainium has been tried on two devices, updating not yet.
+  Installing with Obtainium has been tried on two devices, updating both apps from 0.1.0 to 0.2.0 on one.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. No video. On the test tablet, echo is handled by
   letting only one side be heard at a time.

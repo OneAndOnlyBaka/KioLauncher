@@ -38,7 +38,6 @@ import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.device.Dimmer
-import io.github.oneandonlybaka.kiolauncher.device.ControlTier
 import io.github.oneandonlybaka.kiolauncher.device.DisplayControl
 import io.github.oneandonlybaka.kiolauncher.device.KioAccessibilityService
 import io.github.oneandonlybaka.kiolauncher.device.LockGuard
@@ -364,12 +363,14 @@ class KioApp : Application() {
     }
 
     /**
-     * As device owner the launcher pins itself while locked, which Android allows only to what is in front. So it
-     * comes to the front when it locks behind another app; a device owner may do that from the background.
+     * The launcher comes to the front when it locks behind another app: after the idle time, or when it starts anew
+     * after an update. As device owner it pins itself while locked, which Android allows only to what is in front;
+     * without, the lock guard would otherwise lie over the other app and drop every touch, with no way back to the
+     * pattern. A device owner and an accessibility service may start an activity from the background.
      */
     private fun comeToFrontWhenLocking() = scope.launch(Dispatchers.Main) {
         lock.locked.collect { locked ->
-            if (locked && !launcherInFront.value && display.tier == ControlTier.DeviceOwner) bringLauncherToFront()
+            if (locked && !launcherInFront.value) bringLauncherToFront()
         }
     }
 
@@ -377,7 +378,11 @@ class KioApp : Application() {
     private fun guardAndroidWhileLocked() = scope.launch(Dispatchers.Main) {
         combine(lock.locked, KioAccessibilityService.connected) { locked, service -> locked && service }
             .distinctUntilChanged()
-            .collect { LockGuard.set(it) }
+            .collect { up ->
+                LockGuard.set(up)
+                // The service may connect after the lock, when the first try to come to the front was still refused.
+                if (up && !launcherInFront.value) bringLauncherToFront()
+            }
     }
 
     /** The display came on while another app is in front: Android's lock screen without a PIN goes away by itself. */

@@ -175,6 +175,10 @@ and after another app you come back to the launcher, not to that app. After the 
 is set, and after a restart the rest screen appears in any case. A dialog left open, such as the list
 of whom to call, is closed when the tablet locks.
 
+The launcher comes to the front the moment it locks. That also happens when the idle time runs out while you
+watch a film in another app, because touches there do not count: set no idle time, or a long one, on a tablet
+that is used like that.
+
 If you would rather start afresh each time, switch on "Go to the start page when locking". The
 start page then opens whenever the display goes off or the launcher locks, and the locked tablet
 shows the rest screen. The switch also works without a pattern, whenever the display goes off.
@@ -188,12 +192,8 @@ settings that were left open are closed then, because they ask for it.
 Without more, the lock rests on the accessibility service, which brings the launcher back to the front and keeps
 Android's bars from being touched. As *device owner* the launcher can have Android itself hold the lock: while
 locked, Home, the overview, the notification shade and the power menu do nothing and no other app can be started,
-also when the tablet locks while another app is in front, and after a restart. Messages, alarms and timers still
+also after a restart. Messages, alarms and timers still
 show above the lock. Unlocked, everything is as usual.
-
-The launcher comes to the front the moment it locks. That also happens when the idle time runs out while you
-watch a film in another app, because touches there do not count: set no idle time, or a long one, on a tablet
-that is used like that.
 
 Android lets an app become device owner only from a computer, and only while no account is set up on the tablet:
 

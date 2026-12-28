@@ -68,5 +68,5 @@ Also by eye:
   and phone app must be signed with the same key.
 - GitHub's source archives are complete (no submodules).
 - Obtainium (`docs/quickstart.md`) tells the two apps apart by the file names of the APKs, `KioLauncher-v…` and
-  `KioLauncher-Phone-v…`: keep these names in the workflow. The links in `README.md` and `docs/quickstart.md` carry the same filters. The filters were tried with 0.1.0; an update through Obtainium is still to be tried with the next release.
+  `KioLauncher-Phone-v…`: keep these names in the workflow. The links in `README.md` and `docs/quickstart.md` carry the same filters. The filters were tried with 0.1.0, and an update of both apps through Obtainium with 0.2.0 on one tablet.
 - The problems in `docs/security.md`: tell the user which there are before publishing.

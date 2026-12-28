@@ -252,7 +252,7 @@ flowchart LR
 |---|---|---|
 | Display off | `DevicePolicyManager.lockNow()` | `GLOBAL_ACTION_LOCK_SCREEN` |
 | Display on | Wake lock | Wake lock |
-| Holding the lock | Lock task mode with only the launcher allowed. Android pins only what is in front, so the launcher comes to the front when it locks behind another app (`KioApp.comeToFrontWhenLocking`) and pins itself whenever it is resumed locked (`MainActivity.pinWhileLocked`) | The launcher returns to the front when another app appears, and an invisible window (`LockGuard`) takes all touches so the task bar and the notification shade cannot be used |
+| Holding the lock | Lock task mode with only the launcher allowed. Android pins only what is in front, so the launcher comes to the front when it locks behind another app (`KioApp.comeToFrontWhenLocking`) and pins itself whenever it is resumed locked (`MainActivity.pinWhileLocked`) | The launcher returns to the front when another app appears and when it locks behind one, and an invisible window (`LockGuard`) takes all touches so the task bar and the notification shade cannot be used |
 | Knowing the app in front | – | Window-state events |
 
 The accessibility service is configured as narrowly as Android allows: it receives only
