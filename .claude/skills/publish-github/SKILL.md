@@ -57,15 +57,16 @@ Also by eye:
 - Rulesets: no force push on any branch, without exception; `main` cannot be deleted and changes only by pull request with a
   green `build`, except for the owner, who pushes the squashed versions; tags `v*` cannot be moved or deleted.
 
-## Before the first release
+## Releases
 
-- A release build signed with a real key has never been made, and
-  `.github/workflows/build.yml` has never run. Try both before tagging.
+- A tag `v*` on the pushed commit makes the release: `.github/workflows/build.yml` builds, signs and publishes both APKs. Tags
+  cannot be moved afterwards, so wait for the green build of `main` first. Raise `versionCode` and `versionName` in both apps.
+- Try the signed APKs in the emulator before: `assembleRelease` with the key, which only the user can do as they have the password.
+  The phone app has libraries for ARM only and does not install there.
 - The signing key never goes into the repo. The workflow reads it from repository secrets
   (`KIO_KEYSTORE_BASE64`, `KIO_KEYSTORE_PASSWORD`, `KIO_KEY_ALIAS`, `KIO_KEY_PASSWORD`). Launcher
   and phone app must be signed with the same key.
-- GitHub's source archives are complete (no submodules), but attach both APKs to the release.
+- GitHub's source archives are complete (no submodules).
 - Obtainium (`docs/quickstart.md`) tells the two apps apart by the file names of the APKs, `KioLauncher-v…` and
   `KioLauncher-Phone-v…`: keep these names in the workflow, and try both filters with the first release.
-- `docs/quickstart.md` and the README say there is no release yet: change both.
 - The problems in `docs/security.md`: tell the user which there are before publishing.

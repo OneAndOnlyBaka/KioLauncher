@@ -10,7 +10,7 @@ the people around it is in [privacy](privacy.md).
 |---|---|---|
 | [A broker login is enough to command the panel](#a-broker-login-is-enough-to-command-the-panel) | Anybody who may publish to the tablet's topics | Medium |
 | [Traffic is unencrypted unless you set it up](#traffic-is-unencrypted-unless-you-set-it-up) | Anybody who can read your network's traffic | Medium |
-| [The setup web page can be imitated](#the-setup-web-page-can-be-imitated) | Somebody in your network, if the page is opened as `http://` or the browser's warning is ignored while the page is on | Low |
+| [The setup web page can be imitated if the browser's warning is ignored](#the-setup-web-page-can-be-imitated-if-the-browsers-warning-is-ignored) | Somebody in your network, while the page is on; also if it is opened as `http://` | Low |
 | [A backup file is trusted](#a-backup-file-is-trusted) | Somebody who gets you to restore their file | Low |
 | [The pattern lock can be passed](#the-pattern-lock-can-be-passed) | Somebody alone with the tablet for a while | Low |
 
@@ -79,7 +79,7 @@ a token with an `http` address, but nothing forces encryption.
   Accepting it unseen may mean accepting an attacker's.
 - Create the token for a separate Home Assistant user, not for an administrator.
 
-## The setup web page can be imitated
+## The setup web page can be imitated if the browser's warning is ignored
 
 The page is encrypted, but with a certificate the tablet made itself, which no browser knows. The browser
 warns at the first visit, and the warning looks the same whether the page is the tablet's or that of

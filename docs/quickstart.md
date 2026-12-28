@@ -15,20 +15,13 @@ Allow about fifteen minutes. Everything here is explained at length in the
 
 ## 1. Get the app
 
-There is no published release yet. Build the APK on a computer with JDK 21 and the Android SDK:
-
-```sh
-git clone https://github.com/OneAndOnlyBaka/KioLauncher.git
-cd KioLauncher
-./gradlew assembleDebug
-```
-
-The APK is then at `app/build/outputs/apk/debug/app-debug.apk`.
+Download `KioLauncher-v….apk` from the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
+`KioLauncher-Phone-v….apk` is the optional telephone; take both from the same release.
 
 ### With Obtainium
 
 [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their release page and tells you
-about updates. **It needs a published release, so this works from the first release on**, and has not been tried yet.
+about updates. This way has not been tried yet.
 
 1. Install Obtainium on the tablet, from its GitHub page or from F-Droid.
 2. **Add app**, and as the app source URL enter `https://github.com/OneAndOnlyBaka/KioLauncher`.
@@ -41,14 +34,27 @@ Update both apps together: the launcher works only with a phone app signed with 
 yourself has another key than the release, so Android refuses the update. Save a
 [backup](user-guide.md#backup-and-moving-to-another-tablet), uninstall your build, and set the permissions and passwords anew.
 
+### Building it yourself
+
+On a computer with JDK 21 and the Android SDK:
+
+```sh
+git clone https://github.com/OneAndOnlyBaka/KioLauncher.git
+cd KioLauncher
+./gradlew assembleDebug
+```
+
+The APK is then at `app/build/outputs/apk/debug/app-debug.apk`.
+
 ## 2. Install it and give it its rights
 
 Pick one of the two ways.
 
-**With a computer (ADB).** Switch on USB debugging on the tablet, connect it, and run:
+**With a computer (ADB).** Switch on USB debugging on the tablet, connect it, and run the script
+from this repository with the APK you downloaded or built:
 
 ```sh
-scripts/provision.sh app/build/outputs/apk/debug/app-debug.apk
+scripts/provision.sh KioLauncher-v….apk
 ```
 
 This installs the launcher, makes it the home app and grants the permissions for brightness,

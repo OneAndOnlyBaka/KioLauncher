@@ -12,7 +12,7 @@ the tablet is there for, wakes you in the morning, answers the door, and lets Ho
 and dim the display and ask you questions.
 
 > **Honest status:** this is one person's project. It runs on one tablet and one small smart display
-> and has not been tried on others. There is no release yet; you build it yourself. See
+> and has not been tried on others. See
 > [what it cannot do](#what-it-cannot-do-yet) before you plan around it.
 
 ## What you get
@@ -78,8 +78,8 @@ Fully Kiosk Browser or WallPanel does that with less setup and far more hardware
 
 - **Tested on one tablet** (Android 17, landscape). It also runs on a small smart display with
   LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 and portrait should work but have not been tried. Tablets differ; expect to find things.
-- **No release, no app store.** You build the APK yourself. The release workflow exists and has
-  never run.
+- **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
+  Obtainium should fetch them from there and tell you about updates; that has not been tried yet.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. No video. On the test tablet, echo is handled by
   letting only one side be heard at a time.
@@ -131,11 +131,10 @@ Report **security problems** privately, with
 
 ## Getting it and keeping it up to date
 
-There is no release yet, so for now you [build it yourself](#building). From the first release on, the
-[Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page has the APKs, and
-[Obtainium](https://github.com/ImranR98/Obtainium) can install them and tell you about updates, without an
-app store. How to add the launcher and the phone app there is in the
-[quickstart](docs/quickstart.md#with-obtainium).
+The [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page has the APKs of the launcher and of the
+optional phone app. [Obtainium](https://github.com/ImranR98/Obtainium) can install them from there and tell you
+about updates, without an app store. Both ways are in the [quickstart](docs/quickstart.md#1-get-the-app). Or
+[build it yourself](#building).
 
 ## Building
 
