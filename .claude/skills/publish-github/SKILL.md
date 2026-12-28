@@ -20,7 +20,7 @@ detailed and stays local.
 # first time
 git checkout --orphan public && git commit -m "Initial release"
 # later versions
-git checkout public && git merge --squash main && git commit -m "Version x.y"
+git checkout public && git read-tree -u --reset main && git commit -m "Version x.y"   # merge --squash refuses: no common history
 git checkout main
 ```
 

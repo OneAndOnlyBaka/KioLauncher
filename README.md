@@ -11,6 +11,10 @@ KioLauncher is one app that does those jobs together: it shows your dashboard, s
 the tablet is there for, wakes you in the morning, answers the door, and lets Home Assistant switch
 and dim the display and ask you questions.
 
+[![Watch the demo video on YouTube](docs/img/video.jpg)](https://youtu.be/ecyBDRMvpUg)
+
+[Watch the demo on YouTube](https://youtu.be/ecyBDRMvpUg) (2:22)
+
 > **Honest status:** this is one person's project. It runs on one tablet and one small smart display
 > and has not been tried on others. See
 > [what it cannot do](#what-it-cannot-do-yet) before you plan around it.
@@ -66,13 +70,70 @@ Every function is described in the [user guide](docs/user-guide.md).
 | ![Black Forest](docs/img/clock-forest.png) Black Forest | ![Photos](docs/img/clock-photos.png) Photos | ![Seventies](docs/img/clock-seventies.png) 70s alarm clock | ![Radio alarm](docs/img/clock-radio.png) Radio alarm |
 | ![Flip](docs/img/clock-flip.png) Flip | ![Digital](docs/img/clock-digital.png) Digital | ![Analogue](docs/img/clock-analog.png) Analog | ![Minimal](docs/img/clock-minimal.png) Minimal |
 
+## Why this project
+
+**Home Assistant decides; the tablet does what only the tablet can.** Your automations, lights, cameras
+and calendars already live in Home Assistant, so the launcher does not build them a second time. It
+keeps what has to be on the device: the screen, the apps, sound, calls, the lock, and an alarm clock
+that must ring when the network is down. The rest it hands to Home Assistant as entities, events and
+commands, for you to combine.
+
+- **One device for everything.** Dashboard, alarm clock, door intercom, music and ordinary apps, without
+  several apps fighting over the screen.
+- **No Google, no cloud.** It runs on a tablet without Google services and reports nothing to its developer.
+- **Free software.** Anyone may use it, change it and pass it on.
+- **Old hardware stays in use** instead of ending up in a drawer.
+
 ## Is it for you?
 
 **Yes**, if your tablet is more than a picture frame for a dashboard: if it also starts apps,
 should wake you, ring when somebody is at the door, or run without Google services.
 
 **Probably not**, if all you want is a dashboard that fills the screen. A kiosk browser such as
-Fully Kiosk Browser or WallPanel does that with less setup and far more hardware behind it.
+[Fully Kiosk Browser](https://www.fully-kiosk.com/) does that with less setup and far more hardware behind it.
+
+### Compared with Kiosk Satellite and Fully Kiosk Browser
+
+[Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) is made for the same kind of tablet. The two were
+started independently and take different ways: Kiosk Satellite brings many functions inside the app, KioLauncher
+gives Home Assistant the building blocks. So several things that are built in there are an automation or a
+dashboard view here. That is on purpose: you write it once in Home Assistant, change it there, and it works with
+everything else in the house. [Fully Kiosk Browser](https://www.fully-kiosk.com/) shows any website in full screen and locks
+the tablet to it, for shops and signs as much as for homes.
+
+**The same job, three ways** (– : not in the app's own feature list)
+
+| | KioLauncher with Home Assistant | Kiosk Satellite | Fully Kiosk Browser |
+|---|---|---|---|
+| **Waking up with light** | An automation [brightens the lamps in the room](docs/homeassistant.md#lights-with-the-alarm), before the alarm or with it | A sunrise on the screen | – |
+| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet; [calls](docs/homeassistant.md#telephone) through your SIP telephone system | Built-in voice and video calls between kiosks | Spoken text from Home Assistant |
+| **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), such as the door camera when the bell rings | Views of its own in the app | Any page; Home Assistant can load another one |
+| **Several tablets** | [Settings sent by Home Assistant](docs/homeassistant.md#settings-from-home-assistant), the same to each | Built-in fleet management | Settings sent by Home Assistant, or Fully Cloud, partly by subscription |
+| **Stopping the alarm by voice** | [Sentences you choose](docs/homeassistant.md#stopping-the-alarm-by-voice) in Home Assistant | Built-in stop word | – |
+| **Music in several rooms** | Music Assistant, with the tablet as one of its players (Squeezelite) | Built-in Music Assistant player, AirPlay; can control Sonos | Plays media files sent by Home Assistant |
+
+**What is on the tablet, and how it is made**
+
+| | KioLauncher | Kiosk Satellite | Fully Kiosk Browser |
+|---|---|---|---|
+| **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too | A locked-down browser; can be the home screen too, with a page of apps |
+| **Connection** | MQTT with discovery; nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
+| **Cards from Home Assistant** | Up to four answer buttons, over other apps and the lock | Pictures and Markdown; reports a tap on the card | Text over the screen |
+| **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, spoken phrase, skipping from the screensaver | – |
+| **Door intercom** | SIP phone app of its own, with up to six door buttons, hold and a second call | SIP through plugins made by others | – |
+| **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Clock, animated weather, night sky, photos, Immich | Websites, photos, videos, a simple clock |
+| **Licence** | GPL: use, change and pass on, also commercially | CC BY-NC-ND 4.0: free for personal use, source is public, no passing on of changed versions; plugins are allowed | Commercial: 8.90 € plus tax once per device for the PLUS features, among them kiosk mode, screensaver and what Home Assistant needs; free to try |
+| **Sent to the developer** | Nothing | Anonymized usage data and crash reports, can be switched off | Crash reports and a licence check; no usage data |
+| **Android** | 11 or newer | 7 or newer, with guides for many devices | 7 or newer |
+
+**Take KioLauncher** if Home Assistant is the centre of your home and you like to build things there, if the
+tablet should also start apps, wake you and answer the door, or if free software without any
+analytics matters to you. **Take Kiosk Satellite** if you want as much as possible ready-made in one app, without
+automations of your own, or if your device is older than Android 11. **Take Fully Kiosk Browser** if the tablet should
+mainly show a web page and be locked to it. Both have been tried on far more devices; what is untested here is listed in the next section.
+
+<sub>As of December 2026, Kiosk Satellite 2026.12.42 and Fully Kiosk Browser 62, from their own documentation. Something wrong or out of date? Please
+[open an issue](https://github.com/OneAndOnlyBaka/KioLauncher/issues).</sub>
 
 ## What it cannot do yet
 
@@ -166,4 +227,4 @@ The libraries it is built with are listed in [THIRD_PARTY_LICENSES.md](THIRD_PAR
 with their exact versions, in the app under Settings → About → Open-source licences.
 
 KioLauncher is an independent project. It is not affiliated with or endorsed by Home Assistant,
-Music Assistant or the makers of the apps it starts.
+Music Assistant, Kiosk Satellite, Fully Kiosk Browser or the makers of the apps it starts.

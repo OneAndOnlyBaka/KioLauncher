@@ -451,6 +451,29 @@ automation:
           transition: 300
 ```
 
+This starts when the alarm rings. To have the room get lighter **before** it, start from the sensor "Next alarm":
+
+```yaml
+automation:
+  - alias: Sunrise before the alarm
+    triggers:
+      - trigger: time
+        at:
+          entity_id: sensor.<tablet>_next_alarm
+          offset: "-00:30:00"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.bedroom
+        data:
+          brightness_pct: 60
+          transition: 1800
+```
+
+It follows the sensor when the alarm is moved, skipped or paused, and starts before every alarm of the tablet. An alarm
+set less than half an hour ahead gets no sunrise, and one that is cancelled after the start leaves the light on. The lamp has to
+support such a long `transition`. The automation was run in Home Assistant with a stand-in for the tablet's sensor and for the lamp.
+
 ## Timers
 
 ```yaml
