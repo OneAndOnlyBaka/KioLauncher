@@ -118,7 +118,8 @@ object Backup {
      *   sees the same device. Otherwise it keeps its own id, name and topics.
      */
     fun apply(current: Config, content: Content, replaces: Boolean): Result {
-        val shared = ConfigJson.apply(current, JsonObject(content.settings - BY_HAND).toString())
+        // Each key is judged in one place, wherever the file has it: the shared part knows nothing of the tablet's own.
+        val shared = ConfigJson.apply(current, JsonObject(content.settings - BY_HAND - TABLET).toString())
         val fields = Fields(shared.config, content.settings + content.local)
         if (replaces) fields.identity()
         fields.addresses()
@@ -129,7 +130,8 @@ object Backup {
         return Result(
             // A certificate was accepted for one broker; another one has to show its own.
             config = if (Forgotten.sameBroker(current, config) && config.mqttTls) config else config.copy(mqttCertPin = ""),
-            skipped = (shared.errors.map { it.substringAfter('\'', it).substringBefore('\'').take(MAX_KEY) } + fields.skipped).take(MAX_SKIPPED),
+            skipped = (shared.errors.map { it.substringAfter('\'', it).substringBefore('\'').take(MAX_KEY) } + fields.skipped)
+                .distinct().take(MAX_SKIPPED),
             forget = Forgotten.between(current, config),
         )
     }
@@ -251,6 +253,12 @@ object Backup {
     private val BY_HAND = setOf(
         "device_name", "dashboard_url", "rest_dashboard_url", "ha_url", "background",
         "sip_door_number", "sip_door_buttons", "sip_targets", "timer_tone", "assist_wake_word_model",
+    )
+
+    /** The part beside the shared one. */
+    private val TABLET = setOf(
+        "device_id", "mqtt_topic", "mqtt_host", "mqtt_port", "mqtt_tls", "allow_plain", "mqtt_user", "remote_config", "lock_remote_unlock",
+        "sip_enabled", "sip_server", "sip_user", "sip_transport", "sip_answer_locked", "sip_remote_calls",
     )
     private val TRANSPORTS = setOf("udp", "tcp", "tls")
     private val PORTS = 1..65535

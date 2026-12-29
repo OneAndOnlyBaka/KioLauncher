@@ -9,6 +9,8 @@ import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -261,10 +263,30 @@ class BackupTest {
         for ((key, value) in wrong) {
             for (content in listOf(written(tablet = "{\"$key\":$value}"), written(settings = "{\"$key\":$value}"))) {
                 val result = Backup.apply(Config(), content, replaces = true)
-                assertEquals("$key: ${value.take(40)}", listOf(key), result.skipped.distinct())
+                assertEquals("$key: ${value.take(40)}", listOf(key), result.skipped)
                 assertEquals("$key: ${value.take(40)}", Config(), result.config)
             }
         }
+    }
+
+    @Test
+    fun whatBelongsToTheTabletPartIsJudgedOnceInTheSharedPartToo() {
+        val tablet = (Json.parseToJsonElement(Backup.encode(full, alarms)) as JsonObject)["tablet"] as JsonObject
+        val moved = Backup.apply(Config(), written(settings = tablet.toString()), replaces = true)
+        assertEquals(emptyList<String>(), moved.skipped)
+        assertEquals(Backup.apply(Config(), written(tablet = tablet.toString()), replaces = true).config, moved.config)
+        for (key in tablet.keys) {
+            for (content in listOf(written(settings = "{\"$key\":{}}"), written("{\"$key\":{}}", "{\"$key\":{}}"))) {
+                assertEquals(key, listOf(key), Backup.apply(Config(), content, replaces = true).skipped)
+            }
+        }
+        assertEquals(listOf("nothing_known"), Backup.apply(Config(), written(settings = """{"nothing_known":1}"""), replaces = true).skipped)
+    }
+
+    @Test
+    fun aRangeTheWrongWayRoundIsNamedOnce() {
+        val result = Backup.apply(Config(), written(settings = """{"auto_brightness_min":"x","auto_brightness_max":0}"""), replaces = true)
+        assertEquals(result.skipped.distinct(), result.skipped)
     }
 
     @Test
