@@ -143,7 +143,7 @@ private fun RecoverySetup(busy: Boolean, onDone: (String) -> Unit, onCancel: () 
         Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = SCRIM_ALPHA))
-            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
+            .pointerInput(Unit) {}
             .padding(24.dp),
         // At the top: Android's keyboard comes up over the lower half.
         contentAlignment = Alignment.TopCenter,
@@ -183,8 +183,9 @@ private fun PatternSetup(onDone: (List<Int>) -> Unit, onCancel: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = SCRIM_ALPHA))
-            // swallow touches so the settings underneath cannot be operated meanwhile
-            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
+            // Takes the touches, so that the settings underneath cannot be operated meanwhile. It must not consume
+            // them: a finger always moves a little, and a button whose moves were consumed here gives its tap up.
+            .pointerInput(Unit) {},
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.oneandonlybaka.kiolauncher"
         minSdk = 30
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.2.2"
+        versionCode = 5
+        versionName = "0.2.3"
     }
 
     // The release key never lives in the repository: its place and passwords come from the environment
