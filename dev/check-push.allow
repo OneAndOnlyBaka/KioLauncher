@@ -1,0 +1,3 @@
+# Lines dev/check-push.sh may let through, one regular expression per line for the whole reported line
+# ("file: text"). Keep it short: every line here is something nobody looks at again.
+dev/check-push\.sh: PERSONAL=.*
