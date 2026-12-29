@@ -15,7 +15,7 @@ and dim the display and ask you questions.
 
 [Watch the demo on YouTube](https://youtu.be/ecyBDRMvpUg) (2:22)
 
-> **Honest status:** this is one person's project. It runs on one tablet and one small smart display
+> **Honest status:** this is one person's project. It runs on two tablets and one small smart display
 > and has not been tried on others. See
 > [what it cannot do](#what-it-cannot-do-yet) before you plan around it.
 
@@ -137,12 +137,12 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 
 ## What it cannot do yet
 
-- **Tested on one tablet** (Android 17, landscape). It also runs on a small smart display with
+- **Tested on two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display with
   LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 and portrait should work but have not been tried. Tablets differ; expect to find things.
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
   Installing with Obtainium has been tried on two devices, updating both apps from 0.1.0 to 0.2.0 on one.
-  Releases are made by a build on GitHub that works out the version and signs in a step of its own; that build and
-  the builds to try out are new and **have not run yet**.
+  Releases are made by a build on GitHub that works out the version and signs in a step of its own; builds to
+  try out have been made with it, **a release has not yet**.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. That it opens no port of its own with TCP and TLS has not been tried on a device. No video. On the test tablet, echo is handled by
   letting only one side be heard at a time.

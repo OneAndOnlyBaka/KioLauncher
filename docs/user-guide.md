@@ -323,7 +323,8 @@ Automatic, each on its own switch:
   brightness is left alone, and the settings say so.
 - **Wake at approach or movement**, on tablets with a proximity sensor or with motion detection
   by the front camera switched on.
-- **Display timeout:** after how long without a touch the display switches off.
+- **Display timeout:** after how long without a touch the display switches off. A page shown by Home Assistant,
+  a message or an announcement that is to wake the display, a call, an alarm and a timer that rings start that time anew.
 
 ## Voice assistant and announcements
 
@@ -530,7 +531,7 @@ speakers. Corrections are welcome.
 
 ## Limits you should know
 
-- Developed and tested on **one tablet** (Android 17, landscape). It also runs on a small smart display
+- Developed and tested on **two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display
   with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried. Portrait and Android 12 to 16
   have not been tested.
 - **Device owner mode** has been tried in emulators only (Android 16 and 17), not on a real tablet and not together

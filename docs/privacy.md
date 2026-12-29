@@ -1,7 +1,7 @@
 # Privacy
 
 What KioLauncher learns about the people around the tablet, where that goes, and what is a problem
-today. It comes from reading the code and looking at one tablet; it is no legal advice and no
+today. It comes from reading the code and looking at a tablet; it is no legal advice and no
 independent audit. How data is protected against attackers is in
 [known security problems](security.md).
 

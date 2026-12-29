@@ -69,8 +69,8 @@ Obtainium goes by what was published last, not by the higher number: after a rel
 it is not offered. Going back to an older version is not possible without uninstalling, which Android demands: save a
 [backup](user-guide.md#backup-and-moving-to-another-tablet) first.
 
-The names of these settings and the form of the links were read in Obtainium's source (version 1.7.6). **Nothing of
-this has been tried on a device yet**: there has been no build to try out so far.
+The names of these settings and the form of the links were read in Obtainium's source (version 1.7.6). **Getting
+builds to try out with Obtainium has not been tried on a device yet**; one was installed by hand on a tablet and runs.
 
 #### Is it the real one?
 

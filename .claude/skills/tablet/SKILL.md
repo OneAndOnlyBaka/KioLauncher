@@ -40,7 +40,8 @@ test-backend skill.
 - **Never start apps with `monkey`.** It resets the rotation to portrait. Use `start pkg/activity`.
   If the rotation is wrong: `settings put system user_rotation 3`, `accelerometer_rotation 0`.
 - **Do not trust `dump`.** It often returns the previous screen ("null root node") and never sees
-  cards drawn over other apps. Decide from a screenshot.
+  cards drawn over other apps. It also switches the launcher's accessibility service off for a moment: the settings
+  then show a warning that moves what is below it, so its coordinates are wrong there. Decide from a screenshot.
 - **Wait before tapping.** Scrolling keeps moving after a swipe: wait two seconds, take
   coordinates from a fresh screenshot. A tap that hits a text field opens the keyboard; close it
   with back. The settings save by themselves: a switch at once, text 1.5 s after the last key or on

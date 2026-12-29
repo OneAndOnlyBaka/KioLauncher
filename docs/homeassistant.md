@@ -79,7 +79,7 @@ write to its topics, and switch on [signed commands](#signed-commands).
 
 With signed commands the tablet carries out only what Home Assistant has signed with a key the two share. Somebody
 who merely has a login at the broker can then no longer unlock the panel, open the door or change anything else. It is
-off until you set it up.
+on from the first start; a launcher updated from version 0.1.0 keeps it off until you set it up.
 
 ![The part "Signed commands" in the settings under Connection](img/signature.png)
 
@@ -255,7 +255,7 @@ data:
      "timeout": 60, "wake": true}
 ```
 
-The message appears as a card, also over other apps. `wake` switches the display on; without an
+The message appears as a card, also over other apps. `wake` switches the display on, or starts the display timeout anew if it is on; without an
 answer the card disappears after `timeout` seconds; without `timeout`, or with `0` or `null`, it stays until it is answered. Sending the same `id` again replaces the card,
 an empty `message` removes it. A plain text instead of JSON is shown as it is.
 
@@ -340,7 +340,8 @@ waits, up to a minute; and while the panel announces or rings, its assistant doe
 ## Showing a page
 
 Home Assistant can put a page in front on the panel, for instance the door camera when the bell
-rings. The display comes on, and the launcher steps in front of whatever app is showing.
+rings. The display comes on, and the launcher steps in front of whatever app is showing. If the display is on
+already, the display timeout starts anew, so the page does not vanish after a moment.
 
 Press one of the buttons *Show dashboard*, *Show apps*, *Show clock*, *Show previous*, or publish to
 `kiolauncher/<id>/set/show`: either just `dashboard`, `apps`, `clock` or `back`, or JSON that also names
