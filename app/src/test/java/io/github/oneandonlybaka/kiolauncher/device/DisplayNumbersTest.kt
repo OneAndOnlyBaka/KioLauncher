@@ -36,6 +36,31 @@ class DisplayNumbersTest {
     }
 
     @Test
+    fun aPartOfTheWrongKindIsNoCommandEvenBesideAGoodOne() {
+        // Left out, each of them would let the rest through: on at the old brightness, or at once instead of slowly.
+        for (wrong in listOf("[50]", "[]", "{}", """{"value":50}""", "[[50]]")) {
+            assertNull(wrong, LightCommand.parse("""{"state":"ON","brightness":$wrong}"""))
+            assertNull(wrong, LightCommand.parse("""{"brightness":$wrong}"""))
+            assertNull(wrong, LightCommand.parse("""{"state":"ON","transition":$wrong}"""))
+            assertNull(wrong, LightCommand.parse("""{"state":$wrong,"brightness":50}"""))
+        }
+        assertNull(LightCommand.parse("""{"state":["OFF"],"brightness":50}"""))
+    }
+
+    @Test
+    fun aBrightnessJustOutsideTheScaleIsNotRoundedIntoIt() {
+        for (outside in listOf("-0.9", "-0.0001", "100.9", "100.0001", "\"-0.5\"", "\"100.5\"", "-1e-9", "1e3")) {
+            assertNull(outside, LightCommand.parse("""{"state":"ON","brightness":$outside}"""))
+        }
+        assertEquals(LightCommand(null, 0, 0.0), LightCommand.parse("""{"brightness":0.0}"""))
+        assertEquals(LightCommand(null, 0, 0.0), LightCommand.parse("""{"brightness":-0.0}"""))
+        assertEquals(LightCommand(null, 0, 0.0), LightCommand.parse("""{"brightness":0.9}"""))
+        assertEquals(LightCommand(null, 99, 0.0), LightCommand.parse("""{"brightness":99.9}"""))
+        assertEquals(LightCommand(null, 100, 0.0), LightCommand.parse("""{"brightness":100.0}"""))
+        assertEquals(LightCommand(null, 100, 0.0), LightCommand.parse("""{"brightness":1e2}"""))
+    }
+
+    @Test
     fun whatIsNoLightCommandIsTurnedAway() {
         for (payload in listOf("", " ", "ONN", "{", "[]", "\"ON\"", "{}", """{"state":null}""", """{"state":"TOGGLE"}""", """{"state":["ON"]}""", "ON\u0000")) {
             assertNull(payload, LightCommand.parse(payload))

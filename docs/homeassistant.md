@@ -402,6 +402,10 @@ The display is an ordinary light:
     transition: 5
 ```
 
+A message published to `set/display` by hand is `ON`, `OFF` or JSON with `state`, `brightness` (0 to 100; a
+fraction is cut off) and `transition` (0 to 3600 seconds). If one of them is of another kind or outside its range,
+as `"brightness": [50]` or `100.9`, the whole message does nothing and `command/error` says so.
+
 Below 5 percent the launcher darkens its own picture as well, which is darker than the panel can
 go by itself. Switching the display off needs the accessibility service or device owner mode.
 
