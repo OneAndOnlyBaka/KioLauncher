@@ -138,20 +138,31 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) : Dimm
         return done
     }
 
-    /** Switches the display on. Does nothing if it is already on, so a running app is not interrupted. */
+    /**
+     * Switches the display on. If it is on already, a running app is not interrupted, but the time until the
+     * display goes dark starts anew: what asked for the display may come a second before it would have.
+     */
     fun screenOn() {
-        if (power.isInteractive) return
-        bringToFront()
+        if (power.isInteractive) light() else bringToFront()
     }
 
-    /** Puts the launcher in front of whatever is showing, and switches the display on if it is off. */
-    fun bringToFront() {
-        @Suppress("DEPRECATION")
-        val lock = power.newWakeLock(
-            PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+    /**
+     * Lights the display. Letting go counts for Android like a touch, so its display timeout starts from there,
+     * also when the display was on before.
+     */
+    private fun light() = wakeLock.acquire(WAKE_HOLD_MS)
+
+    @Suppress("DEPRECATION")
+    private val wakeLock by lazy {
+        power.newWakeLock(
+            PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
             "kiolauncher:wake",
-        )
-        if (!power.isInteractive) lock.acquire(WAKE_HOLD_MS)
+        ).apply { setReferenceCounted(false) }
+    }
+
+    /** Puts the launcher in front of whatever is showing, and switches the display on or keeps it on. */
+    fun bringToFront() {
+        light()
         // Brings the launcher to the front; the activity also asks the system to turn the screen on.
         // Told within the launcher, not in the intent: any app can send the activity an intent.
         WakeWish.ask()

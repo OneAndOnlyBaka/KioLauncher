@@ -323,7 +323,8 @@ Automatic, each on its own switch:
   brightness is left alone, and the settings say so.
 - **Wake at approach or movement**, on tablets with a proximity sensor or with motion detection
   by the front camera switched on.
-- **Display timeout:** after how long without a touch the display switches off.
+- **Display timeout:** after how long without a touch the display switches off. A page shown by Home Assistant,
+  a message or an announcement that is to wake the display, a call, an alarm and a timer that rings start that time anew.
 
 ## Voice assistant and announcements
 

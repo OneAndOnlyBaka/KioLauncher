@@ -570,7 +570,7 @@ class KioApp : Application() {
 
     private val silence by lazy { Silence(this, settings, secrets) }
 
-    /** An alarm goes off: display on; if it was off, start dark and brighten slowly. */
+    /** An alarm goes off: display on, or kept on; if it was off, start dark and brighten slowly. */
     private fun wakeForAlarm() {
         val before = display.state.value
         if (!before.on) {
@@ -579,6 +579,8 @@ class KioApp : Application() {
             display.screenOn()
             val target = if (alarms.insisting.value) FULL_BRIGHTNESS else before.brightness.coerceAtLeast(WAKE_MIN_PERCENT)
             display.setBrightness(target, WAKE_FADE_SECONDS)
+        } else {
+            display.screenOn()
         }
     }
 
