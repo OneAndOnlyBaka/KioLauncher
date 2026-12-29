@@ -158,7 +158,10 @@ object ConfigJson {
         "rest_display" -> choice(value, RestDisplay.entries, RestDisplay::id)?.let { config.copy(restDisplay = it) }
         "rest_dashboard_url" -> string(value)?.let(DashboardUrl::normalize)?.takeIf { DashboardUrl.remoteAllowed(it, config, rest = true) }
             ?.let { config.copy(restDashboardUrl = it) }
-        "device_name" -> string(value)?.trim()?.takeIf { it.length in 1..MAX_DEVICE_NAME }?.let { config.copy(deviceName = it) }
+        // What is stored may come back, as with everything else: at the tablet a name can be emptied or made longer.
+        "device_name" -> string(value)?.trim()
+            ?.takeIf { it == config.deviceName || (it.length in 1..MAX_DEVICE_NAME && it.none(Char::isISOControl)) }
+            ?.let { config.copy(deviceName = it) }
         "tiles" -> lines(value)
             ?.takeIf { list -> list.size <= MAX_TILES && list.all { !it.isNullOrEmpty() && PACKAGE.matches(it) } }
             ?.let { config.copy(tiles = it.filterNotNull().distinct()) }
