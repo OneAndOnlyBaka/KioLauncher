@@ -13,9 +13,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import java.math.BigDecimal
 
 /**
  * The remotely readable and settable part of the settings as JSON.
@@ -287,12 +287,23 @@ object ConfigJson {
     private val MOTION_SENSITIVITIES = 1..3
     private val PERCENT = 0..100
 
+    // Short, and the exponent of three digits at most: no number is worked out at length only to be refused.
+    private val NUMBER = Regex("-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]{1,3})?")
+    private const val MAX_NUMBER_LENGTH = 40
+
     private fun bool(value: JsonElement): Boolean? = (value as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
 
     private fun string(value: JsonElement): String? = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    private fun int(value: JsonElement): Int? =
-        (value as? JsonPrimitive)?.takeIf { !it.isString && it.booleanOrNull == null }?.intOrNull
+    /**
+     * A whole number, also as a template on a number helper in Home Assistant writes it: `120.0`, `1.2e2`.
+     * Read as it is written, not through a floating-point number, which would round `120.0000000000000000000001` to 120.
+     */
+    private fun int(value: JsonElement): Int? {
+        val text = (value as? JsonPrimitive)?.takeIf { !it.isString }?.content ?: return null
+        if (text.length > MAX_NUMBER_LENGTH || !NUMBER.matches(text)) return null
+        return runCatching { BigDecimal(text).intValueExact() }.getOrNull()
+    }
 
     private fun percent(value: JsonElement): Int? = int(value)?.takeIf { it in PERCENT }
 

@@ -880,6 +880,7 @@ data:
 which it otherwise also does when Home Assistant puts a page in front.
 
 Unknown keys and invalid values are reported on `config/error`; the rest is applied. `tiles` takes up to 200 apps.
+A whole number may be written the way a template on a number helper writes it, `120.0` or `1.2e2`; `120.5` is invalid.
 `auto_brightness_min` must not be above `auto_brightness_max`; to move both, send them in one message.
 `device_name` is one line of at most 64 characters. The MQTT
 password, the access token and the pattern can neither be read nor set this way. The Home

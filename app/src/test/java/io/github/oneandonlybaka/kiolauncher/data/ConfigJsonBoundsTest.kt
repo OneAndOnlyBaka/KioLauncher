@@ -144,6 +144,33 @@ class ConfigJsonBoundsTest {
         }
     }
 
+    /** A template on a number helper in Home Assistant writes `120.0` for 120. */
+    @Test
+    fun aWholeNumberMayBeWrittenWithADecimalPoint() {
+        for (written in listOf("120", "120.0", "120.000", "1.2e2", "1.20E+2", "12e1", "1200e-1", "0.12e3", "120e0", "120.0e-0")) {
+            val result = ConfigJson.apply(Config(), """{"idle_seconds": $written, "idle_dim_seconds": $written, "screen_timeout_seconds": $written, "photo_seconds": $written}""")
+            assertEquals(written, emptyList<String>(), result.errors)
+            assertEquals(written, Config().copy(idleSeconds = 120, idleDimSeconds = 120, screenTimeoutSeconds = 120, photoSeconds = 120), result.config)
+        }
+        val small = ConfigJson.apply(Config(), """{"background_dim": 50.0, "background_blur": 2.5e1, "motion_sensitivity": 3.0, "night_brightness": 0.0, "idle_seconds": -0.0}""")
+        assertEquals(emptyList<String>(), small.errors)
+        assertEquals(Config().copy(backgroundDim = 50, backgroundBlur = 25, motionSensitivity = 3, nightBrightness = 0, idleSeconds = 0), small.config)
+    }
+
+    @Test
+    fun whatIsNoWholeNumberInTheRangeStaysRefusedHoweverItIsWritten() {
+        for (written in listOf(
+            "120.5", "1.205e2", "0.5", "1e-1", "119.99999999999999999999", "120.0000000000000000000001", "120.00000000000000000000000000000000000000000000000000",
+            "86401.0", "8.6401e4", "1e5", "1e999", "1e9999", "1e999999999999", "1e-999999999999", "-1.0", "-1e0", "-0.5", "4294967416.0", "4.294967416e9",
+            "NaN", "Infinity", "-Infinity", "0x78", "0x1p4", "120d", "120f", "120L", "1_20", "+120", "+120.0", ".5", "120.", "1e", "e2", "1.2.0", "--120",
+            "\"120.0\"", "\"1.2e2\"", "true", "null", "[120.0]", "{\"a\":120.0}",
+        )) {
+            val result = ConfigJson.apply(Config(), """{"idle_seconds": $written}""")
+            assertEquals(written, Config(), result.config)
+            assertTrue(written, result.errors.isNotEmpty())
+        }
+    }
+
     @Test
     fun numbersHaveTheirRangesAndAreWholeNumbers() {
         val ranges = mapOf(
@@ -158,7 +185,7 @@ class ConfigJsonBoundsTest {
                 assertEquals("$key $good", emptyList<String>(), result.errors)
                 assertEquals("$key $good", good.toString(), fields(ConfigJson.encode(result.config))[key].toString())
             }
-            for (bad in listOf("${range.first - 1}", "${range.last + 1}", "-1", "${range.first}.0", "${range.first}.5", "\"${range.first}\"", "4294967306", "true", "[${range.first}]")) {
+            for (bad in listOf("${range.first - 1}", "${range.last + 1}", "-1", "${range.first}.5", "\"${range.first}\"", "\"${range.first}.0\"", "4294967306", "true", "[${range.first}]")) {
                 if (key == "screen_timeout_seconds" && bad == "-1") continue
                 assertEquals("$key $bad", listOf("invalid value for '$key'"), ConfigJson.apply(Config(), """{"$key":$bad}""").errors)
             }
