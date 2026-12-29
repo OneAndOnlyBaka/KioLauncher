@@ -37,7 +37,7 @@ launcher's settings; `<tablet>` stands for the prefix Home Assistant gave the ta
 | Active timers | sensor | Number; the timers themselves are in the attributes |
 | Timer | event | `started`, `finished`, `stopped`, `cancelled` |
 | Sleep timer | number | Minutes until everything that plays on the tablet is stopped and the launcher comes to the front; 0–240, 0 switches it off. The state counts down |
-| Message response | event | `action`, `dismissed`, `timeout` |
+| Message response | event | `action`, `dismissed`, `timeout`, `dropped` (the card had to make room, see [Messages](#messages-with-answers)) |
 | Voice assistant | sensor | `idle`, `wake_word`, `listening`, `processing`, `responding`, `error` |
 | Battery, Charging, Power source, Battery temperature, Battery health | sensor | |
 | Illuminance, Proximity, Temperature, Humidity, Pressure | sensor | Only where the tablet has the hardware |
@@ -259,7 +259,8 @@ The message appears as a card, also over other apps. `wake` switches the display
 answer the card disappears after `timeout` seconds. Sending the same `id` again replaces the card,
 an empty `message` removes it. A plain text instead of JSON is shown as it is.
 
-At most 20 cards wait at a time; one more puts the oldest away, without an answer. Cards that are waiting for an answer outlast a restart of the launcher or the tablet. Their
+At most 20 cards wait at a time; one more puts the oldest away, which is reported once as `dropped`, for example
+`{"event_type": "dropped", "id": "door"}`. Cards that are waiting for an answer outlast a restart of the launcher or the tablet. Their
 `timeout` keeps counting from when they were sent; one that ran out in the meantime is reported as
 `timeout` shortly after the start.
 

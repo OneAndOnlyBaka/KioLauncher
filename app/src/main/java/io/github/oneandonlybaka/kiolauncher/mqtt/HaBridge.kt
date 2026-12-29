@@ -217,7 +217,7 @@ class HaBridge(
         topics?.let { link.publish(it.announceError, problem, retain = false) }
     }
 
-    /** Reports what happened to a message: type is "action", "dismissed" or "timeout". */
+    /** Reports what happened to a message: type is "action", "dismissed", "timeout" or "dropped". */
     fun publishNotifyResult(type: String, id: String, action: String?) {
         topics?.let { link.publish(it.notifyResponse, sealed(it.notifyResponse, NotifyJson.response(type, id, action)), retain = false) }
     }

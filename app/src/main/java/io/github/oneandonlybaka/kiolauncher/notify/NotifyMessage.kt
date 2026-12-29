@@ -98,7 +98,7 @@ object NotifyJson {
         }
     }
 
-    /** Payload for `notify/response` and the event entity. [type] is "action", "dismissed" or "timeout". */
+    /** Payload for `notify/response` and the event entity. [type] is "action", "dismissed", "timeout" or "dropped". */
     fun response(type: String, id: String, action: String?): String = buildJsonObject {
         put("event_type", type)
         put("id", id)

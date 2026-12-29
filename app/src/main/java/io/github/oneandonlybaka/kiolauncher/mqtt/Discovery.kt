@@ -422,10 +422,10 @@ object Discovery {
             }
         }
 
-        /** Fires whenever a message is answered, dismissed or times out. */
+        /** Fires whenever a message is answered, dismissed, times out or has to make room for newer ones. */
         fun messageResponse() = event(
             Keys.NOTIFY_RESPONSE, "Message response", topics.notifyResponse, "mdi:message-reply-text",
-            listOf("action", "dismissed", "timeout"),
+            listOf("action", "dismissed", "timeout", "dropped"),
         )
 
         fun power() {

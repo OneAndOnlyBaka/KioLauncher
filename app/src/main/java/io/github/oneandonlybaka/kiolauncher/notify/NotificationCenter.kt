@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The messages currently waiting for an answer. Answers, dismissals and timeouts are reported
- * through [onResult] as (type, message id, action id).
+ * The messages currently waiting for an answer. Answers, dismissals, timeouts and messages that had to make
+ * room for newer ones are reported through [onResult] as (type, message id, action id).
  */
 class NotificationCenter(
     private val scope: CoroutineScope,
@@ -90,6 +90,8 @@ class NotificationCenter(
                     expires.remove(old.id)
                 }
                 _messages.update { list -> (list.filter { it.id != message.id } + message).takeLast(MAX_WAITING) }
+                // Whoever sent them may be waiting for the answer, which can no longer come.
+                for (old in dropped) onResult("dropped", old.id, null)
                 if (message.timeoutSeconds > 0) {
                     expires[message.id] = now() + message.timeoutSeconds * 1000L
                     arm(message, message.timeoutSeconds * 1000L)

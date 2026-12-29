@@ -111,7 +111,35 @@ class NotificationCenterTest {
         assertEquals(20, center.ids().size)
         assertEquals("m10", center.ids().last())
         assertTrue("m6" in center.ids())
+    }
+
+    @Test
+    fun `a message that had to make room is reported as dropped, once and oldest first`() {
+        val center = center()
+        val first = message("m1", timeout = 60)
+        center.show(first)
+        for (number in 2..20) center.show(message("m$number"))
         assertEquals(emptyList<Any>(), results)
+        center.show(message("m21"))
+        center.show(message("m22"))
+        val dropped = listOf(Triple<String, String, String?>("dropped", "m1", null), Triple<String, String, String?>("dropped", "m2", null))
+        assertEquals(dropped, results)
+        // Gone for good: neither its timeout nor a late tap reports it again, and taking it away is not an answer.
+        center.dismiss(first)
+        center.handle(NotifyCommand.Remove("m1"))
+        center.show(message("m22", "again"))
+        assertEquals(dropped, results)
+        assertEquals((3..22).map { "m$it" }, center.ids())
+    }
+
+    @Test
+    fun `a dropped message is not in the file after a restart`() {
+        val file = folder.newFile("notify.json").also { it.delete() }
+        val first = center(file)
+        for (number in 1..21) first.show(message("m$number", timeout = 60))
+        assertEquals((2..21).map { "m$it" }, NotifyJson.restore(file.readText()).map { it.message.id })
+        assertEquals((2..21).map { "m$it" }, center(file).ids())
+        assertEquals(listOf(Triple<String, String, String?>("dropped", "m1", null)), results)
     }
 
     @Test
