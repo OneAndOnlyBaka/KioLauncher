@@ -59,4 +59,47 @@ class AlarmSoundsTest {
         val unnamed = plain.copy(music = AlarmMusic("x".repeat(500), "", AlarmMusic.RADIO))
         assertTrue(sounds.current(unnamed).length <= 255)
     }
+
+    @Test
+    fun `no two sounds share a name, whatever the tablet and the library call them`() {
+        val tones = listOf(Tone("Default", "content://1"), Tone("Own file", "content://2"), Tone("", "content://3"), Tone("  ", "content://4"),
+            Tone("Default (2)", "content://5"), Tone("Radio station: Radio Eins", "content://6"))
+        val music = listOf(radio, radio.copy(uri = "tunein://2"), AlarmMusic("u1", "", AlarmMusic.RADIO), AlarmMusic("u2", "  ", AlarmMusic.PLAYLIST))
+        val alarm = plain.copy(tone = "content://media/own", music = AlarmMusic("gone", "Radio Eins", AlarmMusic.RADIO))
+        val options = AlarmSounds(tones, music, words).options(alarm)
+        assertEquals(1 + tones.size + music.size + 2, options.size)
+        assertEquals(options.size, options.values.toSet().size)
+        assertEquals(AlarmSound.OfTablet(""), options["Default"])
+        assertEquals(AlarmSound.OfTablet("content://1"), options["Default (2)"])
+        assertEquals(AlarmSound.OfTablet("content://5"), options["Default (2) (2)"])
+        assertEquals(AlarmSound.OfTablet("content://media/own"), options["Own file (2)"])
+        assertEquals("Radio station: u1", options.entries.first { it.value == AlarmSound.OfMusic(music[2]) }.key)
+    }
+
+    @Test
+    fun `a tone of the tablet that is set is named as that tone and not as a file of one's own`() {
+        val options = sounds.options(plain.copy(tone = "content://2"))
+        assertEquals(listOf("Default", "Bells", "Birds", "Radio station: Radio Eins", "Playlist: Morning"), options.keys.toList())
+        assertEquals("Birds", sounds.current(plain.copy(tone = "content://2")))
+    }
+
+    @Test
+    fun `the same sound listed twice is offered once`() {
+        val twice = AlarmSounds(tones + tones, listOf(radio, radio, playlist), words)
+        assertEquals(sounds.options(plain), twice.options(plain))
+    }
+
+    @Test
+    fun `what an alarm has is named for every alarm that can be thought of`() {
+        val alarms = listOf(
+            plain, plain.copy(tone = "content://1"), plain.copy(tone = "x".repeat(1000)), plain.copy(music = radio), plain.copy(music = playlist.copy(name = "")),
+            plain.copy(music = AlarmMusic("", "", "album")), plain.copy(tone = "Default", music = AlarmMusic("Default", "Default", AlarmMusic.RADIO)),
+        )
+        for (alarm in alarms) {
+            val name = sounds.current(alarm)
+            assertTrue(name in sounds.options(alarm))
+            assertTrue(name.length <= 255)
+        }
+        assertEquals("Default", AlarmSounds(emptyList(), emptyList(), words).current(plain))
+    }
 }
