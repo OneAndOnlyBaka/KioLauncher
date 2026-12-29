@@ -24,7 +24,7 @@ Shell state does not survive between Bash calls: source the file at the start of
 | `listen <topic> [s]` | Prints what arrives on a topic that is not retained (`config/error`); start it in the background before publishing |
 | `shot <name>` | Screenshot to `$KIO_SHOTS/<name>.png`; read it with the Read tool |
 | `tiles`, `clock <style>` | Unlock and go to the tiles; show a clock style |
-| `tap x y`, `draw …`, `lpat $PAD`, `typ <text>` | Touches, gestures, the test pattern, text input |
+| `tap x y`, `ftap x y`, `draw …`, `lpat $PAD`, `typ <text>` | Touches, a touch as a finger makes it, gestures, the test pattern, text input |
 | `retype <n> <text>`, `keys_away` | Replace the focused field's `n` characters; close the keyboard without leaving the page |
 | `lang <tag> <12\|24\|null>` | Per-app language and hour format; `lang "" null` restores |
 | `save_config f`, `restore_config f`, `same_config f` | Remember, restore and compare the remote settings |
@@ -46,6 +46,9 @@ test-backend skill.
   with back. The settings save by themselves: a switch at once, text 1.5 s after the last key or on
   leaving. A layout shifts when an option appears (the forest colour row), so take a new
   screenshot after every change before the next tap.
+- **Tap new buttons and fields with `ftap` as well.** `tap` sends a touch without any movement, which no finger
+  does. A dialog whose dimmed layer consumed the movement once passed every `tap` and could hardly be used by hand.
+  A layer that is to keep touches from what lies beneath takes them without consuming: `.pointerInput(Unit) {}`.
 - `pub set/show clock` locks the panel when the pattern lock is on. Send `pub set/lock UNLOCK`.
 - After `install` the launcher needs about nine seconds and comes back locked.
 - A restart of the tablet drops the `adb reverse` forwards (check with `adb reverse --list`).

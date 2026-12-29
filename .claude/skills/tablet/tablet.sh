@@ -40,6 +40,9 @@ shot() { $A exec-out screencap -p > "$KIO_SHOTS/$1.png"; echo "$KIO_SHOTS/$1.png
 # dump: texts with their bounds. Often stale ("null root node") and blind to overlays above other apps.
 dump() { $A shell uiautomator dump /sdcard/ui.xml >/dev/null; $A shell cat /sdcard/ui.xml | grep -o '\(text\|content-desc\)="[^"]\+"[^>]*bounds="[^"]*"' | sed 's/\(resource-id\|checkable\).*bounds/ bounds/'; }
 tap() { $A shell input tap "$1" "$2"; }
+# A tap as a finger makes it: held a moment and moving a few pixels. `tap` sends no movement at all and so
+# does not notice a button that gives its tap up when something else takes the movement.
+ftap() { $A shell input swipe "$1" "$2" "$(($1+4))" "$(($2+3))" 120; }
 home() { $A shell input keyevent 3; }
 # start <package/activity>: never start apps with `monkey`, it resets the rotation.
 start() { $A shell am start -n "$1" >/dev/null; }
