@@ -44,4 +44,45 @@ class AssistEventsTest {
         assertEquals("https://ha.example", AssistController.origin("https://ha.example/"))
         assertEquals("", AssistController.origin("nonsense"))
     }
+
+    @Test fun messagesOfTheWrongShapeAreOfNoInterest() {
+        for (text in listOf(
+            "{}", """{"type":null}""", """{"type":7}""", """{"type":["event"]}""", """{"type":"event"}""", """{"type":"event","event":null}""",
+            """{"type":"event","event":"run-start"}""", """{"type":"event","event":[]}""", """{"type":"event","event":{}}""",
+            """{"type":"event","event":{"type":null}}""", """{"type":"event","event":{"type":7,"data":{}}}""", """{"type":"pong"}""",
+            """{"type":"EVENT","event":{"type":"run-end"}}""", """{"type":"event","event":{"type":"RUN-END"}}""",
+            """{"type":"result"}""", """{"type":"result","success":null}""", """{"type":"result","success":"no"}""", """{"type":"result","success":0}""",
+        )) assertNull(text, parse(text))
+    }
+
+    @Test fun eventsWithOddDataStillSayWhatHappened() {
+        assertEquals(AssistEvent.RunEnd, parse("""{"type":"event","event":{"type":"run-end","data":"none"}}"""))
+        assertEquals(AssistEvent.RunStart(null), event("run-start"))
+        for (handler in listOf("\"one\"", "1.5", "99999999999", "true", "[1]", "{}")) {
+            assertEquals(handler, AssistEvent.RunStart(null), event("run-start", """{"runner_data":{"stt_binary_handler_id":$handler}}"""))
+        }
+        assertEquals(AssistEvent.RunStart(null), event("run-start", """{"runner_data":[1]}"""))
+        assertEquals(AssistEvent.Heard(""), event("stt-end"))
+        assertEquals(AssistEvent.Heard(""), event("stt-end", """{"stt_output":{"text":null}}"""))
+        assertEquals(AssistEvent.Heard(""), event("stt-end", """{"stt_output":{"text":["a"]}}"""))
+        assertEquals(AssistEvent.Heard(""), event("stt-end", """{"stt_output":"text"}"""))
+        assertEquals(AssistEvent.Answer("", null, false), event("intent-end"))
+        assertEquals(AssistEvent.Answer("", null, false), event("intent-end", """{"intent_output":{"response":{"speech":{"plain":"hello"}},"conversation_id":5,"continue_conversation":"yes"}}"""))
+        assertEquals(AssistEvent.Answer("", null, false), event("intent-end", """{"intent_output":{"response":{"speech":[]},"continue_conversation":null}}"""))
+        assertNull(event("tts-end"))
+        assertNull(event("tts-end", """{"tts_output":{"url":null}}"""))
+        assertNull(event("tts-end", """{"tts_output":{"url":5}}"""))
+        assertEquals(AssistEvent.Failed("", ""), event("error"))
+        assertEquals(AssistEvent.Failed("", ""), event("error", """{"code":5,"message":["x"]}"""))
+        assertEquals(AssistEvent.Failed("", ""), parse("""{"type":"result","success":false}"""))
+        assertEquals(AssistEvent.Failed("", ""), parse("""{"type":"result","success":false,"error":"broken"}"""))
+    }
+
+    @Test fun theOriginOfWhatIsNoAddressIsEmpty() {
+        for (url in listOf("", " ", "ha.example:8123", "/lovelace", "http://", "http:///x", "http://ha example/", "javascript:alert(1)", "file:///sdcard", "http://ha.example:port/")) {
+            assertEquals(url, "", AssistController.origin(url))
+        }
+        assertEquals("http://other.example", AssistController.origin("http://ha.example@other.example/x"))
+        assertEquals("https://ha.example:8443", AssistController.origin("https://user:secret@ha.example:8443/x?y#z"))
+    }
 }
