@@ -79,10 +79,11 @@ class AssistEventsTest {
     }
 
     @Test fun theOriginOfWhatIsNoAddressIsEmpty() {
-        for (url in listOf("", " ", "ha.example:8123", "/lovelace", "http://", "http:///x", "http://ha example/", "javascript:alert(1)", "file:///sdcard", "http://ha.example:port/")) {
+        for (url in listOf("", " ", "ha.example:8123", "/lovelace", "http://", "http:///x", "http://ha example/", "javascript:alert(1)", "file:///sdcard", "http://ha.example:port/",
+            "http://ha.example@other.example/x", "https://user:secret@ha.example:8443/x?y#z",
+        )) {
             assertEquals(url, "", AssistController.origin(url))
         }
-        assertEquals("http://other.example", AssistController.origin("http://ha.example@other.example/x"))
-        assertEquals("https://ha.example:8443", AssistController.origin("https://user:secret@ha.example:8443/x?y#z"))
+        assertEquals("https://ha.example:8443", AssistController.origin("https://ha.example:8443/x?y#z"))
     }
 }

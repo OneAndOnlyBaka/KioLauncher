@@ -8,6 +8,27 @@ object DashboardUrl {
     private val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
 
     /**
+     * The server part of an address, read strictly: a name of ASCII letters, digits, `-`, `_` and `.`
+     * (containers are named with `_`) or an IPv6 address in brackets, and a port if there is one. No
+     * name and password before it, nothing encoded: every reader of addresses, the page view and the
+     * client for Home Assistant among them, finds the same server in what passes here.
+     */
+    private val AUTHORITY = Regex("((?:[A-Za-z0-9_-]+\\.)*[A-Za-z0-9_-]+\\.?|\\[[0-9A-Fa-f:.]+])(?::([0-9]{1,5}))?")
+    private val PORTS = 1..65535
+
+    private class Server(val scheme: String, val host: String, val port: Int?)
+
+    /** Scheme, host and port of [url]; null if it does not name a server in the strict form. */
+    private fun server(url: String): Server? {
+        // Refuses what is no address at all: spaces, control characters, a backslash, an unfinished IPv6 address.
+        val uri = runCatching { URI(url) }.getOrNull() ?: return null
+        val scheme = uri.scheme ?: return null
+        val (host, port) = AUTHORITY.matchEntire(uri.rawAuthority ?: return null)?.destructured ?: return null
+        // An empty port, 0 and what is above the last one are read differently by different readers.
+        return Server(scheme, host, if (port.isEmpty()) null else port.toInt().takeIf { it in PORTS } ?: return null)
+    }
+
+    /**
      * Turns user input into a loadable URL. Adds "http://" if the scheme is missing.
      * Returns "" for blank input and null if the input is not a usable http(s) URL.
      */
@@ -16,23 +37,30 @@ object DashboardUrl {
         if (trimmed.isEmpty()) return ""
         // Only at the beginning: `ha.example/redirect?to=http://…` has none of its own.
         val withScheme = if (SCHEME.containsMatchIn(trimmed)) trimmed else "http://$trimmed"
-        val uri = runCatching { URI(withScheme) }.getOrNull() ?: return null
-        val scheme = uri.scheme?.lowercase()
+        val scheme = server(withScheme)?.scheme?.lowercase() ?: return null
         if (scheme != "http" && scheme != "https") return null
-        if (uri.host.isNullOrEmpty()) return null
         return withScheme
     }
 
     /** `http://host:8123/lovelace/x` to `http://host:8123`; "" if there is none. */
-    fun origin(url: String): String = runCatching {
-        val uri = URI(url)
-        if (uri.scheme == null || uri.host == null) "" else "${uri.scheme}://${uri.host}" + if (uri.port > 0) ":${uri.port}" else ""
-    }.getOrDefault("")
+    fun origin(url: String): String {
+        val server = server(url) ?: return ""
+        return "${server.scheme}://${server.host}" + server.port?.let { ":$it" }.orEmpty()
+    }
+
+    /**
+     * Whether both addresses name the same server by scheme, host and port. Two that name none are
+     * the same only if they are the same text: what cannot be read is not known to be one server.
+     */
+    fun sameOrigin(a: String, b: String): Boolean {
+        val first = origin(a)
+        return if (first.isEmpty()) origin(b).isEmpty() && a.trim() == b.trim() else first.equals(origin(b), ignoreCase = true)
+    }
 
     /** Whether both addresses are on the same host, whatever the port, path or scheme. */
     fun sameHost(a: String, b: String): Boolean {
-        val first = runCatching { URI(a).host }.getOrNull() ?: return false
-        val second = runCatching { URI(b).host }.getOrNull() ?: return false
+        val first = server(a)?.host ?: return false
+        val second = server(b)?.host ?: return false
         return first.equals(second, ignoreCase = true)
     }
 
@@ -55,10 +83,7 @@ object DashboardUrl {
     }
 
     /** The port an address names, or null if it leaves it at the usual one. */
-    private fun port(url: String): Int? = runCatching {
-        val uri = URI(url)
-        uri.port.takeIf { it > 0 && it != (if (uri.scheme.equals("https", ignoreCase = true)) 443 else 80) }
-    }.getOrNull()
+    private fun port(url: String): Int? = server(url)?.let { it.port.takeIf { port -> port != (if (it.scheme.equals("https", ignoreCase = true)) 443 else 80) } }
 
     /**
      * Whether a dashboard address that arrived over MQTT may be taken; [rest] says whether it is
@@ -74,9 +99,10 @@ object DashboardUrl {
         val (ownUrl, otherUrl) = if (rest) config.restDashboardUrl to config.dashboardUrl else config.dashboardUrl to config.restDashboardUrl
         val others = listOf(otherUrl, config.haUrl).map(::origin).filter { it.isNotEmpty() }
         val own = origin(ownUrl)
-        if (wanted.isEmpty()) return others.isNotEmpty() || own.isEmpty()
+        // An address that is stored but names no server in the strict form is not "no address": the first one from outside would get in.
+        if (wanted.isEmpty()) return others.isNotEmpty() || ownUrl.isBlank()
         val known = if (own.isEmpty()) others else others + own
-        return known.isEmpty() || known.any { it.equals(origin(wanted), ignoreCase = true) }
+        return if (known.isEmpty()) listOf(ownUrl, otherUrl, config.haUrl).all { it.isBlank() } else known.any { it.equals(origin(wanted), ignoreCase = true) }
     }
 
     /**

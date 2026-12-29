@@ -36,7 +36,7 @@ enum class Forgotten {
             // So does allowing what was held back until now: the password and the token would go out readable at once.
             val nowAllowed = after.allowPlain && !before.allowPlain
             if (!sameBroker(before, after) || newCertificate || nowAllowed && Plaintext.Broker in Plaintext.wanted(after)) add(MqttPassword)
-            if (!DashboardUrl.origin(after.haUrl).equals(DashboardUrl.origin(before.haUrl), ignoreCase = true) ||
+            if (!DashboardUrl.sameOrigin(after.haUrl, before.haUrl) ||
                 nowAllowed && Plaintext.HomeAssistant in Plaintext.wanted(after)
             ) {
                 add(HaToken)

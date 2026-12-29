@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.oneandonlybaka.kiolauncher.data
+
+import io.github.oneandonlybaka.kiolauncher.backup.Forgotten
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The server in an address: which names are taken, and that no way of writing one leads to another server. */
+class DashboardUrlServerTest {
+    private val server = "http://home_assistant:8123"
+    private val stored = Config(dashboardUrl = "$server/lovelace/0", haUrl = server)
+
+    @Test
+    fun aNameWithAnUnderscoreIsAServer() {
+        for (address in listOf(server, "$server/lovelace/0?kiosk#top", "https://home_assistant", "http://ha_1.my_net.example:8123/x", "http://_ha:8123", "http://ha_")) {
+            assertEquals(address, DashboardUrl.normalize(address))
+        }
+        assertEquals("http://home_assistant:8123/x", DashboardUrl.normalize(" home_assistant:8123/x "))
+        assertEquals(server, DashboardUrl.origin("$server/lovelace/0?x#y"))
+        assertEquals(BackgroundSpec.Remote("$server/local/wall.jpg"), BackgroundSpec.parse("$server/local/wall.jpg"))
+        assertNull(BackgroundSpec.parse("home_assistant:8123/local/wall.jpg"))
+    }
+
+    @Test
+    fun aServerWithAnUnderscoreIsPinnedLikeAnyOther() {
+        for (rest in listOf(false, true)) {
+            for (same in listOf(server, "$server/", "$server/lovelace/door?kiosk", "HTTP://Home_Assistant:8123/x", "$server#@evil.example", "$server?@evil.example")) {
+                assertTrue(same, DashboardUrl.remoteAllowed(same, stored, rest))
+                assertTrue(same, DashboardUrl.sameServer(same, server))
+            }
+        }
+        assertTrue(DashboardUrl.sameHost("https://HOME_ASSISTANT/x", server))
+        assertTrue(DashboardUrl.isShowing("$server/lovelace", "$server/lovelace/0"))
+        assertFalse(DashboardUrl.isShowing("$server/lovelace", "http://home_assistant_2:8123/lovelace/0"))
+        assertEquals(server, DashboardUrl.homeAssistant("", "$server/lovelace/0", Config()))
+        assertEquals("", DashboardUrl.homeAssistant("", "$server/lovelace/1", Config(dashboardUrl = "$server/lovelace/0")))
+    }
+
+    @Test
+    fun theTokenGoesToAServerWithAnUnderscoreUnderTheSameRules() {
+        assertEquals(setOf(Plaintext.HomeAssistant, Plaintext.Dashboard), Plaintext.wanted(stored))
+        assertEquals("", HomeAccess.of(stored, "token.sentinel").token)
+        val allowed = HomeAccess.of(stored.copy(allowPlain = true), "token.sentinel")
+        assertEquals(server, allowed.url)
+        assertEquals("token.sentinel", allowed.token)
+        assertEquals("token.sentinel", HomeAccess.of(Config(haUrl = "https://home_assistant"), "token.sentinel").token)
+    }
+
+    /** Written so that a reader of addresses could find `evil.example` or another port in it, or nothing at all. */
+    private val elsewhere = listOf(
+        // A name and a password before the server.
+        "http://home_assistant:8123@evil.example/", "http://home_assistant@evil.example:8123/", "http://home_assistant:8123:x@evil.example:8123/",
+        "http://home_assistant:8123%40evil.example/", "http://home_assistant%40evil.example:8123/", "http://evil.example\\@home_assistant:8123/",
+        "http://home_assistant:8123\\@evil.example/", "http://home_assistant:8123 @evil.example/", "http://home_assistant:8123;@evil.example:8123/",
+        // Another name that begins or ends the same.
+        "http://evil.example:8123/", "http://home_assistant_evil.example:8123/", "http://home_assistant.evil.example:8123/", "http://home_assistant-evil:8123/",
+        "http://home_assistan:8123/", "http://xhome_assistant:8123/", "http://home-assistant:8123/", "http://homeassistant:8123/", "http://home_assistant.:8123/",
+        "http://home_assistant_:8123/", "http://_home_assistant:8123/", "http://HOME_ASSISTANT.EVIL.EXAMPLE:8123/", "http://home_assistant:8123.evil.example/",
+        "http://home_assistant,evil.example:8123/", "http://home_assistant&evil.example:8123/", "http://home_assistant..evil.example:8123/",
+        // The server only after the stroke, the question mark or the hash.
+        "http://evil.example#@home_assistant:8123/", "http://evil.example?@home_assistant:8123/", "http://evil.example/@home_assistant:8123/",
+        "http://evil.example:8123/home_assistant:8123/", "http://evil.example:8123/?http://home_assistant:8123/", "http://evil.example:8123#http://home_assistant:8123/",
+        // Encoded, and characters that some readers drop or turn into others.
+        "http://home_assistant%2eevil.example:8123/", "http://home_assistant%00.evil.example:8123/", "http://home_assistant%2fevil.example:8123/",
+        "http://%68ome_assistant.evil.example:8123/", "http://home_assistant\t.evil.example:8123/", "http://home_assistant\n.evil.example:8123/",
+        "http://home_assistant .evil.example:8123/", "http://home_assistant\u0000.evil.example:8123/", "http://home_assistant\u3002evil.example:8123/",
+        "http://home_assistant\u200b.evil.example:8123/", "http://home_assistаnt:8123/", "http://home_assistant\u00ad.evil.example:8123/",
+        // Another port, or none that is a number.
+        "http://home_assistant:8124/", "http://home_assistant:812/", "http://home_assistant:81230/", "http://home_assistant/", "http://home_assistant:/",
+        "http://home_assistant:0/", "http://home_assistant:65536/", "http://home_assistant:4294975419/", "http://home_assistant:8123x/", "http://home_assistant:0x1fbb/",
+        "http://home_assistant:-8123/", "http://home_assistant:+8123/", "http://home_assistant:８１２３/", "http://home_assistant:8123:8123/", "http://home_assistant:8123.0/",
+        // IPv6, whole and broken.
+        "http://[::1]:8123/", "http://[2001:db8::1]:8123/", "http://[::ffff:192.0.2.1]:8123/", "http://[home_assistant]:8123/", "http://[::1]home_assistant:8123/",
+        "http://[::1", "http://[::1]:8123@home_assistant:8123/", "http://[fe80::1%25home_assistant]:8123/", "http://home_assistant:8123[::1]/",
+        // Strokes that are missing, too many or the wrong way round.
+        "http:/\\evil.example:8123/", "http:\\\\evil.example\\@home_assistant:8123/", "//evil.example:8123/", "http:///evil.example:8123/", "http:evil.example:8123",
+    )
+
+    @Test
+    fun noWayOfWritingAnAddressLeadsFromOutsideToAnotherServer() {
+        assertTrue(elsewhere.size >= 30)
+        for (address in elsewhere) {
+            for (rest in listOf(false, true)) assertFalse(address, DashboardUrl.remoteAllowed(address, stored, rest))
+            assertFalse(address, DashboardUrl.sameServer(address, server))
+            assertFalse(address, DashboardUrl.sameServer(server, address))
+            assertFalse(address, DashboardUrl.isShowing("$server/", address))
+            // What the launcher would take as it is: then through both doors, as a message would bring it.
+            val taken = DashboardUrl.normalize(address) ?: continue
+            for (key in listOf("dashboard_url", "rest_dashboard_url")) {
+                val result = ConfigJson.apply(stored, """{"$key":${kotlinx.serialization.json.JsonPrimitive(taken)}}""")
+                assertEquals(address, stored, result.config)
+                assertEquals(address, 1, result.errors.size)
+            }
+        }
+    }
+
+    /** The scheme only: one host and port, so the same server to look at, but nothing a message may move a dashboard to. */
+    @Test
+    fun theOtherSchemeIsNoKnownServer() {
+        for (address in listOf("https://home_assistant:8123/", "ws://home_assistant:8123/", "ftp://home_assistant:8123/", "file://home_assistant:8123/x")) {
+            for (rest in listOf(false, true)) assertFalse(address, DashboardUrl.remoteAllowed(address, stored, rest))
+        }
+    }
+
+    @Test
+    fun theTokenStaysWhereItIsWhateverArrives() {
+        val allowed = stored.copy(allowPlain = true)
+        for (address in elsewhere) {
+            var config = allowed
+            for (key in listOf("dashboard_url", "rest_dashboard_url", "ha_url", "background")) {
+                config = ConfigJson.apply(config, """{"$key":${kotlinx.serialization.json.JsonPrimitive(address)}}""").config
+            }
+            val home = HomeAccess.of(config, "token.sentinel")
+            assertEquals(address, server, home.url)
+            assertEquals(address, server, config.haUrl)
+            // Brought by a backup, which may change the address, the token is dropped.
+            assertTrue(address, Forgotten.HaToken in Forgotten.between(allowed, allowed.copy(haUrl = address)))
+            assertTrue(address, Forgotten.HaToken in Forgotten.between(allowed.copy(haUrl = address), allowed))
+        }
+    }
+
+    /** What is compared here is what the client for Home Assistant connects to. */
+    @Test
+    fun theClientFindsTheSameServerInEveryAddressThatIsTaken() {
+        val taken = elsewhere.mapNotNull(DashboardUrl::normalize) + listOf(
+            server, "$server/x?y#z", "HTTPS://Home_Assistant/x", "http://ha.example", "https://ha.example:443/", "http://ha.example:08123/x", "http://192.0.2.7:8123",
+            "http://ha.example.:8123/", "http://ha.example#@evil.example", "http://ha.example?@evil.example", "http://ha.example/@evil.example", "http://ha.example:65535",
+        )
+        assertTrue(taken.size > 20)
+        for (address in taken) {
+            val client = address.toHttpUrlOrNull()
+            assertNotNull(address, client)
+            val origin = DashboardUrl.origin(address)
+            val named = origin.substringAfter("://").substringAfterLast(':', "").toIntOrNull()
+            assertEquals(address, client!!.scheme, origin.substringBefore("://").lowercase())
+            assertEquals(address, client.port, named ?: if (client.isHttps) 443 else 80)
+            // An IPv6 address is written by the client in its shortest form; the launcher compares it as it was written, and so finds fewer the same, never more.
+            if ("://[" !in origin) assertEquals(address, client.host, origin.substringAfter("://").substringBefore(':').lowercase())
+        }
+    }
+
+    @Test
+    fun anAddressIsRefusedRatherThanReadInAWayOfItsOwn() {
+        for (address in listOf(
+            "http://user@home_assistant:8123/", "http://user:word@home_assistant:8123/", "http://@home_assistant:8123/", "http://:@home_assistant:8123/",
+            "http://home_assistant:/", "http://home_assistant:0", "http://home_assistant:65536", "http://home_assistant:000008123", "http://ｈome_assistant:8123/",
+            "http://höme_assistant", "http://home%5fassistant", "http://home_assistant%", "http://.home_assistant", "http://home..assistant", "http://.",
+            "http://[::1]x", "http://[::1]:x", "http://[]", "http://[zz::1]", "http://[fe80::1%25eth0]",
+        )) {
+            assertNull(address, DashboardUrl.normalize(address))
+            assertEquals(address, "", DashboardUrl.origin(address))
+            assertFalse(address, DashboardUrl.sameHost(address, address))
+        }
+    }
+
+    /** As stored by an older version: such an address is not "no address", or the first one from outside would be taken. */
+    @Test
+    fun aStoredAddressThatNamesNoServerOpensNothingFromOutside() {
+        val unread = "http://user:word@ha.example:8123/x"
+        for (config in listOf(Config(dashboardUrl = unread), Config(restDashboardUrl = unread), Config(haUrl = unread), Config(dashboardUrl = unread, restDashboardUrl = unread))) {
+            for (rest in listOf(false, true)) {
+                for (wanted in listOf("http://evil.example/", "http://ha.example:8123/x", unread)) assertFalse(wanted, DashboardUrl.remoteAllowed(wanted, config, rest))
+            }
+        }
+        // Nor by emptying it first.
+        assertFalse(DashboardUrl.remoteAllowed("", Config(dashboardUrl = unread), rest = false))
+        assertFalse(DashboardUrl.remoteAllowed("", Config(restDashboardUrl = unread), rest = true))
+        // A server that is named by another address still holds.
+        val half = Config(dashboardUrl = unread, haUrl = "http://ha.example:8123")
+        assertTrue(DashboardUrl.remoteAllowed("http://ha.example:8123/y", half, rest = false))
+        assertFalse(DashboardUrl.remoteAllowed("http://evil.example/", half, rest = false))
+    }
+
+    @Test
+    fun twoAddressesThatNameNoServerAreTheSameOnlyAsTheSameText() {
+        assertTrue(DashboardUrl.sameOrigin("", ""))
+        assertTrue(DashboardUrl.sameOrigin("http://HA.example:8123/x", "http://ha.example:8123/y"))
+        assertTrue(DashboardUrl.sameOrigin("http://user@ha.example", " http://user@ha.example "))
+        assertFalse(DashboardUrl.sameOrigin("http://user@ha.example", "http://user@evil.example"))
+        assertFalse(DashboardUrl.sameOrigin("http://user@ha.example", ""))
+        assertFalse(DashboardUrl.sameOrigin("http://ha.example", "https://ha.example"))
+        assertFalse(DashboardUrl.sameOrigin("http://ha.example", "http://ha.example:8123"))
+    }
+}

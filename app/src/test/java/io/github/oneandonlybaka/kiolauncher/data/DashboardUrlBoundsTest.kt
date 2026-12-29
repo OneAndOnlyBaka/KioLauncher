@@ -15,7 +15,7 @@ class DashboardUrlBoundsTest {
     fun anAddressIsTakenAsItWasEnteredOnceItHasASchemeAndAHost() {
         for (address in listOf(
             "http://ha.example", "https://ha.example/", "HTTP://HA.example:8123/x", "https://192.0.2.7:8123/lovelace/0?kiosk#top",
-            "http://[2001:db8::1]:8123/x", "http://user:word@ha.example/x", "http://ha.example/a%20b", "http://localhost", "https://ha.example:443",
+            "http://[2001:db8::1]:8123/x", "http://ha_example", "http://ha.example/a%20b", "http://localhost", "https://ha.example:443",
         )) {
             assertEquals(address, DashboardUrl.normalize("  $address\n"))
         }
@@ -39,7 +39,7 @@ class DashboardUrlBoundsTest {
             "javascript://ha.example/%0aalert(1)", "data:text/html,x", "data://text/html,x", "about:blank", "ftp://ha.example", "ws://ha.example", "chrome://settings",
             "http://", "http:///x", "https://:8123", "://ha.example", "//ha.example/x", "http:ha.example",
             "ha.example/a b", "ha exa mple", "http://ha.example\\@evil.example", "http://ha.example/\\x", "http://ha.exa\tmple", "http://ha.example\n.evil.example",
-            "http://ha.example:port", "http://ha.example:8123:80", "http://ha.example:-1", "http://ha_example", "http://hа.example", "http://a@b@c", "http://[::1", "x://y://z",
+            "http://ha.example:port", "http://ha.example:8123:80", "http://ha.example:-1", "http://user:word@ha.example/x", "http://hа.example", "http://a@b@c", "http://[::1", "x://y://z",
             "view-source:http://ha.example", "blob:http://ha.example/1", "http://%68a.example", "<http://ha.example>", "\"http://ha.example\"",
         )) {
             assertNull(address, DashboardUrl.normalize(address))
@@ -51,9 +51,8 @@ class DashboardUrlBoundsTest {
     @Test
     fun theServerIsSchemeHostAndPort() {
         assertEquals(server, DashboardUrl.origin("$server/lovelace/0?x#y"))
-        assertEquals("https://ha.example", DashboardUrl.origin("https://user:word@ha.example/x"))
         assertEquals("http://[2001:db8::1]:8123", DashboardUrl.origin("http://[2001:db8::1]:8123/x"))
-        for (none in listOf("", " ", "ha.example", "/x", "mailto:someone", "http://", "not an address", "http://ha.example/a b")) assertEquals(none, "", DashboardUrl.origin(none))
+        for (none in listOf("", " ", "ha.example", "/x", "mailto:someone", "http://", "not an address", "http://ha.example/a b", "https://user:word@ha.example/x")) assertEquals(none, "", DashboardUrl.origin(none))
     }
 
     @Test
@@ -77,13 +76,15 @@ class DashboardUrlBoundsTest {
         "http://evil.example/http://ha.example:8123/", "http://evil.example#@ha.example:8123/", "http://evil.example?http://ha.example:8123/",
         "http://ha.example@evil.example:8123/", "http://ha.example:8124/", "http://ha.example/", "https://ha.example:8123/", "http://ha.example.:8123/",
         "http://xha.example:8123/", "http://ha.example.evil.example:8123/", "http://ha.exampl:8123/", "http://[2001:db8::1]:8123/",
+        // The server itself, but with a name before it: no reader of addresses is asked what that means.
+        "http://user@ha.example:8123/x",
     )
 
     @Test
     fun fromOutsideAnAddressStaysOnAServerThatIsKnown() {
         for (rest in listOf(false, true)) {
             for (address in elsewhere) assertFalse(address, DashboardUrl.remoteAllowed(address, stored, rest))
-            for (address in listOf(server, "$server/", "$server/lovelace/door?kiosk", "HTTP://HA.Example:8123/x", "http://user@ha.example:8123/x", "http://ha.example:08123/x")) {
+            for (address in listOf(server, "$server/", "$server/lovelace/door?kiosk", "HTTP://HA.Example:8123/x", "http://ha.example:08123/x")) {
                 assertTrue(address, DashboardUrl.remoteAllowed(address, stored, rest))
             }
         }

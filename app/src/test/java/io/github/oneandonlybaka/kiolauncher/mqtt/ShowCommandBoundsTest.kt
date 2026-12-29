@@ -116,7 +116,8 @@ class ShowCommandBoundsTest {
 
     @Test
     fun theViewThatIsReportedIsThePathAndNothingElse() {
-        assertEquals("/lovelace/door", ShownInside.view("http://user:secret@ha.example:8123/lovelace/door?token=secret#secret", dashboard))
+        assertEquals("/lovelace/door", ShownInside.view("http://ha.example:8123/lovelace/door?token=secret#secret", dashboard))
+        assertEquals("", ShownInside.view("http://user:secret@ha.example:8123/lovelace/door", dashboard))
         assertEquals("", ShownInside.view("https://ha.example.evil.example:8123/lovelace/door", dashboard))
         assertEquals("", ShownInside.view("https://evil.example/ha.example:8123/lovelace", dashboard))
         assertEquals("", ShownInside.view("https://ha.example:8124/lovelace/door", dashboard))
