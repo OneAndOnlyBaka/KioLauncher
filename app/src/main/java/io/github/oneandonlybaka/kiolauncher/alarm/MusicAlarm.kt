@@ -14,6 +14,7 @@ import io.github.oneandonlybaka.kiolauncher.player.Squeezelite
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -48,8 +49,15 @@ class MusicAlarm(
     private var job: Job? = null
     private var current: Alarm? = null
 
+    /** Counts the starts, so that an alarm that ends does not speak for the one that began after it. */
+    private var run = 0
+
     private val _failed = MutableStateFlow(false)
     val failed: StateFlow<Boolean> = _failed
+
+    /** Music was asked for and not ended yet: the tablet's speaker may be playing it. */
+    private val _playing = MutableStateFlow(false)
+    val playing: StateFlow<Boolean> = _playing
 
     /** Starts the music of [alarm]. Does nothing if that alarm is already being played. */
     @Synchronized
@@ -59,7 +67,12 @@ class MusicAlarm(
         stop()
         current = alarm
         _failed.value = false
-        job = scope.launch(Dispatchers.IO) { play(alarm, music) }
+        _playing.value = true
+        val mine = ++run
+        job = scope.launch(Dispatchers.IO) { play(alarm, music) }.also {
+            // Only when the player was told to stop, not when that was asked for: until then the music may still sound.
+            it.invokeOnCompletion { synchronized(this) { if (run == mine) _playing.value = false } }
+        }
     }
 
     /** Ends the music and puts the volume back to what it was before the alarm. */
@@ -73,14 +86,18 @@ class MusicAlarm(
 
     private suspend fun play(alarm: Alarm, music: AlarmMusic) {
         val playback = Playback(alarm, music)
+        // Everything that needs the network runs beside the watch below, which must not wait for it.
+        val setup = scope.launch(Dispatchers.IO) { playback.startMusic() }
         try {
-            // Everything that needs the network runs beside the watch below, which must not wait for it.
-            val setup = scope.launch(Dispatchers.IO) { playback.startMusic() }
             playback.watch(setup)
             // The tone rings now. Stay here until the alarm is answered, so the cleanup below happens then.
             while (true) delay(IDLE_WAIT_MS)
         } finally {
-            withContext(NonCancellable) { playback.cleanUp() }
+            withContext(NonCancellable) {
+                // First, or it would start the music after the player was told to stop.
+                setup.cancelAndJoin()
+                playback.cleanUp()
+            }
         }
     }
 

@@ -107,11 +107,11 @@ internal object SetupForm {
 
     private val SIP_TRANSPORTS = listOf("udp", "tcp", "tls")
     private const val MAX_NAME = 64
-    private const val MAX_HOST = 255
-    private const val MAX_USER = 255
+    internal const val MAX_HOST = 255
+    internal const val MAX_USER = 255
     private const val MAX_PASSWORD = 1024
     private const val MAX_TOKEN = 4096
-    private const val MAX_DOOR_NUMBER = 64
+    internal const val MAX_DOOR_NUMBER = 64
     private const val MAX_LINE = 2_000
     private const val MAX_LINES = 50
     private const val CLOCK_LINES = 3
@@ -366,11 +366,14 @@ internal object SetupForm {
         flag("player_autostart", R.string.player_autostart) { it.playerAutostart },
         text("player_entity", R.string.assist_player_entity, R.string.assist_player_entity_hint) { it.playerEntity },
         Heading(R.string.timers),
-        choice(
+        SetupField(
             "timer_tone",
-            R.string.timer_tone,
-            withCurrent(listOf("" to Caption(R.string.tone_default)) + offer.tones.map { it.first to Caption(plain = it.second) }, config.timerTone, Caption(R.string.tone_file)),
-        ) { it.timerTone },
+            Caption(R.string.timer_tone),
+            FieldKind.Choice,
+            options = withCurrent(listOf("" to Caption(R.string.tone_default)) + offer.tones.map { it.first to Caption(plain = it.second) }, config.timerTone, Caption(R.string.tone_file)),
+            // Not by the rules for Home Assistant: whatever is on offer here is a sound of the tablet, wherever it lies.
+            read = { it.timerTone },
+        ) { c, text -> c.copy(timerTone = text) },
     )
 
     private fun phone(): List<SetupRow> = listOf(

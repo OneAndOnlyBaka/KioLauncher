@@ -166,7 +166,9 @@ private fun SettingsForm(
     val phoneNeedsSetup by app.phone.needsSetup.collectAsStateWithLifecycle()
     // Commands that need no signature, or a key Home Assistant has not shown yet, are open ends like an unencrypted connection.
     val unsigned = config.mqttHost.isNotBlank() && !(config.signedOnly && config.signatureChecked)
-    val attention = sectionsNeedingAttention(mqttStatus, Plaintext.wanted(config).isNotEmpty() || unsigned, device, form.sipEnabled, phoneStatus, phoneNeedsSetup)
+    val attention = sectionsNeedingAttention(mqttStatus, Plaintext.wanted(config).isNotEmpty() || unsigned, device, form.sipEnabled, phoneStatus, phoneNeedsSetup,
+        lockInUse = form.lockEnabled && form.hasPattern,
+    )
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -185,7 +187,7 @@ private fun SettingsForm(
                         Section.Home -> HomeSection(form, iconPacks, onImportImage)
                         Section.Rest -> RestSection(form)
                         Section.Display -> DisplaySection(form, caps, hasFrontCamera)
-                        Section.Lock -> LockSection(form, lock)
+                        Section.Lock -> LockSection(form, lock, device.tier)
                         Section.Sound -> SoundSection(form, tones)
                         Section.Phone -> PhoneSection(form, app.phone, app.secrets)
                         Section.Device -> DeviceSection(form, device, sensors, hasFrontCamera, onRemoveDeviceOwner) { BackupPart(config, backupNotice) }
@@ -265,10 +267,13 @@ internal fun sectionsNeedingAttention(
     phoneEnabled: Boolean,
     phoneStatus: PhoneStatus,
     phoneNeedsSetup: Boolean,
+    lockInUse: Boolean = false,
 ): Set<Section> = buildSet {
     // Unencrypted connections stay marked while they are allowed too: it is a state to get out of.
     if (mqttStatus is MqttStatus.Failed || plaintext) add(Section.Connection)
     if (device.tier == ControlTier.None || !device.canSetBrightness || device.systemLockSecure) add(Section.Device)
+    // Some systems switch the accessibility service off after an update: the lock then holds the launcher only.
+    if (lockInUse && device.tier == ControlTier.None) add(Section.Lock)
     val phoneTroubled = phoneNeedsSetup || phoneStatus is PhoneStatus.Failed || phoneStatus == PhoneStatus.Missing
     if (phoneEnabled && phoneTroubled) add(Section.Phone)
 }

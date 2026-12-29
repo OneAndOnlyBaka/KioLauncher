@@ -10,6 +10,19 @@ class SetupTest {
     private fun request(text: String) = SetupHttp.read(text.replace("\n", "\r\n").byteInputStream(Charsets.UTF_8))
 
     @Test
+    fun answersOnlyAtShownAddressesAndOnlyOtherDevices() {
+        val shown = listOf("192.0.2.7")
+        assertTrue(arrivesFromAnotherDevice("192.0.2.7", "192.0.2.30", fromHere = false, shown))
+        // Another app on the tablet, over localhost or by the tablet's own address.
+        assertTrue(!arrivesFromAnotherDevice("127.0.0.1", "127.0.0.1", fromHere = true, shown))
+        assertTrue(!arrivesFromAnotherDevice("192.0.2.7", "192.0.2.7", fromHere = false, shown))
+        // An address that is not shown, and nothing known about either end.
+        assertTrue(!arrivesFromAnotherDevice("198.51.100.4", "198.51.100.9", fromHere = false, shown))
+        assertTrue(!arrivesFromAnotherDevice(null, "192.0.2.30", fromHere = false, shown))
+        assertTrue(!arrivesFromAnotherDevice("192.0.2.7", null, fromHere = true, shown))
+    }
+
+    @Test
     fun readsAFormPost() {
         val body = "mqtt_host=broker.example&mqtt_password=a%26b+c%C3%A4"
         val got = request("POST /save?x=1 HTTP/1.1\nHost: tablet:8765\nCookie: a=1; kio=abc\nContent-Length: ${body.length}\n\n$body")!!

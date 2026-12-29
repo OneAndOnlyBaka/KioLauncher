@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Non configuré.</string>
     <string name="mqtt_status_connecting">Connexion…</string>
     <string name="mqtt_status_connected">Connecté.</string>
+    <string name="mqtt_status_connected_old">Connecté, avec l\'ancien MQTT 3 : on ne peut pas demander à ce broker de retenir les messages trop longs.</string>
     <string name="mqtt_status_failed">Non connecté : %1$s. Nouvel essai automatique.</string>
     <string name="mqtt_status_plain">Non connecté : sans chiffrement (TLS), toute personne sur le réseau pourrait lire le mot de passe. Activez TLS ou autorisez les connexions non chiffrées.</string>
     <string name="mqtt_status_short_offline">MQTT hors ligne</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Reliez au moins 4 points</string>
     <string name="pattern_lock">Verrouillage par schéma</string>
     <string name="pattern_lock_hint">Verrouille le lanceur lorsque l\'écran s\'éteint, après une période d\'inactivité ou depuis Home Assistant. Protège aussi ces paramètres. Il tient à l\'écart les invités et les enfants ; il ne remplace pas le chiffrement de l\'appareil.</string>
+    <string name="lock_launcher_only">Pour l\'instant, le verrouillage ne retient que le lanceur : les autres applis et les paramètres d\'Android restent accessibles par les barres système. Activez le service d\'accessibilité de KioLauncher pour y remédier.</string>
     <string name="pattern_lock_use">Utiliser le verrouillage par schéma</string>
     <string name="pattern_lock_none">Aucun schéma défini</string>
     <string name="pattern_set">Définir un schéma</string>

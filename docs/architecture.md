@@ -35,7 +35,7 @@ flowchart LR
     MA["Music Assistant"]
     PBX["Telephone system<br/>Asterisk, FRITZ!Box"]
 
-    L <-->|"MQTT 3.1.1 over TLS, plain only if allowed"| B
+    L <-->|"MQTT 5 over TLS (3.1.1 for a broker that knows no other), plain only if allowed"| B
     B <--> HA
     L -->|"dashboard in a WebView"| HA
     L -->|"WebSocket and REST with access token"| HA
@@ -440,6 +440,22 @@ What is built in against misuse. What is still a problem is in [known problems](
 - The number of the door intercom and the key tones of its buttons are set at the tablet or on the setup
   page, or come with a backup restored there, never over MQTT, so `door` over MQTT can only call that intercom and send those codes. For that call the microphone
   is switched off from the start.
+- Whom the panel offers to call (`sip_targets`) is readable but set at the tablet or on the setup page only, like the
+  door intercom: a touch on a familiar name must not lead to a number that came over MQTT.
+- A sound for an alarm or a timer that arrives over MQTT must be a sound in the tablet's media store (`RemoteTone`), so a
+  message cannot have the tablet fetch and play an address or open another app's file. A file chosen at the tablet stays possible.
+- The broker is told in the MQTT 5 connection that the tablet takes 64 KB (`MqttLink`), and delivers nothing longer; a broker
+  that knows only MQTT 3.1.1 cannot be told, which the settings say. Retained messages on command topics are dropped
+  (`HaBridge.onMessage`), so no command is carried out again at every connection. `homeassistant/status` makes the tablet
+  announce itself at most every ten seconds.
+- While the tablet itself speaks an announcement, rings or plays an alarm's music, the assistant does not wait for its wake word and `set/assist`
+  is refused; an announcement waits while somebody talks with the assistant (`KioApp.ownSound`, `Announcer`).
+  A conversation that is open when the tablet begins to sound is ended (`AssistController.start`), and an alarm's music
+  counts as sounding until its player was told to stop (`MusicAlarm.playing`). A message can therefore not speak an
+  order into the tablet's own microphone through the launcher. Other loudspeakers in the room can, and so can the
+  tablet's music player when it is started from Home Assistant directly.
+- A path in an announcement gets the token only below `/local/`, `/media/` and `/api/tts_proxy/` (`Announcement.tokenAllowed`).
+  The WebSocket to Home Assistant follows no redirect, so the token goes to the address entered and nowhere else.
 - `dial` and `answer` on `call/command` are ignored unless "Home Assistant may start and answer
   calls" is on. That switch is off by default and is neither readable nor settable over MQTT.
   Ending, declining and holding a call and the door codes work without it.
@@ -573,11 +589,18 @@ What is built in against misuse. What is still a problem is in [known problems](
 - Photos for the slide show may have 500 MB together and take 15 minutes. They are written to storage while they arrive (`Multipart`),
   never held in memory together. Each is decoded and stored anew, which drops what the camera noted except for the day and the place, rounded to a hundredth of a degree (about a kilometre). File names
   are cleaned, at most 500 photos are kept, and about 300 MB of storage stay free.
+- It answers only at the addresses the tablet shows: a connection that arrives another way, from another app over
+  localhost or at an address reachable from outside the network, is closed without an answer and without a try at the code.
 - A backup sent there changes nothing before a second page has been confirmed. An id used once ties the answer
   to the backup that was shown, and one that waits is dropped when the page goes off.
 
 **Lock**
-- Five wrong patterns or passwords for a forgotten pattern, counted together, block the pad for 30 seconds.
+- Five wrong patterns or passwords for a forgotten pattern, counted together, block the pad: 30 seconds, then 1, 2, 5
+  and from then on 10 minutes each time (`TryLimit`). Count and end of the pause are stored, so a restart gives no new tries.
+- After a start nothing can be touched before the launcher has read whether it is locked (`LauncherRoot` waits for
+  `LockController.decided`), and whatever the lock forbids asks `LockController.closed`, which is true until then.
+- Where neither the accessibility service nor device owner rights are there, the lock holds the launcher's own window only.
+  The settings say so in red where the lock is switched on and mark the section.
 - Locking closes open dialogs, which would lie above the lock. Settings left open are closed when Home
   Assistant unlocks: they ask for the pattern.
 - With the accessibility service, an invisible window takes all touches while locked, so the task
@@ -589,6 +612,10 @@ What is built in against misuse. What is still a problem is in [known problems](
   Gradle's dependency verification.
 - The phone app and the launcher trust each other because they are signed with the same key, so
   that key must stay private.
+- The phone app opens no port for calls where it signs in over TCP or TLS (`Phone.listenOnlyWhereNeeded`), and ends
+  the telephone when the launcher's process ends, whoever else is bound to its service. Neither has been tried on a tablet yet.
+- The launcher's activity takes the wish to light the display from the launcher itself (`WakeWish`), not from an intent
+  extra, which any app could send.
 - Diagnostic lines in Android's log hold no secrets or message payloads as far as a search for
   obvious cases showed.
 

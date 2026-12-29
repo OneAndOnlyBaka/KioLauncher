@@ -76,6 +76,14 @@ class AssistController(
     private val settings: Settings,
     private val secrets: Secrets,
     private val locked: StateFlow<Boolean>,
+    /**
+     * The tablet itself is making itself heard: an announcement, an alarm, a timer. The assistant does not wait for its
+     * word meanwhile, and Home Assistant cannot start it: what comes out of the tablet's own speaker is not somebody
+     * speaking to it, and a message that has the tablet say a sentence must not be able to give it an order that way.
+     */
+    private val ownSound: StateFlow<Boolean>,
+    /** The same without the fading and without delay, for a start that Home Assistant asks for. */
+    private val soundsNow: () -> Boolean,
 ) {
     private val context = context.applicationContext
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -96,10 +104,20 @@ class AssistController(
 
     fun start() {
         scope.launch { settings.config.collect { latest = it } }
+        // A conversation that is open when the tablet begins to sound ends there, however it began: one opened by
+        // Home Assistant a moment before an alarm's music would otherwise take the music for what was said.
         scope.launch {
-            combine(settings.config, secrets.haToken, locked) { config, token, isLocked ->
+            ownSound.collect { sounding ->
+                if (sounding && !waiting) {
+                    session?.cancelAndJoin()
+                    _state.value = resting()
+                }
+            }
+        }
+        scope.launch {
+            combine(settings.config, secrets.haToken, locked, ownSound) { config, token, isLocked, sounding ->
                 val wanted =
-                    config.assistEnabled && config.assistWakeWord && token.isNotEmpty() && (!isLocked || config.assistWhenLocked)
+                    config.assistEnabled && config.assistWakeWord && token.isNotEmpty() && (!isLocked || config.assistWhenLocked) && !sounding
                 // The others only restart the waiting, so that it never goes on with an old word or address.
                 wanted to listOf(config.assistEchoCancel, config.assistWakeWordModel, HomeAccess.of(config, token))
             }.distinctUntilChanged().collect { (wanted, _) ->
@@ -114,11 +132,15 @@ class AssistController(
         }
     }
 
-    /** Starts listening right away. Returns false if the assistant is off or not allowed right now. */
-    fun trigger(): Boolean {
+    /**
+     * Starts listening right away. Returns false if the assistant is off or not allowed right now.
+     * [remote]: asked for by Home Assistant, not by a touch; that is not followed while the tablet itself sounds.
+     */
+    fun trigger(remote: Boolean = false): Boolean {
         val config = latest ?: return false
         if (!config.assistEnabled) return false
         if (!allowedNow()) return false
+        if (remote && (ownSound.value || soundsNow())) return false
         if (_state.value.visible && _state.value.phase != AssistPhase.Error) return true
         launchSession { converse(config) }
         return true

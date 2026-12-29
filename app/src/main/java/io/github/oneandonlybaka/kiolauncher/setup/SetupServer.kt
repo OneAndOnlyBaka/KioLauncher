@@ -174,9 +174,25 @@ class SetupServer(
         state.value = null
     }
 
+    private fun fromAnotherDevice(at: InetAddress?, from: InetAddress?, shown: List<String>) =
+        // Any address of the tablet's own counts, shown or not: an app can send from the one of another network.
+        arrivesFromAnotherDevice(
+            at?.hostAddress,
+            from?.hostAddress,
+            fromHere = from == null || from.isLoopbackAddress || runCatching { NetworkInterface.getByInetAddress(from) }.getOrNull() != null,
+            shown,
+        )
+
     private fun accept(server: ServerSocket, pool: ThreadPoolExecutor) {
         while (!server.isClosed) {
             val client = runCatching { server.accept() }.getOrNull() ?: continue
+            // The page is for the addresses the tablet shows. Whoever arrives another way (another app on the tablet
+            // over localhost, an address reachable from outside) gets no answer, and so no tries at the code either.
+            // An app on the tablet can also come by the tablet's address in the network: then it is the sender too.
+            if (!fromAnotherDevice(client.localAddress, client.inetAddress, state.value?.addresses.orEmpty())) {
+                runCatching { client.close() }
+                continue
+            }
             // More at once than a person with a browser causes is turned away.
             runCatching { pool.execute { serve(client) } }.onFailure { runCatching { client.close() } }
         }
@@ -513,3 +529,11 @@ class SetupServer(
         const val HTTP_NOT_FOUND = 404
     }
 }
+
+/**
+ * Whether a connection that arrived [at] one of the tablet's addresses [from] somewhere is one the setup page answers:
+ * it came to an address the tablet [shown] and from another device. An app on the tablet arrives over localhost, or
+ * by the tablet's address in the network, and is then the sender too.
+ */
+internal fun arrivesFromAnotherDevice(at: String?, from: String?, fromHere: Boolean, shown: List<String>): Boolean =
+    at != null && at in shown && from != null && !fromHere && from !in shown

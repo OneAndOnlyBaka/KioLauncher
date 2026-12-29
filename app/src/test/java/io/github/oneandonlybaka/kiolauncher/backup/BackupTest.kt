@@ -147,6 +147,33 @@ class BackupTest {
     }
 
     @Test
+    fun aFileDoesNotWidenWhatALockedPanelDoes() {
+        val strict = Config(sipAnswerLocked = false)
+        assertFalse(Backup.apply(strict, content(Config(sipAnswerLocked = true)), replaces = true).config.sipAnswerLocked)
+        assertFalse(Backup.apply(Config(sipAnswerLocked = true), content(strict), replaces = true).config.sipAnswerLocked)
+    }
+
+    @Test
+    fun aFileIsNoLooserThanTheSetupPage() {
+        fun restored(config: Config) = Backup.apply(Config(), content(config), replaces = true)
+        assertEquals("", restored(Config(sipServer = "pbx.example@evil.example")).config.sipServer)
+        assertEquals("", restored(Config(sipDoorNumber = "30 31")).config.sipDoorNumber)
+        assertEquals("", restored(Config(sipDoorNumber = "3".repeat(65))).config.sipDoorNumber)
+        assertEquals(emptyList<String>(), restored(Config(sipDoorButtons = listOf("Door=#1", "no keys"))).config.sipDoorButtons)
+        assertEquals("", restored(Config(mqttHost = "b".repeat(256))).config.mqttHost)
+        assertEquals("", restored(Config(mqttUser = "u".repeat(256))).config.mqttUser)
+        assertTrue("sip_server" in restored(Config(sipServer = "a@b")).skipped)
+    }
+
+    @Test
+    fun anAlarmFromAFileRingsNoAddressInTheNetwork() {
+        fun tone(stored: String) = Backup.parse(Backup.encode(full, listOf(Alarm("a", hour = 6, minute = 0, tone = stored))))!!.alarms.single().tone
+        assertEquals("content://media/internal/audio/media/7", tone("content://media/internal/audio/media/7"))
+        assertEquals("", tone("https://elsewhere.example/sound.mp3"))
+        assertEquals("", tone("file:///data/x"))
+    }
+
+    @Test
     fun secretsAreNotInTheFile() {
         val text = Backup.encode(full, alarms)
         assertFalse(full.photoFolder in text)

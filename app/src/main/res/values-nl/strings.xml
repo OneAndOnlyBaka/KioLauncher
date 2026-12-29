@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Niet ingesteld.</string>
     <string name="mqtt_status_connecting">Verbinden…</string>
     <string name="mqtt_status_connected">Verbonden.</string>
+    <string name="mqtt_status_connected_old">Verbonden, via het oudere MQTT 3: aan deze broker kan niet worden gevraagd om te lange berichten tegen te houden.</string>
     <string name="mqtt_status_failed">Niet verbonden: %1$s. Er wordt automatisch opnieuw geprobeerd.</string>
     <string name="mqtt_status_plain">Niet verbonden: zonder versleuteling (TLS) kan iedereen in het netwerk het wachtwoord lezen. Schakel TLS in of sta onversleutelde verbindingen toe.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Verbind minstens 4 punten</string>
     <string name="pattern_lock">Patroonvergrendeling</string>
     <string name="pattern_lock_hint">Vergrendelt de launcher wanneer het display uitgaat, na inactiviteit of vanuit Home Assistant. Beschermt ook deze instellingen. Houdt gasten en kinderen buiten; het vervangt geen apparaatversleuteling.</string>
+    <string name="lock_launcher_only">Op dit moment houdt de vergrendeling alleen de launcher dicht: andere apps en de Android-instellingen zijn nog bereikbaar via de systeembalken. Zet de toegankelijkheidsservice van KioLauncher aan om dat te sluiten.</string>
     <string name="pattern_lock_use">Patroonvergrendeling gebruiken</string>
     <string name="pattern_lock_none">Nog geen patroon ingesteld</string>
     <string name="pattern_set">Patroon instellen</string>

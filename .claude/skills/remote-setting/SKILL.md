@@ -21,7 +21,7 @@ So before anything else:
   allow calls and unlocking over MQTT (`sipRemoteCalls`, `lockRemoteUnlock`), the accepted
   broker certificate (`mqttCertPin`), the switch for unencrypted connections (`allowPlain`), the key for signed commands and its switch (`Secrets.signatureKey`, `signedOnly`), the setup web page. An address that arrives over MQTT must
   pass `DashboardUrl.remoteAllowed` (same server as one entered at the tablet or on the setup page). The Home Assistant address and
-  the door intercom's number and codes are readable but not settable (`LOCAL_ONLY` in
+  the door intercom's number and codes, and whom the panel offers to call, are readable but not settable (`LOCAL_ONLY` in
   `ConfigJson`). Code that sends the token gets it with the address from `HomeAccess`, never from the dashboard address.
 - **Think twice** about anything that decides where the tablet sends a secret or what it loads
   (addresses), anything that opens the microphone or the camera, and anything that weakens the

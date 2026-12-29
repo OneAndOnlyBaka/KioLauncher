@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Nicht eingerichtet.</string>
     <string name="mqtt_status_connecting">Verbindung wird aufgebaut …</string>
     <string name="mqtt_status_connected">Verbunden.</string>
+    <string name="mqtt_status_connected_old">Verbunden, im älteren MQTT 3: Diesem Broker lässt sich nicht sagen, dass er zu lange Nachrichten zurückhalten soll.</string>
     <string name="mqtt_status_failed">Nicht verbunden: %1$s. Neuer Versuch läuft automatisch.</string>
     <string name="mqtt_status_plain">Nicht verbunden: Ohne Verschlüsselung (TLS) könnte jeder im Netzwerk das Passwort mitlesen. Schalte TLS ein oder erlaube unverschlüsselte Verbindungen.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Verbinde mindestens 4 Punkte</string>
     <string name="pattern_lock">Muster-Sperre</string>
     <string name="pattern_lock_hint">Sperrt den Launcher, wenn das Display ausgeht, nach Leerlauf oder über Home Assistant. Schützt auch diese Einstellungen. Hält Gäste und Kinder fern; ersetzt keine Geräteverschlüsselung.</string>
+    <string name="lock_launcher_only">Im Moment sperrt die Sperre nur den Launcher: Andere Apps und die Android-Einstellungen sind über die Systemleisten weiter erreichbar. Aktiviere die KioLauncher-Bedienungshilfe, um das zu schließen.</string>
     <string name="pattern_lock_use">Muster-Sperre verwenden</string>
     <string name="pattern_lock_none">Noch kein Muster festgelegt</string>
     <string name="pattern_set">Muster festlegen</string>

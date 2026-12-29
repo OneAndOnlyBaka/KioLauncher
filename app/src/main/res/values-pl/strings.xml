@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Nie skonfigurowano.</string>
     <string name="mqtt_status_connecting">Łączenie…</string>
     <string name="mqtt_status_connected">Połączono.</string>
+    <string name="mqtt_status_connected_old">Połączono, w starszym MQTT 3: temu brokerowi nie można nakazać wstrzymywania zbyt długich wiadomości.</string>
     <string name="mqtt_status_failed">Brak połączenia: %1$s. Ponowna próba nastąpi automatycznie.</string>
     <string name="mqtt_status_plain">Brak połączenia: bez szyfrowania (TLS) każdy w sieci mógłby odczytać hasło. Włącz TLS albo zezwól na połączenia nieszyfrowane.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Połącz co najmniej 4 punkty</string>
     <string name="pattern_lock">Blokada wzorem</string>
     <string name="pattern_lock_hint">Blokuje launcher po wyłączeniu ekranu, po okresie bezczynności lub na polecenie z Home Assistant. Chroni też te ustawienia. Powstrzymuje gości i dzieci; nie zastępuje szyfrowania urządzenia.</string>
+    <string name="lock_launcher_only">Na razie blokada obejmuje tylko launcher: do innych aplikacji i ustawień Androida nadal można dotrzeć przez paski systemowe. Włącz usługę ułatwień dostępu KioLauncher, aby to zamknąć.</string>
     <string name="pattern_lock_use">Używaj blokady wzorem</string>
     <string name="pattern_lock_none">Nie ustawiono jeszcze wzoru</string>
     <string name="pattern_set">Ustaw wzór</string>

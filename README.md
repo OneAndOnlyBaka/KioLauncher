@@ -142,7 +142,7 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
   Installing with Obtainium has been tried on two devices, updating both apps from 0.1.0 to 0.2.0 on one.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
-  telephone system or a real door intercom. No video. On the test tablet, echo is handled by
+  telephone system or a real door intercom. That it opens no port of its own with TCP and TLS has not been tried on a device. No video. On the test tablet, echo is handled by
   letting only one side be heard at a time.
 - **Pausing a film** when its app is left has been tried with small test apps, not with a streaming
   service, and guesses what is a film where the app does not say.

@@ -2,6 +2,8 @@
 package io.github.oneandonlybaka.kiolauncher.announce
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -37,5 +39,25 @@ class AnnouncementTest {
     fun pathsComeFromHomeAssistant() {
         assertEquals("http://ha.local:8123/local/ding.mp3", Announcement.resolve("http://ha.local:8123/", "/local/ding.mp3"))
         assertEquals("https://example.org/a.mp3", Announcement.resolve("http://ha.local:8123", "https://example.org/a.mp3"))
+    }
+
+    @Test
+    fun theTokenGoesAlongOnlyForHomeAssistantsSounds() {
+        assertTrue(Announcement.tokenAllowed("/media/local/gong.mp3"))
+        assertTrue(Announcement.tokenAllowed("/local/gong.mp3"))
+        assertTrue(Announcement.tokenAllowed("/api/tts_proxy/abc.mp3"))
+        assertFalse(Announcement.tokenAllowed("/api/services/lock/unlock"))
+        assertFalse(Announcement.tokenAllowed("/api/history/period"))
+        assertFalse(Announcement.tokenAllowed("/media/../api/states"))
+        assertFalse(Announcement.tokenAllowed("/media/%2e%2e/api/states"))
+        assertFalse(Announcement.tokenAllowed("/media/%2E%2E%2Fapi/states"))
+        assertFalse(Announcement.tokenAllowed("/media\\..\\api"))
+        assertFalse(Announcement.tokenAllowed("https://example.org/media/a.mp3"))
+    }
+
+    @Test
+    fun rejectsOverlongNames() {
+        assertNull(Announcement.parse("""{"message":"Hello","language":"${"d".repeat(101)}"}"""))
+        assertNull(Announcement.parse("""{"message":"Hello","engine":"${"t".repeat(101)}"}"""))
     }
 }

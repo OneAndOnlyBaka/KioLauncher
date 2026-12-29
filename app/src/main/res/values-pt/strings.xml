@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Não configurado.</string>
     <string name="mqtt_status_connecting">A ligar…</string>
     <string name="mqtt_status_connected">Ligado.</string>
+    <string name="mqtt_status_connected_old">Ligado, no MQTT 3 mais antigo: não é possível pedir a este broker que não entregue mensagens demasiado longas.</string>
     <string name="mqtt_status_failed">Sem ligação: %1$s. Nova tentativa automática.</string>
     <string name="mqtt_status_plain">Sem ligação: sem cifra (TLS), qualquer pessoa na rede poderia ler a palavra-passe. Ative o TLS ou permita ligações não cifradas.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Ligue pelo menos 4 pontos</string>
     <string name="pattern_lock">Bloqueio por padrão</string>
     <string name="pattern_lock_hint">Bloqueia o launcher quando o ecrã se desliga, após inatividade ou a partir do Home Assistant. Protege também estas definições. Mantém convidados e crianças afastados; não substitui a encriptação do dispositivo.</string>
+    <string name="lock_launcher_only">Neste momento o bloqueio só protege o launcher: as outras apps e as definições do Android continuam acessíveis através das barras do sistema. Ative o serviço de acessibilidade do KioLauncher para fechar essa falha.</string>
     <string name="pattern_lock_use">Usar o bloqueio por padrão</string>
     <string name="pattern_lock_none">Ainda não foi definido um padrão</string>
     <string name="pattern_set">Definir padrão</string>

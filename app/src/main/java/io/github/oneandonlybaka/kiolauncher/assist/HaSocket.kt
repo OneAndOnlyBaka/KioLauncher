@@ -101,6 +101,9 @@ class HaSocket private constructor(private val socket: WebSocket) {
             OkHttpClient.Builder()
                 .connectTimeout(8, TimeUnit.SECONDS)
                 .pingInterval(25, TimeUnit.SECONDS)
+                // The token is sent where the connection ends: that is to be the address entered, not one it was sent on to.
+                .followRedirects(false)
+                .followSslRedirects(false)
                 .stayEncrypted()
                 .build()
         }

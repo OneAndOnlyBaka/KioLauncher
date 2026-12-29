@@ -48,7 +48,7 @@ tablet and look at the result. Say plainly what was checked and what was not.
   account, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking and
   calls over MQTT, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted broker certificate. Dashboard addresses change server only at
   the tablet or on the setup page (`DashboardUrl.remoteAllowed`).
-  The Home Assistant address and the door intercom's number and codes are readable but set only at
+  The Home Assistant address, the door intercom's number and codes and whom the panel offers to call are readable but set only at
   the tablet or on the setup page, or restored from a backup there; nothing that carries the token may take its address from a remote setting.
   `dial` and `answer` over MQTT need that switch. The setup web page can be switched on only at the tablet; it may
   set everything except the pattern, its password and a photo folder on the tablet (`SetupForm`, `PhotoPage`), and a new setting gets a field there.

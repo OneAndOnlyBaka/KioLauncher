@@ -156,14 +156,19 @@ photos, so both have to be done anew on another tablet.
 
 Optional. Set a pattern of at least four dots under Settings → Lock. The tablet then locks
 when the display goes off, after the idle time, on restart and when Home Assistant says so. A touch
-on the locked screen shows the pad. Five wrong patterns block it for half a minute. The same pattern
-guards the settings.
+on the locked screen shows the pad. Five wrong patterns block it for half a minute, and each further five for
+longer, up to ten minutes; after the right pattern the pauses begin short again. The same pattern guards the settings.
+
+**The lock needs the accessibility service** (or device owner rights, see below). Without either it holds the
+launcher only: Android's bars can still be pulled in from the edge, and from there its settings and every other app.
+The settings say so in red while it is like that, and mark the section "Lock"; some systems switch the service
+off after an update.
 
 **If the pattern is forgotten.** Together with the first pattern you set a password of at least 8 characters:
 letters without accents, digits and `- _ . ! ? @ # + *`. "Forgot the pattern?" under the pad asks for it, on keys
 the launcher draws itself: the lock keeps fingers off Android's keyboard, and no keyboard app gets to see this password. The right password removes
 the pattern, and itself with it, and opens the tablet; set a new pattern in the settings afterwards. Wrong passwords
-count with wrong patterns: five of either block the pad for half a minute. Write the password down somewhere else.
+count with wrong patterns: five of either block the pad, as described above. Write the password down somewhere else.
 Without pattern and password only deleting the launcher's data in Android's settings opens it again, and with
 them go all settings; as device owner not even that can be reached from the locked tablet. A pattern that was set
 before there was such a password goes on working: Settings → Lock says that the password is missing and has the
@@ -362,6 +367,10 @@ then enter one account at your telephone system (Asterisk, a FRITZ!Box, …) und
 Settings → Telephone (SIP) and touch the button that grants the phone app its microphone and
 network permissions. Both apps must come from the same build or release.
 
+Choose **TCP** or **TLS** as the way to sign in if your telephone system offers it. Over UDP, which is what is set
+unless you choose, calls arrive at a port of the tablet that every device in your network can send to as well,
+under any name; see [security](security.md#over-udp-the-telephone-takes-calls-from-anybody-in-the-network).
+
 - A call shows as a card with **Answer** and **Decline**, also over the lock and other apps, and
   switches the display on.
 - **Door intercom:** enter the intercom's number and up to six buttons as `Name=Keys`, such as
@@ -551,7 +560,7 @@ speakers. Corrections are welcome.
 | "Connection refused" at the broker | Nothing answers at that address and port, so user and password were not even sent. Is it the broker's address? Does the broker offer TLS on that port (often 8883; 1883 is without)? Does a firewall between the networks let the tablet through? |
 | No music can be chosen for an alarm | The tablet's player is not entered: Settings → Voice and sound → "Music player of this tablet in Home Assistant", or the entity "Music player entity" in Home Assistant |
 | A music alarm rings the tone instead | Is Squeezelite running and known to Music Assistant? Are the token and the player entity set? |
-| The assistant does not hear | Microphone permission; address, token and pipeline under Voice assistant |
+| The assistant does not hear | Microphone permission; address, token and pipeline under Voice assistant. The address must be the one Home Assistant answers at: the assistant does not follow a redirect (from `http` to `https`, or to another port), though the dashboard does. While an alarm rings or the panel speaks, the wake word is not listened for |
 | The wake word does nothing | Does the **Assistant** button work? If so: speak the word the English way and from closer by, try another one, and switch echo cancellation the other way round. With **In Home Assistant** the pipeline needs a wake word engine. While locked, the assistant must be allowed in the lock settings |
 | The telephone says "not installed" or does not sign in | Is KioLauncher Phone installed from the same build? Has it been given microphone and network? |
 | The wrong language | The launcher follows the system language, or the per-app language on Android 13 and later |

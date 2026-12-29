@@ -199,4 +199,37 @@ class ConfigJsonTest {
         // What is stored may come back unchanged, as when a whole configuration is published again.
         assertTrue(ConfigJson.apply(stored, """{"sip_door_number":"20","sip_door_buttons":["Front door=#1"]}""").errors.isEmpty())
     }
+
+    @Test
+    fun whomThePanelOffersToCallIsNotTakenFromOutside() {
+        val stored = Config(sipTargets = listOf("Office=**611"))
+        // Emptied first and set then, in one message: both are refused, in the order they come.
+        val result = ConfigJson.apply(stored, """{"sip_targets":[],"sip_targets ":["Office=0900123456"]}""")
+        assertEquals(stored, result.config)
+        assertEquals("'sip_targets' can only be set at the tablet or on its setup page", result.errors.first())
+        assertEquals(stored, ConfigJson.apply(stored, """{"sip_targets":["Office=0900123456"]}""").config)
+        assertTrue("Office=**611" in ConfigJson.encode(stored))
+        assertTrue(ConfigJson.apply(stored, """{"sip_targets":["Office=**611"]}""").errors.isEmpty())
+    }
+
+    @Test
+    fun theTimerSoundIsOneOfTheTabletsOwn() {
+        val stored = Config(timerTone = "content://com.example.files/7")
+        for (tone in listOf("http://example.org/a.mp3", "file:///sdcard/a.mp3", "content://com.example.other/1")) {
+            val result = ConfigJson.apply(stored, """{"timer_tone":"$tone"}""")
+            assertEquals(stored, result.config)
+            assertEquals(listOf("invalid value for 'timer_tone'"), result.errors)
+        }
+        assertEquals("content://media/internal/audio/media/3", ConfigJson.apply(stored, """{"timer_tone":"content://media/internal/audio/media/3"}""").config.timerTone)
+        assertEquals("", ConfigJson.apply(stored, """{"timer_tone":""}""").config.timerTone)
+        assertTrue(ConfigJson.apply(stored, """{"timer_tone":"content://com.example.files/7"}""").errors.isEmpty())
+        // Emptied first and set then: the file that was stored is gone and does not come back from outside.
+        assertEquals("", ConfigJson.apply(stored, """{"timer_tone":"","timer_tone ":"x"}""").config.timerTone)
+    }
+
+    @Test
+    fun theTilesHaveALimit() {
+        val many = (1..201).joinToString(",") { "\"a.b$it\"" }
+        assertEquals(listOf("invalid value for 'tiles'"), ConfigJson.apply(Config(), """{"tiles":[$many]}""").errors)
+    }
 }

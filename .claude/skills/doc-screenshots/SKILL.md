@@ -30,7 +30,9 @@ test-backend skill.
 . .claude/skills/tablet/tablet.sh; export KIO_SHOTS=<scratchpad>/d; mkdir -p "$KIO_SHOTS"
 save_config "$KIO_SHOTS/before.json"
 wake; lang en-GB null
-pub config/set '{"tiles":[…system apps…],"sip_door_buttons":["Front door=#1","Garage=#2","Light=#3"],"sip_targets":["Kitchen=600","Office=601"]}'
+pub config/set '{"tiles":[…system apps…]}'
+# Door buttons ("Front door=#1", "Garage=#2", "Light=#3") and call targets ("Kitchen=600", "Office=601") are
+# tablet-only: enter them in Settings → Telephone on the screen, and put the old ones back there afterwards.
 pub alarm/set '{"id":"doc1","name":"Work","time":"06:45","days":["mon","tue","wed","thu","fri"],"enabled":true}'
 ```
 

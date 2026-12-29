@@ -219,6 +219,7 @@ internal class SetupPages(
         MqttStatus.Off -> text(R.string.mqtt_status_off)
         MqttStatus.Connecting -> text(R.string.mqtt_status_connecting)
         MqttStatus.Connected -> text(R.string.mqtt_status_connected)
+        MqttStatus.ConnectedOld -> text(R.string.mqtt_status_connected_old)
         MqttStatus.Unprotected -> text(R.string.mqtt_status_plain)
         is MqttStatus.Failed -> text(R.string.mqtt_status_failed, status.reason)
     }

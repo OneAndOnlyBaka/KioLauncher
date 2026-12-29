@@ -30,8 +30,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.provider.Settings as AndroidSettings
 import io.github.oneandonlybaka.kiolauncher.R
+import io.github.oneandonlybaka.kiolauncher.device.ControlTier
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
 import io.github.oneandonlybaka.kiolauncher.lock.PatternHash
 import io.github.oneandonlybaka.kiolauncher.lock.RecoveryPassword
@@ -42,7 +46,7 @@ private const val SCRIM_ALPHA = 0.9f
 
 /** The pattern lock, and what may be done without drawing the pattern. */
 @Composable
-internal fun LockSection(form: SettingsFormState, lock: LockController) {
+internal fun LockSection(form: SettingsFormState, lock: LockController, tier: ControlTier) {
     // The settings can lie open underneath the lock while the password removes the pattern.
     LaunchedEffect(lock) { lock.patternSet.collect { form.hasPattern = it } }
     LaunchedEffect(lock) { lock.recoverySet.collect { form.hasRecovery = it } }
@@ -53,6 +57,7 @@ internal fun LockSection(form: SettingsFormState, lock: LockController) {
         checked = form.lockEnabled && form.hasPattern,
         enabled = form.hasPattern,
     ) { form.lockEnabled = it }
+    if (form.lockEnabled && form.hasPattern && tier == ControlTier.None) LauncherOnly()
     PatternButtons(form, lock)
     if (form.hasPattern && !form.hasRecovery) {
         Text(stringResource(R.string.recovery_missing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
@@ -70,6 +75,19 @@ internal fun LockSection(form: SettingsFormState, lock: LockController) {
     }
     SwitchRow(stringResource(R.string.lock_remote_unlock), form.lockRemoteUnlock) { form.lockRemoteUnlock = it }
     Hint(stringResource(R.string.lock_remote_unlock_hint))
+}
+
+/**
+ * Said where the lock is switched on, and for as long as it is true: without the accessibility service and without
+ * device owner rights nothing brings the launcher back, so the lock ends at its own window.
+ */
+@Composable
+private fun LauncherOnly() {
+    val context = LocalContext.current
+    Text(stringResource(R.string.lock_launcher_only), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+    OutlinedButton(onClick = { context.startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS)) }) {
+        Text(stringResource(R.string.open_accessibility))
+    }
 }
 
 @Composable

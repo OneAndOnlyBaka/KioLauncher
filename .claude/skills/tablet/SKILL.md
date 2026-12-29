@@ -60,7 +60,7 @@ test-backend skill.
 ## Settings that only the tablet may change
 
 Some settings cannot be set over MQTT on purpose (the Home Assistant address, the broker and its
-TLS and accepted certificate, the door intercom's number and codes, the switches "Home Assistant
+TLS and accepted certificate, the door intercom's number and codes, whom the panel offers to call, the switches "Home Assistant
 may unlock" and "…may start and answer calls", the pattern). To test them, change them on the
 screen and put them back on the screen:
 
@@ -90,7 +90,7 @@ Before a test that changes settings: `save_config "$KIO_SHOTS/before.json"`. Aft
 what you changed and say so in the report:
 
 - language and hour format: `lang "" null`
-- tiles and call targets: `restore_config "$KIO_SHOTS/before.json"`, then `same_config …`
+- tiles: `restore_config "$KIO_SHOTS/before.json"`, then `same_config …` (call targets are set at the tablet only: put them back on the screen)
 - anything changed on the screen (see above): back on the screen, then `same_config …`
 - extra `adb reverse` forwards and extra test containers you started
 - clock style, test alarms (`pub alarm/set '{"id":"…","delete":true}'`), timers

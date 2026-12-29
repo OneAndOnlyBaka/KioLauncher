@@ -45,6 +45,7 @@
     <string name="mqtt_status_off">Not set up.</string>
     <string name="mqtt_status_connecting">Connecting…</string>
     <string name="mqtt_status_connected">Connected.</string>
+    <string name="mqtt_status_connected_old">Connected, in the older MQTT 3: this broker cannot be told to hold back messages that are too long.</string>
     <string name="mqtt_status_failed">Not connected: %1$s. Trying again automatically.</string>
     <string name="mqtt_status_plain">Not connected: without encryption (TLS) anybody in the network could read the password. Switch TLS on, or allow unencrypted connections.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -85,6 +86,7 @@
     <string name="pattern_too_short">Connect at least 4 dots</string>
     <string name="pattern_lock">Pattern lock</string>
     <string name="pattern_lock_hint">Locks the launcher when the display switches off, after idling, or from Home Assistant. Also protects these settings. It keeps guests and children out; it does not replace device encryption.</string>
+    <string name="lock_launcher_only">Right now the lock holds the launcher only: other apps and Android\'s settings can still be reached through the system bars. Switch on the KioLauncher accessibility service to close that.</string>
     <string name="pattern_lock_use">Use the pattern lock</string>
     <string name="pattern_lock_none">No pattern set yet</string>
     <string name="pattern_set">Set pattern</string>

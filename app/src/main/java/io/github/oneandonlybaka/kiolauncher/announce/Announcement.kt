@@ -31,6 +31,13 @@ data class Announcement(
         private const val MAX_MESSAGE = 1000
         private const val MAX_URL = 1000
 
+        /** A language tag, or the id of a speech engine. */
+        private const val MAX_NAME = 100
+
+        /** Where Home Assistant keeps sounds; some of it is handed out only with the token. */
+        private val SOUND_PATHS = listOf("/local/", "/media/", "/api/tts_proxy/")
+        private val ESCAPED_PATH_PARTS = listOf("%2e", "%2f", "%5c")
+
         fun parse(payload: String): Announcement? {
             val text = payload.trim()
             if (text.isEmpty()) return null
@@ -39,6 +46,7 @@ data class Announcement(
             fun string(key: String) = json.text(key)?.trim().orEmpty()
             val url = string("url")
             if (url.isNotEmpty() && !validUrl(url)) return null
+            if (string("language").length > MAX_NAME || string("engine").length > MAX_NAME) return null
             val result = Announcement(
                 message = string("message").take(MAX_MESSAGE),
                 url = url,
@@ -54,6 +62,17 @@ data class Announcement(
         private fun validUrl(url: String): Boolean {
             if (url.length > MAX_URL || url.any { it.isWhitespace() || it.isISOControl() }) return false
             return url.startsWith("http://") || url.startsWith("https://") || (url.startsWith("/") && !url.startsWith("//"))
+        }
+
+        /**
+         * Whether the access token may go along when [url] is fetched: only for a path to Home Assistant's
+         * own sounds. Any other path is still asked for there, but as a stranger would ask, so that a message
+         * cannot have the tablet call something in Home Assistant's interface in the name of its user.
+         */
+        fun tokenAllowed(url: String): Boolean {
+            val lower = url.lowercase()
+            if (SOUND_PATHS.none(url::startsWith)) return false
+            return ".." !in url && '\\' !in url && ESCAPED_PATH_PARTS.none(lower::contains)
         }
 
         /** A path is taken from the Home Assistant server at [base]; a full address stays as it is. */

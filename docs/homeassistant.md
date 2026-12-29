@@ -191,7 +191,7 @@ wait for a tap. An automation like the one above belongs to a tablet where the s
   the launcher a command can be refused if Home Assistant's clock is behind.
 - `kio_sign` signs for the present moment only. It compares the time it is given with Home Assistant's clock, so
   a template cannot have commands signed for later. It signs nothing for a topic with a line break in it.
-- `homeassistant/status` is not signed: all it does is make the tablet announce its entities again.
+- `homeassistant/status` is not signed: all it does is make the tablet announce its entities again, at most every ten seconds.
 - With the switch on, the display's light is announced as another kind of MQTT light, the only kind that can sign.
   Home Assistant takes that only for a new entity, so the tablet removes the light and announces it again when the
   switch changes. It keeps its id (`light.<tablet>_display`), but what you changed on it in Home Assistant (name,
@@ -210,6 +210,11 @@ and no other MQTT device has. When the prefix changes while the tablet is connec
 announced under the old one; if it was not connected, delete `homeassistant/+/kiolauncher_<id>/#`
 and `kiolauncher/<id>/#` at the broker, or Home Assistant keeps showing a tablet that does not
 answer. The prefix cannot be changed over MQTT.
+
+The launcher speaks MQTT 5 and tells the broker that it takes messages of up to 64 KB; a broker that knows only
+MQTT 3.1.1 is spoken to in that, and the settings then say that it cannot be told so. **A retained message on a
+command topic is ignored**: a command is for the moment it is sent. Do not set `retain` on what you publish to the
+tablet (the entities the tablet announces do not).
 
 A tablet needs these rights: read and write its own prefix, write its discovery topics, and read
 `homeassistant/status`. Without the last one everything works, but the tablet does not notice a
@@ -254,7 +259,7 @@ The message appears as a card, also over other apps. `wake` switches the display
 answer the card disappears after `timeout` seconds. Sending the same `id` again replaces the card,
 an empty `message` removes it. A plain text instead of JSON is shown as it is.
 
-Cards that are waiting for an answer outlast a restart of the launcher or the tablet. Their
+At most 20 cards wait at a time; one more puts the oldest away, without an answer. Cards that are waiting for an answer outlast a restart of the launcher or the tablet. Their
 `timeout` keeps counting from when they were sent; one that ran out in the meantime is reported as
 `timeout` shortly after the start.
 
@@ -320,14 +325,16 @@ actions:
 | Key | Meaning |
 |---|---|
 | `message` | The sentence to speak |
-| `url` | A sound, played before the sentence: `http(s)://…`, or a path on the Home Assistant server such as `/local/gong.mp3`. At most 20 MB; not for radio streams |
+| `url` | A sound, played before the sentence: `http(s)://…`, or a path on the Home Assistant server such as `/local/gong.mp3`. At most 20 MB; not for radio streams. The access token goes along only for paths below `/local/`, `/media/` and `/api/tts_proxy/`; any other path is asked for without it |
 | `volume` | Media volume in percent while it plays; afterwards it is as before. Without it the media volume applies |
 | `language`, `engine` | Another language or speech engine (e.g. `tts.piper`) than the voice assistant's |
 | `wake` | `true` also switches the display on |
 | `stop` | `true` stops what is playing and drops what waits |
 
 Announcements play one after the other. `kiolauncher/<id>/announce/error` says what went wrong
-with the last one, and is empty if it was heard.
+with the last one, and is empty if it was heard. While somebody talks with the voice assistant an announcement
+waits, up to a minute; and while the panel announces or rings, its assistant does not listen for the wake word and
+`set/assist` is refused, so that nothing the panel says itself is taken for an order.
 
 ## Showing a page
 
@@ -413,7 +420,7 @@ Alarms are created on the tablet or by a message to `alarm/set`. Only `id` and, 
 | `date` | `YYYY-MM-DD` for a one-off alarm; without it the next occurrence of the time |
 | `skip_next` | `true` leaves out the next ring of a repeating alarm |
 | `pause` | `{"from": "2027-01-01", "until": "2027-01-09"}`: a repeating alarm stays silent on these days, first and last included, and rings again afterwards. Without `from` it begins at once; `null` ends it |
-| `tone` | URI of the alarm sound; empty is the system's alarm sound |
+| `tone` | URI of the alarm sound; empty is the system's alarm sound. Only a sound of the tablet's own collection (`content://media/…`, as the alarm's select offers them) or the one that is set: no address and no file. The same holds for `timer_tone` in `config/set` |
 | `snooze_minutes` | 1–60 |
 | `insist` | `true`: if nobody answers, it gets loud after three minutes and comes back up to twice, see [Alarms](user-guide.md#alarms) |
 | `music` | `{"uri": "library://radio/1", "type": "radio", "name": "My station"}`; type `radio` or `playlist`; `null` for the tone |
@@ -784,11 +791,10 @@ Besides, `{"command":"keys","keys":"12#"}` sends any key
 tones. The panel turns down its own music while a call rings or runs; an automation on the Call
 sensor can do the same for other loudspeakers in the room.
 
-Whom the panel offers to call ("Call" in its head line) can be set from Home Assistant with
-`config/set`: `{"sip_targets":["Office=**611"]}`. The number of the door intercom and its buttons
+Whom the panel offers to call ("Call" in its head line: `sip_targets`) and the number of the door intercom and its buttons
 (`sip_door_number`, `sip_door_buttons`) can be read in `config` but are set at the tablet or on the setup page only (or come with a restored backup),
-like server, user and password of the account: they decide whom the panel calls by itself and
-what opens the door.
+like server, user and password of the account: they decide whom the panel calls by itself, where a touch on a
+familiar name leads, and what opens the door. Up to version 0.2.3 `sip_targets` could be set with `config/set`; that is refused now.
 
 ## Weather below the clock
 
@@ -867,7 +873,7 @@ data:
 `{"pause_video_on_leave": false}` keeps the launcher from pausing a film when its app is left for the launcher,
 which it otherwise also does when Home Assistant puts a page in front.
 
-Unknown keys and invalid values are reported on `config/error`; the rest is applied. The MQTT
+Unknown keys and invalid values are reported on `config/error`; the rest is applied. `tiles` takes up to 200 apps. The MQTT
 password, the access token and the pattern can neither be read nor set this way. The Home
 Assistant address (`ha_url`) can be read but not set: the token goes to that address, so it is
 entered at the tablet or on the setup page. Left empty there, it becomes the server of the

@@ -81,7 +81,13 @@ class NotificationCenter(
                 val message = command.message
                 timeouts.remove(message.id)?.cancel()
                 expires.remove(message.id)
-                _messages.update { list -> list.filter { it.id != message.id } + message }
+                // The oldest make room: without a limit, messages that never end would pile up, on the panel and in the file.
+                val dropped = (_messages.value.filter { it.id != message.id } + message).dropLast(MAX_WAITING)
+                for (old in dropped) {
+                    timeouts.remove(old.id)?.cancel()
+                    expires.remove(old.id)
+                }
+                _messages.update { list -> (list.filter { it.id != message.id } + message).takeLast(MAX_WAITING) }
                 if (message.timeoutSeconds > 0) {
                     expires[message.id] = now() + message.timeoutSeconds * 1000L
                     arm(message, message.timeoutSeconds * 1000L)
@@ -115,5 +121,6 @@ class NotificationCenter(
 
     private companion object {
         const val REPORT_AFTER_MS = 10_000L
+        const val MAX_WAITING = 20
     }
 }

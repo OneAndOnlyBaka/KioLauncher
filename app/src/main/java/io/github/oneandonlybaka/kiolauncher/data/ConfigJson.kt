@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.data
 
+import io.github.oneandonlybaka.kiolauncher.alarm.RemoteTone
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import io.github.oneandonlybaka.kiolauncher.device.NightSchedule
-import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.weather.Weather
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -108,10 +108,11 @@ object ConfigJson {
     /**
      * Shown in the JSON but not taken from it. The address of Home Assistant decides where the
      * access token is sent, and the number and codes of the door intercom decide whom the panel
-     * calls by itself and what opens the door, so whoever can publish to the broker must not be
-     * able to change them.
+     * calls by itself and what opens the door, and the names to call decide where a touch on a
+     * familiar name leads, with the microphone open. So whoever can publish to the broker must not
+     * be able to change them.
      */
-    private val LOCAL_ONLY = setOf("ha_url", "sip_door_number", "sip_door_buttons")
+    private val LOCAL_ONLY = setOf("ha_url", "sip_door_number", "sip_door_buttons", "sip_targets")
 
     private val SAME_SERVER = setOf("dashboard_url", "rest_dashboard_url")
 
@@ -146,6 +147,7 @@ object ConfigJson {
         "ha_url" -> string(value)?.trim() == config.haUrl
         "sip_door_number" -> string(value)?.trim() == config.sipDoorNumber
         "sip_door_buttons" -> lines(value) == config.sipDoorButtons
+        "sip_targets" -> lines(value) == config.sipTargets
         else -> false
     }
 
@@ -158,7 +160,7 @@ object ConfigJson {
             ?.let { config.copy(restDashboardUrl = it) }
         "device_name" -> string(value)?.trim()?.takeIf { it.length in 1..MAX_DEVICE_NAME }?.let { config.copy(deviceName = it) }
         "tiles" -> lines(value)
-            ?.takeIf { list -> list.all { !it.isNullOrEmpty() && PACKAGE.matches(it) } }
+            ?.takeIf { list -> list.size <= MAX_TILES && list.all { !it.isNullOrEmpty() && PACKAGE.matches(it) } }
             ?.let { config.copy(tiles = it.filterNotNull().distinct()) }
         "icon_pack" -> string(value)?.trim()?.takeIf { it.isEmpty() || PACKAGE.matches(it) }?.let { config.copy(iconPack = it) }
         "hide_status_bar" -> bool(value)?.let { config.copy(hideStatusBar = it) }
@@ -224,20 +226,13 @@ object ConfigJson {
     }
 
     private fun setSound(config: Config, key: String, value: JsonElement): Config? = when (key) {
-        "timer_tone" -> string(value)?.let { config.copy(timerTone = it) }
+        "timer_tone" -> string(value)?.takeIf { RemoteTone.allowed(it, config.timerTone) }?.let { config.copy(timerTone = it) }
         "timers_on_lock" -> bool(value)?.let { config.copy(timersOnLock = it) }
         "home_after_lock" -> bool(value)?.let { config.copy(homeAfterLock = it) }
         "app_notifications" -> bool(value)?.let { config.copy(appNotifications = it) }
         "pause_video_on_leave" -> bool(value)?.let { config.copy(pauseVideoOnLeave = it) }
         "player_autostart" -> bool(value)?.let { config.copy(playerAutostart = it) }
         "player_entity" -> string(value)?.trim()?.takeIf { it.isEmpty() || PLAYER_ENTITY.matches(it) }?.let { config.copy(playerEntity = it) }
-        // Whom the panel offers to call. The account and the door intercom are never set over MQTT.
-        "sip_targets" -> lines(value)
-            ?.takeIf { lines ->
-                lines.size <= MAX_CALL_TARGETS && lines.all { it != null && it.length <= MAX_CALL_TARGET_LENGTH && '\n' !in it } &&
-                    CallTarget.parse(lines.filterNotNull()).size == lines.size
-            }
-            ?.let { config.copy(sipTargets = it.filterNotNull()) }
         else -> null
     }
 
@@ -263,10 +258,15 @@ object ConfigJson {
     /** Stands for "leave the clock as it is" at night. */
     private const val SAME = "same"
     private const val MAX_DEVICE_NAME = 64
+
+    /** Far more than fit on the home page; without a limit one message could fill the stored settings. */
+    private const val MAX_TILES = 200
     private const val MAX_PIPELINE_ID = 64
     private const val MAX_CLOCK_LINES = 3
-    private const val MAX_CALL_TARGETS = 8
-    private const val MAX_CALL_TARGET_LENGTH = 100
+
+    /** For whoever takes call targets from elsewhere than Home Assistant: the setup page and a backup. */
+    const val MAX_CALL_TARGETS = 8
+    const val MAX_CALL_TARGET_LENGTH = 100
     private const val MAX_HIDDEN_ENTITIES = 100
     private val MOTION_SENSITIVITIES = 1..3
     private val PERCENT = 0..100

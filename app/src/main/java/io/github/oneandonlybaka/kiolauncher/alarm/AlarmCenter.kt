@@ -299,10 +299,13 @@ class AlarmCenter(
         val skip = (json["skip_next"] as? JsonPrimitive)?.booleanOrNull
         val base = _alarms.value.firstOrNull { it.id == id }
         val result = AlarmJson.merge(base, JsonObject(json - "skip_next"))
-        val alarm = result.alarm ?: return result.errors
+        val merged = result.alarm ?: return result.errors
+        // Decided here and not in [AlarmJson]: the stored alarms and a backup are read with it too, and may name a file.
+        val toneAllowed = RemoteTone.allowed(merged.tone, stored = base?.tone.orEmpty())
+        val alarm = if (toneAllowed) merged else merged.copy(tone = base?.tone.orEmpty())
         if (!upsert(alarm)) return listOf("too many alarms")
         if (skip != null) skipNext(alarm.id, skip)
-        return result.errors
+        return if (toneAllowed) result.errors else result.errors + "tone: only a sound of the tablet's own, see the alarm's sound in Home Assistant"
     }
 
     /** A vacation from Home Assistant, see [VacationCommand.parse]. Returns what was wrong with the message. */

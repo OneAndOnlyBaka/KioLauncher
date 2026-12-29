@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -120,7 +125,7 @@ class KioApp : Application() {
             file = File(filesDir, "notifications.json"),
         )
     }
-    val lock by lazy { LockController(settings, secrets, display, scope, inUse = { !behindAnotherApp }) }
+    val lock by lazy { LockController(settings, secrets, display, scope, getSharedPreferences("lock_tries", MODE_PRIVATE), inUse = { !behindAnotherApp }) }
     val dimmer by lazy {
         val store = getSharedPreferences("dimmer", MODE_PRIVATE)
         Dimmer(
@@ -167,9 +172,28 @@ class KioApp : Application() {
     val photoUploads by lazy { PhotoUploads(this) }
     val photoFrame by lazy { PhotoFrame(PhotoPlaces(photoFolder, photoAlbum, photoUploads), settings.config, PhotoBookmark(this)) }
     val motion by lazy { MotionWatch(this, settings, scope) }
-    val assist by lazy { AssistController(this, scope, settings, secrets, lock.locked) }
-    val announcer by lazy {
-        Announcer(this, settings, secrets, scope, onWake = { display.screenOn() }, onResult = { bridge.publishAnnounceResult(it) })
+    val assist: AssistController by lazy { AssistController(this, scope, settings, secrets, lock.closed, ownSound, ::soundsNow) }
+    val announcer: Announcer by lazy {
+        Announcer(
+            this, settings, secrets, scope,
+            onWake = { display.screenOn() },
+            assistantListens = { assist.state.value.visible },
+            onResult = { bridge.publishAnnounceResult(it) },
+        )
+    }
+
+    /** Read at the moment of asking: [ownSound] hears of a beginning sound a moment late. */
+    private fun soundsNow() = announcer.playing.value || ringer.playing.value || musicAlarm.playing.value
+
+    /** An announcement, an alarm or its music is sounding, or was a moment ago: the room still carries it. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val ownSound: StateFlow<Boolean> by lazy {
+        combine(announcer.playing, ringer.playing, musicAlarm.playing) { announcing, ringing, music -> announcing || ringing || music }
+            .transformLatest { sounding ->
+                if (!sounding) delay(OWN_SOUND_FADES_MS)
+                emit(sounding)
+            }
+            .stateIn(scope, SharingStarted.Eagerly, false)
     }
     val bridge: HaBridge by lazy {
         HaBridge(this, settings, secrets, events, display, { notifications }, lock, alarms, alarmSounds, timers, sleepTimer, assist, dimmer, motion, announcer, scope)
@@ -615,7 +639,8 @@ class KioApp : Application() {
         val calling by phone.call.collectAsState()
         CallCard(
             call = calling,
-            canAnswer = look?.sipAnswerLocked != false || !lock.locked.collectAsState().value,
+            // Not while it is still open whether the launcher is locked: [LockController.closed].
+            canAnswer = look?.sipAnswerLocked == true || !lock.closed.collectAsState().value,
             doors = DoorButton.parse(look?.sipDoorButtons.orEmpty()),
             doorNumber = look?.sipDoorNumber.orEmpty(),
             onAnswer = phone::answer,
@@ -647,6 +672,8 @@ class KioApp : Application() {
 
     private companion object {
         /** System surfaces that pop up over the current app without replacing it. */
+        const val OWN_SOUND_FADES_MS = 1_500L
+
         val TRANSIENT_PACKAGES = setOf("com.android.systemui", "android")
         const val ALARM_RAMP_SECONDS = 20
         const val SHOWN_SETTLE_MS = 300L

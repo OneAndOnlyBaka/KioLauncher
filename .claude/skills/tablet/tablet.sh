@@ -84,10 +84,10 @@ lang() { $A shell cmd locale set-app-locales $P --user 0 --locales "$1" >/dev/nu
   if [ "$2" = null ]; then $A shell settings delete system time_12_24 >/dev/null; else $A shell settings put system time_12_24 "$2"; fi
   sleep 3; wake; pub set/lock UNLOCK; sleep 1.5; }
 # save_config <file> / restore_config <file> [key ...]: remember the remote settings before a test
-# and put the named keys back afterwards (default: tiles and the call targets). Settings that are
-# tablet-only (door intercom, Home Assistant address) cannot be put back this way: use the screen.
+# and put the named keys back afterwards (default: the tiles). Settings that are tablet-only
+# (door intercom, call targets, Home Assistant address) cannot be put back this way: use the screen.
 save_config() { topic config > "$1"; }
-restore_config() { local f="$1"; shift; [ $# -eq 0 ] && set -- tiles sip_targets
+restore_config() { local f="$1"; shift; [ $# -eq 0 ] && set -- tiles
   pub config/set "$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({k:d[k] for k in sys.argv[2:]}, ensure_ascii=False))' "$f" "$@")"; }
 # same_config <file>: says whether the remote settings are what they were
 same_config() { topic config | cmp -s - "$1" && echo "config identical" || echo "CONFIG DIFFERS"; }

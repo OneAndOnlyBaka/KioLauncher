@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.lock
 
+import android.content.SharedPreferences
 import android.os.SystemClock
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
@@ -11,9 +12,12 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,6 +34,8 @@ class LockController(
     private val secrets: Secrets,
     private val display: DisplayControl,
     private val scope: CoroutineScope,
+    /** Where the wrong tries are kept across restarts. */
+    private val tries: SharedPreferences,
     /** Whether the launcher, and not another app, is what somebody is looking at. */
     private val inUse: () -> Boolean,
 ) {
@@ -51,6 +57,14 @@ class LockController(
     private val _decided = MutableStateFlow(false)
     val decided: StateFlow<Boolean> = _decided
 
+    /**
+     * Locked, or not yet known whether. Whatever the lock forbids asks here, so that nothing is allowed in the
+     * moment after a start. What the lock does (coming to the front, pinning) follows [locked]: a launcher that
+     * starts anew behind another app must not push itself in front of it for that moment.
+     */
+    val closed: StateFlow<Boolean> =
+        combine(_locked, _decided) { locked, decided -> locked || !decided }.stateIn(scope, SharingStarted.Eagerly, true)
+
     val hasPattern: Boolean get() = secrets.patternHash.value.isNotEmpty()
 
     /** Whether there is a pattern, and a password for it, as they change: the password removes both while the settings may be open. */
@@ -60,8 +74,28 @@ class LockController(
     /** Whether there is a password for the day the pattern is forgotten. */
     val hasRecovery: Boolean get() = secrets.recoveryHash.value.isNotEmpty()
 
-    private var failures = 0
-    @Volatile private var blockedUntil = 0L
+    @Volatile private var limit = TryLimit(
+        failures = tries.getInt(FAILURES, 0),
+        blocks = tries.getInt(BLOCKS, 0),
+        blockedUntil = tries.getLong(BLOCKED_UNTIL, 0),
+    )
+
+    /**
+     * The end of the pause counted in the time since the tablet started, which nobody can set: moving the clock
+     * forward does not end a pause while the launcher runs, and one moved back does not hold it. The time of day is
+     * read once, here, for a pause that began before a restart.
+     */
+    @Volatile private var blockedUntilRunning = SystemClock.elapsedRealtime() + limit.blockedFor(System.currentTimeMillis())
+
+    init {
+        // A clock that was set back since then: the pause is cut to the length it began with, and stored so, or every
+        // restart would begin that pause anew.
+        val now = System.currentTimeMillis()
+        if (limit.blockedUntil > now + limit.blockedFor(now)) {
+            limit = limit.copy(blockedUntil = now + limit.blockedFor(now))
+            tries.edit().putLong(BLOCKED_UNTIL, limit.blockedUntil).apply()
+        }
+    }
     @Volatile private var lastTouch = SystemClock.elapsedRealtime()
     @Volatile private var lockEnabled = false
     @Volatile private var idleSeconds = 0
@@ -140,8 +174,10 @@ class LockController(
     }
 
     /** Seconds the pattern pad stays blocked after too many wrong attempts; 0 if it is usable. */
-    fun blockedSeconds(): Int =
-        ((blockedUntil - SystemClock.elapsedRealtime() + 999) / 1000).coerceAtLeast(0).toInt()
+    fun blockedSeconds(): Int {
+        val left = (blockedUntilRunning - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+        return ((left + 999) / 1000).toInt()
+    }
 
     /**
      * Checks a drawn pattern without changing the lock state (used to open the settings).
@@ -161,14 +197,18 @@ class LockController(
         return ok
     }
 
-    /** Wrong patterns and wrong passwords are counted together: the password is no second row of tries. */
+    /**
+     * Wrong patterns and wrong passwords are counted together: the password is no second row of tries.
+     * The pauses get longer and are kept across restarts, see [TryLimit].
+     */
+    @Synchronized
     private fun counted(ok: Boolean) {
-        if (ok) {
-            failures = 0
-        } else if (++failures >= MAX_FAILURES) {
-            failures = 0
-            blockedUntil = SystemClock.elapsedRealtime() + BLOCK_MS
-        }
+        val now = System.currentTimeMillis()
+        val next = limit.after(ok, now)
+        limit = next
+        blockedUntilRunning = SystemClock.elapsedRealtime() + next.blockedFor(now)
+        // Written at once: a launcher stopped right after a wrong try must not come back with the try forgotten.
+        tries.edit().putInt(FAILURES, next.failures).putInt(BLOCKS, next.blocks).putLong(BLOCKED_UNTIL, next.blockedUntil).commit()
     }
 
     /**
@@ -232,7 +272,8 @@ class LockController(
     }
 
     private companion object {
-        const val MAX_FAILURES = 5
-        const val BLOCK_MS = 30_000L
+        const val FAILURES = "failures"
+        const val BLOCKS = "blocks"
+        const val BLOCKED_UNTIL = "blocked_until"
     }
 }

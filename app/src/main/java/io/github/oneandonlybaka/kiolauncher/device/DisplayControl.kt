@@ -25,6 +25,27 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** How the launcher is allowed to control the tablet. */
+/** Set when the launcher itself wants the display lit; its activity takes the wish when it comes to the front. */
+internal object WakeWish {
+    private val askedAt = java.util.concurrent.atomic.AtomicLong(NEVER)
+
+    fun ask() = askedAt.set(SystemClock.elapsedRealtime())
+
+    fun forget() = askedAt.set(NEVER)
+
+    /**
+     * Whether the display was asked for just now; asked once, it is used up. A wish that Android did not carry out
+     * (it may refuse to bring an app to the front, silently) must not light the display at some later intent from another app.
+     */
+    fun take(): Boolean {
+        val at = askedAt.getAndSet(NEVER)
+        return at != NEVER && SystemClock.elapsedRealtime() - at <= VALID_MS
+    }
+
+    private const val NEVER = Long.MIN_VALUE
+    private const val VALID_MS = 5_000L
+}
+
 enum class ControlTier {
     /** Set up once via ADB: clean display off, no system lock screen in the way. */
     DeviceOwner,
@@ -133,13 +154,11 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
         )
         if (!power.isInteractive) lock.acquire(WAKE_HOLD_MS)
         // Brings the launcher to the front; the activity also asks the system to turn the screen on.
+        // Told within the launcher, not in the intent: any app can send the activity an intent.
+        WakeWish.ask()
         runCatching {
-            context.startActivity(
-                Intent(context, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    .putExtra(MainActivity.EXTRA_WAKE, true),
-            )
-        }
+            context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure { WakeWish.forget() }
     }
 
     fun screenOff(): Boolean {

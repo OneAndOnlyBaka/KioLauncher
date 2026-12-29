@@ -106,6 +106,8 @@ class HaBridge(
     // A time from the future is not believed: the clock was wrong then, and would shut out everything until it is reached.
     private var latestSigned = signedBefore.getLong(LATEST_SIGNED, Long.MIN_VALUE)
         .takeIf { it <= System.currentTimeMillis() + Signature.WINDOW_MS } ?: Long.MIN_VALUE
+    private var lastAnnounce = Long.MIN_VALUE / 2
+    private var announceDue = false
     private val gate = SignatureGate(latestSigned)
     private val gateSince = SystemClock.elapsedRealtime()
     private val _signatureCheck = MutableStateFlow<SignatureCheck?>(null)
@@ -169,7 +171,7 @@ class HaBridge(
         scope.launch { alarms.pausedUntil.collect { setState(Keys.ALARMS_PAUSED, it?.toString() ?: NONE) } }
         scope.launch { timers.timers.collect(::publishTimers) }
         scope.launch { sleepTimer.endsAt.collectLatest(::publishSleepTimer) }
-        scope.launch { lock.locked.collect { setState(Keys.LOCK, if (it) "LOCKED" else "UNLOCKED") } }
+        scope.launch { lock.closed.collect { setState(Keys.LOCK, if (it) "LOCKED" else "UNLOCKED") } }
         scope.launch { KioAccessibilityService.connected.collect { setState(Keys.ACCESSIBILITY, onOff(it)) } }
         scope.launch { motion.motion.collect { setState(Keys.MOTION, onOff(it)) } }
         scope.launch { dimmer.night.collect { setState(Keys.NIGHT, onOff(it)) } }
@@ -186,7 +188,7 @@ class HaBridge(
 
     /** The entities are named in the tablet's language: tell Home Assistant the new names. */
     fun languageChanged() {
-        if (link.status.value == MqttStatus.Connected) announce()
+        if (link.status.value.connected) announce()
     }
 
     /** A touch on the launcher; passed on as "last touch", but not more often than every few seconds. */
@@ -336,7 +338,7 @@ class HaBridge(
         }
         connect(config, password)
         // Same connection, but e.g. the device name changed: tell Home Assistant.
-        if (link.status.value == MqttStatus.Connected) announce()
+        if (link.status.value.connected) announce()
     }
 
     private fun publishSettings(config: Config) {
@@ -404,10 +406,29 @@ class HaBridge(
         return discovery(t, d).map { it.first } + alarmEntities + kept
     }
 
+    /**
+     * Home Assistant says it has started: everything is announced again, but not more often than every few
+     * seconds. Its message needs no signature, and each one is answered with some hundred of the tablet's.
+     */
+    private fun announceSoon() {
+        val now = SystemClock.elapsedRealtime()
+        val wait = synchronized(this) {
+            if (announceDue) return
+            (lastAnnounce + ANNOUNCE_EVERY_MS - now).coerceAtLeast(0).also { announceDue = it > 0 }
+        }
+        if (wait == 0L) return announce()
+        scope.launch {
+            delay(wait)
+            synchronized(this@HaBridge) { announceDue = false }
+            if (link.status.value.connected) announce()
+        }
+    }
+
     /** Publishes discovery, availability and every known state. Called after each (re)connect. */
     private fun announce() {
         val t = topics ?: return
         val d = device ?: return
+        synchronized(this) { lastAnnounce = SystemClock.elapsedRealtime() }
         for (topic in Discovery.retired(t)) link.publish(topic, "", retain = true)
         // The light is another kind of light when it signs, and Home Assistant only takes that for a new entity.
         val signed = signedOnly
@@ -432,12 +453,15 @@ class HaBridge(
     }
 
     /** Hands what arrived to whoever is in charge of its topic. */
-    private fun onMessage(topic: String, received: String) {
+    private fun onMessage(topic: String, received: String, retained: Boolean) {
         if (topic == Topics.HA_STATUS) {
             // Unsigned on purpose: it is Home Assistant's own message, and all it does is have the entities announced again.
-            if (received == Topics.ONLINE) announce()
+            if (received == Topics.ONLINE) announceSoon()
             return
         }
+        // A command is for now. One the broker has kept would be carried out again with every connection,
+        // long after whoever sent it has lost the right to.
+        if (retained) return
         val t = topics ?: return
         // The one place where it is decided whether a message counts, before anybody looks at what it says.
         val verdict = gate.check(
@@ -604,7 +628,7 @@ class HaBridge(
 
     /** Home Assistant puts a page in front. What is really showing then is reported by the launcher itself. */
     private fun show(command: ShowCommand): String? {
-        if (command.page == ShowPage.Apps && lock.locked.value) return "the panel is locked"
+        if (command.page == ShowPage.Apps && lock.closed.value) return "the panel is locked"
         events.tryEmit(LauncherEvent.Show(command))
         return null
     }
@@ -612,7 +636,7 @@ class HaBridge(
     /** The voice assistant, the music player and the end of all music. */
     private fun onSoundCommand(key: String, value: String): String? {
         when (key) {
-            Keys.ASSIST -> if (!assist.trigger()) return "the voice assistant is switched off, or not allowed while locked"
+            Keys.ASSIST -> if (!assist.trigger(remote = true)) return "the voice assistant is switched off, not allowed while locked, or the tablet is sounding"
             Keys.PLAYER_START -> Squeezelite.start(context)
             Keys.PLAYER_STOP -> Squeezelite.stop(context)
             Keys.SLEEP_TIMER -> return SleepTimer.parse(value).carryOut("expected 0 to ${SleepTimer.MAX_MINUTES} minutes", sleepTimer::set)
@@ -684,6 +708,7 @@ class HaBridge(
         private const val ON = "ON"
         private const val OFF = "OFF"
         private const val MINUTE_MS = 60_000L
+        private const val ANNOUNCE_EVERY_MS = 10_000L
         private const val TOUCH_INTERVAL_MS = 15_000L
         private const val LIMIT_WINDOW_MS = 60_000L
         private const val MESSAGES_PER_WINDOW = 30

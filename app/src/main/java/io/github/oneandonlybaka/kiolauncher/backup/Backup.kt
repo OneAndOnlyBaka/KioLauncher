@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.backup
 
+import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
+import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
+import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmJson
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
@@ -100,7 +103,9 @@ object Backup {
         val local = root["tablet"] as? JsonObject ?: return null
         return Content(
             deviceId = local["device_id"].textOrNull().orEmpty(),
-            alarms = AlarmJson.decodeList((root["alarms"] as? JsonArray ?: return null).toString()),
+            // A sound from a file names something on the tablet, as for the timer: never an address in the network to fetch it from.
+            alarms = AlarmJson.decodeList((root["alarms"] as? JsonArray ?: return null).toString())
+                .map { if (it.tone.isEmpty() || it.tone.startsWith("content://")) it else it.copy(tone = "") },
             settings = root["settings"] as? JsonObject ?: return null,
             local = local,
         )
@@ -176,7 +181,7 @@ object Backup {
             take("mqtt_host") { value -> host(value)?.let { copy(mqttHost = it) } }
             take("mqtt_port") { value -> (value as? JsonPrimitive)?.intOrNull?.takeIf { it in PORTS }?.let { copy(mqttPort = it) } }
             take("mqtt_tls") { value -> bool(value)?.let { copy(mqttTls = it) } }
-            take("mqtt_user") { value -> line(value)?.let { copy(mqttUser = it) } }
+            take("mqtt_user") { value -> line(value)?.takeIf { it.length <= SetupForm.MAX_USER }?.let { copy(mqttUser = it) } }
             take("dashboard_url") { value -> address(value)?.let { copy(dashboardUrl = it) } }
             take("rest_dashboard_url") { value -> address(value)?.let { copy(restDashboardUrl = it) } }
             take("ha_url") { value -> address(value)?.let { copy(haUrl = it) } }
@@ -188,16 +193,28 @@ object Backup {
         }
 
         fun telephone() {
+            take("sip_targets") { value ->
+                (value as? JsonArray)?.map { line(it) ?: return@take null }
+                    ?.takeIf { lines ->
+                        lines.size <= ConfigJson.MAX_CALL_TARGETS && lines.all { it.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } &&
+                            CallTarget.parse(lines).size == lines.size
+                    }
+                    ?.let { copy(sipTargets = it) }
+            }
+            // A sound chosen at the tablet may be a file; a message from Home Assistant may not name one, a backup may.
+            take("timer_tone") { value -> line(value)?.takeIf { it.isEmpty() || it.startsWith("content://") }?.let { copy(timerTone = it) } }
             take("sip_enabled") { value -> bool(value)?.let { copy(sipEnabled = it) } }
-            take("sip_server") { value -> host(value)?.let { copy(sipServer = it) } }
+            take("sip_server") { value -> host(value)?.takeIf { '@' !in it }?.let { copy(sipServer = it) } }
             take("sip_user") { value ->
                 line(value)?.takeIf { user -> user.length <= MAX_NAME && user.none { it.isWhitespace() || it == '@' || it == ':' } }?.let { copy(sipUser = it) }
             }
             take("sip_transport") { value -> value.textOrNull()?.takeIf { it in TRANSPORTS }?.let { copy(sipTransport = it) } }
-            take("sip_answer_locked") { value -> bool(value)?.let { copy(sipAnswerLocked = it) } }
-            take("sip_door_number") { value -> line(value)?.let { copy(sipDoorNumber = it) } }
+            take("sip_door_number") { value ->
+                line(value)?.takeIf { it.length <= SetupForm.MAX_DOOR_NUMBER && it.none(Char::isWhitespace) }?.let { copy(sipDoorNumber = it) }
+            }
             take("sip_door_buttons") { value ->
-                (value as? JsonArray)?.map { line(it) ?: return@take null }?.takeIf { it.size <= MAX_BUTTONS }?.let { copy(sipDoorButtons = it) }
+                (value as? JsonArray)?.map { line(it) ?: return@take null }
+                    ?.takeIf { it.size <= MAX_BUTTONS && DoorButton.parse(it).size == it.size }?.let { copy(sipDoorButtons = it) }
             }
         }
 
@@ -207,6 +224,8 @@ object Backup {
             take("remote_config") { value -> bool(value)?.let { copy(remoteConfig = remoteConfig && it) } }
             take("lock_remote_unlock") { value -> bool(value)?.let { copy(lockRemoteUnlock = lockRemoteUnlock && it) } }
             take("sip_remote_calls") { value -> bool(value)?.let { copy(sipRemoteCalls = sipRemoteCalls && it) } }
+            // What a locked panel still does is widened at the tablet only.
+            take("sip_answer_locked") { value -> bool(value)?.let { copy(sipAnswerLocked = sipAnswerLocked && it) } }
             take("assist_wake_word_model") { value ->
                 // One that sends the microphone to Home Assistant all the time is chosen by hand.
                 WakeWord.entries.firstOrNull { it.id == value.textOrNull() }?.takeIf { it.onDevice || it == assistWakeWordModel }?.let { copy(assistWakeWordModel = it) }
@@ -218,7 +237,9 @@ object Backup {
         private fun line(value: JsonElement): String? =
             value.textOrNull()?.trim()?.takeIf { text -> text.length <= MAX_LINE && text.none { it.isISOControl() } }
 
-        private fun host(value: JsonElement): String? = line(value)?.takeIf { text -> text.none { it.isWhitespace() || it == '/' } }
+        /** As the setup page takes it: the same field must not be looser through a file. */
+        private fun host(value: JsonElement): String? =
+            line(value)?.takeIf { text -> text.length <= SetupForm.MAX_HOST && text.none { it.isWhitespace() || it == '/' } }
 
         private fun address(value: JsonElement): String? = line(value)?.let(DashboardUrl::normalize)
     }
@@ -229,7 +250,7 @@ object Backup {
     /** In the shared part, but Home Assistant may not set them, or not freely. */
     private val BY_HAND = setOf(
         "device_name", "dashboard_url", "rest_dashboard_url", "ha_url", "background",
-        "sip_door_number", "sip_door_buttons", "assist_wake_word_model",
+        "sip_door_number", "sip_door_buttons", "sip_targets", "timer_tone", "assist_wake_word_model",
     )
     private val TRANSPORTS = setOf("udp", "tcp", "tls")
     private val PORTS = 1..65535

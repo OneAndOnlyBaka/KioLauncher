@@ -81,12 +81,34 @@ class PhoneService : Service() {
         if (!trusted(message.sendingUid)) return
         when (message.what) {
             PhoneWire.HELLO -> {
-                client = message.replyTo
+                val launcher = message.replyTo
+                client = launcher
                 told = null
+                watch(launcher)
                 tell()
             }
             PhoneWire.LINE -> phone.line(PhoneWire.line(message.data))
             PhoneWire.COMMAND -> carryOut(message.data)
+        }
+    }
+
+    /**
+     * Ends the telephone when the launcher's process ends. [onUnbind] alone does not say so: Android calls it
+     * only once nobody is bound any more, and any app may bind. It would get nothing, but by holding on it
+     * would keep a telephone signed in and ringing that has nobody left to show or end a call.
+     */
+    private fun watch(launcher: Messenger?) {
+        val binder = launcher?.binder ?: return
+        runCatching {
+            binder.linkToDeath({
+                scope.launch {
+                    if (client?.binder === binder) {
+                        client = null
+                        told = null
+                        phone.close()
+                    }
+                }
+            }, 0)
         }
     }
 

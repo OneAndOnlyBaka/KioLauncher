@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.phone
 
+import android.util.Log
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -113,6 +114,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
             "tls" -> TransportType.Tls
             else -> TransportType.Udp
         }
+        listenOnlyWhereNeeded(phone, transport)
         val identity = factory.createAddress("sip:${line.user}@$host") ?: error("bad user or server")
         val server = factory.createAddress("sip:${line.server}") ?: error("bad server")
         server.setTransport(transport)
@@ -129,6 +131,26 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         phone.addAccount(account)
         phone.setDefaultAccount(account)
         status.value = PhoneStatus.Connecting
+    }
+
+    /**
+     * Calls come from the telephone system the tablet is signed in at, and from nobody else. Left to itself the
+     * library opens a port for each way of sending and takes a call from any device that finds it; that device
+     * could name itself as it likes, the door intercom for one.
+     *
+     * Over TCP and TLS the tablet opens the connection and calls arrive on it, so no port is opened at all.
+     * Over UDP that cannot be had: what the telephone system sends arrives at the port the tablet sent from,
+     * and so does what anybody else sends there.
+     */
+    private fun listenOnlyWhereNeeded(phone: Core, transport: TransportType) {
+        val transports = phone.transports
+        transports.udpPort = if (transport == TransportType.Udp) PORT_RANDOM else PORT_NONE
+        transports.tcpPort = if (transport == TransportType.Tcp) PORT_NOT_OPENED else PORT_NONE
+        transports.tlsPort = if (transport == TransportType.Tls) PORT_NOT_OPENED else PORT_NONE
+        transports.dtlsPort = PORT_NONE
+        phone.setTransports(transports)
+        val used = phone.transportsUsed
+        Log.i(TAG, "listening: udp ${used.udpPort}, tcp ${used.tcpPort}, tls ${used.tlsPort}")
     }
 
     private val listener = object : CoreListenerStub() {
@@ -365,5 +387,11 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         /** The time allowed for each key tone of an errand before the call is ended. */
         const val KEY_TONE_MS = 500L
         const val REGISTRATION_SECONDS = 300
+        const val TAG = "KioPhone"
+
+        /** The library's own numbers in place of a port: none, any free one, and "send only, open nothing". */
+        const val PORT_NONE = 0
+        const val PORT_RANDOM = -1
+        const val PORT_NOT_OPENED = -2
     }
 }
