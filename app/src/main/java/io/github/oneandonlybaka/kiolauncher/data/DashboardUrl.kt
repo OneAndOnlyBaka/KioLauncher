@@ -10,11 +10,12 @@ object DashboardUrl {
 
     /**
      * The server part of an address, read strictly: a name of ASCII letters, digits, `-`, `_` and `.`
-     * (containers are named with `_`) or an IPv6 address in brackets, and a port if there is one. No
-     * name and password before it, nothing encoded: every reader of addresses, the page view and the
-     * client for Home Assistant among them, finds the same server in what passes here.
+     * (containers are named with `_`) or an IPv6 address in brackets, and a port if there is one. A name
+     * and password may stand before it, for a proxy that asks for them, but only in characters that
+     * end no server name for anybody and with a single `@`. So every reader of addresses, the page view
+     * and the client for Home Assistant among them, finds the same server in what passes here.
      */
-    private val AUTHORITY = Regex("((?:[A-Za-z0-9_-]+\\.)*[A-Za-z0-9_-]+\\.?|\\[[0-9A-Fa-f:.]+])(?::([0-9]{1,5}))?")
+    private val AUTHORITY = Regex("(?:[A-Za-z0-9._~!\$&'()*+,;=%:-]*@)?((?:[A-Za-z0-9_-]+\\.)*[A-Za-z0-9_-]+\\.?|\\[[0-9A-Fa-f:.]+])(?::([0-9]{1,5}))?")
     private val PORTS = 1..65535
     private val IPV4 = Regex("(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])")
 

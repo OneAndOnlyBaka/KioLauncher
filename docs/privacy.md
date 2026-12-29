@@ -78,7 +78,7 @@ computer or phone that opened the page of "Setup by browser".
 
 | To | What | When |
 |---|---|---|
-| MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages | Once a broker is entered |
+| MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, with a user name and password if one was written into them, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages | Once a broker is entered |
 | Home Assistant | Speech for the assistant, sentences to be spoken, requests for weather, music and the photos of a chosen album | When the function is used; the list of stations and playlists also at the start and every six hours, while Home Assistant may change settings; speech after the wake word, or all the time if Home Assistant listens for it |
 | Telephone system | Calls and their sound, no video | With the telephone set up |
 | The place you choose for a backup | Settings, tiles and alarms, locked with a password; without passwords, token, pattern, pictures and the choice of the photos | When you save a backup |

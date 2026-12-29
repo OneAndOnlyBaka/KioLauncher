@@ -147,7 +147,7 @@ class DashboardUrlServerTest {
     @Test
     fun anAddressIsRefusedRatherThanReadInAWayOfItsOwn() {
         for (address in listOf(
-            "http://user@home_assistant:8123/", "http://user:word@home_assistant:8123/", "http://@home_assistant:8123/", "http://:@home_assistant:8123/",
+            "http://a@b@home_assistant:8123/", "http://us er@home_assistant/", "http://us\\er@home_assistant/", "http://üser@home_assistant/", "http://us[er@home_assistant/", "http://user@",
             "http://home_assistant:/", "http://home_assistant:0", "http://home_assistant:65536", "http://home_assistant:000008123", "http://ｈome_assistant:8123/",
             "http://höme_assistant", "http://home%5fassistant", "http://home_assistant%", "http://.home_assistant", "http://home..assistant", "http://.",
             "http://[::1]x", "http://[::1]:x", "http://[]", "http://[zz::1]", "http://[fe80::1%25eth0]",
@@ -161,7 +161,7 @@ class DashboardUrlServerTest {
     /** As stored by an older version: such an address is not "no address", or the first one from outside would be taken. */
     @Test
     fun aStoredAddressThatNamesNoServerOpensNothingFromOutside() {
-        val unread = "http://user:word@ha.example:8123/x"
+        val unread = "http://ha.example:0/x"
         for (config in listOf(Config(dashboardUrl = unread), Config(restDashboardUrl = unread), Config(haUrl = unread), Config(dashboardUrl = unread, restDashboardUrl = unread))) {
             for (rest in listOf(false, true)) {
                 for (wanted in listOf("http://evil.example/", "http://ha.example:8123/x", unread)) assertFalse(wanted, DashboardUrl.remoteAllowed(wanted, config, rest))
@@ -180,11 +180,33 @@ class DashboardUrlServerTest {
     fun twoAddressesThatNameNoServerAreTheSameOnlyAsTheSameText() {
         assertTrue(DashboardUrl.sameOrigin("", ""))
         assertTrue(DashboardUrl.sameOrigin("http://HA.example:8123/x", "http://ha.example:8123/y"))
-        assertTrue(DashboardUrl.sameOrigin("http://user@ha.example", " http://user@ha.example "))
-        assertFalse(DashboardUrl.sameOrigin("http://user@ha.example", "http://user@evil.example"))
-        assertFalse(DashboardUrl.sameOrigin("http://user@ha.example", ""))
+        assertTrue(DashboardUrl.sameOrigin("http://ha.example:0", " http://ha.example:0 "))
+        assertFalse(DashboardUrl.sameOrigin("http://ha.example:0", "http://evil.example:0"))
+        assertFalse(DashboardUrl.sameOrigin("http://ha.example:0", ""))
         assertFalse(DashboardUrl.sameOrigin("http://ha.example", "https://ha.example"))
         assertFalse(DashboardUrl.sameOrigin("http://ha.example", "http://ha.example:8123"))
+    }
+
+    /** For a proxy that asks for a name and password. Installations have such addresses stored, and their dashboard is to stay. */
+    @Test
+    fun aNameAndPasswordBeforeTheServerDoNotChangeWhichServerItIs() {
+        val server = "http://ha.example:8123"
+        for (before in listOf("user", "user:word", "user:", "", ":", "user:w%40rd%2F", "ha.example:8123", "evil.example", "a!$&'()*+,;=~._-")) {
+            val address = "http://$before@ha.example:8123/lovelace/0"
+            assertEquals(address, DashboardUrl.normalize(address))
+            assertEquals(address, server, DashboardUrl.origin(address))
+            assertTrue(address, DashboardUrl.sameServer(address, "$server/x"))
+            assertEquals(address, "ha.example", address.toHttpUrlOrNull()!!.host)
+            // Stored like this, the page may change, and still not the server.
+            val config = Config(dashboardUrl = address)
+            assertTrue(DashboardUrl.remoteAllowed("$server/y", config, rest = false))
+            for (other in listOf("http://evil.example:8123/", "http://$before@evil.example:8123/", "http://ha.example:8123@evil.example:8123/", "http://ha.example:8124/")) {
+                assertFalse(other, DashboardUrl.remoteAllowed(other, config, rest = false))
+                assertFalse(other, DashboardUrl.sameHost(address, "http://$before@evil.example/"))
+            }
+            // The token's address is stored without them.
+            assertEquals(server, DashboardUrl.homeAssistant("", address, Config()))
+        }
     }
 
     /** Not guessed at: with `http://` put before it, `https:/ha.example` would be a server called `https`. */
@@ -269,7 +291,7 @@ class DashboardUrlServerTest {
     /** Corrected at the tablet, the server of an address that came from outside and names none in the strict form does not get the token by itself. */
     @Test
     fun aStoredAddressThatNamesNoServerCountsAsFromOutside() {
-        for (unread in listOf("http://x@foreign.example/a", "http://foreign.example:/a", "http://foreign.example:0/a")) {
+        for (unread in listOf("http://foreign.example:/a", "http://foreign.example:0/a")) {
             assertEquals(unread, "", DashboardUrl.homeAssistant("", "http://foreign.example/a", Config(dashboardUrl = unread)))
             assertEquals(unread, "", DashboardUrl.homeAssistant("", "http://foreign.example/a", Config(restDashboardUrl = unread)))
             assertEquals(unread, "", DashboardUrl.homeAssistant("", "http://other.example/a", Config(dashboardUrl = unread)))

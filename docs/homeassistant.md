@@ -899,8 +899,8 @@ Assistant still works and does not change it.
 
 The dashboard addresses (`dashboard_url`, `rest_dashboard_url`) can be changed to another page on
 the same server, not to another server; that is done at the tablet or on the setup page. The server is the scheme, the
-name and the port as they are written, whatever the case of the letters, and the usual port of the scheme (80 for `http`, 443 for `https`) is the same as none; an address with a user name before the server
-(`user@…`), with a name in other than ASCII letters, digits, `-`, `_` and `.`, or with a port that is no number from 1 to 65535 is refused. A tablet without any address
+name and the port as they are written, whatever the case of the letters, and the usual port of the scheme (80 for `http`, 443 for `https`) is the same as none. A user name and password before the server
+(`user:word@…`) do not count. An address with a name in other than ASCII letters, digits, `-`, `_` and `.`, or with a port that is no number from 1 to 65535 is refused. A tablet without any address
 yet takes the first one from Home Assistant. `set/lock` with `UNLOCK` works only while "Home
 Assistant may unlock" is on in the lock settings. It is off by default; tablets set up when it was on by default keep it on. The whole remote configuration is off in a new
 installation and is switched on at the tablet or on the setup page ("Allow Home Assistant to change settings"); tablets set up when it was on by default keep it on.
