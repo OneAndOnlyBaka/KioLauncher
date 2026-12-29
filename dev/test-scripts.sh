@@ -87,7 +87,18 @@ gives "name=0.3.0-feature.2 code=30002 prerelease=true" tag 0.2.3 v0.3.0-feature
 gives "name=0.3.0-feature.98 code=30098 prerelease=true" tag 0.2.3 v0.3.0-feature.98 release/next
 gives "name=0.2.4-bug.1 code=20401 prerelease=true" tag 0.2.3 v0.2.4-bug.1 bugfix/more-tests
 gives "name=0.2.4-bug.98 code=20498 prerelease=true" tag 0.2.3 v0.2.4-bug.98 $'develop\nhotfix/crash'
-gives "name=1.0.0-feature.5 code=1000005 prerelease=true" tag 0.99.99 v1.0.0-feature.5 develop
+gives "name=1.0.0-feature.5 code=1000005 prerelease=true" tag 0.99.99 v1.0.0-feature.5 release/1.0.0
+gives "name=1.0.0-feature.1 code=1000001 prerelease=true" tag 0.2.3 v1.0.0-feature.1 $'develop\nrelease/v1.0.0'
+# A build to try out belongs to the version that comes next, so that no two builds share a code.
+refuses tag 0.99.99 v1.0.0-feature.5 develop
+refuses tag 0.2.3 v0.2.4-feature.1 develop
+refuses tag 0.2.3 v0.4.0-feature.1 develop
+refuses tag 0.2.3 v5.0.0-feature.1 develop
+refuses tag 0.2.3 v0.2.5-bug.1 bugfix/x
+refuses tag 0.2.3 v0.3.0-bug.1 bugfix/x
+refuses tag 0.2.3 v1.0.0-feature.1 release/1x0.0
+refuses tag 0.2.3 v1.0.0-feature.1 release/1.0.0-rc
+refuses tag 0.2.3 v1.0.0-bug.1 $'bugfix/x\nrelease/1.0.0'
 
 # On the wrong branch, or on none.
 refuses tag 0.2.3 v0.3.0-feature.1 bugfix/x

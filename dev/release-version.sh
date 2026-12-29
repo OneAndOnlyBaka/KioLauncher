@@ -10,6 +10,8 @@
 #   release-version.sh tag <last> <tag> <branches>
 #                                                checks a tag for a build to try out, as "v0.3.0-feature.1", against
 #                                                the branches that hold its commit (one per line)
+#                                                and the last release: after 0.2.3 a bug build is 0.2.4-bug.N and a
+#                                                feature build 0.3.0-feature.N
 #
 # Prints name=, code= and prerelease= lines; ends with an explanation and status 1 for what is not allowed.
 set -euo pipefail
@@ -66,9 +68,21 @@ tag)
     last=${2:?last release}; tag=${3:?tag}; branches=${4-}
     name=${tag#v}
     [[ $tag == v* && $name =~ $PRE ]] || die "'$tag' is no tag for a build to try out, like v1.2.3-feature.4 or v1.2.3-bug.4"
-    kind=${BASH_REMATCH[4]}
+    kind=${BASH_REMATCH[4]}; version=${name%%-*}
     new=$(code "$name"); old=$(code "$last")
     (( new > old )) || die "$tag is not above the last release $last"
+    # A build to try out is one of the version that comes next, so that no two builds share a versionCode and the
+    # release that follows is above it: a bug build of the next third number, a feature build of the next second
+    # one, or of the version a release branch with its commit names.
+    [[ $last =~ $STABLE ]] || die "the last release '$last' is no version like 1.2.3"
+    case "$kind" in
+    bug) expected="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))" ;;
+    feature) expected="${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1)).0" ;;
+    esac
+    if [[ $version != "$expected" ]]; then
+        [[ $kind == feature ]] && grep -Eqx "release/v?${version//./\\.}" <<<"$branches" ||
+            die "$tag: after $last a $kind build is one of $expected, as v$expected-$kind.1"
+    fi
     case "$kind" in
     feature) allowed='^(develop|feature/.+|release/.+)$' ;;
     bug) allowed='^(hotfix/.+|bugfix/.+)$' ;;

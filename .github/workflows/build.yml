@@ -50,6 +50,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install the Android platform the app is compiled against
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+      - name: Test the scripts that count the version and look through a push
+        run: dev/test-scripts.sh
       - name: Test and build
         run: ./gradlew test assembleDebug
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -79,6 +81,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Without this a refusal by the script would be hidden behind "tee" and the step would pass with no version.
+          set -o pipefail
           last=$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
           last=${last#v}
           test -n "$last" || { echo "::error::No release tag like v1.2.3 found to count on from"; exit 1; }
