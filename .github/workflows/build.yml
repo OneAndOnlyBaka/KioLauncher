@@ -1,16 +1,27 @@
-# Builds and tests on every push and pull request. A tag v* additionally makes a release with the
-# signed APK and a source archive.
+# Tests and builds every push and pull request. Two things make a release:
 #
-# For releases, set these repository secrets (Settings → Secrets and variables → Actions):
+#   a merge into main            the next version, by itself: from develop or release/* the second number goes up,
+#                                from hotfix/* the third (a branch "release/1.0.0" names its version itself)
+#   a tag from the owner         a build to try out, published as a pre-release: v0.3.0-feature.1 on develop,
+#                                feature/* or release/*, v0.2.4-bug.1 on hotfix/* or bugfix/*
+#
+# Nothing is written back to the repository but the tag of a release. The version is computed
+# (dev/release-version.sh) and handed to Gradle.
+#
+# The key is kept away from the build: "package" builds unsigned APKs without any secret, and "sign" signs them
+# without running Gradle, code from this repository or an action of anybody else. Its secrets live in the
+# environment "release" (Settings → Environments), which only main and tags v* may use:
 #   KIO_KEYSTORE_BASE64    the release keystore, base64-encoded (base64 -w0 release.jks)
 #   KIO_KEYSTORE_PASSWORD  its password
 #   KIO_KEY_ALIAS          the alias of the key
 #   KIO_KEY_PASSWORD       the password of the key
+#
+# Actions are named by commit, so that a moved tag of theirs changes nothing here.
 name: build
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop, "feature/**", "bugfix/**", "release/**", "hotfix/**"]
     tags: ["v*"]
   pull_request:
 
@@ -21,61 +32,145 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - name: Only develop, release/* and hotfix/* go to main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          case "$SAME_REPO $HEAD_REF" in
+            "true develop" | "true release/"* | "true hotfix/"*) ;;
+            *) echo "::error::main takes pull requests from develop, release/* and hotfix/* of this repository only; '$HEAD_REF' belongs on develop"; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install the Android platform the app is compiled against
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
       - name: Test and build
         run: ./gradlew test assembleDebug
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: debug-apk
           path: |
             app/build/outputs/apk/debug/*.apk
             phone/build/outputs/apk/debug/*.apk
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
+  version:
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
+      pull-requests: read
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Work out the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          last=${last#v}
+          test -n "$last" || { echo "::error::No release tag like v1.2.3 found to count on from"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            # Only the owner cuts builds: a tag is all it takes to have something signed.
+            test "$GITHUB_ACTOR" = "$GITHUB_REPOSITORY_OWNER" || { echo "::error::Tags v* are for the owner of the repository"; exit 1; }
+            branches=$(git branch -r --contains "$GITHUB_SHA" --format='%(refname:short)' | sed 's#^origin/##')
+            dev/release-version.sh tag "$last" "$GITHUB_REF_NAME" "$branches" | tee -a "$GITHUB_OUTPUT"
+          else
+            # Which branch this commit brought to main, as GitHub knows it from the pull request.
+            branch=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq \
+              "[.[] | select(.merged_at != null and .base.ref == \"main\" and .head.repo.full_name == \"$GITHUB_REPOSITORY\")][0].head.ref // \"\"")
+            test -n "$branch" || { echo "::error::This commit came to main without a pull request: no release is made from it"; exit 1; }
+            dev/release-version.sh main "$last" "$branch" | tee -a "$GITHUB_OUTPUT"
+          fi
+
+  package:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install the Android platform the app is compiled against
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
-      - name: Unpack the release key
+      - name: Build the APKs, unsigned
+        env:
+          NAME: ${{ needs.version.outputs.name }}
+          CODE: ${{ needs.version.outputs.code }}
+        run: ./gradlew assembleRelease "-PkioVersionName=$NAME" "-PkioVersionCode=$CODE"
+      - name: Collect the files of the release
+        env:
+          NAME: ${{ needs.version.outputs.name }}
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/KioLauncher-v$NAME.apk"
+          cp phone/build/outputs/apk/release/phone-release-unsigned.apk "dist/KioLauncher-Phone-v$NAME.apk"
+          git archive --format=tar.gz --prefix="KioLauncher-v$NAME/" -o "dist/KioLauncher-v$NAME-source.tar.gz" "$GITHUB_SHA"
+          cp dev/release-cert.sha256 dist/expected-cert.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: dist/
+          retention-days: 3
+
+  # Has the key, and therefore runs nothing that could be changed by a commit or by somebody else: no checkout,
+  # no Gradle, no action. Only tools that are on the runner.
+  sign:
+    needs: [version, package]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - name: Fetch the unsigned APKs
+        run: gh run download "$GITHUB_RUN_ID" --name unsigned --dir dist
+      - name: Sign them and check whose signature they carry
         env:
           KIO_KEYSTORE_BASE64: ${{ secrets.KIO_KEYSTORE_BASE64 }}
-        run: |
-          test -n "$KIO_KEYSTORE_BASE64" || { echo "::error::Secret KIO_KEYSTORE_BASE64 is not set"; exit 1; }
-          echo "$KIO_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-      - name: Build the signed APKs
-        env:
-          KIO_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           KIO_KEYSTORE_PASSWORD: ${{ secrets.KIO_KEYSTORE_PASSWORD }}
           KIO_KEY_ALIAS: ${{ secrets.KIO_KEY_ALIAS }}
           KIO_KEY_PASSWORD: ${{ secrets.KIO_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
-      - name: Collect the files of the release
-        env:
-          TAG: ${{ github.ref_name }}
         run: |
-          mkdir dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/KioLauncher-$TAG.apk"
-          cp phone/build/outputs/apk/release/phone-release.apk "dist/KioLauncher-Phone-$TAG.apk"
-          git archive --format=tar.gz --prefix="KioLauncher-$TAG/" -o "dist/KioLauncher-$TAG-source.tar.gz" "$TAG"
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" dist/* --title "KioLauncher $TAG" --generate-notes
+          set -euo pipefail
+          test -n "$KIO_KEYSTORE_BASE64" || { echo "::error::Secret KIO_KEYSTORE_BASE64 is not set in the environment 'release'"; exit 1; }
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          umask 077
+          echo "$KIO_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          expected=$(tr -d ' :\n' < dist/expected-cert.sha256 | tr 'A-F' 'a-f')
+          rm dist/expected-cert.sha256
+          for apk in dist/*.apk; do
+            "$tools/zipalign" -c -p 4 "$apk" || { "$tools/zipalign" -f -p 4 "$apk" "$apk.aligned"; mv "$apk.aligned" "$apk"; }
+            "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KIO_KEYSTORE_PASSWORD \
+              --ks-key-alias "$KIO_KEY_ALIAS" --key-pass env:KIO_KEY_PASSWORD --v2-signing-enabled true "$apk"
+            rm -f "$apk.idsig"
+            got=$("$tools/apksigner" verify --print-certs "$apk" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)
+            test "$got" = "$expected" || { echo "::error::$apk is signed with $got, not with the key of the releases"; exit 1; }
+          done
+          rm "$RUNNER_TEMP/release.jks"
+          (cd dist && sha256sum -- *.apk)
+      - name: Publish
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            gh release create "v$NAME" dist/* --verify-tag --title "KioLauncher v$NAME" --generate-notes --prerelease
+          else
+            gh release create "v$NAME" dist/* --target "$GITHUB_SHA" --title "KioLauncher v$NAME" --generate-notes
+          fi

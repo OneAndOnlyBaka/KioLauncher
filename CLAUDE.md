@@ -94,10 +94,17 @@ Do not write plan, decision or analysis documents unless asked.
 
 ## Git and publishing
 
-- Work on `main` with small commits, each building and passing the tests. Commit only when asked
-  or when the task is plainly finished work the user asked for; never push.
-- GitHub gets a squashed `public` branch, only on the user's explicit instruction and after the
-  checks in the skill `publish-github`.
+- Gitflow: work on `feature/<topic>` or `bugfix/<topic>` branched from `develop`, with small commits, each
+  building and passing the tests, and merge it into `develop` (`--no-ff`). `hotfix/<topic>` branches from `main`.
+  `main` changes only by a pull request on GitHub from `develop`, `release/*` or `hotfix/*`, and **every merge into
+  `main` is a release** that the build publishes by itself. Never commit on `main`.
+- Commit only when asked or when the task is plainly finished work the user asked for. **Never push, tag or open a
+  pull request** unless the user says so in this conversation; the skill `publish-github` has the steps.
+- The real history is pushed, commit by commit. So nothing private may ever be committed, not even to be removed
+  in the next commit: `dev/check-push.sh` looks through every new commit before a push (`dev/hooks/pre-push`, switched
+  on with `git config core.hooksPath dev/hooks`). The branch `local-history` holds the history from before the
+  project was public and is never pushed.
+- No file holds the version: the build works it out (`dev/release-version.sh`, `docs/architecture.md`).
 - Commits use the GitHub noreply address.
 
 ## Devices and services
@@ -120,7 +127,7 @@ Do not write plan, decision or analysis documents unless asked.
 | `security-finding` | Closing or adding a security problem: the gate, the ways around it, tablet proof, two reviews |
 | `doc-screenshots` | Pictures for the documentation without others' logos |
 | `finish-docs` | Last step of every change: find and close the gaps in the documentation |
-| `publish-github` | Squashed public branch and privacy checks (user-invoked only) |
+| `publish-github` | Pushing branches, a release, a build to try out, and the privacy checks before (user-invoked only) |
 
 | Agent | For |
 |---|---|

@@ -14,12 +14,13 @@ android {
         applicationId = "io.github.oneandonlybaka.kiolauncher"
         minSdk = 30
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.2.3"
+        versionCode = rootProject.extra["kioVersionCode"] as Int
+        versionName = rootProject.extra["kioVersionName"] as String
     }
 
-    // The release key never lives in the repository: its place and passwords come from the environment
-    // (in GitHub Actions from repository secrets). Without them the release build stays unsigned.
+    // The release key never lives in the repository. On a developer's machine its place and passwords may come from
+    // the environment; without them the release build stays unsigned. The build on GitHub never has them: there the
+    // APKs are signed afterwards, in a job that runs nothing from this repository (.github/workflows/build.yml).
     val keystore = System.getenv("KIO_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
     signingConfigs {
         if (keystore != null) {

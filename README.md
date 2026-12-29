@@ -141,6 +141,8 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
   LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 and portrait should work but have not been tried. Tablets differ; expect to find things.
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
   Installing with Obtainium has been tried on two devices, updating both apps from 0.1.0 to 0.2.0 on one.
+  Releases are made by a build on GitHub that works out the version and signs in a step of its own; that build and
+  the builds to try out are new and **have not run yet**.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. That it opens no port of its own with TCP and TLS has not been tried on a device. No video. On the test tablet, echo is handled by
   letting only one side be heard at a time.
@@ -201,6 +203,10 @@ about updates, without an app store. With Obtainium on the tablet, these links a
 
 - [Add the launcher to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%7D%22%7D)
 - [Add the phone app to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%7D%22%7D)
+
+Between releases there can be builds to try out a change, published as pre-releases; Obtainium shows them only if
+you [ask for them](docs/quickstart.md#builds-to-try-out). Everything is signed with one key, whose certificate has the
+SHA-256 fingerprint `A6:7D:F6:3B:B0:0E:B6:7E:43:68:4E:08:28:CE:52:F4:A6:A9:B4:2F:38:35:00:CB:62:A7:C8:DA:31:C0:41:DD`.
 
 Both ways are explained in the [quickstart](docs/quickstart.md#1-get-the-app). Or [build it yourself](#building).
 

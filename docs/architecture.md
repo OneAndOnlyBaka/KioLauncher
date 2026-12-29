@@ -83,6 +83,40 @@ flowchart TB
 Both APKs must be signed with the same key; that is how they recognise each other
 (see [Telephone](#telephone)).
 
+### Branches, versions and releases
+
+The branches follow gitflow: `main` holds what is released, `develop` collects what comes next, `feature/*` and
+`bugfix/*` branch from `develop`, `hotfix/*` from `main`, and `release/*` from `develop` where a release needs
+settling first. `main` takes pull requests from `develop`, `release/*` and `hotfix/*` only.
+
+No file holds the version. `.github/workflows/build.yml` works it out with `dev/release-version.sh` and hands it to
+Gradle as `kioVersionName` and `kioVersionCode`; a build on a developer's machine carries the version of the last
+release tag.
+
+```mermaid
+flowchart LR
+    merge["merge into main"] --> version
+    tag["tag v…-feature.N / v…-bug.N<br/>from the owner"] --> version
+    version["version<br/>from the last release and the branch"] --> package["package<br/>Gradle, unsigned APKs, no secrets"]
+    package --> sign["sign<br/>environment release: the key<br/>apksigner only, fingerprint checked"]
+    sign --> release["GitHub release<br/>or pre-release"]
+```
+
+- A merge into `main` is a release: from `develop` or `release/*` the second number goes up, from `hotfix/*` the
+  third; a branch named `release/1.0.0` names its version itself. The build tags the merge commit and writes
+  nothing else back.
+- A tag `v0.3.0-feature.1` (on `develop`, `feature/*`, `release/*`) or `v0.2.4-bug.1` (on `hotfix/*`, `bugfix/*`)
+  from the owner makes a build to try out, published as a pre-release.
+- `versionCode` is first number × 1 000 000 + second × 10 000 + third × 100 + stage, where a release has stage 99
+  and a build to try out its number: a release installs over every build of its version, and nothing has to be counted.
+- The job that signs has the key and runs nothing a commit could change: no checkout, no Gradle, no action of
+  others. It checks that the result carries the certificate whose fingerprint is in `dev/release-cert.sha256`.
+- Before a push, `dev/check-push.sh` looks through every new commit for private addresses, secrets and personal
+  paths (`dev/hooks/pre-push`).
+
+This build has been tried in parts on a developer's machine (the version arithmetic, unsigned APKs, signing with a
+throwaway key and the fingerprint check). **It has not run on GitHub yet.**
+
 ## Inside the launcher
 
 `KioApp` (the `Application` class) creates every long-lived object once and wires them together.
