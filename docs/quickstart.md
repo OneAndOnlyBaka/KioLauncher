@@ -71,7 +71,7 @@ it is not offered. Going back to an older version is not possible without uninst
 
 This has been tried on one tablet with Obtainium 1.7.5: the launcher's links for releases, every build and bug builds each offered the right version,
 and the links for bug builds updated both apps from one build to the next. The expression with
-`feature` offered the release, as there has been no feature build yet. The phone app's other links have not been tried.
+`feature` offered the release at a time when there was no feature build. The phone app's other links have not been tried.
 
 #### Is it the real one?
 
