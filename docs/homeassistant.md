@@ -224,7 +224,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 | Topic | Direction | Content |
 |---|---|---|
 | `availability` | from tablet | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off) |
-| `state/<key>`, `set/<key>` | both | State and command of each entity |
+| `state/<key>`, `set/<key>` | both | State and command of each entity. A number of seconds is figures with or without a decimal point (`120`, `120.0`), nothing else |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
 | `notify` | to tablet | A message, see below |
