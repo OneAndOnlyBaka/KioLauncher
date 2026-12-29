@@ -32,6 +32,23 @@ class SignatureBoundsTest {
         assertEquals(Verdict.Good("LOCK", now), SignatureGate().at("\n\t{\"t\":$now,\"p\":\"\\u004cOCK\",\"s\":\"$mac\"}\n"))
     }
 
+    /** The report says how far off a time is, also one so far off that subtracting it would wrap round. */
+    @Test
+    fun theDistanceOfAnAbsurdTimeKeepsItsSignAndStopsAtTheLargestNumber() {
+        assertEquals(Verdict.OffTime(Long.MAX_VALUE / 1000), SignatureGate().at(signed("ON", Long.MIN_VALUE)))
+        assertEquals(Verdict.OffTime(Long.MAX_VALUE / 1000), SignatureGate().at(signed("ON", Long.MIN_VALUE + now)))
+        assertEquals(Verdict.OffTime(Long.MAX_VALUE / 1000), SignatureGate().at(signed("ON", now - Long.MAX_VALUE - 1)))
+        assertEquals(Verdict.OffTime(Long.MAX_VALUE / 1000), SignatureGate().at(signed("ON", now - Long.MAX_VALUE)))
+        assertEquals(Verdict.OffTime(2 * now / 1000), SignatureGate().at(signed("ON", -now)))
+        assertEquals(Verdict.OffTime((now - Long.MAX_VALUE) / 1000), SignatureGate().at(signed("ON", Long.MAX_VALUE)))
+        // A clock that stands before 1970 is as far from the largest time as numbers go.
+        assertEquals(Verdict.OffTime(Long.MIN_VALUE / 1000), SignatureGate().at(signed("ON", Long.MAX_VALUE), time = -now))
+        for (time in listOf(Long.MIN_VALUE, Long.MIN_VALUE + 1, -now, -1, 0)) {
+            val verdict = SignatureGate().at(signed("ON", time)) as Verdict.OffTime
+            assertTrue("$time", verdict.seconds > 0)
+        }
+    }
+
     /** The same message written in another way is still the same message: it is not carried out a second time. */
     @Test
     fun aTimeWrittenInAnotherWayDoesNotMakeANewMessage() {
