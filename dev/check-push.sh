@@ -22,9 +22,9 @@ FILES='\.(jks|keystore|apk|aab|pem|p12)$|(^|/)local\.properties$|\.data/|\.env$|
 MAIL='@users\.noreply\.github\.com$|^noreply@github\.com$'
 
 found=0
-report() { # <where> <what>, lines on stdin
+report() { # <where> <what>, lines on stdin; called as "report … < <(command)", never behind a pipe: it sets "found"
     local hits
-    hits=$(if [[ -f $ALLOW ]]; then grep -vxEf <(grep -v '^#' "$ALLOW" | grep .) || true; else cat; fi)
+    hits=$(if [[ -s $ALLOW ]]; then grep -vxEf <(grep -v '^#' "$ALLOW" | grep .) || true; else cat; fi)
     [[ -z $hits ]] && return
     found=1
     echo "== $1: $2"
@@ -37,17 +37,17 @@ else commits=$(git rev-list --reverse HEAD --not --remotes=origin) || exit 2; fi
 
 for commit in $commits; do
     short=$(git log -1 --format='%h %s' "$commit" | cut -c1-70)
-    git log -1 --format='%ae%n%ce' "$commit" | sort -u | grep -vE "$MAIL" | report "$short" "an e-mail address that is not GitHub's noreply one"
-    git diff-tree --no-commit-id --name-only --diff-filter=AM -r --root "$commit" | grep -iE "$FILES" | report "$short" "a file that does not belong in the repository"
+    report "$short" "an e-mail address that is not GitHub's noreply one" < <(git log -1 --format='%ae%n%ce' "$commit" | sort -u | grep -vE "$MAIL")
+    report "$short" "a file that does not belong in the repository" < <(git diff-tree --no-commit-id --name-only --diff-filter=AM -r --root "$commit" | grep -iE "$FILES")
     # Added lines only, each with the file it is in. docs/security.md may name private networks as such.
     added=$(git show --format= --unified=0 --no-color --text "$commit" | awk '
         /^\+\+\+ / { file = substr($0, 7); next }
         /^\+/ { print file ": " substr($0, 2) }')
-    grep -E "$PRIVATE_NET" <<<"$added" | grep -v '^docs/security\.md: ' | report "$short" "an address of a private network"
-    grep -iE "$SECRET" <<<"$added" | report "$short" "what looks like a password, a token or a key"
-    grep -iE "$QUOTED" <<<"$added" | report "$short" "what looks like a secret in quotes"
-    grep -E "$PERSONAL" <<<"$added" | report "$short" "a path or an e-mail address of somebody"
-    git log -1 --format='%B' "$commit" | grep -E "$PRIVATE_NET|$PERSONAL" | report "$short" "the commit message"
+    report "$short" "an address of a private network" < <(grep -E "$PRIVATE_NET" <<<"$added" | grep -v '^docs/security\.md: ')
+    report "$short" "what looks like a password, a token or a key" < <(grep -iE "$SECRET" <<<"$added")
+    report "$short" "what looks like a secret in quotes" < <(grep -iE "$QUOTED" <<<"$added")
+    report "$short" "a path or an e-mail address of somebody" < <(grep -E "$PERSONAL" <<<"$added")
+    report "$short" "the commit message" < <(git log -1 --format='%B' "$commit" | grep -E "$PRIVATE_NET|$PERSONAL")
 done
 
 count=$(wc -w <<<"$commits")
