@@ -15,8 +15,15 @@ data class Caption(val place: String? = null, val date: LocalDate? = null)
 
 /** What the camera noted in the file besides the picture; the rest of its notes is not looked at. */
 data class PhotoFacts(val date: LocalDate? = null, val latitude: Double? = null, val longitude: Double? = null) {
-    fun caption(names: PlaceNames, language: String) =
-        Caption(if (latitude != null && longitude != null) names.near(latitude, longitude, language) else null, date)
+    /**
+     * A day after [today] comes from a camera whose clock was wrong and is left out; the day after still counts,
+     * as the camera may be in a time zone ahead. Judged here and not when reading, so that a copy stored while the
+     * tablet's own clock was behind keeps its day.
+     */
+    fun caption(names: PlaceNames, language: String, today: LocalDate = LocalDate.now()) = Caption(
+        if (latitude != null && longitude != null) names.near(latitude, longitude, language) else null,
+        date?.takeIf { !it.isAfter(today.plusDays(1)) },
+    )
 
     /** Adds the facts to the picture in [file], the place only to about a kilometre: enough for the town, not for the house. False if that failed; the file may then be damaged. */
     fun writeTo(file: File): Boolean {
@@ -39,7 +46,8 @@ data class PhotoFacts(val date: LocalDate? = null, val latitude: Double? = null,
 
     companion object {
         private const val PARTS = 100
-        private val DAY = Regex("""(\d{4})[:\-./](\d{2})[:\-./](\d{2})(\D.*)?""")
+        // Not \d: on Android that takes the digits of every script.
+        private val DAY = Regex("""([0-9]{4})[:\-./]([0-9]{2})[:\-./]([0-9]{2})([^0-9].*)?""")
 
         /** The first photograph is from about then; a camera that was never set tells of year 0. */
         private const val FIRST_YEAR = 1826

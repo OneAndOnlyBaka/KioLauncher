@@ -135,7 +135,7 @@ Choose the style **Photos** under Settings → Rest screen and clock, then where
 - The order is that of the names, "Photo 2" before "Photo 10": first the photos of the folder, then its
   subfolders one after the other. At most 5000 photos are used. After a pause or a restart it goes on with the next one.
 - **Place and date** of the shot are written on the white border, as far as the camera stored them in the file; without a place only the
-  date, without both nothing. The place is the nearest town or village from a list in the launcher, so this needs no connection. The list
+  date, without both nothing. A date that lies more than a day ahead, from a camera whose clock was wrong, is left out. The place is the nearest town or village from a list in the launcher, so this needs no connection. The list
   has practically all places in Europe, elsewhere those with more than 500 people. Farther than 15 km from any of them, at sea for example, only the
   date appears. A quarter, a street or a sight is not named, and close to a border between two villages it may be the wrong one. JPEG, and WebP when uploaded, have been tried; on
   Android 11 the notes in a PNG are not found. Phones may leave the place out when photos are uploaded with their browser. "Write place and date on

@@ -78,4 +78,15 @@ class PhotoFactsTest {
         assertEquals(Caption(null, day), PhotoFacts(day).caption(names, "de"))
         assertEquals(Caption(), PhotoFacts().caption(names, "de"))
     }
+
+    @Test
+    fun aDayThatHasNotComeYetIsNotWrittenOnThePrint() {
+        val today = LocalDate.of(2026, 12, 31)
+        fun shown(day: LocalDate) = PhotoFacts(day, 51.316, 9.496).caption(names, "de", today)
+        // The day after is still taken: the camera may be in a time zone ahead of the tablet's.
+        for (past in listOf(LocalDate.of(1826, 1, 1), today.minusDays(1), today, LocalDate.of(2027, 1, 1))) assertEquals(Caption("Kassel", past), shown(past))
+        for (ahead in listOf(LocalDate.of(2027, 1, 2), LocalDate.of(2028, 2, 29), LocalDate.of(9999, 12, 31))) assertEquals(Caption("Kassel"), shown(ahead))
+        // What the camera wrote is still read, whatever the tablet's clock says on that day.
+        assertEquals(LocalDate.of(9999, 12, 31), PhotoFacts.of("9999:12:31 23:59:59", null, null).date)
+    }
 }
