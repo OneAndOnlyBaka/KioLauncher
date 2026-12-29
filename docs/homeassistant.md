@@ -195,10 +195,11 @@ nothing. You need not do anything for it, and the file in Home Assistant stays t
 - Use the **entities** in your automations. The topics `state/lock`, `state/motion` and `state/call…` go on without
   a signature for whoever reads them directly, and anybody at the broker can write to them.
 - The entities have the attribute `signed`, the time of the signature. It also changes when the tablet reports a
-  state again, for instance after a restart of Home Assistant or a change of its settings. A state trigger without `to:` or `from:` fires then as well.
+  state again: every five minutes while the tablet is awake, after a restart of Home Assistant and after a change of its settings. A state trigger without `to:` or `from:` fires then as well,
+  so give it one of them. Each report is also an entry in Home Assistant's history.
 - The clocks have to be right here too: if they differ by more than a minute, these entities stay as they are. Once the tablet's clock is
-  corrected it reports them again; if it was Home Assistant's clock, they follow with the next change or a restart of Home Assistant. If both
-  clocks were ahead, only a restart of Home Assistant helps.
+  corrected it reports them again; if it was Home Assistant's clock, they follow within about five minutes. If both
+  clocks were ahead, they follow once the time they were ahead by has passed, or after a restart of Home Assistant.
 - All other states, `availability` among them, are not signed.
 
 **More tablets, a new key, a lost tablet**
@@ -231,7 +232,7 @@ nothing. You need not do anything for it, and the file in Home Assistant stays t
 - `kio_sign` signs for the present moment only. It compares the time it is given with Home Assistant's clock, so
   a template cannot have commands signed for later. It signs nothing for a topic with a line break in it.
 - `homeassistant/status` is not signed: all it does is make the tablet announce its entities again, at most every ten seconds.
-  So does anything but `online` that somebody else writes to the tablet's `availability`.
+  Anything but `online` that somebody else writes to the tablet's `availability` makes it say `online` and report its signed states again, just as seldom.
 - With the switch on, the display's light is announced as another kind of MQTT light, the only kind that can sign.
   Home Assistant takes that only for a new entity, so the tablet removes the light and announces it again when the
   switch changes. It keeps its id (`light.<tablet>_display`), but what you changed on it in Home Assistant (name,
@@ -259,13 +260,13 @@ tablet (the entities the tablet announces do not).
 A tablet needs these rights: read and write its own prefix (`availability` included, so that it notices when somebody else calls it offline), write its discovery topics, and read
 `homeassistant/status`. Without the last one the tablet does not notice a
 restart of Home Assistant and relies on the broker keeping retained messages. With [signed states](#signed-commands) that is not enough:
-the entities for the lock, motion and the call then stay "unknown" after a restart until the state changes. The same happens if Home Assistant's birth message is
+the entities for the lock, motion and the call then stay "unknown" after a restart for up to five minutes, or longer while the tablet sleeps. The same happens if Home Assistant's birth message is
 switched off or goes to another topic. Many brokers drop what is not allowed
 without a word, so the launcher then says "Connected" and Home Assistant still shows nothing.
 
 | Topic | Direction | Content |
 |---|---|---|
-| `availability` | from tablet | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off) |
+| `availability` | both | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off). The tablet reads it too, and contradicts an `offline` from somebody else. Nothing else has to write to it |
 | `state/<key>`, `set/<key>` | both | State and command of each entity. A number of seconds is figures with or without a decimal point (`120`, `120.0`), nothing else |
 | `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller` and `call_other` with the tablet's signature, where [signed commands](#signed-commands) are in use |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |

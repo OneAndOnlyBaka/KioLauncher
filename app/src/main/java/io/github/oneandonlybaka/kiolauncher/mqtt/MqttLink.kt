@@ -190,7 +190,11 @@ class MqttLink(
         return parted.thenRun { runCatching { old.disconnect() } }
     }
 
-    /** Publishes if connected; returns false if there is no connection right now. */
+    /**
+     * Publishes if connected; returns false if there is no connection right now. Not while [configure] leaves a
+     * broker, or an "online" could follow the farewell and stay there.
+     */
+    @Synchronized
     fun publish(topic: String, payload: String, retain: Boolean): Boolean {
         val current = wire ?: return false
         if (!_status.value.connected) return false

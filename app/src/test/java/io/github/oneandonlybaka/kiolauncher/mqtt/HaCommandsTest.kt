@@ -542,6 +542,27 @@ class HaCommandsTest {
         assertTrue(answer()!!.startsWith("""{"state":"new key""""))
     }
 
+    @Test
+    fun `other topics take back the last check, and a failing one is told again`() {
+        signatureKey = key
+        val commands = commands()
+        val topic = t.command(Keys.CHECK_SIGNATURE)
+        commands.onMessage(topic, signed(topic, "PRESS"), retained = false)
+        commands.configure(open, signatureKey)
+        assertEquals("the same settings change nothing", SignatureCheck.Fine(now), commands.signatureCheck.value)
+
+        val moved = open.copy(mqttTopic = "hall/panel")
+        commands.configure(moved, signatureKey)
+        assertNull(commands.signatureCheck.value)
+        commands.onMessage(topic, signed(topic, "PRESS"), retained = false)
+        assertNull("one for the old topics says nothing about the new ones", commands.signatureCheck.value)
+
+        topics = Topics(moved.deviceId, moved.mqttTopic)
+        val now = topics!!.command(Keys.CHECK_SIGNATURE)
+        commands.onMessage(now, signed(now, "PRESS", with = "cd".repeat(32)), retained = false)
+        assertEquals(SignatureCheck.WrongKey, commands.signatureCheck.value)
+    }
+
     private class InMemory : DataStore<Preferences> {
         override val data = MutableStateFlow(emptyPreferences())
         override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences = transform(data.value).also { data.value = it }

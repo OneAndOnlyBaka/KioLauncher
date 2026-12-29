@@ -100,12 +100,13 @@ that tablet.
   check has succeeded, the entities for the lock, motion and the call. A broker login can still make up everything else
   towards Home Assistant, such as an alarm, the page shown or the battery, and can write to the unsigned topics
   `state/lock`, `state/motion` and `state/call`. Do not let an automation do something that matters on such a state alone.
-- **A signed state can be held back, or shown again for up to about a minute.** `availability` is not signed, so a broker login can
+- **A signed state can be held back, or shown again for about five minutes, or longer while the tablet sleeps.** `availability` is not signed, so a broker login can
   make the tablet look offline. When it "comes back", Home Assistant no longer knows the time of the last state, and
-  accepts one recorded less than a minute ago. The tablet notices that it was called offline and reports everything anew, at most every ten
-  seconds. So the old state is there for up to ten seconds each time, and somebody can repeat that until the recording is a minute old;
-  an automation on that state may run several times.
-  A state that was signed while the tablet's clock was more than a minute ahead can be shown later, when that time has come, and stays until the tablet reports again. Whoever can keep the tablet away from the broker, for instance by signing in with its client id where the broker lets another user do so,
+  accepts one recorded less than a minute ago. If the tablet notices that it was called offline, it reports the signed states again, at most every ten
+  seconds. It does not notice a message that the broker does not deliver to it, for instance one over 64 KB with MQTT 5: then the old state stays until the state changes or
+  the tablet reports by itself, every five minutes while it is awake; if it sleeps with the display off, that can take longer. Somebody can repeat both until the recording is a minute old;
+  an automation on that state may run several times. Do not let one that opens a door rest on such a state alone.
+  A state that was signed while the tablet's clock was more than a minute ahead can be shown later, when that time has come, and stays just as long. Whoever can keep the tablet away from the broker, for instance by signing in with its client id where the broker lets another user do so,
   can make the entities stand still and look available.
 - **Whoever can read Home Assistant's configuration files**, or a backup of them, reads the key in
   `custom_templates/kiolauncher.jinja`, and so does whoever gets the file on its way from the tablet. Make a new key at
