@@ -35,6 +35,7 @@ import io.github.oneandonlybaka.kiolauncher.device.LockGuard
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttService
 import io.github.oneandonlybaka.kiolauncher.ui.LauncherHost
 import io.github.oneandonlybaka.kiolauncher.ui.LauncherRoot
+import io.github.oneandonlybaka.kiolauncher.ui.TypingCounts
 import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
 import io.github.oneandonlybaka.kiolauncher.ui.dashboard.DashboardController
 import io.github.oneandonlybaka.kiolauncher.ui.home.HomeViewModel
@@ -136,7 +137,7 @@ class MainActivity : ComponentActivity() {
         }
         // Here too: the lock must hold whether or not anything is drawn.
         lifecycleScope.launch { combine(vm.lock.locked, vm.lock.decided) { locked, _ -> locked }.collect(::pinWhileLocked) }
-        setContent { LauncherRoot(vm, application as KioApp, host) }
+        setContent { TypingCounts(onTyped = vm::touched) { LauncherRoot(vm, application as KioApp, host) } }
     }
 
     override fun onStart() {
@@ -182,8 +183,12 @@ class MainActivity : ComponentActivity() {
     }
 
     /** While locked, a keyboard does no more than a finger could: only Back, volume and the like get through. */
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        if (vm.lock.locked.value && !event.isSystem) true else super.dispatchKeyEvent(event)
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (vm.lock.locked.value && !event.isSystem) return true
+        // Typing on a connected keyboard is being there as much as a touch is.
+        if (!event.isSystem) vm.touched()
+        return super.dispatchKeyEvent(event)
+    }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         vm.touched()

@@ -81,7 +81,8 @@ If the page cannot be loaded, the launcher says why and tries again by itself.
 
 After a time without a touch, or when you touch **Clock**, the rest screen appears. It shows a big
 clock or, if you prefer, a dashboard that is displayed live but takes no input. One touch brings
-the launcher back.
+the launcher back. Typing in one of the launcher's fields counts as a touch, so the rest screen does not come
+while you type; typing into a field of the dashboard does not.
 
 Eight clock styles are built in. Colour, style and the lines below the clock are settings, and
 Home Assistant can change them.

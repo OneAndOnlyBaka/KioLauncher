@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.oneandonlybaka.kiolauncher.phone"
         minSdk = 30
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.2.2"
         // The SIP library brings native code for four kinds of processor; tablets are ARM.
         ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }
     }

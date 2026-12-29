@@ -43,7 +43,7 @@ launcher's settings; `<tablet>` stands for the prefix Home Assistant gave the ta
 | Illuminance, Proximity, Temperature, Humidity, Pressure | sensor | Only where the tablet has the hardware |
 | Media volume, Alarm volume, Notification volume | number | 0–100 %. Android counts volume in a few steps, so the value snaps to the nearest one; the alarm volume cannot go to silent. A player app that sets the media volume itself (Squeezelite follows the volume in Music Assistant) may change it again |
 | Motion | binary sensor | Movement seen by the front camera; only while motion detection is switched on in the launcher. Stays on for 10 seconds after the last movement |
-| Last touch | sensor | Touches on the launcher itself, at most every 15 seconds |
+| Last touch | sensor | Touches and typing on the launcher itself, at most every 15 seconds |
 | Foreground app, Audio playing | sensor | Foreground app needs the accessibility service. Audio playing measures the sound that really goes to the speaker if the launcher has the microphone permission; without it, it is on as long as an app holds a music stream open |
 | Accessibility service | binary sensor | Off if Android has switched the launcher's service off |
 | Wi-Fi signal, IP address, Free storage, Free memory, Last boot, Launcher version | sensor | Diagnostics |
