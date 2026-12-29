@@ -5,6 +5,7 @@ import io.github.oneandonlybaka.kiolauncher.data.text
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -79,7 +80,7 @@ object NotifyJson {
         val actions = parseActions(root["actions"]) ?: return null
         if (actions.size > MAX_ACTIONS) return null
         val timeout = when (val raw = root["timeout"]) {
-            null -> 0
+            null, JsonNull -> 0
             else -> (raw as? JsonPrimitive)?.intOrNull?.takeIf { it in 0..MAX_TIMEOUT_SECONDS } ?: return null
         }
         val wake = (root["wake"] as? JsonPrimitive)?.booleanOrNull ?: false

@@ -256,7 +256,7 @@ data:
 ```
 
 The message appears as a card, also over other apps. `wake` switches the display on; without an
-answer the card disappears after `timeout` seconds. Sending the same `id` again replaces the card,
+answer the card disappears after `timeout` seconds; without `timeout`, or with `0` or `null`, it stays until it is answered. Sending the same `id` again replaces the card,
 an empty `message` removes it. A plain text instead of JSON is shown as it is.
 
 At most 20 cards wait at a time; one more puts the oldest away, which is reported once as `dropped`, for example

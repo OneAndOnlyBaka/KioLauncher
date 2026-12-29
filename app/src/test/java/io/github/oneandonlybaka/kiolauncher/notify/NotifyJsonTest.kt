@@ -112,8 +112,11 @@ class NotifyJsonTest {
         assertEquals(0, shown("""{"message":"x","timeout":0}""")?.timeoutSeconds)
         assertEquals(NotifyJson.MAX_TIMEOUT_SECONDS, shown("""{"message":"x","timeout":86400}""")?.timeoutSeconds)
         assertEquals(60, shown("""{"message":"x","timeout":"60"}""")?.timeoutSeconds)
+        // As a template gives it when it has no number: no timeout, like a field that is not there.
+        assertEquals(0, shown("""{"message":"x","timeout":null}""")?.timeoutSeconds)
+        assertEquals(NotifyMessage("door", "", "x", emptyList(), 0, true), shown("""{"id":"door","message":"x","timeout":null,"wake":true}"""))
         val bad = listOf(
-            """"timeout":86401""", """"timeout":1.5""", """"timeout":99999999999999999999""", """"timeout":true""", """"timeout":[60]""",
+            """"timeout":86401""", """"timeout":"null"""", """"timeout":""""", """"timeout":-1""", """"timeout":1.5""", """"timeout":99999999999999999999""", """"timeout":true""", """"timeout":[60]""",
             """"actions":{"id":"open"}""", """"actions":null""", """"actions":["open"]""", """"actions":[{"id":""}]""", """"actions":[{"id":"  "}]""",
             """"actions":[{"id":5}]""", """"actions":[{"id":"a"},null]""",
         )
