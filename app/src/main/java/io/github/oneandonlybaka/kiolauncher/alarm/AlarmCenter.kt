@@ -83,6 +83,14 @@ internal object AlarmEnds {
     /** What becomes of [alarm] when nobody answered it, having come back [returns] times for that reason already. */
     fun unanswered(alarm: Alarm, returns: Int): AlarmEnd =
         if (alarm.insist && returns < MAX_RETURNS) AlarmEnd.COMES_BACK else AlarmEnd.GIVES_UP
+
+    /**
+     * What becomes of the alarm that rings as [due] starts to: it makes way as if nobody had answered it to the
+     * end, so that Home Assistant hears of its end and oversleep protection is not lost. Null if nothing rings, or
+     * if it is the same alarm, which just rings on.
+     */
+    fun displaced(ringing: Alarm?, due: Alarm, returns: Int): AlarmEnd? =
+        ringing?.takeIf { it.id != due.id }?.let { unanswered(it, returns) }
 }
 
 /**
@@ -90,7 +98,8 @@ internal object AlarmEnds {
  * Android's alarm service, so they ring without Home Assistant, without Wi-Fi and after a restart.
  *
  * An alarm nobody answers falls silent after a while. One with [Alarm.insist] first gets [insisting],
- * and then comes back a few times as if it had been snoozed.
+ * and then comes back a few times as if it had been snoozed. One that still rings when another becomes due
+ * ends the same way, see [AlarmEnds.displaced].
  *
  * [onEvent] reports "ringing", "unanswered", "snoozed" and "dismissed"; [onRing] is called when an alarm starts.
  */
@@ -182,6 +191,8 @@ class AlarmCenter(
     }
 
     private fun ring(alarm: Alarm) {
+        val before = _ringing.value
+        AlarmEnds.displaced(before, alarm, returns[before?.id] ?: 0)?.let { end(before!!, it) }
         // Before the alarm itself, so that music is not started only to be cut off.
         _insisting.value = alarm.insist && alarm.id in returns
         _ringing.value = alarm

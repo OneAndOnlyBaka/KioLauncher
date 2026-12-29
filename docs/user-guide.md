@@ -256,6 +256,8 @@ The alarm clock is part of the launcher and rings without network or Home Assist
   alarm volume, and the display goes to full brightness. If there is still no answer after ten minutes, it
   comes back after the snooze time, loud from the start, at most twice. Then it gives up, as perhaps nobody
   is at home. Your alarm volume is put back afterwards.
+- **Another alarm becomes due while one rings:** the one that rings makes way for it as if its ten minutes were
+  over, so one with oversleep protection comes back after its snooze time.
 
 Home Assistant sees the next alarm and until when alarms are paused, gets an event when one rings, goes unanswered for three minutes, is snoozed or switched off, has
 a switch and a choice of the sound per alarm, and can create and change alarms and enter a

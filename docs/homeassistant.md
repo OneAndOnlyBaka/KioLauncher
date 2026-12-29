@@ -31,7 +31,7 @@ launcher's settings; `<tablet>` stands for the prefix Home Assistant gave the ta
 | Start music player, Stop music player | button | Only if the Squeezelite app is installed |
 | Alarm *name* | switch | One per alarm: on and off |
 | Alarm *name*: sound | select | One per alarm: what it wakes with, a tone of the tablet or a station or playlist of Music Assistant, see [Choosing the sound](#choosing-the-sound) |
-| Alarm | event | `ringing`, `unanswered` (nobody has answered for three minutes), `snoozed`, `dismissed`. An alarm that comes back or gives up by itself reports `snoozed` and `dismissed` as well |
+| Alarm | event | `ringing`, `unanswered` (nobody has answered for three minutes), `snoozed`, `dismissed`. An alarm that comes back or gives up by itself reports `snoozed` and `dismissed` as well, and so does one that makes way for another alarm that becomes due while it rings |
 | Next alarm, Next timer | sensor | Timestamps. Next alarm is there however far away the alarm is, while head line and clock on the tablet show it from 24 hours before |
 | Alarms paused until | sensor | The last day of the vacation while at least one alarm that is switched on is paused, the latest day if they differ; otherwise unknown |
 | Active timers | sensor | Number; the timers themselves are in the attributes |
