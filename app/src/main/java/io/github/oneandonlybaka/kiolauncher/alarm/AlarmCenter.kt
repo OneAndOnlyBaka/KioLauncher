@@ -93,14 +93,14 @@ class AlarmCenter(
     @Synchronized
     fun check() {
         val nowMillis = clock()
-        val now = local(nowMillis)
-        val from = local(checkedUntil)
+        // In moments, not in clock times: those jump when summer time begins or ends, see [AlarmSchedule.next].
+        val now = Instant.ofEpochMilli(nowMillis)
+        val from = Instant.ofEpochMilli(checkedUntil)
         var due: Alarm? = null
         var dueAt = Long.MIN_VALUE
 
         for (alarm in _alarms.value) {
-            val at = AlarmSchedule.next(alarm, from)?.takeIf { !it.isAfter(now) } ?: continue
-            val millis = at.atZone(zone).toInstant().toEpochMilli()
+            val millis = AlarmSchedule.dueAt(alarm, from, now, zone)?.toEpochMilli() ?: continue
             if (millis > dueAt) {
                 due = alarm
                 dueAt = millis
@@ -119,8 +119,8 @@ class AlarmCenter(
 
         // One-off alarms that just rang switch themselves off; old skip dates are forgotten.
         _alarms.value = _alarms.value.map { alarm ->
-            val rang = !alarm.repeating && alarm.enabled && AlarmSchedule.next(alarm, from)?.isAfter(now) == false
-            AlarmSchedule.settle(if (rang) alarm.copy(enabled = false) else alarm, now)
+            val rang = !alarm.repeating && AlarmSchedule.dueAt(alarm, from, now, zone) != null
+            AlarmSchedule.settle(if (rang) alarm.copy(enabled = false) else alarm, now, zone)
         }
 
         // An alarm missed by more than a few minutes (tablet was off) is not rung late.
@@ -259,7 +259,7 @@ class AlarmCenter(
     /** Leaves out the next occurrence of a repeating alarm, or takes that back. */
     fun skipNext(id: String, skip: Boolean) = edit(id) { alarm ->
         if (!skip) alarm.copy(skip = null)
-        else alarm.copy(skip = AlarmSchedule.next(alarm.copy(enabled = true, skip = null), local(clock()))?.toLocalDate())
+        else alarm.copy(skip = AlarmSchedule.next(alarm.copy(enabled = true, skip = null), Instant.ofEpochMilli(clock()), zone)?.toLocalDate())
     }
 
     /** The repeating alarms [ids] stay silent during [pause], and no others do. */
@@ -343,14 +343,15 @@ class AlarmCenter(
 
     private fun schedule() {
         val now = clock()
-        val regular = AlarmSchedule.next(_alarms.value, local(now))?.let { (alarm, at) -> NextAlarm(alarm, at, snoozed = false) }
+        val regular = AlarmSchedule.next(_alarms.value, Instant.ofEpochMilli(now), zone)
+            ?.let { (alarm, at) -> NextAlarm(alarm, local(at.toEpochMilli()), snoozed = false) to at.toEpochMilli() }
         val back = snoozed.minByOrNull { it.value }?.let { (id, at) ->
-            _alarms.value.firstOrNull { it.id == id }?.let { NextAlarm(it, local(at), snoozed = true) }
+            _alarms.value.firstOrNull { it.id == id }?.let { NextAlarm(it, local(at), snoozed = true) to at }
         }
-        val next = listOfNotNull(regular, back).minByOrNull { it.at }
-        _next.value = next
+        val next = listOfNotNull(regular, back).minByOrNull { it.second }
+        _next.value = next?.first
         _pausedUntil.value = AlarmSchedule.pausedUntil(_alarms.value, local(now).toLocalDate())
-        wakeups.set(Wakeups.SLOT_ALARM, next?.at?.atZone(zone)?.toInstant()?.toEpochMilli(), asAlarmClock = true)
+        wakeups.set(Wakeups.SLOT_ALARM, next?.second, asAlarmClock = true)
     }
 
     private fun local(millis: Long): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), zone)
