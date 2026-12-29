@@ -47,7 +47,8 @@ object Signature {
      * the signature, exactly as it is sent, so that the other side need not write it anew.
      */
     fun sealed(key: String, topic: String, json: String, now: Long): String {
-        val text = json.trimEnd().removeSuffix("}") + ",\"t\":$now"
+        val fields = json.trimEnd().removeSuffix("}")
+        val text = fields + (if (fields.trim() == "{") "" else ",") + "\"t\":$now"
         return text + ",\"s\":\"${mac(key, topic, now, text)}\"}"
     }
 
