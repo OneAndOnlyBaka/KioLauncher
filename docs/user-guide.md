@@ -381,7 +381,7 @@ streaming service.
 The telephone is a second, optional app, **KioLauncher Phone**. Install it beside the launcher,
 then enter one account at your telephone system (Asterisk, a FRITZ!Box, …) under
 Settings → Telephone (SIP) and touch the button that grants the phone app its microphone and
-network permissions. Both apps must come from the same build or release.
+network permissions. Both apps must come from the same build or release. Changing the account later ends a running call.
 
 Choose **TCP** or **TLS** as the way to sign in if your telephone system offers it. Over UDP, which is what is set
 unless you choose, calls arrive at a port of the tablet that every device in your network can send to as well,

@@ -53,8 +53,8 @@ are tried less than a release.
 
 - **Releases only**, which is what the links above set up: nothing to do. "Include prereleases" is off, and
   Obtainium does not see the builds at all.
-- **Every build:** open the app in Obtainium, touch the settings (the gear), switch on **Include prereleases** and
-  save. Leave "Fallback to older releases" on. Obtainium then offers whatever was published last, build or release.
+- **Every build:** open the app in Obtainium, touch the pencil (the gear opens Android's page
+  about the app), switch on **Include prereleases** and go back with the arrow, which saves it. Leave "Fallback to older releases" on. Obtainium then offers whatever was published last, build or release.
   New: [launcher with every build](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D),
   [phone app with every build](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D).
 - **Bug builds, but no feature builds:** switch on **Include prereleases** and enter
@@ -71,7 +71,8 @@ it is not offered. Going back to an older version is not possible without uninst
 
 This has been tried on one tablet with Obtainium 1.7.5: the launcher's links for releases, every build and bug builds each offered the right version,
 and the links for bug builds updated both apps from one build to the next. The expression with
-`feature` offered the release at a time when there was no feature build. The phone app's other links have not been tried.
+`feature`, entered by hand, updated both apps on another tablet from one feature build to the next, and settings,
+permissions and the telephone's account were kept. The phone app's other links have not been tried.
 
 #### Is it the real one?
 
