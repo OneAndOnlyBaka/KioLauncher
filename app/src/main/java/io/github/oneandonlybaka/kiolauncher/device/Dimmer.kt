@@ -27,7 +27,8 @@ object Shade {
 object NightSchedule {
     /** `22:00`, `6:30`; null if it is not a time of day. */
     fun parse(text: String): LocalTime? {
-        val match = Regex("(\\d{1,2}):(\\d{2})").matchEntire(text.trim()) ?: return null
+        // Not \d: on Android that takes the digits of every script.
+        val match = Regex("([0-9]{1,2}):([0-9]{2})").matchEntire(text.trim()) ?: return null
         val (hour, minute) = match.destructured
         return if (hour.toInt() in 0..23 && minute.toInt() in 0..59) LocalTime.of(hour.toInt(), minute.toInt()) else null
     }

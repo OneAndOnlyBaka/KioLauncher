@@ -77,6 +77,14 @@ class SettingsPartsTest {
     }
 
     @Test
+    fun fieldsTakeNoDigitsOfOtherScripts() {
+        // Arabic-Indic, Devanagari and full-width digits: digits to Unicode, but no stored time or number is written with them.
+        assertEquals("", ShortInput.Number.accepted("\u0661\u0662\u0969\uFF14"))
+        assertEquals(":", ShortInput.Time.accepted("\u0662\u0662:\u0660\u0660"))
+        assertEquals("2:30", ShortInput.Time.accepted("\u06622:3\uFF100"))
+    }
+
+    @Test
     fun plainFieldTakesEverything() {
         assertEquals(" Küche 1 ", ShortInput.Plain.accepted(" Küche 1 "))
     }
