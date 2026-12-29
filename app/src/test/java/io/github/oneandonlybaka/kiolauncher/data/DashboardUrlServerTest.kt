@@ -201,4 +201,53 @@ class DashboardUrlServerTest {
         // A name that only begins like a scheme is a name.
         for (name in listOf("http.example:8123", "https.example/x", "httpd:8123", "http-server:8123/x", "https")) assertEquals("http://$name", DashboardUrl.normalize(name))
     }
+
+    @Test
+    fun theUsualPortOfTheSchemeIsTheSameAsNone() {
+        val pairs = listOf(
+            "http://ha.example/" to "http://ha.example:80/x", "https://ha.example/" to "https://ha.example:443/x", "http://home_assistant" to "HTTP://Home_Assistant:080/x",
+            "http://[2001:db8::1]/" to "http://[2001:db8::1]:80/x",
+        )
+        for ((without, with) in pairs) {
+            for ((known, wanted) in listOf(without to with, with to without)) {
+                for (rest in listOf(false, true)) {
+                    assertTrue(wanted, DashboardUrl.remoteAllowed(wanted, Config(dashboardUrl = known), rest))
+                    assertTrue(wanted, DashboardUrl.remoteAllowed(wanted, Config(haUrl = known), rest))
+                }
+                assertTrue(wanted, DashboardUrl.sameServer(known, wanted))
+                assertTrue(wanted, DashboardUrl.sameOrigin(known, wanted))
+                assertFalse(wanted, Forgotten.HaToken in Forgotten.between(Config(haUrl = known), Config(haUrl = wanted)))
+            }
+        }
+        assertEquals("http://ha.example", DashboardUrl.origin("http://ha.example:80/x"))
+        assertEquals("https://ha.example", DashboardUrl.origin("https://ha.example:443"))
+        assertEquals("HTTPS://ha.example", DashboardUrl.origin("HTTPS://ha.example:0443/"))
+        assertEquals("https://own.example", DashboardUrl.homeAssistant("", "https://own.example:443/y", Config(dashboardUrl = "https://own.example/x", haUrl = "https://own.example")))
+    }
+
+    @Test
+    fun noOtherPortBecomesTheSameAsNone() {
+        val pairs = listOf(
+            "http://ha.example" to "http://ha.example:443", "https://ha.example" to "https://ha.example:80", "http://ha.example" to "https://ha.example:80",
+            "https://ha.example" to "http://ha.example:443", "http://ha.example" to "https://ha.example", "http://ha.example:80" to "https://ha.example:443",
+            "http://ha.example" to "http://ha.example:8080", "http://ha.example" to "http://ha.example:8", "http://ha.example" to "http://ha.example:800",
+            "https://ha.example" to "https://ha.example:4430", "https://ha.example" to "https://ha.example:8443", "http://ha.example:8123" to "http://ha.example:80",
+            "http://ha.example:8123" to "http://ha.example", "http://ha.example" to "http://ha.example:65616", "http://ha.example" to "http://ha.example:",
+            "http://ha.example" to "http://ha.example:80@evil.example", "http://ha.example" to "http://evil.example:80",
+        )
+        for ((known, wanted) in pairs) {
+            for ((a, b) in listOf(known to wanted, wanted to known)) {
+                for (rest in listOf(false, true)) {
+                    assertFalse("$a $b", DashboardUrl.remoteAllowed(b, Config(dashboardUrl = a), rest))
+                    assertFalse("$a $b", DashboardUrl.remoteAllowed(b, Config(haUrl = a), rest))
+                }
+                assertFalse("$a $b", DashboardUrl.sameOrigin(a, b))
+                assertTrue("$a $b", Forgotten.HaToken in Forgotten.between(Config(haUrl = a), Config(haUrl = b)))
+            }
+        }
+        // Only the two schemes have a usual port here.
+        assertEquals("ws://ha.example:80", DashboardUrl.origin("ws://ha.example:80/x"))
+        assertEquals("http://ha.example:443", DashboardUrl.origin("http://ha.example:443/x"))
+        assertEquals("https://ha.example:80", DashboardUrl.origin("https://ha.example:80/x"))
+    }
 }

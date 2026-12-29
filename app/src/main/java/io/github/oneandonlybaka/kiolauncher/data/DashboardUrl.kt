@@ -45,10 +45,19 @@ object DashboardUrl {
         return withScheme
     }
 
-    /** `http://host:8123/lovelace/x` to `http://host:8123`; "" if there is none. */
+    /**
+     * `http://host:8123/lovelace/x` to `http://host:8123`; "" if there is none. The usual port of
+     * `http` and `https` is left out, so that `http://host:80` and `http://host` are one server
+     * to everything that compares the result.
+     */
     fun origin(url: String): String {
         val server = server(url) ?: return ""
-        return "${server.scheme}://${server.host}" + server.port?.let { ":$it" }.orEmpty()
+        val usual = when (server.scheme.lowercase()) {
+            "http" -> 80
+            "https" -> 443
+            else -> null
+        }
+        return "${server.scheme}://${server.host}" + server.port?.takeIf { it != usual }?.let { ":$it" }.orEmpty()
     }
 
     /**
