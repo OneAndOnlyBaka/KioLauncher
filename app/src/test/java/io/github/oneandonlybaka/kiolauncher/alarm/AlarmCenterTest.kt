@@ -227,6 +227,7 @@ class AlarmCenterTest {
             center.check()
             watching.cancel()
             assertEquals(listOf<String?>("a", "b"), seen)
+            assertFalse(center.insisting.value)
             center.dismiss()
             center.dismiss()
             clockTo("2027-06-01T05:00")

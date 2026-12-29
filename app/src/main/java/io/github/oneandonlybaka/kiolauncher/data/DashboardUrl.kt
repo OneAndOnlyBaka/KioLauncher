@@ -20,17 +20,20 @@ object DashboardUrl {
 
     /** As long as a line of a backup or of the setup page may be. */
     private const val MAX_LENGTH = 2_000
+
+    /** Of name, password, server and port. Bounds what [AUTHORITY] has to look through. */
+    private const val MAX_AUTHORITY = 1_000
     private val IPV4 = Regex("(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])")
 
     private class Server(val scheme: String, val host: String, val port: Int?)
 
     /** Scheme, host and port of [url]; null if it does not name a server in the strict form. */
     private fun server(url: String): Server? {
-        if (url.length > MAX_LENGTH) return null
         // Refuses what is no address at all: spaces, control characters, a backslash, an unfinished IPv6 address.
         val uri = runCatching { URI(url) }.getOrNull() ?: return null
         val scheme = uri.scheme ?: return null
-        val (host, port) = AUTHORITY.matchEntire(uri.rawAuthority ?: return null)?.destructured ?: return null
+        val authority = uri.rawAuthority?.takeIf { it.length <= MAX_AUTHORITY } ?: return null
+        val (host, port) = AUTHORITY.matchEntire(authority)?.destructured ?: return null
         // A page view takes a name that ends in a number for an address made of numbers (`0x7f.1`, `192.0.2`), a resolver may not.
         val last = host.trimEnd('.').substringAfterLast('.')
         val numbers = last.all { it in '0'..'9' } || last.startsWith("0x", ignoreCase = true)
@@ -50,6 +53,7 @@ object DashboardUrl {
         // `https:/ha.example` is a slip of the finger, not a server called `https`: said so, instead of loading something else.
         if (WEB.containsMatchIn(trimmed) && !SCHEME.containsMatchIn(trimmed)) return null
         val withScheme = if (SCHEME.containsMatchIn(trimmed)) trimmed else "http://$trimmed"
+        if (withScheme.length > MAX_LENGTH) return null
         val scheme = server(withScheme)?.scheme?.lowercase() ?: return null
         if (scheme != "http" && scheme != "https") return null
         return withScheme
@@ -82,6 +86,13 @@ object DashboardUrl {
     /** The name and password written before the server, as they are written; null if there are none. */
     private fun login(url: String): String? =
         runCatching { URI(url).rawAuthority }.getOrNull()?.substringBeforeLast('@', "")?.takeIf { it.isNotEmpty() }
+
+    /** [shown] with the name and password of [asked], if it is on the same server and has none: a page does not tell what it was opened with. */
+    fun withLoginOf(asked: String, shown: String): String {
+        val login = login(asked) ?: return shown
+        if (login(shown) != null || !sameOrigin(asked, shown)) return shown
+        return shown.replaceFirst("://", "://$login@")
+    }
 
     /** Whether both addresses sign in under the same name and password, or both without. */
     fun sameLogin(a: String, b: String): Boolean = login(a) == login(b)
@@ -134,8 +145,8 @@ object DashboardUrl {
         // An address that is stored but names no server in the strict form is not "no address": the first one from outside would get in.
         if (wanted.isEmpty()) return others.isNotEmpty() || ownUrl.isBlank()
         val known = if (own.isEmpty()) others else others + own
-        if (known.isEmpty()) return listOf(ownUrl, otherUrl, config.haUrl).all { it.isBlank() }
         val login = login(wanted)
+        if (known.isEmpty()) return login == null && listOf(ownUrl, otherUrl, config.haUrl).all { it.isBlank() }
         val loginKnown = login == null || listOf(ownUrl, otherUrl).any { login(it) == login && sameOrigin(it, wanted) }
         return loginKnown && known.any { it.equals(origin(wanted), ignoreCase = true) }
     }

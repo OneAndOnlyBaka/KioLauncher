@@ -191,14 +191,17 @@ class AlarmCenter(
         schedule()
     }
 
-    /** Set while one alarm makes way for another: whoever looks on is not to believe in between that it is quiet. */
-    private var successor: Alarm? = null
+    /** One alarm makes way for another: whoever looks on is not to believe in between that it is quiet. */
+    private var givingWay = false
 
     private fun ring(alarm: Alarm) {
         val before = _ringing.value
-        successor = alarm
-        AlarmEnds.displaced(before, alarm, returns[before?.id] ?: 0)?.let { end(before!!, it) }
-        successor = null
+        givingWay = true
+        try {
+            AlarmEnds.displaced(before, alarm, returns[before?.id] ?: 0)?.let { end(before!!, it) }
+        } finally {
+            givingWay = false
+        }
         // Before the alarm itself, so that music is not started only to be cut off.
         _insisting.value = alarm.insist && alarm.id in returns
         _ringing.value = alarm
@@ -244,10 +247,15 @@ class AlarmCenter(
         comeBack(alarm)
     }
 
-    private fun comeBack(alarm: Alarm) {
-        _ringing.value = successor
+    private fun fallSilent() {
+        if (givingWay) return
+        _ringing.value = null
         _insisting.value = false
         silence?.cancel()
+    }
+
+    private fun comeBack(alarm: Alarm) {
+        fallSilent()
         snoozed = snoozed + (alarm.id to clock() + alarm.snoozeMinutes * MINUTE_MS)
         onEvent("snoozed", alarm)
         save()
@@ -264,11 +272,7 @@ class AlarmCenter(
         val ids = AlarmEnds.dismissed(id, rang?.id, snoozed.keys)
         if (ids.isEmpty()) return
         val ended = ids.mapNotNull { one -> rang?.takeIf { it.id == one } ?: _alarms.value.firstOrNull { it.id == one } }
-        if (rang?.id in ids) {
-            _ringing.value = successor
-            _insisting.value = false
-            silence?.cancel()
-        }
+        if (rang?.id in ids) fallSilent()
         snoozed = snoozed - ids
         returns = returns - ids
         ended.forEach { onEvent("dismissed", it) }

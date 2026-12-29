@@ -210,6 +210,10 @@ class DashboardUrlServerTest {
             assertFalse(DashboardUrl.remoteAllowed("http://mallory:x@ha.example:8123/", config, rest = false))
             assertEquals(before.isEmpty(), DashboardUrl.remoteAllowed(address, Config(dashboardUrl = "$server/x"), rest = false))
             assertEquals(before.isEmpty(), DashboardUrl.sameLogin(address, server))
+            // Not even as the first address of all.
+            assertEquals(before.isEmpty(), DashboardUrl.remoteAllowed(address, Config(), rest = false))
+            assertEquals(if (before.isEmpty()) "$server/y" else "http://$before@ha.example:8123/y", DashboardUrl.withLoginOf(address, "$server/y"))
+            assertEquals("http://evil.example/", DashboardUrl.withLoginOf(address, "http://evil.example/"))
             // The token's address is stored without them.
             assertEquals(server, DashboardUrl.homeAssistant("", address, Config()))
         }
@@ -220,6 +224,8 @@ class DashboardUrlServerTest {
         assertEquals(2_000, DashboardUrl.normalize("http://ha.example/".padEnd(2_000, 'x'))!!.length)
         assertNull(DashboardUrl.normalize("http://ha.example/".padEnd(2_001, 'x')))
         assertNull(DashboardUrl.normalize("http://" + "a.".repeat(30_000) + "b"))
+        // Only what is entered: a page may well go on to a longer one on its server.
+        assertTrue(DashboardUrl.sameHost("http://ha.example", "http://ha.example/".padEnd(9_000, 'x')))
         assertEquals("", DashboardUrl.origin("http://" + "a.".repeat(30_000) + "b"))
     }
 
