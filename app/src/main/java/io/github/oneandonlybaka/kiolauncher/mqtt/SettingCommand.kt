@@ -21,6 +21,7 @@ typealias ConfigChange = (Config) -> Config
  */
 object SettingCommand {
     private val CLOCK_LINE_KEYS = (1..Keys.CLOCK_LINES).map(Keys::clockLine).toSet()
+    private val PLAIN_NUMBER = Regex("[0-9]+(\\.[0-9]+)?")
 
     /** The change [value] makes; null if [key] is no such setting or the value is not accepted. */
     fun parse(key: String, value: String): ConfigChange? = when (key) {
@@ -47,9 +48,10 @@ object SettingCommand {
 
     /**
      * Home Assistant sends the value of a number entity with a decimal point. "NaN" and what is just below zero
-     * are no times: cut to a whole number they would be 0, which stands for "never".
+     * are no times: cut to a whole number they would be 0, which stands for "never". Figures and one point only:
+     * Java would read `0x1p4`, `30d` and `1e1` as numbers too.
      */
-    private fun seconds(value: String): Int? = value.trim().toDoubleOrNull()?.takeIf { it >= 0 }?.toInt()
+    private fun seconds(value: String): Int? = value.trim().takeIf(PLAIN_NUMBER::matches)?.toDoubleOrNull()?.toInt()
 
     private fun idleSeconds(value: String): Int? = seconds(value)?.takeIf { it in 0..Config.MAX_IDLE_SECONDS }
 

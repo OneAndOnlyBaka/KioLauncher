@@ -58,6 +58,25 @@ class SettingCommandBoundsTest {
         assertEquals(1, applied("idle_rest", "1")?.idleSeconds)
     }
 
+    /** What Java reads as a number besides: none of it is what a number entity sends. */
+    @Test
+    fun secondsArePlainDecimalNumbers() {
+        for (key in times) {
+            for (value in listOf(
+                "0x1p4", "0x10", "0X1P4", "30d", "30D", "30f", "30F", "30L", "1e1", "3E1", "30e0", "300e-1", "+30", "+30.0", "-0", "-0.0", ".5", "30.", "30.0.0", "3_0",
+                "3 0", "30,0", "30s", "٣٠", "３０", "30\u0000", "1e", "e1",
+            )) {
+                assertNull("$key=$value", applied(key, value))
+            }
+        }
+        assertEquals(30, applied("idle_rest", "30")?.idleSeconds)
+        assertEquals(30, applied("idle_rest", "30.0")?.idleSeconds)
+        assertEquals(30, applied("idle_rest", "0030.000")?.idleSeconds)
+        assertEquals(30, applied("idle_rest", "30.9")?.idleSeconds)
+        assertEquals(0, applied("idle_dim", "0")?.idleDimSeconds)
+        assertEquals(0, applied("idle_dim", "0.0")?.idleDimSeconds)
+    }
+
     @Test
     fun spaceAroundANumberDoesNotMatter() {
         assertEquals(45, applied("idle_rest", " 45.0\n")?.idleSeconds)
