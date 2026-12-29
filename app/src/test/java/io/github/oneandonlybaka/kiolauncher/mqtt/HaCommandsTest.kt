@@ -391,7 +391,7 @@ class HaCommandsTest {
         assertEquals("http://ha.example:8123/garden", stored.dashboardUrl)
         commands.set(Keys.DASHBOARD_URL, "http://other.example:8123/garden")
         assertEquals("http://ha.example:8123/garden", stored.dashboardUrl)
-        assertTrue(sent.last().second.startsWith("'dashboard_url' can only be moved to another server"))
+        assertTrue(sent.last().second.startsWith("'dashboard_url' can only be given another server"))
     }
 
     @Test

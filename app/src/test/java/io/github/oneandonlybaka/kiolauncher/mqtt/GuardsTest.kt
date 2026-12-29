@@ -42,8 +42,8 @@ class GuardsTest {
         assertEquals(stored, moved.config)
         assertEquals(
             listOf(
-                "'dashboard_url' can only be moved to another server at the tablet or on its setup page",
-                "'rest_dashboard_url' can only be moved to another server at the tablet or on its setup page",
+                "'dashboard_url' can only be given another server, user name or password at the tablet or on its setup page",
+                "'rest_dashboard_url' can only be given another server, user name or password at the tablet or on its setup page",
             ),
             moved.errors,
         )

@@ -51,13 +51,15 @@ class AlarmCommandTest {
     fun `dismiss may name its alarm`() {
         assertEquals(AlarmCommand.Dismiss("weekdays"), AlarmCommand.parse("""{"command":"dismiss","id":"weekdays"}"""))
         assertEquals(AlarmCommand.Dismiss("alarm_1"), AlarmCommand.parse("""{"id":"alarm_1","command":"off"}"""))
+        // A template that has nothing to say names none.
+        assertEquals(AlarmCommand.Dismiss(null), AlarmCommand.parse("""{"command":"dismiss","id":null}"""))
         // Snooze is for what rings, whatever is named.
         assertEquals(AlarmCommand.Snooze, AlarmCommand.parse("""{"command":"snooze","id":"weekdays"}"""))
     }
 
     @Test
     fun `an id that cannot be one refuses the command instead of stopping another alarm`() {
-        for (id in listOf("5", "null", "\"\"", "\"Week Days\"", "[\"a\"]", "{}", "\"${"a".repeat(25)}\"")) {
+        for (id in listOf("5", "\"\"", "\"Week Days\"", "[\"a\"]", "{}", "\"${"a".repeat(25)}\"")) {
             assertNull(id, AlarmCommand.parse("""{"command":"dismiss","id":$id}"""))
         }
     }

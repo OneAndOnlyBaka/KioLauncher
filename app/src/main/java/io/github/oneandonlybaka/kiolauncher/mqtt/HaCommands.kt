@@ -357,7 +357,7 @@ internal class HaCommands(
                 refused = !DashboardUrl.remoteAllowed(url, it, rest = false)
                 if (refused) it else it.copy(dashboardUrl = url)
             }
-            if (refused) outbox.publish(t.configError, "'dashboard_url' can only be moved to another server at the tablet or on its setup page", retain = false)
+            if (refused) outbox.publish(t.configError, "'dashboard_url' can only be given another server, user name or password at the tablet or on its setup page", retain = false)
         }
         return null
     }

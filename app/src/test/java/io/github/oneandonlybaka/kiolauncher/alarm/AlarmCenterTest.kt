@@ -7,7 +7,10 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -209,6 +212,26 @@ class AlarmCenterTest {
         center.dismiss()
         assertEquals("dismissed a", events.last())
         assertEquals("2027-06-02T06:30", time(wakeAt))
+    }
+
+    @Test
+    fun `while one makes way for another it never looks quiet`() {
+        for (insist in listOf(true, false)) {
+            center.upsert(alarm("a", 6, 30).copy(insist = insist))
+            center.upsert(alarm("b", 6, 32))
+            clockTo("2027-06-01T06:30")
+            center.check()
+            val seen = mutableListOf<String?>()
+            val watching = CoroutineScope(Dispatchers.Unconfined).launch { center.ringing.collect { seen += it?.id } }
+            clockTo("2027-06-01T06:32")
+            center.check()
+            watching.cancel()
+            assertEquals(listOf<String?>("a", "b"), seen)
+            center.dismiss()
+            center.dismiss()
+            clockTo("2027-06-01T05:00")
+            center = center()
+        }
     }
 
     // Snoozing and dismissing

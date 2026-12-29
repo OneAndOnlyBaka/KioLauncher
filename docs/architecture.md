@@ -469,7 +469,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 
 **Input from MQTT**
 - Every payload is parsed into a typed command; unknown keys and invalid values are refused and
-  reported on an error topic. Texts are cut to fixed lengths, lists are limited (four answer
+  reported on an error topic. Texts are cut to fixed lengths, addresses longer than 2000 characters are refused, lists are limited (four answer
   buttons, six door buttons), numbers have ranges.
 - Addresses must be `http` or `https`. Downloads are limited to 20 MB; a background must be served
   as an image.
@@ -588,7 +588,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 - The server in an address is read strictly (`DashboardUrl.server`): a name of ASCII letters, digits, `-`, `_` and `.`
   or an IPv6 address in brackets, and a port from 1 to 65535. A name that ends in a number is an IPv4 address of four
   decimal parts or nothing. A user name and password may stand before it, in
-  characters that end a server name for no reader and with a single `@`; they do not count when servers are compared. An encoded
+  characters that end a server name for no reader and with a single `@`; they do not count when servers are compared, but over MQTT only those already stored are taken (`DashboardUrl.remoteAllowed`). An encoded
   character in the name, a backslash, a space or a control character make it no address, so that the launcher, the WebView and the client for
   Home Assistant cannot find different servers in one text. Names are compared without regard to case and otherwise
   as written; port 80 with `http` and 443 with `https` is the same as no port, and no other port is. A stored address that names no server this way keeps the first one from outside away as well,
@@ -615,7 +615,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 **Backup**
 - A file is encrypted with AES-256-GCM, so one that was changed does not open. The key is made from the password with
   PBKDF2 (HMAC-SHA-256, 600,000 rounds, a random salt per file). Files from before there was a password are still read, with a warning.
-- A file is written and read only from the settings at the tablet or, after signing in, on the setup page; never over MQTT. Passwords, the token, the
+- A file is written and read only from the settings at the tablet or, after signing in, on the setup page; never over MQTT. Passwords (except one written into an address), the token, the
   pattern, the accepted certificate and the choice of the photos are not in it.
 - Restoring drops a stored password or the token before the new address is stored, if the server it
   belongs to changes: broker (host, port, or encryption switched off), Home Assistant (scheme, host, port) or telephone

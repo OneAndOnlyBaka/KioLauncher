@@ -204,9 +204,23 @@ class DashboardUrlServerTest {
                 assertFalse(other, DashboardUrl.remoteAllowed(other, config, rest = false))
                 assertFalse(other, DashboardUrl.sameHost(address, "http://$before@evil.example/"))
             }
+            // The name and password that are there may come back, others may not be put in their place.
+            assertTrue(DashboardUrl.remoteAllowed(address, config, rest = false))
+            assertTrue(DashboardUrl.remoteAllowed(address, config, rest = true))
+            assertFalse(DashboardUrl.remoteAllowed("http://mallory:x@ha.example:8123/", config, rest = false))
+            assertEquals(before.isEmpty(), DashboardUrl.remoteAllowed(address, Config(dashboardUrl = "$server/x"), rest = false))
+            assertEquals(before.isEmpty(), DashboardUrl.sameLogin(address, server))
             // The token's address is stored without them.
             assertEquals(server, DashboardUrl.homeAssistant("", address, Config()))
         }
+    }
+
+    @Test
+    fun anAddressHasALimit() {
+        assertEquals(2_000, DashboardUrl.normalize("http://ha.example/".padEnd(2_000, 'x'))!!.length)
+        assertNull(DashboardUrl.normalize("http://ha.example/".padEnd(2_001, 'x')))
+        assertNull(DashboardUrl.normalize("http://" + "a.".repeat(30_000) + "b"))
+        assertEquals("", DashboardUrl.origin("http://" + "a.".repeat(30_000) + "b"))
     }
 
     /** Not guessed at: with `http://` put before it, `https:/ha.example` would be a server called `https`. */

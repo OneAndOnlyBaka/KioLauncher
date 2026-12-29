@@ -17,12 +17,16 @@ object DashboardUrl {
      */
     private val AUTHORITY = Regex("(?:[A-Za-z0-9._~!\$&'()*+,;=%:-]*@)?((?:[A-Za-z0-9_-]+\\.)*[A-Za-z0-9_-]+\\.?|\\[[0-9A-Fa-f:.]+])(?::([0-9]{1,5}))?")
     private val PORTS = 1..65535
+
+    /** As long as a line of a backup or of the setup page may be. */
+    private const val MAX_LENGTH = 2_000
     private val IPV4 = Regex("(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])")
 
     private class Server(val scheme: String, val host: String, val port: Int?)
 
     /** Scheme, host and port of [url]; null if it does not name a server in the strict form. */
     private fun server(url: String): Server? {
+        if (url.length > MAX_LENGTH) return null
         // Refuses what is no address at all: spaces, control characters, a backslash, an unfinished IPv6 address.
         val uri = runCatching { URI(url) }.getOrNull() ?: return null
         val scheme = uri.scheme ?: return null
@@ -75,6 +79,13 @@ object DashboardUrl {
         return if (first.isEmpty()) origin(b).isEmpty() && a.trim() == b.trim() else first.equals(origin(b), ignoreCase = true)
     }
 
+    /** The name and password written before the server, as they are written; null if there are none. */
+    private fun login(url: String): String? =
+        runCatching { URI(url).rawAuthority }.getOrNull()?.substringBeforeLast('@', "")?.takeIf { it.isNotEmpty() }
+
+    /** Whether both addresses sign in under the same name and password, or both without. */
+    fun sameLogin(a: String, b: String): Boolean = login(a) == login(b)
+
     /** Whether both addresses are on the same host, whatever the port, path or scheme. */
     fun sameHost(a: String, b: String): Boolean {
         val first = server(a)?.host ?: return false
@@ -112,6 +123,9 @@ object DashboardUrl {
      * names the server, or emptying and setting anew would be a way around this. Otherwise
      * whoever reaches the broker could put a page of their own on the panel that looks like the
      * login of Home Assistant.
+     *
+     * A name and password in the address are taken only if they are stored already: another one would sign the
+     * panel in as somebody else, or have it try passwords.
      */
     fun remoteAllowed(wanted: String, config: Config, rest: Boolean): Boolean {
         val (ownUrl, otherUrl) = if (rest) config.restDashboardUrl to config.dashboardUrl else config.dashboardUrl to config.restDashboardUrl
@@ -120,7 +134,10 @@ object DashboardUrl {
         // An address that is stored but names no server in the strict form is not "no address": the first one from outside would get in.
         if (wanted.isEmpty()) return others.isNotEmpty() || ownUrl.isBlank()
         val known = if (own.isEmpty()) others else others + own
-        return if (known.isEmpty()) listOf(ownUrl, otherUrl, config.haUrl).all { it.isBlank() } else known.any { it.equals(origin(wanted), ignoreCase = true) }
+        if (known.isEmpty()) return listOf(ownUrl, otherUrl, config.haUrl).all { it.isBlank() }
+        val login = login(wanted)
+        val loginKnown = login == null || listOf(ownUrl, otherUrl).any { login(it) == login && sameOrigin(it, wanted) }
+        return loginKnown && known.any { it.equals(origin(wanted), ignoreCase = true) }
     }
 
     /**

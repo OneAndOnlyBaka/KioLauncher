@@ -76,7 +76,7 @@ with other letters (`ü`, `é`) is not accepted. A user name and password may st
 (`https://user:word@…`) for a proxy that asks for them; with special characters written as `%40` and the like. That is for
 other pages: Home Assistant's own dashboards show only an error with such an address, because the browser part refuses to load their texts. They are part
 of the address, so they are not kept secret: the address goes to the MQTT broker and into a backup. The same
-holds for the address of Home Assistant and for a background image. An address without `http://` or `https://`
+rules hold for the address of Home Assistant and for a background image, but do not write a user name or password there: the launcher does not sign in with them. An address without `http://` or `https://`
 gets `http://` put before it; one that begins with `http:` or `https:` and not both strokes (`https:/…`) is refused, not guessed at.
 
 Home Assistant can bring the dashboard to the front, on a view of its choice, for instance the
@@ -453,7 +453,7 @@ The same works from a computer or phone: the page of [Setup by browser](#setup-b
 one back, with the same question before anything is replaced.
 
 Not in the file are the passwords, the access token, the pattern and its password, the key for [signed commands](homeassistant.md#signed-commands) and its switch, the pictures and photos and the choice of the photos. It does hold
-addresses, user names, phone numbers and door codes.
+addresses (with a user name and password, if you wrote them into one), user names, phone numbers and door codes.
 
 Restoring replaces **all** settings and alarms. Before that you are shown how many alarms the file holds and which servers in the file this tablet does
 not know yet: restore only files of your own, as the passwords you enter afterwards go to these servers. With a file from

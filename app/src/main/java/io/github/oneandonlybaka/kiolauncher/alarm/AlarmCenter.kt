@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -41,7 +42,7 @@ internal sealed interface AlarmCommand {
                 "snooze" -> Snooze
                 // An id that cannot be one is refused and not passed over: the command would stop another alarm.
                 "dismiss", "stop", "off" -> when (val id = json?.get("id")) {
-                    null -> Dismiss(null)
+                    null, JsonNull -> Dismiss(null)
                     else -> (id as? JsonPrimitive)?.takeIf { it.isString && Alarm.isValidId(it.content) }?.let { Dismiss(it.content) }
                 }
                 else -> null
@@ -190,9 +191,14 @@ class AlarmCenter(
         schedule()
     }
 
+    /** Set while one alarm makes way for another: whoever looks on is not to believe in between that it is quiet. */
+    private var successor: Alarm? = null
+
     private fun ring(alarm: Alarm) {
         val before = _ringing.value
+        successor = alarm
         AlarmEnds.displaced(before, alarm, returns[before?.id] ?: 0)?.let { end(before!!, it) }
+        successor = null
         // Before the alarm itself, so that music is not started only to be cut off.
         _insisting.value = alarm.insist && alarm.id in returns
         _ringing.value = alarm
@@ -239,7 +245,7 @@ class AlarmCenter(
     }
 
     private fun comeBack(alarm: Alarm) {
-        _ringing.value = null
+        _ringing.value = successor
         _insisting.value = false
         silence?.cancel()
         snoozed = snoozed + (alarm.id to clock() + alarm.snoozeMinutes * MINUTE_MS)
@@ -259,7 +265,7 @@ class AlarmCenter(
         if (ids.isEmpty()) return
         val ended = ids.mapNotNull { one -> rang?.takeIf { it.id == one } ?: _alarms.value.firstOrNull { it.id == one } }
         if (rang?.id in ids) {
-            _ringing.value = null
+            _ringing.value = successor
             _insisting.value = false
             silence?.cancel()
         }

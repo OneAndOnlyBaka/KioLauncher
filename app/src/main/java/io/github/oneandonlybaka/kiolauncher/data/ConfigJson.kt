@@ -113,7 +113,7 @@ object ConfigJson {
     private fun refusal(key: String, value: JsonElement): String = when (key) {
         in LOCAL_ONLY -> "'$key' can only be set at the tablet or on its setup page"
         in SAME_SERVER if string(value)?.let(DashboardUrl::normalize) != null ->
-            "'$key' can only be moved to another server at the tablet or on its setup page"
+            "'$key' can only be given another server, user name or password at the tablet or on its setup page"
         in KEYS -> "invalid value for '$key'"
         else -> "unknown key '$key'"
     }

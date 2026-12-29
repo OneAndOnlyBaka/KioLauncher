@@ -440,7 +440,7 @@ Invalid fields are reported on `alarm/error`; the valid ones are applied all the
 Dates have to lie in the years 2000 to 2199.
 `alarm/command` takes `{"command": "snooze"}` and `{"command": "dismiss"}`. Both are for the alarm that rings. If none
 rings, `dismiss` ends every snooze that is waiting, so that those alarms do not come back; alarms that have not rung
-are left alone. `{"command": "dismiss", "id": "weekdays"}` is for that alarm only, ringing or snoozed.
+are left alone. `{"command": "dismiss", "id": "weekdays"}` is for that alarm only, ringing or snoozed; an `id` of `null` is the same as none.
 
 Music needs the Music Assistant integration, the long-lived access token in the launcher's settings and
 the tablet's player there or in the entity "Music player entity". The `uri` is the one Music Assistant uses; the alarm editor on the tablet lists
@@ -900,7 +900,7 @@ Assistant still works and does not change it.
 The dashboard addresses (`dashboard_url`, `rest_dashboard_url`) can be changed to another page on
 the same server, not to another server; that is done at the tablet or on the setup page. The server is the scheme, the
 name and the port as they are written, whatever the case of the letters, and the usual port of the scheme (80 for `http`, 443 for `https`) is the same as none. A user name and password before the server
-(`user:word@…`) do not count. An address with a name in other than ASCII letters, digits, `-`, `_` and `.`, or with a port that is no number from 1 to 65535 is refused. A tablet without any address
+(`user:word@…`) can only be entered at the tablet or on the setup page: an address with others than those stored is refused, one without any is taken and drops them. An address with a name in other than ASCII letters, digits, `-`, `_` and `.`, or with a port that is no number from 1 to 65535, or longer than 2000 characters, is refused. A tablet without any address
 yet takes the first one from Home Assistant. `set/lock` with `UNLOCK` works only while "Home
 Assistant may unlock" is on in the lock settings. It is off by default; tablets set up when it was on by default keep it on. The whole remote configuration is off in a new
 installation and is switched on at the tablet or on the setup page ("Allow Home Assistant to change settings"); tablets set up when it was on by default keep it on.
