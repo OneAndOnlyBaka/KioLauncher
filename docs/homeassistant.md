@@ -90,6 +90,7 @@ on from the first start; a launcher updated from version 0.1.0 keeps it off unti
 | The key | Makes it: 256 random bits, a different one on every tablet. Stored encrypted with the Android Keystore | Has it in the file `config/custom_templates/kiolauncher.jinja`, which the tablet writes | Never sees it |
 | Commands | Checks the signature | Signs | Passes them on |
 | Answers to messages | Signs | Can check the signature | Passes them on |
+| Lock, motion and call | Signs | The entities check the signature | Passes them on |
 
 It is one shared key, not a pair of a private and a public one: Home Assistant signs in a template, and templates can
 compute a hash but nothing more. So whoever can read the file in Home Assistant can sign like Home Assistant. The key
@@ -139,42 +140,80 @@ the button **Set up signature** to make a key.
    `button.press`, `notify.send_message`, …) need no change.
 
 **Checking the tablet's answers.** Once there is a key, the tablet signs what it publishes on `notify/response`. Before
-an automation does something that matters, such as opening the door, it can make sure the answer is the tablet's:
+an automation does something that matters, such as opening the door, it can make sure the answer is the tablet's, and
+that it belongs to the card just sent:
 
 ```yaml
-- alias: Open the door from the tablet
+- alias: Someone rings, open the door from the tablet
   triggers:
-    - trigger: mqtt
-      topic: kiolauncher/<id>/notify/response
-  conditions:
-    - condition: template
-      value_template: >
-        {% from 'kiolauncher.jinja' import kio_valid %}
-        {{ kio_valid(trigger.topic, trigger.payload) == 'yes'
-           and trigger.payload_json.id == 'door' and trigger.payload_json.action == 'open' }}
+    - trigger: state
+      entity_id: binary_sensor.doorbell
+      to: "on"
   actions:
+    - variables:
+        card: "door-{{ (now().timestamp() * 1000) | int }}"
+    - action: mqtt.publish
+      data:
+        topic: kiolauncher/<id>/notify
+        payload: >
+          {% from 'kiolauncher.jinja' import kio_sign %}
+          {{ kio_sign('kiolauncher/<id>/notify',
+                      {"id": card, "title": "Front door", "message": "Someone rang",
+                       "actions": [{"id": "open", "label": "Open"}], "timeout": 60, "wake": true}) }}
+    - wait_for_trigger:
+        - trigger: mqtt
+          topic: kiolauncher/<id>/notify/response
+          value_template: >
+            {% from 'kiolauncher.jinja' import kio_valid %}
+            {% if kio_valid('kiolauncher/<id>/notify/response', value) == 'yes' %}{{ value_json.id }} {{ value_json.action }}{% endif %}
+          payload: "{{ card }} open"
+      timeout: 60
+      continue_on_timeout: false
     - action: lock.open
       target:
         entity_id: lock.front_door
 ```
 
+The id is another one each time, and the automation waits for the answer to this card only, once. That matters because
+an answer counts for 60 seconds and `kio_valid` does not remember which ones it has seen: with an id that is always
+`door` and a trigger that listens all the time, somebody at the broker who records your "Open" could send it again
+within that minute, and the door would open a second time.
+
 `kio_valid(topic, payload)` gives `yes` for a message the tablet signed for that topic within the last 60 seconds, and
 `no` otherwise. The event entity "Message response" does not check; use the MQTT trigger where it matters.
 
 The signature proves that somebody tapped the button at the tablet, not who put the card there. As long as "Only
-accept signed commands" is off, anybody at the broker can send a card with the id `door` and the action `open` and
+accept signed commands" is off, anybody at the broker can send a card of their own with the same id and action and
 wait for a tap. An automation like the one above belongs to a tablet where the switch is on.
+
+**Signed states.** Once a check has succeeded and as long as "Only accept signed commands" is on, the tablet also signs what automations
+like to rely on: the lock, motion, and the call with its caller and the second call. The entities then
+take their state from `signed/<key>` and believe only what carries the tablet's signature, is not older than 60 seconds
+when it arrives and not older than the state they have. A state that somebody else makes up at the broker changes
+nothing. You need not do anything for it, and the file in Home Assistant stays the same.
+
+- Use the **entities** in your automations. The topics `state/lock`, `state/motion` and `state/call…` go on without
+  a signature for whoever reads them directly, and anybody at the broker can write to them.
+- The entities have the attribute `signed`, the time of the signature. It also changes when the tablet reports a
+  state again, for instance after a restart of Home Assistant or a change of its settings. A state trigger without `to:` or `from:` fires then as well.
+- The clocks have to be right here too: if they differ by more than a minute, these entities stay as they are. Once the tablet's clock is
+  corrected it reports them again; if it was Home Assistant's clock, they follow with the next change or a restart of Home Assistant. If both
+  clocks were ahead, only a restart of Home Assistant helps.
+- All other states, `availability` among them, are not signed.
 
 **More tablets, a new key, a lost tablet**
 
 - **A second tablet** makes its own key. The file is already there, so do not replace it: **Line for an existing
   file** at the tablet (or the line on the setup page) shows one line such as `'kiolauncher/<id>': '<key>',`. Add it to
   the list of keys at the top of the file, reload the templates and check.
-- **A new key:** **New key** at the tablet. The old key stops working at once and the switch stays on, so nothing
-  gets in until Home Assistant has the new line or file. Replace it, reload, check.
+- **A new key:** **New key** at the tablet. The old key stops working at once and the switch stays on, so no command
+  gets in until Home Assistant has the new line or file. Replace it, reload, check. Until the check has succeeded, the entities for the lock, motion and the
+  call take their state without a signature.
 - **A tablet is lost or given away:** delete its line from the file and reload. Also delete its broker user.
 - **After a reinstallation, or a backup put back on another tablet**, there is no key: set it up again. A tablet that
-  got another topic prefix needs its line changed, as the line starts with the prefix.
+  got another topic prefix needs its line changed, as the line starts with the prefix, and a new check.
+- **The lock, motion and the call stand still or are "unknown"**, while other entities work: Home Assistant no longer has this tablet's key, for
+  instance after it was set up anew, or the clocks differ. Put the file back, or press **New key** and set it up again.
 - **Something does not work:** the tablet refuses, and [`command/error`](#topics) says why: `not signed`,
   `signature does not fit` (another key, another topic, or changed on the way), `signed … s ago` (the clocks differ by
   more than a minute) or `sent before, or signed before the launcher started`. If the file is missing in Home
@@ -192,6 +231,7 @@ wait for a tap. An automation like the one above belongs to a tablet where the s
 - `kio_sign` signs for the present moment only. It compares the time it is given with Home Assistant's clock, so
   a template cannot have commands signed for later. It signs nothing for a topic with a line break in it.
 - `homeassistant/status` is not signed: all it does is make the tablet announce its entities again, at most every ten seconds.
+  So does anything but `online` that somebody else writes to the tablet's `availability`.
 - With the switch on, the display's light is announced as another kind of MQTT light, the only kind that can sign.
   Home Assistant takes that only for a new entity, so the tablet removes the light and announces it again when the
   switch changes. It keeps its id (`light.<tablet>_display`), but what you changed on it in Home Assistant (name,
@@ -216,15 +256,18 @@ MQTT 3.1.1 is spoken to in that, and the settings then say that it cannot be tol
 command topic is ignored**: a command is for the moment it is sent. Do not set `retain` on what you publish to the
 tablet (the entities the tablet announces do not).
 
-A tablet needs these rights: read and write its own prefix, write its discovery topics, and read
-`homeassistant/status`. Without the last one everything works, but the tablet does not notice a
-restart of Home Assistant and relies on the broker keeping retained messages. Many brokers drop what is not allowed
+A tablet needs these rights: read and write its own prefix (`availability` included, so that it notices when somebody else calls it offline), write its discovery topics, and read
+`homeassistant/status`. Without the last one the tablet does not notice a
+restart of Home Assistant and relies on the broker keeping retained messages. With [signed states](#signed-commands) that is not enough:
+the entities for the lock, motion and the call then stay "unknown" after a restart until the state changes. The same happens if Home Assistant's birth message is
+switched off or goes to another topic. Many brokers drop what is not allowed
 without a word, so the launcher then says "Connected" and Home Assistant still shows nothing.
 
 | Topic | Direction | Content |
 |---|---|---|
 | `availability` | from tablet | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off) |
 | `state/<key>`, `set/<key>` | both | State and command of each entity. A number of seconds is figures with or without a decimal point (`120`, `120.0`), nothing else |
+| `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller` and `call_other` with the tablet's signature, where [signed commands](#signed-commands) are in use |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
 | `notify` | to tablet | A message, see below |
@@ -281,20 +324,21 @@ automation:
           topic: kiolauncher/<id>/notify
           payload: >
             {"id": "door", "title": "Front door", "message": "Someone rang",
-             "actions": [{"id": "open", "label": "Open"}], "timeout": 60, "wake": true}
+             "actions": [{"id": "light", "label": "Light"}], "timeout": 60, "wake": true}
 
-  - alias: Open the door from the tablet
+  # Good enough for a light. For a door see "Checking the tablet's answers" under Signed commands.
+  - alias: Light at the door from the tablet
     triggers:
       - trigger: mqtt
         topic: kiolauncher/<id>/notify/response
     conditions:
       - condition: template
         value_template: >
-          {{ trigger.payload_json.id == 'door' and trigger.payload_json.action == 'open' }}
+          {{ trigger.payload_json.id == 'door' and trigger.payload_json.action == 'light' }}
     actions:
-      - action: lock.unlock
+      - action: light.turn_on
         target:
-          entity_id: lock.front_door
+          entity_id: light.front_door
 ```
 
 ## Announcements

@@ -60,7 +60,9 @@ object Discovery {
         signature: Boolean = false,
         /** Whether everything Home Assistant sends is to be signed, see [SignatureFile]. */
         signed: Boolean = false,
-    ): List<Pair<String, String>> = Entities(topics, device, hidden, catalog, translate, signed).apply {
+        /** Whether the entities of [Keys.SIGNED_STATES] believe the tablet's signature only. */
+        signedStates: Boolean = false,
+    ): List<Pair<String, String>> = Entities(topics, device, hidden, catalog, translate, signed, signedStates).apply {
         dashboard()
         announcements()
         pageSwitching()
@@ -197,15 +199,28 @@ object Discovery {
         private val catalog: MutableList<Pair<String, String>>?,
         private val translate: (String) -> String?,
         private val signed: Boolean,
+        private val signedStates: Boolean,
     ) {
         val messages = ArrayList<Pair<String, String>>()
 
         private fun entity(component: String, key: String, name: String, extra: JsonObjectBuilder.() -> Unit) {
             val label = translate(key) ?: name
-            val message = message(topics, device, component, key, name, label, signed, extra)
+            val message = message(topics, device, component, key, name, label, signed) {
+                extra()
+                if (signedStates && key in Keys.SIGNED_STATES) believeSignedOnly(component, key)
+            }
             val hideable = component == "sensor" || component == "binary_sensor"
             if (hideable) catalog?.add(key to label)
             messages += if (hideable && key in hidden) message.first to "" else message
+        }
+
+        /** Takes the state from the signed topic. A refused message leaves the entity as it is: a lock and a binary sensor pass over an empty value, a sensor would show it. */
+        private fun JsonObjectBuilder.believeSignedOnly(component: String, key: String) {
+            val topic = topics.signedState(key)
+            put("state_topic", topic)
+            put("value_template", SignatureFile.state(topic, refused = if (component == "sensor") "this.state" else "''"))
+            put("json_attributes_topic", topic)
+            put("json_attributes_template", SignatureFile.stateTime(topic))
         }
 
         private fun sensor(

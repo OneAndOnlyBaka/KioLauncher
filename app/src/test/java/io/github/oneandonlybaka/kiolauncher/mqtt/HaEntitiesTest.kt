@@ -13,6 +13,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -33,6 +35,9 @@ class HaEntitiesTest {
     private var connected = true
     private var player = false
     private var key = ""
+
+    /** How far the tablet's clock is ahead. */
+    private var ahead = 0L
     private val alarms = MutableStateFlow<List<Alarm>>(emptyList())
     private val sounds = MutableStateFlow(AlarmSounds(emptyList(), emptyList(), SoundWords("Default", "File", "Radio", "Playlist")))
     private val names = object : Names {
@@ -47,7 +52,7 @@ class HaEntitiesTest {
             sent += topic to payload
         },
         { connected }, alarms, sounds, names, { Equipment(SensorCaps(light = true, motion = true), player) }, { key }, scope,
-        clock = { EPOCH + scope.currentTime }, uptime = { scope.currentTime },
+        clock = { EPOCH + ahead + scope.currentTime }, uptime = { scope.currentTime },
     )
 
     private fun start(config: Config = this.config) {
@@ -104,6 +109,103 @@ class HaEntitiesTest {
         entities.setState(Keys.MOTION, "ON")
         start(config.copy(motionEnabled = false))
         assertNull(kept[t.state(Keys.MOTION)])
+    }
+
+    private val signing = config.copy(signedOnly = true, signatureChecked = true)
+
+    private fun announced(component: String, name: String) =
+        Json.parseToJsonElement(kept.getValue("${Discovery.PREFIX}/$component/${t.node}/$name/config")).jsonObject.mapValues { it.value.toString() }
+
+    /** What Home Assistant's template computes: the signature covers the text in front of it. */
+    private fun fits(topic: String, payload: String, key: String): Boolean {
+        val text = payload.dropLast(72)
+        val time = Regex("\"t\":(\\d+)$").find(text)!!.groupValues[1].toLong()
+        return payload.takeLast(72) == ",\"s\":\"${Signature.mac(key, topic, time, text)}\"}"
+    }
+
+    @Test
+    fun `lock, movement and calls go out signed as well, and their entities believe only that`() {
+        key = Signature.newKey()
+        entities.setState(Keys.CALLER, "Door \"1\"\n")
+        entities.setState(Keys.BATTERY, "80")
+        start(signing)
+        for (name in Keys.SIGNED_STATES) entities.setState(name, "a")
+        for (name in Keys.SIGNED_STATES) {
+            assertEquals("a", kept[t.state(name)])
+            assertTrue(name, fits(t.signedState(name), kept.getValue(t.signedState(name)), key))
+        }
+        assertNull(kept[t.signedState(Keys.BATTERY)])
+        for ((component, name) in listOf("lock" to Keys.LOCK, "binary_sensor" to Keys.MOTION, "sensor" to Keys.CALL, "sensor" to Keys.CALLER, "sensor" to Keys.CALL_OTHER)) {
+            val entity = announced(component, name)
+            assertEquals("\"${t.signedState(name)}\"", entity["state_topic"])
+            assertTrue("kio_valid('${t.signedState(name)}'" in entity.getValue("value_template"))
+        }
+        assertEquals("\"${t.state(Keys.BATTERY)}\"", announced("sensor", Keys.BATTERY)["state_topic"])
+    }
+
+    @Test
+    fun `every signed state has a later time than the one before, also within a millisecond`() {
+        key = Signature.newKey()
+        start(signing)
+        sent.clear()
+        for (value in listOf("LOCKED", "UNLOCKED", "LOCKED")) entities.setState(Keys.LOCK, value)
+        entities.announce()
+        val times = sent.filter { it.first == t.signedState(Keys.LOCK) }.map { Json.parseToJsonElement(it.second).jsonObject.getValue("t").toString().toLong() }
+        assertEquals(4, times.size)
+        assertEquals(times.distinct().sorted(), times)
+    }
+
+    @Test
+    fun `a clock that was far ahead does not leave its times behind`() {
+        key = Signature.newKey()
+        start(signing)
+        ahead = 3_600_000
+        entities.setState(Keys.LOCK, "LOCKED")
+        ahead = 0
+        entities.setState(Keys.LOCK, "UNLOCKED")
+        assertEquals("$EPOCH", Json.parseToJsonElement(kept.getValue(t.signedState(Keys.LOCK))).jsonObject.getValue("t").toString())
+    }
+
+    @Test
+    fun `without a key that Home Assistant has shown to have, nothing is signed and nothing signed is left`() {
+        entities.setState(Keys.LOCK, "LOCKED")
+        key = Signature.newKey()
+        start(signing)
+        assertTrue(t.signedState(Keys.LOCK) in kept)
+        for (without in listOf(signing.copy(signatureChecked = false), signing.copy(signedOnly = false))) {
+            entities.configure(signing)
+            entities.announce()
+            entities.configure(without)
+            entities.announce()
+            assertNull(kept[t.signedState(Keys.LOCK)])
+            assertEquals("\"${t.state(Keys.LOCK)}\"", announced("lock", Keys.LOCK)["state_topic"])
+            assertNull(announced("lock", Keys.LOCK)["value_template"])
+        }
+        key = ""
+        entities.configure(signing)
+        entities.announce()
+        assertNull(kept[t.signedState(Keys.LOCK)])
+    }
+
+    @Test
+    fun `movement that is withheld is not told signed either`() {
+        key = Signature.newKey()
+        entities.setState(Keys.MOTION, "ON")
+        start(signing)
+        assertTrue(t.signedState(Keys.MOTION) in kept)
+        entities.configure(signing.copy(motionEnabled = false))
+        entities.announce()
+        entities.setState(Keys.MOTION, "OFF")
+        assertNull(kept[t.signedState(Keys.MOTION)])
+    }
+
+    @Test
+    fun `another topic takes the signed states along`() {
+        key = Signature.newKey()
+        entities.setState(Keys.LOCK, "LOCKED")
+        start(signing)
+        val before = kept.keys
+        assertEquals(emptySet<String>(), before - entities.moveTo(Topics("test1", "hall"), device).toSet())
     }
 
     @Test
@@ -217,6 +319,19 @@ class HaEntitiesTest {
         connected = true
         entities.announceSoon()
         assertEquals(4, announced())
+    }
+
+    @Test
+    fun `an announcement can be made to wait, once for many`() {
+        entities.configure(config)
+        entities.moveTo(t, device)
+        repeat(5) { entities.announceSoon(after = 1_000) }
+        scope.advanceTimeBy(999)
+        assertEquals(0, sent.size)
+        scope.advanceTimeBy(2)
+        assertEquals(1, sent.count { it == t.availability to "online" })
+        scope.advanceTimeBy(60_000)
+        assertEquals(1, sent.count { it == t.availability to "online" })
     }
 
     @Test

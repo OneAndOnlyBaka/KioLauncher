@@ -103,7 +103,7 @@ class DiscoveryTest {
         assertEquals(
             listOf(
                 "kiolauncher/ab12cd34/set/#", "kiolauncher/ab12cd34/config/set", "kiolauncher/ab12cd34/notify",
-                "homeassistant/status", "kiolauncher/ab12cd34/alarm/set",
+                "homeassistant/status", "kiolauncher/ab12cd34/availability", "kiolauncher/ab12cd34/alarm/set",
                 "kiolauncher/ab12cd34/alarm/vacation", "kiolauncher/ab12cd34/alarm/command",
                 "kiolauncher/ab12cd34/timer/set", "kiolauncher/ab12cd34/timer/command", "kiolauncher/ab12cd34/announce",
                 "kiolauncher/ab12cd34/call/command",

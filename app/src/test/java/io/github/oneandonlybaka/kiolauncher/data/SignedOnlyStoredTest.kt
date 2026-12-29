@@ -15,4 +15,11 @@ class SignedOnlyStoredTest {
         assertFalse(signedOnlyStored(false, hasDeviceId = true))
         assertFalse(signedOnlyStored(false, hasDeviceId = false))
     }
+
+    @Test fun otherTopicsAskForAnotherCheck() {
+        val checked = Config(deviceId = "test1", signatureChecked = true)
+        assertTrue(checked.copy(deviceName = "Hall", mqttHost = "other").doubtingSignature(checked).signatureChecked)
+        assertFalse(checked.copy(mqttTopic = "hall").doubtingSignature(checked).signatureChecked)
+        assertFalse(checked.copy(deviceId = "test2").doubtingSignature(checked).signatureChecked)
+    }
 }

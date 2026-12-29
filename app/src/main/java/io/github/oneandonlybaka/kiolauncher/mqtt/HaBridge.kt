@@ -102,7 +102,8 @@ class HaBridge(
         topics = entities::topics,
         outbox = outbox,
         setState = ::setState,
-        onHomeAssistantStarted = entities::announceSoon,
+        onHomeAssistantStarted = { entities.announceSoon() },
+        onSaidOffline = { entities.announceSoon(after = CONTRADICT_MS) },
         signedBefore = StoredLatest(this.context.getSharedPreferences("signed_commands", Context.MODE_PRIVATE)),
         scope = scope,
         clock = System::currentTimeMillis,
@@ -168,6 +169,11 @@ class HaBridge(
         if (now - lastTouchSent < TOUCH_INTERVAL_MS) return
         lastTouchSent = now
         setState(Keys.LAST_TOUCH, HaEntities.timestamp(ZonedDateTime.now()))
+    }
+
+    /** The tablet's clock was set. What was signed by a wrong one was refused by Home Assistant, so it is told again. */
+    fun clockChanged() {
+        if (link.status.value.connected) entities.announceSoon()
     }
 
     /** See [HaEntities.setState]. */
@@ -284,6 +290,9 @@ class HaBridge(
     companion object {
         /** See [HaCommands.UNTOLD]. */
         const val UNTOLD = HaCommands.UNTOLD
+
+        /** Whoever calls the tablet offline to show an old state sends that right after: the correction is to come last. */
+        private const val CONTRADICT_MS = 1_000L
         private const val TOUCH_INTERVAL_MS = 15_000L
     }
 }

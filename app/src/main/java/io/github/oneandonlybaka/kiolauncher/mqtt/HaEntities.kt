@@ -18,6 +18,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** Where messages for the broker go. */
 internal fun interface Outbox {
@@ -52,6 +54,12 @@ internal class HaEntities(
     @Volatile private var device: DeviceInfo? = null
     @Volatile private var signedOnly = true
 
+    /** Whether some states go out signed as well. Not before Home Assistant has shown that it has the key: without it the entities would show nothing. */
+    @Volatile private var signStates = false
+
+    /** When a state was last signed. No two have the same time, so that Home Assistant can tell the later one. */
+    private var lastSigned = Long.MIN_VALUE
+
     /** Whether the entities were last announced as signing ones; null before the first time. */
     private var announcedSigned: Boolean? = null
     private var lastAnnounce = Long.MIN_VALUE / 2
@@ -75,6 +83,7 @@ internal class HaEntities(
     /** What the settings say about the entities: which are hidden, whether they sign, and what may be read. */
     fun configure(config: Config) {
         signedOnly = config.signedOnly
+        signStates = config.signedOnly && config.signatureChecked
         synchronized(states) { withheld = Discovery.withheld(config.hiddenEntities, config.motionEnabled) }
         configJson = ConfigJson.encode(config)
     }
@@ -99,9 +108,24 @@ internal class HaEntities(
         if (states.put(key, value) == value) return
         // Not while [withheld] changes, or a value could follow the message that clears its topic.
         synchronized(states) {
-            if (key !in withheld) topics?.let { outbox.publish(it.state(key), value, retain = true) }
+            if (key !in withheld) topics?.let { publishState(it, key, value) }
         }
     }
+
+    /** Only while holding [states]. */
+    private fun publishState(t: Topics, key: String, value: String) {
+        outbox.publish(t.state(key), value, retain = true)
+        val secret = signatureKey()
+        if (key !in Keys.SIGNED_STATES || !signs(secret)) return
+        val now = clock()
+        // Further ahead only after the clock was set back. Home Assistant would refuse such times, and has refused those before.
+        lastSigned = if (lastSigned > now + Signature.WINDOW_MS) now else maxOf(now, lastSigned + 1)
+        val topic = t.signedState(key)
+        val json = buildJsonObject { put("state", value) }.toString()
+        outbox.publish(topic, Signature.sealed(secret, topic, json, lastSigned), retain = true)
+    }
+
+    private fun signs(key: String) = signStates && key.isNotEmpty()
 
     /** The list of timers is the detail of the sensor "Active timers" and goes with it. */
     private fun publishTimerList() = synchronized(states) {
@@ -190,6 +214,7 @@ internal class HaEntities(
         translate = names::of,
         signature = signatureKey().isNotEmpty(),
         signed = signedOnly,
+        signedStates = signs(signatureKey()),
     )
 
     /**
@@ -200,19 +225,22 @@ internal class HaEntities(
         val t = topics ?: return emptyList()
         val d = device ?: return emptyList()
         val alarmEntities = synchronized(this) { announcedAlarms.keys.toList() }
-        val kept = listOf(t.availability, t.config, t.alarms, t.timers) + states.keys.map(t::state)
+        val kept = listOf(t.availability, t.config, t.alarms, t.timers) + states.keys.map(t::state) + Keys.SIGNED_STATES.map(t::signedState)
         return discovery(t, d).map { it.first } + alarmEntities + kept
     }
 
     /**
-     * Home Assistant says it has started: everything is announced again, but not more often than every few
-     * seconds. Its message needs no signature, and each one is answered with some hundred of the tablet's.
+     * Home Assistant says it has started, or somebody says that the tablet is gone, which makes Home Assistant forget how old
+     * the signed states are that it has: everything is announced again, but not more often than every few
+     * seconds. Such a message needs no signature, and each one is answered with some hundred of the tablet's.
+     *
+     * @param after wait at least that long, in milliseconds.
      */
-    fun announceSoon() {
+    fun announceSoon(after: Long = 0) {
         val now = uptime()
         val wait = synchronized(this) {
             if (announceDue) return
-            (lastAnnounce + ANNOUNCE_EVERY_MS - now).coerceAtLeast(0).also { announceDue = it > 0 }
+            (lastAnnounce + ANNOUNCE_EVERY_MS - now).coerceAtLeast(after).also { announceDue = it > 0 }
         }
         if (wait == 0L) return announce()
         scope.launch {
@@ -242,9 +270,10 @@ internal class HaEntities(
         publishTimerList()
         outbox.publish(t.availability, Topics.ONLINE, retain = true)
         synchronized(states) {
-            for ((key, value) in states) if (key !in withheld) outbox.publish(t.state(key), value, retain = true)
+            for ((key, value) in states) if (key !in withheld) publishState(t, key, value)
             // What the broker still keeps from before the sensor was switched off.
             for (key in withheld) outbox.publish(t.state(key), "", retain = true)
+            for (key in Keys.SIGNED_STATES) if (key in withheld || !signs(signatureKey())) outbox.publish(t.signedState(key), "", retain = true)
             if (Keys.TIMERS_ACTIVE in withheld) outbox.publish(t.timers, "", retain = true)
         }
         outbox.publish(t.config, configJson, retain = true)

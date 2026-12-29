@@ -74,6 +74,8 @@ internal class HaCommands(
     private val outbox: Outbox,
     private val setState: (key: String, value: String) -> Unit,
     private val onHomeAssistantStarted: () -> Unit,
+    /** Somebody said on the tablet's behalf that it is gone. */
+    private val onSaidOffline: () -> Unit,
     private val signedBefore: LatestSigned,
     private val scope: CoroutineScope,
     /** The time of day, and a clock that is never set, both in milliseconds. */
@@ -133,6 +135,11 @@ internal class HaCommands(
             if (received == Topics.ONLINE) onHomeAssistantStarted()
             return
         }
+        // Not the tablet's own word, or no longer true: it is here and listening.
+        if (topic == topics()?.availability) {
+            if (!retained && received != Topics.ONLINE) onSaidOffline()
+            return
+        }
         // A command is for now. One the broker has kept would be carried out again with every connection,
         // long after whoever sent it has lost the right to.
         if (retained) return
@@ -145,7 +152,7 @@ internal class HaCommands(
             latestSigned = verdict.time
             signedBefore.write(verdict.time)
         }
-        if (topic == t.command(Keys.CHECK_SIGNATURE)) return onSignatureCheck(verdict)
+        if (topic == t.command(Keys.CHECK_SIGNATURE)) return onSignatureCheck(verdict, t.base)
         val payload = when (verdict) {
             is Verdict.Good -> verdict.text
             // As long as signatures are not asked for, what comes without one is taken as before.
@@ -174,7 +181,7 @@ internal class HaCommands(
      * Somebody pressed "Check signature" in Home Assistant. What became of it is shown in the settings; if it was
      * good, the tablet answers with its own signature, and from then on signatures may be asked for.
      */
-    private fun onSignatureCheck(verdict: Verdict) {
+    private fun onSignatureCheck(verdict: Verdict, base: String) {
         val key = signatureKey()
         if (key.isEmpty()) return
         val (check, answer) = when (verdict) {
@@ -193,8 +200,8 @@ internal class HaCommands(
         scope.launch {
             // The answer tells Home Assistant how its message fared, signed, so that it can tell whether the tablet's key is its own.
             setState(Keys.SIGNATURE, checkAnswer(settings.config.first(), key, answer))
-            // Only for the key that was tried: it may have been replaced in the meantime.
-            if (verdict is Verdict.Good) settings.update { if (signatureKey() == key) it.copy(signatureChecked = true) else it }
+            // Only for the key and the topics that were tried: they may have been replaced in the meantime.
+            if (verdict is Verdict.Good) settings.update { if (signatureKey() == key && Topics(it.deviceId, it.mqttTopic).base == base) it.copy(signatureChecked = true) else it }
         }
     }
 

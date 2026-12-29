@@ -17,6 +17,9 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** Retained current value of one entity. */
     fun state(key: String) = "$base/state/$key"
 
+    /** The same with the tablet's signature, for the states in [Keys.SIGNED_STATES]. */
+    fun signedState(key: String) = "$base/signed/$key"
+
     /** Command for one entity. */
     fun command(key: String) = "$base/set/$key"
 
@@ -81,7 +84,7 @@ class Topics(val deviceId: String, prefix: String = "") {
 
     /** Everything the launcher listens to. */
     val subscriptions = listOf(
-        commandFilter, configSet, notify, HA_STATUS,
+        commandFilter, configSet, notify, HA_STATUS, availability,
         alarmSet, alarmVacation, alarmCommand, timerSet, timerCommand, announce, callCommand,
     )
 

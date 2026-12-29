@@ -88,6 +88,7 @@ class HaCommandsTest {
             sent += topic to text
         },
         { key, value -> states[key] = value; onAnswer() }, { done += "announce entities" },
+        onSaidOffline = { done += "contradict" },
         object : LatestSigned {
             override fun read() = latest
             override fun write(time: Long) { latest = time }
@@ -135,7 +136,7 @@ class HaCommandsTest {
     fun `what the broker has kept is never carried out`() {
         signatureKey = key
         val commands = commands(open.copy(lockRemoteUnlock = true))
-        for (topic in t.subscriptions - Topics.HA_STATUS - t.commandFilter + t.command(Keys.LOCK) + t.command(Keys.CHECK_SIGNATURE)) {
+        for (topic in t.subscriptions - Topics.HA_STATUS - t.availability - t.commandFilter + t.command(Keys.LOCK) + t.command(Keys.CHECK_SIGNATURE)) {
             commands.onMessage(topic, "UNLOCK", retained = true)
         }
         assertEquals(emptyList<String>(), done)
@@ -161,6 +162,17 @@ class HaCommandsTest {
     }
 
     @Test
+    fun `somebody else saying that the tablet is gone is contradicted, its own words are not`() {
+        val commands = commands(open.copy(signedOnly = true))
+        commands.onMessage(t.availability, "online", retained = false)
+        commands.onMessage(t.availability, "offline", retained = true)
+        assertEquals(emptyList<String>(), done)
+        commands.onMessage(t.availability, "offline", retained = false)
+        assertEquals(listOf("contradict"), done)
+        assertEquals("nothing to report", emptyList<Pair<String, String>>(), sent)
+    }
+
+    @Test
     fun `an unsigned command is refused on every topic while signatures are asked for`() {
         signatureKey = key
         val commands = commands(open.copy(signedOnly = true, lockRemoteUnlock = true))
@@ -170,7 +182,7 @@ class HaCommandsTest {
             t.timerCommand to """{"command":"cancel_all"}""", t.callCommand to "answer", t.command(Keys.LOCK) to "UNLOCK",
         )
         // Nothing the tablet listens to is missing here.
-        assertEquals((t.subscriptions - Topics.HA_STATUS - t.commandFilter + t.command(Keys.LOCK)).toSet(), messages.keys)
+        assertEquals((t.subscriptions - Topics.HA_STATUS - t.availability - t.commandFilter + t.command(Keys.LOCK)).toSet(), messages.keys)
         val before = stored
         for ((topic, text) in messages) {
             sent.clear()

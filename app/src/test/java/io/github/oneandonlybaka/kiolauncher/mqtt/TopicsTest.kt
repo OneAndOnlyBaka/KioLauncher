@@ -63,14 +63,14 @@ class TopicsTest {
         assertEquals("Kitchen_1", renamed.node)
     }
 
-    /** Otherwise the launcher would take its own answers for commands. */
+    /** Otherwise the launcher would take its own answers for commands. Only to [Topics.availability] it listens, to contradict others. */
     @Test
     fun theLauncherDoesNotListenToWhatItSaysItself() {
         for (t in listOf(topics, renamed)) {
-            for (topic in published(t)) assertFalse(topic, heard(t, topic))
+            for (topic in published(t) - t.availability) assertFalse(topic, heard(t, topic))
             for ((_, payload) in Discovery.messages(t, device, everything, player = true, signature = true)) {
                 val entity = Json.parseToJsonElement(payload) as JsonObject
-                for (key in listOf("state_topic", "availability_topic", "json_attributes_topic")) {
+                for (key in listOf("state_topic", "json_attributes_topic")) {
                     (entity[key] as? JsonPrimitive)?.content?.let { assertFalse(it, heard(t, it)) }
                 }
             }
@@ -82,7 +82,7 @@ class TopicsTest {
     fun noCommandIsHeardTwice() {
         for (t in listOf(topics, renamed)) {
             assertEquals(t.subscriptions.size, t.subscriptions.toSet().size)
-            val heardBy = listOf(t.command("lock"), t.command("a/b"), t.configSet, t.notify, t.announce, t.alarmSet, t.alarmVacation, t.alarmCommand, t.timerSet, t.timerCommand, t.callCommand, Topics.HA_STATUS)
+            val heardBy = listOf(t.command("lock"), t.command("a/b"), t.configSet, t.notify, t.announce, t.alarmSet, t.alarmVacation, t.alarmCommand, t.timerSet, t.timerCommand, t.callCommand, t.availability, Topics.HA_STATUS)
             for (topic in heardBy) assertEquals(topic, 1, t.subscriptions.count { matches(it, topic) })
         }
     }
@@ -135,6 +135,6 @@ class TopicsTest {
     fun onlyTheCommandsOfTheEntitiesAreHeardAsAWhole() {
         assertEquals(listOf("kiolauncher/abcd1234/set/#"), topics.subscriptions.filter { '#' in it || '+' in it })
         assertEquals(topics.commandFilter, topics.subscriptions.first())
-        assertEquals(11, topics.subscriptions.size)
+        assertEquals(12, topics.subscriptions.size)
     }
 }
