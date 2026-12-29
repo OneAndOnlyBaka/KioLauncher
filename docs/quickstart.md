@@ -22,7 +22,7 @@ Download `KioLauncher-v….apk` from the [Releases](https://github.com/OneAndOnl
 
 [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their release page and tells you
 about updates. Installing both apps this way has been tried on one tablet (Android 17), the launcher alone also on a
-device with Android 11, and an update of both apps from 0.1.0 to 0.2.0 on one tablet.
+device with Android 11, and an update of both apps on two tablets.
 
 1. Install Obtainium on the tablet, from its GitHub page or from F-Droid.
 2. Open this page on the tablet and touch [Add the launcher to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%7D%22%7D). Obtainium asks whether to import the app: touch **Continue**.
@@ -69,8 +69,9 @@ Obtainium goes by what was published last, not by the higher number: after a rel
 it is not offered. Going back to an older version is not possible without uninstalling, which Android demands: save a
 [backup](user-guide.md#backup-and-moving-to-another-tablet) first.
 
-The names of these settings and the form of the links were read in Obtainium's source (version 1.7.6). **Getting
-builds to try out with Obtainium has not been tried on a device yet**; one was installed by hand on a tablet and runs.
+This has been tried on one tablet with Obtainium 1.7.5: the launcher's links for releases, every build and bug builds each offered the right version,
+and the links for bug builds updated both apps from one build to the next. The expression with
+`feature` offered the release, as there has been no feature build yet. The phone app's other links have not been tried.
 
 #### Is it the real one?
 
