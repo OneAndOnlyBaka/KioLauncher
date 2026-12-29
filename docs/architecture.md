@@ -686,6 +686,9 @@ What is built in against misuse. What is still a problem is in [known problems](
   that key must stay private.
 - The phone app opens no port for calls where it signs in over TCP or TLS (`Phone.listenOnlyWhereNeeded`), and ends
   the telephone when the launcher's process ends, whoever else is bound to its service. Neither has been tried on a tablet yet.
+- A changed account gets a new `Core` with a connection of its own, and the old one signs out first (`Phone.apply`). In
+  the same one, a late sign-out of the old account would sign out the new one too: a telephone system may tell devices
+  apart only by the connection.
 - The launcher's activity takes the wish to light the display from the launcher itself (`WakeWish`), not from an intent
   extra, which any app could send.
 - Diagnostic lines in Android's log hold no secrets or message payloads as far as a search for

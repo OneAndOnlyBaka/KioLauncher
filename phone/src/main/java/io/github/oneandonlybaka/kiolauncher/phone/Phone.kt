@@ -43,6 +43,9 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private var core: Core? = null
 
+    /** The account [core] was made for. */
+    private var signedIn: PhoneLine? = null
+
     private class Leg(val call: Call, var phase: CallPhase, var since: Long = 0L, var held: Boolean = false)
 
     /** The call that is spoken in, rings or is being dialled. */
@@ -85,18 +88,25 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private fun apply(line: PhoneLine) {
         val wanted = line.enabled && line.server.isNotEmpty() && line.user.isNotEmpty()
-        if (wanted) signIn(line) else signOut()
+        // The launcher may say the same again, for instance when it looks for this app anew: a running call goes on.
+        if (wanted && core != null && line == signedIn) return
+        // Another account gets a telephone of its own. In the same one, both would use one connection: the telephone
+        // system takes them for the same device, and signing out the old account, which may come later, signs out
+        // the new one. A new password always arrives as two changes, first without it and then with it.
+        signOut()
+        if (wanted) signIn(line)
     }
 
     private fun signOut() {
         // Each step on its own: the telephone must stop even if hanging up fails.
         core?.let {
             runCatching { it.terminateAllCalls() }
-            runCatching { it.clearAccounts() }
-            runCatching { it.clearAllAuthInfo() }
+            // Signs out at the telephone system and waits about a second at most for the answer. The account must still
+            // be there for that: taken away before, the tablet would stay in the system's list as reachable.
             runCatching { it.stop() }
         }
         core = null
+        signedIn = null
         front = null
         back = null
         call.value = null
@@ -104,9 +114,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     }
 
     private fun signIn(line: PhoneLine) {
-        val phone = core ?: PhoneCore.create(context, listener).also { core = it }
-        phone.clearAccounts()
-        phone.clearAllAuthInfo()
+        val phone = PhoneCore.create(context, listener).also { core = it }
         val factory = Factory.instance()
         val host = line.server.substringBefore(':')
         val transport = when (line.transport) {
@@ -130,6 +138,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         val account = phone.createAccount(params)
         phone.addAccount(account)
         phone.setDefaultAccount(account)
+        signedIn = line
         status.value = PhoneStatus.Connecting
     }
 
@@ -155,6 +164,8 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private val listener = object : CoreListenerStub() {
         override fun onAccountRegistrationStateChanged(core: Core, account: Account, state: RegistrationState, message: String) {
+            // The telephone of an account given up may still have something to say.
+            if (core !== this@Phone.core) return
             status.value = when (state) {
                 RegistrationState.Ok -> PhoneStatus.Ready
                 RegistrationState.Failed -> PhoneStatus.Failed(message)
@@ -166,7 +177,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         }
 
         override fun onCallStateChanged(core: Core, changed: Call, state: Call.State, message: String) {
-            if (callChanged(core, changed, state)) publish()
+            if (core === this@Phone.core && callChanged(core, changed, state)) publish()
         }
     }
 
