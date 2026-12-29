@@ -74,6 +74,8 @@ internal class HaCommands(
     private val outbox: Outbox,
     private val setState: (key: String, value: String) -> Unit,
     private val onHomeAssistantStarted: () -> Unit,
+    /** Somebody said on the tablet's behalf that it is gone. */
+    private val onSaidOffline: () -> Unit,
     private val signedBefore: LatestSigned,
     private val scope: CoroutineScope,
     /** The time of day, and a clock that is never set, both in milliseconds. */
@@ -131,6 +133,11 @@ internal class HaCommands(
         if (topic == Topics.HA_STATUS) {
             // Unsigned on purpose: it is Home Assistant's own message, and all it does is have the entities announced again.
             if (received == Topics.ONLINE) onHomeAssistantStarted()
+            return
+        }
+        // Not the tablet's own word, or no longer true: it is here and listening.
+        if (topic == topics()?.availability) {
+            if (!retained && received != Topics.ONLINE) onSaidOffline()
             return
         }
         // A command is for now. One the broker has kept would be carried out again with every connection,

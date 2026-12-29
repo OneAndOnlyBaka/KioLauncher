@@ -84,7 +84,7 @@ class Topics(val deviceId: String, prefix: String = "") {
 
     /** Everything the launcher listens to. */
     val subscriptions = listOf(
-        commandFilter, configSet, notify, HA_STATUS,
+        commandFilter, configSet, notify, HA_STATUS, availability,
         alarmSet, alarmVacation, alarmCommand, timerSet, timerCommand, announce, callCommand,
     )
 

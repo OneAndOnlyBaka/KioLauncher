@@ -73,7 +73,8 @@ class SettingsStoreTest {
 
     @Test
     fun everySettingComesBackAsItWasStored() {
-        runBlocking { Settings(open()).update { everythingChanged } }
+        // In two steps: new topics take back that Home Assistant has shown its key.
+        runBlocking { Settings(open()).run { update { everythingChanged }; update { everythingChanged } } }
         assertEquals(everythingChanged, Settings(reopened()).now())
         // And back to what a new installation has, the display timeout that is Android's own included.
         val settings = Settings(reopened())

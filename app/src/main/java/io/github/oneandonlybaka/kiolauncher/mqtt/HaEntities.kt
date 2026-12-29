@@ -230,14 +230,17 @@ internal class HaEntities(
     }
 
     /**
-     * Home Assistant says it has started: everything is announced again, but not more often than every few
-     * seconds. Its message needs no signature, and each one is answered with some hundred of the tablet's.
+     * Home Assistant says it has started, or somebody says that the tablet is gone, which makes Home Assistant forget how old
+     * the signed states are that it has: everything is announced again, but not more often than every few
+     * seconds. Such a message needs no signature, and each one is answered with some hundred of the tablet's.
+     *
+     * @param after wait at least that long, in milliseconds.
      */
-    fun announceSoon() {
+    fun announceSoon(after: Long = 0) {
         val now = uptime()
         val wait = synchronized(this) {
             if (announceDue) return
-            (lastAnnounce + ANNOUNCE_EVERY_MS - now).coerceAtLeast(0).also { announceDue = it > 0 }
+            (lastAnnounce + ANNOUNCE_EVERY_MS - now).coerceAtLeast(after).also { announceDue = it > 0 }
         }
         if (wait == 0L) return announce()
         scope.launch {

@@ -322,6 +322,19 @@ class HaEntitiesTest {
     }
 
     @Test
+    fun `an announcement can be made to wait, once for many`() {
+        entities.configure(config)
+        entities.moveTo(t, device)
+        repeat(5) { entities.announceSoon(after = 1_000) }
+        scope.advanceTimeBy(999)
+        assertEquals(0, sent.size)
+        scope.advanceTimeBy(2)
+        assertEquals(1, sent.count { it == t.availability to "online" })
+        scope.advanceTimeBy(60_000)
+        assertEquals(1, sent.count { it == t.availability to "online" })
+    }
+
+    @Test
     fun `the next timer is the first that runs`() {
         start()
         val paused = KioTimer("a", "", 60_000, EPOCH + 1_000, pausedLeft = 1_000)

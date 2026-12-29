@@ -44,7 +44,10 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
     }
 
     suspend fun update(transform: (Config) -> Config) {
-        store.edit { prefs -> write(prefs, transform(read(prefs))) }
+        store.edit { prefs ->
+            val before = read(prefs)
+            write(prefs, transform(before).doubtingSignature(before))
+        }
     }
 
     /**
@@ -310,6 +313,13 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         val KEY_SHOW_BATTERY = booleanPreferencesKey("show_battery")
     }
 }
+
+/**
+ * Home Assistant finds the key by the beginning of the tablet's topics. When that changes, it has to show anew that it
+ * can sign and check, or the entities that believe the tablet's signature only would stand still.
+ */
+internal fun Config.doubtingSignature(before: Config): Config =
+    if (deviceId == before.deviceId && mqttTopic == before.mqttTopic) this else copy(signatureChecked = false)
 
 /**
  * Whether only signed commands are taken, from what is stored. An installation from before there were signatures has

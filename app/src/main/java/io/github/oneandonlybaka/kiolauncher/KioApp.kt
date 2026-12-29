@@ -382,6 +382,7 @@ class KioApp : Application() {
             override fun onReceive(context: Context, intent: Intent) {
                 alarms.check()
                 timers.check()
+                if (intent.action == Intent.ACTION_TIME_CHANGED) bridge.clockChanged()
             }
         }, timeChanged)
     }

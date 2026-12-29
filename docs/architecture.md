@@ -526,7 +526,8 @@ What is built in against misuse. What is still a problem is in [known problems](
   Entities sign through a `command_template` (`Discovery`); the answer on `notify/response` carries the tablet's signature.
   So do the lock, motion and the call (`Keys.SIGNED_STATES`) on `signed/<key>`, but only once a check has succeeded, because an entity that checks shows nothing without
   the file. Their entities refuse what is older than a minute or older than the state they have; the time of that is kept as their attribute `signed`,
-  as a template has no other memory (`SignatureFile.state`). What the broker kept over a restart of Home Assistant is therefore refused as well, and the tablet signs it anew when `homeassistant/status` says `online`.
+  as a template has no other memory (`SignatureFile.state`). What the broker kept over a restart of Home Assistant is therefore refused as well, and the tablet signs it anew when `homeassistant/status` says `online`,
+  when its clock was set, and when anybody but itself says `offline` on `availability` (`HaEntities.announceSoon`). A change of the topics takes back that a check has succeeded (`Config.doubtingSignature`).
   In the file the key sits inside a macro that cannot be imported, and that macro uses filters only, which a template that imports
   the file "with context" cannot replace by functions of its own. The time comes from a function, which can be replaced, so `kio_sign`
   compares it with the clock by a filter and signs only for the present moment. Message, time and signature of a command that was taken are
