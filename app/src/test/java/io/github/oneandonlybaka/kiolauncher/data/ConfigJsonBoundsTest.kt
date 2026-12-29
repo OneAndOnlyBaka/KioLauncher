@@ -153,7 +153,8 @@ class ConfigJsonBoundsTest {
         )
         for ((key, range) in ranges) {
             for (good in listOf(range.first, range.last)) {
-                val result = ConfigJson.apply(Config(), """{"$key":$good}""")
+                // The two ends of the brightness are judged together, so each starts from a range that leaves it room.
+                val result = ConfigJson.apply(Config(autoBrightnessMin = 0, autoBrightnessMax = 100), """{"$key":$good}""")
                 assertEquals("$key $good", emptyList<String>(), result.errors)
                 assertEquals("$key $good", good.toString(), fields(ConfigJson.encode(result.config))[key].toString())
             }

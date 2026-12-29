@@ -24,7 +24,6 @@ import io.github.oneandonlybaka.kiolauncher.ui.settings.colorThemeLabel
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /** The areas of the settings, as on the tablet; each is a page with a form of its own. */
@@ -478,5 +477,5 @@ internal object SetupForm {
 
     /** This with [key] set to [value] by the rules for Home Assistant; null if they do not allow it. */
     private fun Config.with(key: String, value: JsonElement): Config? =
-        ConfigJson.apply(this, JsonObject(mapOf(key to value)).toString()).takeIf { it.errors.isEmpty() }?.config
+        ConfigJson.one(this, key, value)
 }

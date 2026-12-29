@@ -232,4 +232,30 @@ class ConfigJsonTest {
         val many = (1..201).joinToString(",") { "\"a.b$it\"" }
         assertEquals(listOf("invalid value for 'tiles'"), ConfigJson.apply(Config(), """{"tiles":[$many]}""").errors)
     }
+
+    @Test
+    fun theDarkestBrightnessStaysBelowTheBrightest() {
+        val stored = Config(autoBrightnessMin = 10, autoBrightnessMax = 50)
+        val above = ConfigJson.apply(stored, """{"auto_brightness_min": 60}""")
+        assertEquals(stored, above.config)
+        assertEquals(listOf("'auto_brightness_min' must not be above 'auto_brightness_max'"), above.errors)
+        assertEquals(stored, ConfigJson.apply(stored, """{"auto_brightness_max": 5}""").config)
+
+        // Both ends in one message, in either order, and the rest of the message still counts.
+        val moved = ConfigJson.apply(stored, """{"auto_brightness_min": 60, "auto_brightness_max": 90, "idle_seconds": 120}""")
+        assertEquals(60 to 90, moved.config.autoBrightnessMin to moved.config.autoBrightnessMax)
+        assertEquals(120, moved.config.idleSeconds)
+        assertTrue(moved.errors.isEmpty())
+        val down = ConfigJson.apply(Config(autoBrightnessMin = 60, autoBrightnessMax = 90), """{"auto_brightness_max": 40, "auto_brightness_min": 5}""")
+        assertEquals(5 to 40, down.config.autoBrightnessMin to down.config.autoBrightnessMax)
+        val kept = ConfigJson.apply(stored, """{"auto_brightness_min": 60, "idle_seconds": 120}""")
+        assertEquals(120, kept.config.idleSeconds)
+        assertEquals(10, kept.config.autoBrightnessMin)
+
+        // What is stored the wrong way round can be read and sent back.
+        val turned = Config(autoBrightnessMin = 80, autoBrightnessMax = 20)
+        val again = ConfigJson.apply(turned, ConfigJson.encode(turned))
+        assertEquals(turned, again.config)
+        assertTrue(again.errors.isEmpty())
+    }
 }

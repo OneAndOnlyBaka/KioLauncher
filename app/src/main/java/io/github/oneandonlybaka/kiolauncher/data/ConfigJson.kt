@@ -94,8 +94,21 @@ object ConfigJson {
             val updated = set(config, key, value)
             if (updated == null) errors += refusal(key, value) else config = updated
         }
+        // Judged at the end, so that both ends can move in one message in either order. A range that is stored
+        // the wrong way round already comes back as it is: a configuration that was read can be sent again.
+        val range = config.autoBrightnessMin to config.autoBrightnessMax
+        if (range.first > range.second && range != current.autoBrightnessMin to current.autoBrightnessMax) {
+            config = config.copy(autoBrightnessMin = current.autoBrightnessMin, autoBrightnessMax = current.autoBrightnessMax)
+            errors += "'auto_brightness_min' must not be above 'auto_brightness_max'"
+        }
         return Result(config, errors)
     }
+
+    /**
+     * One setting by the same rules, or null for a value that is not taken. For the setup page, which takes its
+     * fields one by one and judges what belongs together itself.
+     */
+    internal fun one(current: Config, key: String, value: JsonElement): Config? = set(current, key, value)
 
     private fun refusal(key: String, value: JsonElement): String = when (key) {
         in LOCAL_ONLY -> "'$key' can only be set at the tablet or on its setup page"

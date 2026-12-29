@@ -364,6 +364,9 @@ automation:
           payload: back
 ```
 
+In the JSON, `page` is one of the four words as a text; without it, or with `null`, the dashboard is meant. A `path`
+of `null` is no path, which is what a template writes when it has none.
+
 The same can be done with the *Dashboard view* text entity (`text.set_value` with the path).
 
 - `path` is a path on the server of the configured dashboard URL, starting with `/`. Other
@@ -873,7 +876,9 @@ data:
 `{"pause_video_on_leave": false}` keeps the launcher from pausing a film when its app is left for the launcher,
 which it otherwise also does when Home Assistant puts a page in front.
 
-Unknown keys and invalid values are reported on `config/error`; the rest is applied. `tiles` takes up to 200 apps. The MQTT
+Unknown keys and invalid values are reported on `config/error`; the rest is applied. `tiles` takes up to 200 apps.
+`auto_brightness_min` must not be above `auto_brightness_max`; to move both, send them in one message.
+`device_name` is one line of at most 64 characters. The MQTT
 password, the access token and the pattern can neither be read nor set this way. The Home
 Assistant address (`ha_url`) can be read but not set: the token goes to that address, so it is
 entered at the tablet or on the setup page. Left empty there, it becomes the server of the
