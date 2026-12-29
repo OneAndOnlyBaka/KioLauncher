@@ -21,6 +21,8 @@ class LuxSmoother(private val settleMs: Double = 1500.0) {
 
     /** A report from the sensor at [now] (milliseconds, any steady clock). */
     fun report(value: Float, now: Long) {
+        // Taken in, a value that is no number would stay in every value after it.
+        if (!value.isFinite()) return
         if (value > 0f) hasSeenLight = true
         val goal = ln(value.coerceAtLeast(0f) + 1.0)
         from = level(now) ?: goal

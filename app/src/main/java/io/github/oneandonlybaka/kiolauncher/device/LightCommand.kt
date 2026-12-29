@@ -36,7 +36,8 @@ data class LightCommand(
                 else -> return null
             }
             val brightness = (root["brightness"] as? JsonPrimitive)?.let {
-                it.doubleOrNull?.toInt()?.takeIf { v -> v in 0..100 } ?: return null
+                // "NaN" is a number to the parser, and would become 0.
+                it.doubleOrNull?.takeIf(Double::isFinite)?.toInt()?.takeIf { v -> v in 0..100 } ?: return null
             }
             val transition = (root["transition"] as? JsonPrimitive)?.let {
                 it.doubleOrNull?.takeIf { v -> v in 0.0..MAX_TRANSITION_SECONDS } ?: return null
