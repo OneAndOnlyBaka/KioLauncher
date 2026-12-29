@@ -73,7 +73,8 @@ and stay signed in. Leave the address empty to use the launcher without a dashbo
 The server in an address is a name of the letters a to z, digits, `-`, `_` and `.` (a container's
 name such as `home_assistant` is one), or an IP address in its usual form (`192.0.2.7`, not `192.0.2`), with a port from 1 to 65535 if it has one. A name
 with other letters (`ü`, `é`) is not accepted. A user name and password may stand before the server
-(`https://user:word@…`) for a proxy that asks for them; with special characters written as `%40` and the like. They are part
+(`https://user:word@…`) for a proxy that asks for them; with special characters written as `%40` and the like. That is for
+other pages: Home Assistant's own dashboards show only an error with such an address, because the browser part refuses to load their texts. They are part
 of the address, so they are not kept secret: the address goes to the MQTT broker and into a backup. The same
 holds for the address of Home Assistant and for a background image. An address without `http://` or `https://`
 gets `http://` put before it; one that begins with `http:` or `https:` and not both strokes (`https:/…`) is refused, not guessed at.
@@ -562,6 +563,7 @@ speakers. Corrections are welcome.
 | Android's own lock screen appears | Set the system's screen lock to "None" |
 | Cards do not appear over other apps | "Display over other apps" is not allowed |
 | The dashboard is stuck or on the wrong page | On the dashboard page, swipe down from the top edge and tap **Reload dashboard**. It starts over at the address in the settings and stays signed in. The Reload dashboard button in Home Assistant does the same, but keeps to the page Home Assistant asked for last |
+| Home Assistant shows a red error box, and names such as `media_browser` in its menu | The address has a user name and password in it (`https://user:word@…`), with which Home Assistant's page does not work. Enter it without them |
 | The dashboard stays empty and its address has a port that is no number from 1 to 65535 or an IP address in an unusual form (`0x7f.1`) | Such an address names no server to the launcher: nothing is loaded from it, and Home Assistant cannot change the dashboard address. Enter the address in its usual form, with a port that exists |
 | The dashboard shows an error | The launcher names it; a wrong address and a certificate Android does not trust are the usual reasons. For the latter install the certificate of your own authority in Android's settings (Security → Encryption & credentials → Install a certificate → CA certificate). An expired certificate and one for a different name are named as such |
 | The dashboard says that Android's web view refuses the certificate | Usually the certificate of your own authority was put into Android's *system* store (`/system/etc/security/cacerts`, possible on rooted devices). The web view then takes it for a public authority, and those may not vouch for names that exist only at home, such as `homeassistant.internal`. Remove it from the system store, restart the device and install it as a user certificate instead. Many other apps do not accept user certificates |
