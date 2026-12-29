@@ -71,7 +71,7 @@ Enter the address of a Home Assistant dashboard under Settings → Home screen, 
 and stay signed in. Leave the address empty to use the launcher without a dashboard.
 
 The server in an address is a name of the letters a to z, digits, `-`, `_` and `.` (a container's
-name such as `home_assistant` is one), or an IP address, with a port from 1 to 65535 if it has one. A name
+name such as `home_assistant` is one), or an IP address in its usual form (`192.0.2.7`, not `192.0.2`), with a port from 1 to 65535 if it has one. A name
 with other letters (`ü`, `é`) and a user name or password in the address (`user@…`) are not accepted. The same
 holds for the address of Home Assistant and for a background image. An address without `http://` or `https://`
 gets `http://` put before it; one that begins with `http:` or `https:` and not both strokes (`https:/…`) is refused, not guessed at.

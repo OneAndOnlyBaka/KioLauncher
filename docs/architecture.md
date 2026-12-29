@@ -581,10 +581,12 @@ What is built in against misuse. What is still a problem is in [known problems](
   only if it is on a server that an address entered at the tablet or on the setup page already points to. A tablet
   without any address takes the first one.
 - The server in an address is read strictly (`DashboardUrl.server`): a name of ASCII letters, digits, `-`, `_` and `.`
-  or an IPv6 address in brackets, and a port from 1 to 65535. A user name before it, an encoded character, a
+  or an IPv6 address in brackets, and a port from 1 to 65535. A name that ends in a number is an IPv4 address of four
+  decimal parts or nothing. A user name before it, an encoded character, a
   backslash, a space or a control character make it no address, so that the launcher, the WebView and the client for
   Home Assistant cannot find different servers in one text. Names are compared without regard to case and otherwise
-  as written; port 80 with `http` and 443 with `https` is the same as no port, and no other port is. A stored address that names no server this way keeps the first one from outside away as well.
+  as written; port 80 with `http` and 443 with `https` is the same as no port, and no other port is. A stored address that names no server this way keeps the first one from outside away as well,
+  and counts as one that came over MQTT when the address of Home Assistant is left empty.
 - The WebView does not follow links, redirects or forms that leave the host of the configured
   address. A sign-in through another host therefore does not work in the panel.
 - No JavaScript interface is exposed to pages. TLS errors are not skipped: a bad certificate

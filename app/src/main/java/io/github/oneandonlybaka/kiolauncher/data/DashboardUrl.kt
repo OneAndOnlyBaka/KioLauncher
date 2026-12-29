@@ -16,6 +16,7 @@ object DashboardUrl {
      */
     private val AUTHORITY = Regex("((?:[A-Za-z0-9_-]+\\.)*[A-Za-z0-9_-]+\\.?|\\[[0-9A-Fa-f:.]+])(?::([0-9]{1,5}))?")
     private val PORTS = 1..65535
+    private val IPV4 = Regex("(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])")
 
     private class Server(val scheme: String, val host: String, val port: Int?)
 
@@ -25,6 +26,10 @@ object DashboardUrl {
         val uri = runCatching { URI(url) }.getOrNull() ?: return null
         val scheme = uri.scheme ?: return null
         val (host, port) = AUTHORITY.matchEntire(uri.rawAuthority ?: return null)?.destructured ?: return null
+        // A page view takes a name that ends in a number for an address made of numbers (`0x7f.1`, `192.0.2`), a resolver may not.
+        val last = host.trimEnd('.').substringAfterLast('.')
+        val numbers = last.all { it in '0'..'9' } || last.startsWith("0x", ignoreCase = true)
+        if (numbers && !host.startsWith("[") && !IPV4.matches(host)) return null
         // An empty port, 0 and what is above the last one are read differently by different readers.
         return Server(scheme, host, if (port.isEmpty()) null else port.toInt().takeIf { it in PORTS } ?: return null)
     }
@@ -130,7 +135,9 @@ object DashboardUrl {
         if (entered.isNotBlank()) return entered
         val server = origin(dashboard)
         // Whatever the port: a half-deleted one must not make it look like another server.
-        val fromOutside = sameHost(server, before.dashboardUrl) || sameHost(server, before.restDashboardUrl)
+        // A stored dashboard that names no server in the strict form may be this one, written in another way.
+        val unread = listOf(before.dashboardUrl, before.restDashboardUrl).any { it.isNotBlank() && origin(it).isEmpty() }
+        val fromOutside = unread || sameHost(server, before.dashboardUrl) || sameHost(server, before.restDashboardUrl)
         return if (origin(before.haUrl).equals(server, ignoreCase = true) || !fromOutside) server else ""
     }
 }

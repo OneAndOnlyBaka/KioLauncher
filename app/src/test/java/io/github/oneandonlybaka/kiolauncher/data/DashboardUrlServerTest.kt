@@ -250,4 +250,32 @@ class DashboardUrlServerTest {
         assertEquals("http://ha.example:443", DashboardUrl.origin("http://ha.example:443/x"))
         assertEquals("https://ha.example:80", DashboardUrl.origin("https://ha.example:80/x"))
     }
+
+    /** A page view reads `0x7f.1` and `192.0.2` as addresses made of numbers, a resolver may read them as names: neither is asked. */
+    @Test
+    fun aNameThatEndsInANumberIsAnAddressOfFourPartsOrNothing() {
+        for (address in listOf(
+            "http://0x7f.1", "http://1.2.3", "http://192.0.2:8123", "http://010.0.0.1", "http://2130706433", "http://192.0.2.256", "http://192.0.2.7.", "http://192.0.2.7.8",
+            "http://ha.example.0x1", "http://ha.example.7", "http://ha.example.7.", "http://0X7F.0.0.1", "http://192.0.2.07", "http://7",
+        )) {
+            assertNull(address, DashboardUrl.normalize(address))
+            assertEquals(address, "", DashboardUrl.origin(address))
+        }
+        for (address in listOf("http://192.0.2.7", "http://192.0.2.7:8123/x", "http://0.0.0.0", "http://255.255.255.255", "http://7.example", "http://ha.example.x7", "http://1.2.3.4a")) {
+            assertEquals(address, DashboardUrl.normalize(address))
+        }
+    }
+
+    /** Corrected at the tablet, the server of an address that came from outside and names none in the strict form does not get the token by itself. */
+    @Test
+    fun aStoredAddressThatNamesNoServerCountsAsFromOutside() {
+        for (unread in listOf("http://x@foreign.example/a", "http://foreign.example:/a", "http://foreign.example:0/a")) {
+            assertEquals(unread, "", DashboardUrl.homeAssistant("", "http://foreign.example/a", Config(dashboardUrl = unread)))
+            assertEquals(unread, "", DashboardUrl.homeAssistant("", "http://foreign.example/a", Config(restDashboardUrl = unread)))
+            assertEquals(unread, "", DashboardUrl.homeAssistant("", "http://other.example/a", Config(dashboardUrl = unread)))
+            // What was Home Assistant already stays it, and what is entered is taken.
+            assertEquals("http://own.example", DashboardUrl.homeAssistant("", "http://own.example/a", Config(dashboardUrl = unread, haUrl = "http://own.example")))
+            assertEquals("http://own.example", DashboardUrl.homeAssistant("http://own.example", "http://foreign.example/a", Config(dashboardUrl = unread)))
+        }
+    }
 }
