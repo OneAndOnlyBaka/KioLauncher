@@ -786,6 +786,9 @@ switch cannot be set over MQTT. Hanging up, declining, holding and the door butt
     payload: '{"command":"door","button":"Garage"}'
 ```
 
+A `number` is made of the letters a to z, the digits 0 to 9 and `+ * # - _ .`, up to 64 of them. Anything else, a blank,
+an `@` or a letter such as `ü` for example, is refused, and `command/error` says so.
+
 A door button sends its key tones into the call that is running. Without a call the panel calls
 the intercom by itself, waits for it to answer and for its tone, sends the keys with the
 microphone off and hangs up; that takes as long as the intercom needs to answer.

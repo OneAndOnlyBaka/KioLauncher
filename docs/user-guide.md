@@ -388,7 +388,8 @@ under any name; see [security](security.md#over-udp-the-telephone-takes-calls-fr
 - **Door intercom:** enter the intercom's number and up to six buttons as `Name=Keys`, such as
   `Front door=#1`. During a call with the intercom the buttons send those key tones. From **Call**
   in the head line they call the intercom just to send them and hang up.
-- **Numbers to call:** a list of up to eight `Name=Number`, shown under **Call**. A line that is no name and
+- **Numbers to call:** a list of up to eight `Name=Number`, shown under **Call**. A number, or a name the telephone system knows,
+  is made of the letters a to z, the digits 0 to 9 and `+ * # - _ .`, up to 64 of them; the name before the `=` can be anything. A line that is no name and
   number, a ninth line, a door button without keys, or `@` and `:` where they do not belong mark the field red, and
   it keeps what was stored until it is right.
 - During a call: **Microphone off**, **Hold**, **Hang up**, and **Ask somebody …** to call a second

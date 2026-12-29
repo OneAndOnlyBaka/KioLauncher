@@ -45,7 +45,10 @@ object PhoneRules {
     /** A key of the telephone keypad. */
     fun isKey(c: Char) = c in '0'..'9' || c == '*' || c == '#' || c in 'A'..'D'
 
-    /** A number or name a call can go to: no blanks or signs that would change where it goes. */
+    /**
+     * A number or name a call can go to: no blanks or signs that would change where it goes. Letters and digits are
+     * those of ASCII: what a telephone system makes of the others is not known, and some look like these.
+     */
     fun dialable(number: String) =
-        number.isNotEmpty() && number.length <= 64 && number.all { it.isLetterOrDigit() || it in "+*#-_." }
+        number.isNotEmpty() && number.length <= 64 && number.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "+*#-_." }
 }

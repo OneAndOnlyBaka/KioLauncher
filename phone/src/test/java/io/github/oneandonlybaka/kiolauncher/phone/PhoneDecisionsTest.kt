@@ -89,7 +89,11 @@ class PhoneDecisionsTest {
 
     @Test
     fun onlyNumbersWithoutSignsThatLeadElsewhereAreDialled() {
-        for (number in listOf("600", "+4930123456", "*21#", "door", "front-door_2.a")) assertTrue(number, PhoneRules.dialable(number))
+        for (number in listOf("600", "+4930123456", "*21#", "**610", "#1", "door", "front-door_2.a", "azAZ09")) assertTrue(number, PhoneRules.dialable(number))
+        // Only the letters and digits of ASCII: the launcher's rule, kept here too, as the app does not trust what it is handed.
+        for (number in listOf("\u0666\u0660\u0660", "6\u0660\u0660", "\uFF16\uFF10\uFF10", "d\u043E\u043Er", "t\u00FCr", "6\u00B2", "o\u0308")) {
+            assertFalse(number, PhoneRules.dialable(number))
+        }
         for (number in listOf(
             "", " ", "6 00", "600@other.example", "600;transport=tcp", "sip:600", "600:5060", "600\r\nVia: x", "600\n", "<600>", "600?x=1", "600%40x",
             "1".repeat(65),

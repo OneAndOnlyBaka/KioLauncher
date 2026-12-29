@@ -34,6 +34,19 @@ class PhoneRulesTest {
     }
 
     @Test
+    fun numbersAndNamesAreWrittenWithTheLettersAndDigitsOfAsciiOnly() {
+        // What the documentation shows.
+        for (number in listOf("**610", "+4930123456", "#1", "610", "azAZ09")) assertEquals(number, CallCommand.Dial(number), dial(number))
+        // Letters and digits to Unicode, which a telephone system may read as other ones, or look like them: Arabic-Indic,
+        // full-width, Cyrillic and Greek look-alikes, umlauts, superscripts, a combining mark.
+        for (number in listOf("\u0666\u0660\u0660", "6\u0660\u0660", "\uFF16\uFF10\uFF10", "d\u043E\u043Er", "\u0391", "t\u00FCr", "stra\u00DFe", "6\u00B2", "\u216B", "o\u0308", "\u4E00")) {
+            assertFalse(number, PhoneRules.dialable(number))
+            assertNull(number, dial(number))
+            assertEquals(number, emptyList<CallTarget>(), CallTarget.parse(listOf("Door=$number")))
+        }
+    }
+
+    @Test
     fun aNumberIsOnlyTrimmedAtItsEnds() {
         assertEquals(CallCommand.Dial("600"), dial("\t 600 \n"))
         assertNull(dial(" 6\n00 "))
