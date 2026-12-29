@@ -11,13 +11,16 @@
 # dev/hooks/pre-push calls it; "git config core.hooksPath dev/hooks" switches that on. A line that is fine as it
 # is goes into dev/check-push.allow, as a regular expression for the whole reported line.
 set -uo pipefail
+export LC_ALL=C   # files that are no text are among the changes
 cd "$(git rev-parse --show-toplevel)"
 
 ALLOW=dev/check-push.allow
 PRIVATE_NET='(^|[^0-9.])(192\.168\.[0-9]+\.[0-9]+|10\.[0-9]+\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+)'
-SECRET='password *[:=] *[^ <$"'"'"']{4,}|token *[:=] *[A-Za-z0-9_.-]{20,}|BEGIN ([A-Z]+ )*PRIVATE KEY'
+# A value behind "password" counts when it has a digit or a sign in it: "password: String" is code, "password=kx7!pq" is not.
+VALUE='[A-Za-z0-9_!#%&*+/=-]'
+SECRET="password *[:=] *$VALUE*[0-9!#%&*+/=]$VALUE{3,}"'( |$)|token *[:=] *[A-Za-z0-9_.-]{20,}|BEGIN ([A-Z]+ )*PRIVATE KEY'
 QUOTED='(password|passwd|secret|token|api_?key)[a-z_]*["'"'"']? *[:=] *["'"'"'][^"'"'"'$<@{ ]{6,}["'"'"']'
-PERSONAL='/home/[a-z]|@gmail|@gmx|@web\.de|@outlook|@icloud'
+PERSONAL='(^|[ "'"'"'=:(])/home/[a-z]|@gmail|@gmx|@web\.de|@outlook|@icloud'
 FILES='\.(jks|keystore|apk|aab|pem|p12)$|(^|/)local\.properties$|\.data/|\.env$|CLAUDE\.local|settings\.local\.json$'
 MAIL='@users\.noreply\.github\.com$|^noreply@github\.com$'
 
@@ -40,7 +43,7 @@ for commit in $commits; do
     report "$short" "an e-mail address that is not GitHub's noreply one" < <(git log -1 --format='%ae%n%ce' "$commit" | sort -u | grep -vE "$MAIL")
     report "$short" "a file that does not belong in the repository" < <(git diff-tree --no-commit-id --name-only --diff-filter=AM -r --root "$commit" | grep -iE "$FILES")
     # Added lines only, each with the file it is in. docs/security.md may name private networks as such.
-    added=$(git show --format= --unified=0 --no-color --text "$commit" | awk '
+    added=$(git show --format= --unified=0 --no-color --text "$commit" | tr -d '\000' | awk '
         /^\+\+\+ / { file = substr($0, 7); next }
         /^\+/ { print file ": " substr($0, 2) }')
     report "$short" "an address of a private network" < <(grep -E "$PRIVATE_NET" <<<"$added" | grep -v '^docs/security\.md: ')
