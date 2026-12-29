@@ -291,7 +291,7 @@ class HaBridge(
         /** See [HaCommands.UNTOLD]. */
         const val UNTOLD = HaCommands.UNTOLD
 
-        /** Long enough that the tablet's own farewell to a broker is not contradicted on the way out. */
+        /** Whoever calls the tablet offline to show an old state sends that right after: the correction is to come last. */
         private const val CONTRADICT_MS = 1_000L
         private const val TOUCH_INTERVAL_MS = 15_000L
     }

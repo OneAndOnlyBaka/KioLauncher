@@ -197,7 +197,8 @@ nothing. You need not do anything for it, and the file in Home Assistant stays t
 - The entities have the attribute `signed`, the time of the signature. It also changes when the tablet reports a
   state again, for instance after a restart of Home Assistant or a change of its settings. A state trigger without `to:` or `from:` fires then as well.
 - The clocks have to be right here too: if they differ by more than a minute, these entities stay as they are. Once the tablet's clock is
-  corrected it reports them again; if it was Home Assistant's clock, they follow with the next change or a restart of Home Assistant.
+  corrected it reports them again; if it was Home Assistant's clock, they follow with the next change or a restart of Home Assistant. If both
+  clocks were ahead, only a restart of Home Assistant helps.
 - All other states, `availability` among them, are not signed.
 
 **More tablets, a new key, a lost tablet**
@@ -230,6 +231,7 @@ nothing. You need not do anything for it, and the file in Home Assistant stays t
 - `kio_sign` signs for the present moment only. It compares the time it is given with Home Assistant's clock, so
   a template cannot have commands signed for later. It signs nothing for a topic with a line break in it.
 - `homeassistant/status` is not signed: all it does is make the tablet announce its entities again, at most every ten seconds.
+  So does anything but `online` that somebody else writes to the tablet's `availability`.
 - With the switch on, the display's light is announced as another kind of MQTT light, the only kind that can sign.
   Home Assistant takes that only for a new entity, so the tablet removes the light and announces it again when the
   switch changes. It keeps its id (`light.<tablet>_display`), but what you changed on it in Home Assistant (name,
@@ -254,7 +256,7 @@ MQTT 3.1.1 is spoken to in that, and the settings then say that it cannot be tol
 command topic is ignored**: a command is for the moment it is sent. Do not set `retain` on what you publish to the
 tablet (the entities the tablet announces do not).
 
-A tablet needs these rights: read and write its own prefix, write its discovery topics, and read
+A tablet needs these rights: read and write its own prefix (`availability` included, so that it notices when somebody else calls it offline), write its discovery topics, and read
 `homeassistant/status`. Without the last one the tablet does not notice a
 restart of Home Assistant and relies on the broker keeping retained messages. With [signed states](#signed-commands) that is not enough:
 the entities for the lock, motion and the call then stay "unknown" after a restart until the state changes. The same happens if Home Assistant's birth message is

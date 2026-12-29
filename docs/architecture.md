@@ -249,7 +249,7 @@ The topic scheme is `kiolauncher/<device id>/…`, or `<prefix>/…` if one was 
 
 | Topic | Direction | Content |
 |---|---|---|
-| `availability` | out | `online` / `offline` (last will; published before the launcher leaves a broker on purpose) |
+| `availability` | out, in | `online` / `offline` (last will; published before the launcher leaves a broker on purpose). `offline` from somebody else is contradicted |
 | `state/<key>` | out | Retained value of one entity |
 | `signed/<key>` | out | The states in `Keys.SIGNED_STATES` once more, signed |
 | `set/<key>` | in | Command for one entity |
@@ -500,7 +500,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   message cannot have the tablet fetch and play an address or open another app's file. A file chosen at the tablet stays possible.
 - The broker is told in the MQTT 5 connection that the tablet takes 64 KB (`MqttLink`), and delivers nothing longer; a broker
   that knows only MQTT 3.1.1 cannot be told, which the settings say. Retained messages on command topics are dropped
-  (`HaCommands.onMessage`), so no command is carried out again at every connection. `homeassistant/status` makes the tablet
+  (`HaCommands.onMessage`), so no command is carried out again at every connection. `homeassistant/status`, or an `offline` on `availability`, makes the tablet
   announce itself at most every ten seconds.
 - While the tablet itself speaks an announcement, rings or plays an alarm's music, the assistant does not wait for its wake word and `set/assist`
   is refused; an announcement waits while somebody talks with the assistant (`KioApp.ownSound`, `Announcer`).
@@ -517,7 +517,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   through: an envelope `{"p", "t", "s"}` whose signature fits the key, the topic it arrived on, the time and the text
   (`Signature.mac`, built like an HMAC out of SHA-256 over texts, because that is all a Home Assistant template can compute), not older
   or newer than a minute, not seen before and not from before the launcher started. That is decided at one place, before anybody
-  looks at what a message says; only `homeassistant/status` is taken unsigned. With the switch off an unsigned message counts as before,
+  looks at what a message says; only `homeassistant/status` and an `offline` on `availability` are taken unsigned, and all they do is have the tablet announce itself. With the switch off an unsigned message counts as before,
   an envelope must still be good. The key is made on the tablet, kept in `Secrets` and leaves it only in the file for Home Assistant
   (`SignatureFile`), saved at the tablet or downloaded from the setup page: never over MQTT, not in the backup, not logged. The
   switch cannot be set over MQTT and is not published, though whoever reads at the broker can tell how it stands from the announced entities,
