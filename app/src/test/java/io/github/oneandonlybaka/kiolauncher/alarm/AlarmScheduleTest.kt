@@ -289,7 +289,7 @@ class AlarmScheduleTest {
     }
 
     @Test
-    fun `what became due while the tablet was off is found, the latest ring of it`() {
+    fun `what became due while nobody looked is found with its moment`() {
         val from = moment("2027-06-01T03:00:00Z")
         val now = moment("2027-06-01T10:00:00Z")
         assertEquals(moment("2027-06-01T04:30:00Z"), AlarmSchedule.dueAt(daily(6, 30), from, now, berlin))

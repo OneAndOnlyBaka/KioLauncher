@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
 import java.util.Locale
 
 class TimeFormatTest {
@@ -96,5 +97,18 @@ class TimeFormatTest {
         assertEquals(Locale.forLanguageTag("en-EG"), TimeFormat.localeFor(Locale.forLanguageTag("ar-EG-u-nu-arab"), "en"))
         // A system language without a country.
         assertEquals(Locale.ENGLISH, TimeFormat.localeFor(Locale.forLanguageTag("sv"), "en"))
+    }
+
+    @Test
+    fun `the days of an alarm stand in the order of the week as the country counts it`() {
+        fun week(tag: String) = DayOfWeek.entries.sortedBy { weekPlace(it, Locale.forLanguageTag(tag)) }
+        val fromMonday = DayOfWeek.entries.toList()
+        val fromSunday = listOf(DayOfWeek.SUNDAY) + fromMonday.dropLast(1)
+        for (tag in listOf("de-DE", "es-ES", "fr-FR", "it-IT", "nl-NL", "pl-PL", "en-GB")) assertEquals(tag, fromMonday, week(tag))
+        for (tag in listOf("en-US", "pt-BR", "es-MX", "en-CA")) assertEquals(tag, fromSunday, week(tag))
+        assertEquals(DayOfWeek.SATURDAY, week("en-EG").first())
+        for (tag in listOf("de-DE", "en-US", "en-EG")) {
+            assertEquals(tag, (0..6).toList(), DayOfWeek.entries.map { weekPlace(it, Locale.forLanguageTag(tag)) }.sorted())
+        }
     }
 }
