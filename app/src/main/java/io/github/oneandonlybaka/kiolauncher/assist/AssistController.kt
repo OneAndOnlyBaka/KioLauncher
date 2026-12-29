@@ -346,7 +346,10 @@ class AssistController(
             fail(AssistProblem.Unreachable, quiet = wakeWord && _state.value.phase == AssistPhase.WakeWord)
             return null
         }
-        run.speech?.let { play(if (it.startsWith("/")) base + it else it) }
+        run.speech?.let { named ->
+            // Not the address: it may carry the name of what was said.
+            SpeechAddress.of(base, config.allowPlain, named)?.let { play(it) } ?: Log.d(TAG, "the spoken answer is at no address that is played")
+        }
         return answer
     }
 

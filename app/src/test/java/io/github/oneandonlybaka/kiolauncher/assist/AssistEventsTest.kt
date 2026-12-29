@@ -86,4 +86,46 @@ class AssistEventsTest {
         }
         assertEquals("https://ha.example:8443", AssistController.origin("https://ha.example:8443/x?y#z"))
     }
+
+    @Test
+    fun aSpokenAnswerOnHomeAssistantIsFetchedAtItsAddress() {
+        assertEquals("https://ha.example/api/tts_proxy/x.mp3", SpeechAddress.of("https://ha.example", allowPlain = false, "/api/tts_proxy/x.mp3"))
+        assertEquals("https://ha.example/api/tts_proxy/x.mp3", SpeechAddress.of("https://ha.example/", allowPlain = false, " /api/tts_proxy/x.mp3 "))
+        assertEquals("http://ha.local:8123/api/tts_proxy/x.mp3", SpeechAddress.of("http://ha.local:8123", allowPlain = true, "/api/tts_proxy/x.mp3"))
+        // Two slashes would name another server to a browser; here they stay a path on this one.
+        assertEquals("https://ha.example//elsewhere.example/x.mp3", SpeechAddress.of("https://ha.example", allowPlain = false, "//elsewhere.example/x.mp3"))
+    }
+
+    @Test
+    fun aSpokenAnswerElsewhereIsFetchedEncrypted() {
+        for (allowPlain in listOf(false, true)) for (home in listOf("https://ha.example", "http://ha.local:8123")) {
+            assertEquals("https://speech.example/a/b.mp3?x=1", SpeechAddress.of(home, allowPlain, "https://speech.example/a/b.mp3?x=1"))
+            assertEquals("HTTPS://speech.example/a.mp3", SpeechAddress.of(home, allowPlain, "HTTPS://speech.example/a.mp3"))
+        }
+    }
+
+    @Test
+    fun aSpokenAnswerGoesUnencryptedOnlyWhereHomeAssistantDoes() {
+        val plain = "http://ha.local:8123/api/tts_proxy/x.mp3"
+        assertEquals(plain, SpeechAddress.of("http://ha.local:8123", allowPlain = true, plain))
+        assertEquals("HTTP://other.local/x.mp3", SpeechAddress.of("http://ha.local:8123", allowPlain = true, "HTTP://other.local/x.mp3"))
+        // Not without the switch, and not when Home Assistant itself is reached encrypted: what began so stays so.
+        assertNull(SpeechAddress.of("http://ha.local:8123", allowPlain = false, plain))
+        assertNull(SpeechAddress.of("https://ha.example", allowPlain = true, plain))
+        assertNull(SpeechAddress.of("https://ha.example", allowPlain = false, plain))
+    }
+
+    @Test
+    fun aSpokenAnswerIsNothingButAnAddressInTheNetwork() {
+        val refused = listOf(
+            "file:///sdcard/Download/x.mp3", "FILE:///data/data/x", "content://media/external/audio/media/1", "rtsp://camera.local/stream",
+            "data:audio/mpeg;base64,AAAA", "android.resource://io.github.oneandonlybaka.kiolauncher/raw/x", "ftp://ha.example/x.mp3",
+            "javascript:alert(1)", "intent://x#Intent;end", "ws://ha.example/x", "httpx://ha.example/x", "https:/ha.example/x", "https:ha.example/x",
+            "https://", "http://", "https:///x.mp3", "https://?x", "https://#x", "api/tts_proxy/x.mp3", "x.mp3", "../x.mp3", "", " ", "https ://ha.example/x",
+            "https://ha.example/a\nb.mp3", "/api/tts_proxy/a\u0000b.mp3", "https://ha.example/" + "a".repeat(5_000), "/" + "a".repeat(5_000),
+        )
+        for (answer in refused) for (allowPlain in listOf(false, true)) for (home in listOf("https://ha.example", "http://ha.local:8123")) {
+            assertNull("$answer at $home", SpeechAddress.of(home, allowPlain, answer))
+        }
+    }
 }
