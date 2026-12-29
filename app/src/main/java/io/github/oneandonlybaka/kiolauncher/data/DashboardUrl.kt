@@ -5,6 +5,8 @@ import java.net.URI
 
 /** Addresses of the dashboard and of Home Assistant: making them loadable, and who may change them. */
 object DashboardUrl {
+    private val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
+
     /**
      * Turns user input into a loadable URL. Adds "http://" if the scheme is missing.
      * Returns "" for blank input and null if the input is not a usable http(s) URL.
@@ -12,7 +14,8 @@ object DashboardUrl {
     fun normalize(input: String): String? {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return ""
-        val withScheme = if ("://" in trimmed) trimmed else "http://$trimmed"
+        // Only at the beginning: `ha.example/redirect?to=http://…` has none of its own.
+        val withScheme = if (SCHEME.containsMatchIn(trimmed)) trimmed else "http://$trimmed"
         val uri = runCatching { URI(withScheme) }.getOrNull() ?: return null
         val scheme = uri.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return null
