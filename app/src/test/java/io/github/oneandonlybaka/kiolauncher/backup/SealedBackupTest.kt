@@ -73,4 +73,53 @@ class SealedBackupTest {
         assertEquals(Forgotten.entries.toSet(), lost(before, from = safe))
         assertEquals(emptySet<Forgotten>(), lost(Config(deviceName = "x"), from = Config()))
     }
+
+    @Test
+    fun aFileSaysHowItIsLockedOnlyWithinLimits() {
+        fun with(name: String, value: String) = sealed.replace(Regex("\"$name\":(\"[^\"]*\"|\\d+)"), "\"$name\":$value")
+        assertEquals(text, SealedBackup.open(with("rounds", "600000"), password))
+        // None of these gets as far as working on the password.
+        for (rounds in listOf("99999", "1000001", "0", "-600000", "\"many\"", "null")) assertNull(rounds, SealedBackup.open(with("rounds", rounds), password))
+        for (name in listOf("salt", "iv")) {
+            assertNull(SealedBackup.open(with(name, "\"\""), password))
+            assertNull(SealedBackup.open(with(name, "\"AAAA\""), password))
+            assertNull(SealedBackup.open(with(name, "\"not base64 !\""), password))
+            assertNull(SealedBackup.open(with(name, "7"), password))
+            assertNull(SealedBackup.open(sealed.replace("\"$name\"", "\"x$name\""), password))
+        }
+        assertNull(SealedBackup.open(with("data", "\"\""), password))
+        assertNull(SealedBackup.open(with("data", "\"not base64 !\""), password))
+        assertNull(SealedBackup.open(sealed.replace("\"data\"", "\"xdata\""), password))
+    }
+
+    @Test
+    fun anotherSaltOrStartDoesNotOpenIt() {
+        for (name in listOf("salt", "iv")) {
+            val value = sealed.substringAfter("\"$name\":\"").substringBefore('"')
+            val other = (if (value[0] == 'A') "B" else "A") + value.drop(1)
+            assertNull(name, SealedBackup.open(sealed.replace(value, other), password))
+        }
+    }
+
+    @Test
+    fun aSealedFileIsFlatAndHasAnEnd() {
+        assertFalse(SealedBackup.isSealed(sealed.dropLast(1)))
+        assertFalse(SealedBackup.isSealed(sealed.dropLast(1) + ",\"more\":{}}"))
+        assertFalse(SealedBackup.isSealed(sealed.dropLast(1) + ",\"more\":[]}"))
+        assertTrue(SealedBackup.isSealed(sealed.dropLast(1) + ",\"more\":1}"))
+        val long = sealed.dropLast(1) + ",\"more\":\"" + "x".repeat(SealedBackup.MAX_FILE) + "\"}"
+        assertFalse(SealedBackup.isSealed(long))
+        assertNull(SealedBackup.open(long, password))
+        for (length in sealed.indices step 11) assertNull("$length", SealedBackup.open(sealed.take(length), password))
+    }
+
+    @Test
+    fun aPasswordHasALongestLengthToo() {
+        assertTrue(SealedBackup.isPassword("p".repeat(256)))
+        assertFalse(SealedBackup.isPassword("p".repeat(257)))
+        assertFalse(SealedBackup.isPassword(""))
+        for (bad in listOf("", "1234567", "p".repeat(257))) {
+            assertTrue(runCatching { SealedBackup.seal(text, bad) }.isFailure)
+        }
+    }
 }
