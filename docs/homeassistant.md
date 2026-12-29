@@ -433,7 +433,9 @@ Alarms are created on the tablet or by a message to `alarm/set`. Only `id` and, 
 
 Invalid fields are reported on `alarm/error`; the valid ones are applied all the same.
 Dates have to lie in the years 2000 to 2199.
-`alarm/command` takes `{"command": "snooze"}` and `{"command": "dismiss"}`.
+`alarm/command` takes `{"command": "snooze"}` and `{"command": "dismiss"}`. Both are for the alarm that rings. If none
+rings, `dismiss` ends every snooze that is waiting, so that those alarms do not come back; alarms that have not rung
+are left alone. `{"command": "dismiss", "id": "weekdays"}` is for that alarm only, ringing or snoozed.
 
 Music needs the Music Assistant integration, the long-lived access token in the launcher's settings and
 the tablet's player there or in the entity "Music player entity". The `uri` is the one Music Assistant uses; the alarm editor on the tablet lists

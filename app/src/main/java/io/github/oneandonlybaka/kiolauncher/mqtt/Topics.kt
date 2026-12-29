@@ -52,7 +52,7 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** A vacation for several alarms at once; see VacationCommand.parse. */
     val alarmVacation = "$base/alarm/vacation"
 
-    /** "snooze" or "dismiss" for the alarm that is ringing. */
+    /** "snooze" or "dismiss" for the alarm that is ringing; "dismiss" also for snoozed ones. */
     val alarmCommand = "$base/alarm/command"
 
     /** What was wrong with the last message on [alarmSet] or [alarmVacation]; empty if nothing. */
