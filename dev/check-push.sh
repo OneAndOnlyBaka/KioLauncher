@@ -41,11 +41,18 @@ else commits=$(git rev-list --reverse HEAD --not --remotes=origin) || exit 2; fi
 for commit in $commits; do
     short=$(git log -1 --format='%h %s' "$commit" | cut -c1-70)
     report "$short" "an e-mail address that is not GitHub's noreply one" < <(git log -1 --format='%ae%n%ce' "$commit" | sort -u | grep -vE "$MAIL")
-    report "$short" "a file that does not belong in the repository" < <(git diff-tree --no-commit-id --name-only --diff-filter=AM -r --root "$commit" | grep -iE "$FILES")
+    # Names as they are (-z): git would put one with an umlaut in quotes, and its ending would not be seen. For a
+    # merge, the files it brings itself that neither side had (-c).
+    report "$short" "a file that does not belong in the repository" < <(git diff-tree -c --no-commit-id --name-only --diff-filter=AM -r --root -z "$commit" | tr '\000' '\n' | grep -iE "$FILES")
     # Added lines only, each with the file it is in. docs/security.md may name private networks as such.
+    # The name of a file stands between "diff" and the first "@@" only: an added line that itself begins with
+    # "++ " is a line like any other. A merge marks a line once for each side; new are those that neither had.
     added=$(git show --format= --unified=0 --no-color --text "$commit" | tr -d '\000' | awk '
-        /^\+\+\+ / { file = substr($0, 7); next }
-        /^\+/ { print file ": " substr($0, 2) }')
+        /^diff / { head = 1; next }
+        head && /^\+\+\+ / { file = substr($0, 7); next }
+        /^@@/ { head = 0; sides = index($0, " ") - 2; next }
+        head { next }
+        substr($0, 1, sides) ~ /^\++$/ { print file ": " substr($0, sides + 1) }')
     report "$short" "an address of a private network" < <(grep -E "$PRIVATE_NET" <<<"$added" | grep -v '^docs/security\.md: ')
     report "$short" "what looks like a password, a token or a key" < <(grep -iE "$SECRET" <<<"$added")
     report "$short" "what looks like a secret in quotes" < <(grep -iE "$QUOTED" <<<"$added")

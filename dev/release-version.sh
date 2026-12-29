@@ -16,8 +16,10 @@ set -euo pipefail
 
 die() { echo "release-version: $*" >&2; exit 1; }
 
-STABLE='^([0-9]+)\.([0-9]+)\.([0-9]+)$'
-PRE='^([0-9]+)\.([0-9]+)\.([0-9]+)-(feature|bug)\.([1-9][0-9]?)$'
+# No leading zeros: "0.2.03" would be a second name for 0.2.3, with the same versionCode.
+NUMBER='(0|[1-9][0-9]{0,3})'
+STABLE="^$NUMBER\\.$NUMBER\\.$NUMBER\$"
+PRE="^$NUMBER\\.$NUMBER\\.$NUMBER-(feature|bug)\\.([1-9][0-9]?)\$"
 
 # major * 1 000 000 + minor * 10 000 + patch * 100 + stage. A release has stage 99, a build to try out its number,
 # so the release of a version is above every build to try out of it and below everything of the next.
@@ -27,10 +29,13 @@ code() {
     elif [[ $1 =~ $PRE ]]; then stage=${BASH_REMATCH[5]}; (( stage <= 98 )) || die "$1: at most 98 builds to try out per version"
     else die "'$1' is no version like 1.2.3, 1.2.3-feature.4 or 1.2.3-bug.4"; fi
     (( BASH_REMATCH[2] <= 99 && BASH_REMATCH[3] <= 99 )) || die "$1: the second and third number go up to 99"
+    # Android takes no versionCode above 2 100 000 000.
+    (( BASH_REMATCH[1] <= 2099 )) || die "$1: the first number goes up to 2099"
     echo $(( 10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 10000 + 10#${BASH_REMATCH[3]} * 100 + 10#$stage ))
 }
 
-out() { echo "name=$1"; echo "code=$(code "$1")"; echo "prerelease=$2"; }
+# The code first and on its own: a version that has none must end the script, not print a name without a code.
+out() { local number; number=$(code "$1") || exit 1; echo "name=$1"; echo "code=$number"; echo "prerelease=$2"; }
 
 case "${1:-}" in
 code)
