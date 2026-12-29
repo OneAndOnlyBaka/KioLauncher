@@ -6,6 +6,7 @@ import java.net.URI
 /** Addresses of the dashboard and of Home Assistant: making them loadable, and who may change them. */
 object DashboardUrl {
     private val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
+    private val WEB = Regex("^https?:", RegexOption.IGNORE_CASE)
 
     /**
      * The server part of an address, read strictly: a name of ASCII letters, digits, `-`, `_` and `.`
@@ -36,6 +37,8 @@ object DashboardUrl {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return ""
         // Only at the beginning: `ha.example/redirect?to=http://…` has none of its own.
+        // `https:/ha.example` is a slip of the finger, not a server called `https`: said so, instead of loading something else.
+        if (WEB.containsMatchIn(trimmed) && !SCHEME.containsMatchIn(trimmed)) return null
         val withScheme = if (SCHEME.containsMatchIn(trimmed)) trimmed else "http://$trimmed"
         val scheme = server(withScheme)?.scheme?.lowercase() ?: return null
         if (scheme != "http" && scheme != "https") return null

@@ -186,4 +186,19 @@ class DashboardUrlServerTest {
         assertFalse(DashboardUrl.sameOrigin("http://ha.example", "https://ha.example"))
         assertFalse(DashboardUrl.sameOrigin("http://ha.example", "http://ha.example:8123"))
     }
+
+    /** Not guessed at: with `http://` put before it, `https:/ha.example` would be a server called `https`. */
+    @Test
+    fun aSchemeWithBrokenStrokesIsNoAddress() {
+        for (address in listOf(
+            "https:/ha.example", "http:/ha.example", "https:ha.example", "http:ha.example:8123", "https:///ha.example", "http:///ha.example/x", "https:////ha.example",
+            "HTTPS:/ha.example", "Http:ha.example", "https:\\\\ha.example", "https:/\\ha.example", "http:8123", "https:8123/x", "https:", "http:", "https:/", "https://",
+            "ftp:/ha.example", "ha.example:/x", "ws:ha.example",
+        )) {
+            assertNull(address, DashboardUrl.normalize(address))
+            assertNull(address, BackgroundSpec.parse(address))
+        }
+        // A name that only begins like a scheme is a name.
+        for (name in listOf("http.example:8123", "https.example/x", "httpd:8123", "http-server:8123/x", "https")) assertEquals("http://$name", DashboardUrl.normalize(name))
+    }
 }
