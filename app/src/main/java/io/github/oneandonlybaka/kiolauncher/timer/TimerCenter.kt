@@ -56,26 +56,18 @@ class TimerCenter(
         val list = _timers.value
         val key = id ?: generateSequence(1) { it + 1 }.map { "timer_$it" }.first { free -> list.none { it.id == free } }
         if (list.none { it.id == key } && list.size >= KioTimer.MAX_TIMERS) return null
-        val timer = KioTimer(key, name, duration.coerceIn(KioTimer.MIN_DURATION, KioTimer.MAX_DURATION), clock() + duration)
+        val timer = KioTimer.started(key, name, duration, clock())
         update(list.filterNot { it.id == key } + timer)
         onEvent("started", timer)
         return key
     }
 
-    fun pause(id: String) = change(id) { if (it.paused || it.ringing) it else it.copy(pausedLeft = it.left(clock())) }
+    fun pause(id: String) = change(id) { it.pausedAt(clock()) }
 
-    fun resume(id: String) = change(id) { timer ->
-        timer.pausedLeft?.let { timer.copy(endsAt = clock() + it, pausedLeft = null) } ?: timer
-    }
+    fun resume(id: String) = change(id) { it.resumedAt(clock()) }
 
     /** Extends a timer. One that is already ringing starts again with just the added time. */
-    fun add(id: String, duration: Long) = change(id) { timer ->
-        when {
-            timer.ringing -> timer.copy(endsAt = clock() + duration, ringing = false)
-            timer.paused -> timer.copy(pausedLeft = (timer.pausedLeft!! + duration).coerceAtMost(KioTimer.MAX_DURATION))
-            else -> timer.copy(endsAt = timer.endsAt + duration)
-        }
-    }
+    fun add(id: String, duration: Long) = change(id) { it.extendedAt(duration, clock()) }
 
     @Synchronized
     fun cancel(id: String) {
