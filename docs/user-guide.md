@@ -236,6 +236,8 @@ The alarm clock is part of the launcher and rings without network or Home Assist
 - Any number of alarms, each with a time, a name and its days: single weekdays, every day, or once
   on a date.
 - **Skip the next one** leaves out one occurrence without switching the alarm off.
+- On the night the clocks go forward, an alarm in the hour that is skipped rings at the jump (at 03:00 where the
+  clock goes from 02:00 to 03:00). On the night they go back, an alarm in the hour that comes twice rings the first time only.
 - **Vacation** (shown once there is an alarm that repeats) silences the alarms you choose from a first
   to a last day, both included. You can enter it ahead of time. The alarms stay switched on and ring
   again by themselves afterwards. An alarm you set later is not affected, unless you choose it on
@@ -378,7 +380,9 @@ under any name; see [security](security.md#over-udp-the-telephone-takes-calls-fr
 - **Door intercom:** enter the intercom's number and up to six buttons as `Name=Keys`, such as
   `Front door=#1`. During a call with the intercom the buttons send those key tones. From **Call**
   in the head line they call the intercom just to send them and hang up.
-- **Numbers to call:** a list of `Name=Number`, shown under **Call**.
+- **Numbers to call:** a list of up to eight `Name=Number`, shown under **Call**. A line that is no name and
+  number, a ninth line, a door button without keys, or `@` and `:` where they do not belong mark the field red, and
+  it keeps what was stored until it is right.
 - During a call: **Microphone off**, **Hold**, **Hang up**, and **Ask somebody …** to call a second
   party while the first waits. A second caller knocks and can be taken; **Switch** changes between
   the two.

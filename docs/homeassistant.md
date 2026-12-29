@@ -622,10 +622,10 @@ data:
   payload: '{"id": "pasta", "name": "Pasta", "duration": "00:09:00"}'
 ```
 
-`duration` is `HH:MM:SS` or a number of seconds; `id` and `name` are optional. Setting an `id` that
+`duration` is `HH:MM:SS`, `MM:SS` or a number of seconds, in figures only and at most 24 hours; `id` and `name` are optional. Setting an `id` that
 is already running starts that timer again. `timer/command` takes
 `{"command": "pause", "id": "pasta"}`, likewise `resume`, `cancel`, `stop` (a ringing timer) and
-`add` with a `duration`, and `{"command": "cancel_all"}`.
+`add` with a `duration`, and `{"command": "cancel_all"}`. `add` never leaves more than 24 hours on a timer.
 
 Once set, a timer needs neither Home Assistant nor the network.
 
@@ -639,7 +639,7 @@ data:
   value: 30
 ```
 
-It works also while Home Assistant may not change settings. What it stops is described in the
+A part of a minute counts as a whole one; only 0 switches the timer off. It works also while Home Assistant may not change settings. What it stops is described in the
 [user guide](user-guide.md#sleep-timer).
 
 To set it by voice, Home Assistant needs sentences of its own. In `config/custom_sentences/en/kio_sleep.yaml`:

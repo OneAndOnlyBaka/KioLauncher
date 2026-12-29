@@ -106,9 +106,14 @@ flowchart LR
   third; a branch named `release/1.0.0` names its version itself. The build tags the merge commit and writes
   nothing else back.
 - A tag `v0.3.0-feature.1` (on `develop`, `feature/*`, `release/*`) or `v0.2.4-bug.1` (on `hotfix/*`, `bugfix/*`)
-  from the owner makes a build to try out, published as a pre-release.
+  from the owner makes a build to try out, published as a pre-release. It is always one of the version that comes
+  next: after 0.2.3 a bug build is `0.2.4-bug.N` and a feature build `0.3.0-feature.N`, or of the version a release
+  branch with its commit names. Anything else is refused, so no two builds share a `versionCode`.
 - `versionCode` is first number × 1 000 000 + second × 10 000 + third × 100 + stage, where a release has stage 99
   and a build to try out its number: a release installs over every build of its version, and nothing has to be counted.
+  The second and third number go up to 99, numbers have no leading zeros, and a version without a usable code stops
+  the build. `dev/test-scripts.sh` tries `dev/release-version.sh` and `dev/check-push.sh` with good and bad input;
+  the build runs it.
 - The job that signs has the key and runs nothing a commit could change: no checkout, no Gradle, no action of
   others. It checks that the result carries the certificate whose fingerprint is in `dev/release-cert.sha256`.
 - Before a push, `dev/check-push.sh` looks through every new commit for private addresses, secrets and personal
