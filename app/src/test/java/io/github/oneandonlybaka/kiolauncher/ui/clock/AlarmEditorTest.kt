@@ -7,19 +7,18 @@ import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSchedule
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AlarmEditorTest {
-    private val now = LocalDateTime.of(2026, 3, 6, 12, 0)
-    private val today = now.toLocalDate()
+    private val today = LocalDate.of(2026, 3, 6)
     private val alarm = Alarm(id = "a", hour = 6, minute = 30)
 
     private val berlin = ZoneId.of("Europe/Berlin")
     private val newYork = ZoneId.of("America/New_York")
+    private val noon = today.atTime(12, 0).atZone(berlin).toInstant()
     private fun moment(text: String) = Instant.parse(text)
     private fun at(hour: Int, minute: Int) = Alarm(id = "a", hour = hour, minute = minute)
     private fun day(month: Int, day: Int) = LocalDate.of(2027, month, day)
@@ -91,20 +90,28 @@ class AlarmEditorTest {
     @Test
     fun aDateStillToComeIsKept() {
         val tomorrow = today.plusDays(1)
-        assertEquals(tomorrow, alarm.copy(date = tomorrow).readyToSave(now).date)
-        assertEquals(today, alarm.copy(hour = 18, date = today).readyToSave(now).date)
+        assertEquals(tomorrow, alarm.copy(date = tomorrow).readyToSave(noon, berlin).date)
+        assertEquals(today, alarm.copy(hour = 18, date = today).readyToSave(noon, berlin).date)
     }
 
     @Test
     fun aDateThatIsOverIsDropped() {
-        assertNull(alarm.copy(date = today).readyToSave(now).date)
-        assertNull(alarm.copy(date = today.minusDays(1)).readyToSave(now).date)
+        assertNull(alarm.copy(date = today).readyToSave(noon, berlin).date)
+        assertNull(alarm.copy(date = today.minusDays(1)).readyToSave(noon, berlin).date)
+    }
+
+    /** A date kept although the schedule counts it as over would switch the alarm off instead of ringing it tomorrow. */
+    @Test
+    fun aDateInTheHourThatComesTwiceIsOverOnceItHasBeen() {
+        val dated = at(2, 30).copy(date = day(10, 31), enabled = false)
+        assertEquals(day(10, 31), dated.readyToSave(moment("2027-10-31T00:05:00Z"), berlin).date)
+        assertNull(dated.readyToSave(moment("2027-10-31T01:05:00Z"), berlin).date)
     }
 
     @Test
     fun aRepeatingAlarmHasNoDateButKeepsTheDayLeftOut() {
         val skip = LocalDate.of(2026, 3, 9)
-        val saved = alarm.copy(days = setOf(DayOfWeek.MONDAY), date = today.plusDays(1), skip = skip).readyToSave(now)
+        val saved = alarm.copy(days = setOf(DayOfWeek.MONDAY), date = today.plusDays(1), skip = skip).readyToSave(noon, berlin)
         assertNull(saved.date)
         assertEquals(skip, saved.skip)
     }
@@ -112,12 +119,12 @@ class AlarmEditorTest {
     @Test
     fun onlyARepeatingAlarmKeepsItsPause() {
         val paused = alarm.copy(pause = AlarmPause(today, today.plusDays(5)))
-        assertNull(paused.readyToSave(now).pause)
-        assertEquals(paused.pause, paused.copy(days = setOf(DayOfWeek.MONDAY)).readyToSave(now).pause)
+        assertNull(paused.readyToSave(noon, berlin).pause)
+        assertEquals(paused.pause, paused.copy(days = setOf(DayOfWeek.MONDAY)).readyToSave(noon, berlin).pause)
     }
 
     @Test
     fun aOneOffAlarmLeavesNoDayOut() {
-        assertNull(alarm.copy(skip = today.plusDays(1)).readyToSave(now).skip)
+        assertNull(alarm.copy(skip = today.plusDays(1)).readyToSave(noon, berlin).skip)
     }
 }
