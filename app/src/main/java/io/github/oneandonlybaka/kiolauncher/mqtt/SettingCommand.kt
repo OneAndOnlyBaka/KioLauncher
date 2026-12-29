@@ -45,8 +45,11 @@ object SettingCommand {
     private fun <T> choice(entries: List<T>, id: (T) -> String, value: String, set: Config.(T) -> Config): ConfigChange? =
         entries.firstOrNull { id(it) == value }?.let { chosen -> change { set(chosen) } }
 
-    /** Home Assistant sends the value of a number entity with a decimal point. */
-    private fun seconds(value: String): Int? = value.trim().toDoubleOrNull()?.toInt()
+    /**
+     * Home Assistant sends the value of a number entity with a decimal point. "NaN" and what is just below zero
+     * are no times: cut to a whole number they would be 0, which stands for "never".
+     */
+    private fun seconds(value: String): Int? = value.trim().toDoubleOrNull()?.takeIf { it >= 0 }?.toInt()
 
     private fun idleSeconds(value: String): Int? = seconds(value)?.takeIf { it in 0..Config.MAX_IDLE_SECONDS }
 
