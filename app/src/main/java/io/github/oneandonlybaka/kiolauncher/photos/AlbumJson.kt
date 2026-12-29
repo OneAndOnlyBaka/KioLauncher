@@ -41,7 +41,9 @@ object AlbumJson {
             val isFolder = (entry["can_expand"] as? JsonPrimitive)?.booleanOrNull == true
             // Some sources say so only in the class, others only in the type. Android cannot decode drawings made of lines.
             val isPhoto = !isFolder && (entry.text("media_class") == "image" || type.startsWith("image/")) && !type.startsWith("image/svg")
-            if (isFolder || isPhoto) PhotoEntry(id, title(entry.text("title")) ?: id.substringAfterLast('/'), isFolder, isPhoto) else null
+            // Without a title the end of the id stands in, which is as little to be trusted: as short and as clean as a title.
+            val name = title(entry.text("title")) ?: title(id.trimEnd('/').substringAfterLast('/')) ?: return@mapNotNull null
+            if (isFolder || isPhoto) PhotoEntry(id, name, isFolder, isPhoto) else null
         }
         return AlbumPage(title(result.text("title")).orEmpty(), entries)
     }

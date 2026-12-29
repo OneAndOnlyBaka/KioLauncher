@@ -74,6 +74,6 @@ data class PhotoFacts(val date: LocalDate? = null, val latitude: Double? = null,
             }
         }
 
-        private fun coarse(degrees: Double) = "${(abs(degrees) * PARTS).roundToInt()}/$PARTS,0/1,0/1"
+        internal fun coarse(degrees: Double) = "${(abs(degrees) * PARTS).roundToInt()}/$PARTS,0/1,0/1"
     }
 }
