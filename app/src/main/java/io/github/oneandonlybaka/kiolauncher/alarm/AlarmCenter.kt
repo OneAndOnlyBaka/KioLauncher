@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.alarm
 
-import android.content.Context
 import io.github.oneandonlybaka.kiolauncher.data.replaceWith
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -104,15 +103,16 @@ internal object AlarmEnds {
  * [onEvent] reports "ringing", "unanswered", "snoozed" and "dismissed"; [onRing] is called when an alarm starts.
  */
 class AlarmCenter(
-    context: Context,
+    /** Where the alarms are kept. */
+    private val file: File,
     private val scope: CoroutineScope,
     private val wakeups: Wakeups,
     private val onEvent: (type: String, alarm: Alarm) -> Unit,
     private val onRing: (Alarm) -> Unit,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val zoneNow: () -> ZoneId = ZoneId::systemDefault,
 ) {
-    private val file = File(context.filesDir, "alarms.json")
-    private val zone get() = ZoneId.systemDefault()
+    private val zone get() = zoneNow()
 
     private val _alarms = MutableStateFlow<List<Alarm>>(emptyList())
     val alarms: StateFlow<List<Alarm>> = _alarms

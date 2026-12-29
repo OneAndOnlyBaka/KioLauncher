@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.litert)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 /**

@@ -2,7 +2,6 @@
 package io.github.oneandonlybaka.kiolauncher.timer
 
 import io.github.oneandonlybaka.kiolauncher.data.replaceWith
-import android.content.Context
 import io.github.oneandonlybaka.kiolauncher.alarm.Wakeups
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -19,14 +18,14 @@ import java.io.File
  * [onEvent] reports "started", "finished", "stopped" and "cancelled"; [onRing] is called when one runs out.
  */
 class TimerCenter(
-    context: Context,
+    /** Where the timers are kept. */
+    private val file: File,
     private val scope: CoroutineScope,
     private val wakeups: Wakeups,
     private val onEvent: (type: String, timer: KioTimer) -> Unit,
     private val onRing: (KioTimer) -> Unit,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    private val file = File(context.filesDir, "timers.json")
     private val _timers = MutableStateFlow<List<KioTimer>>(emptyList())
     val timers: StateFlow<List<KioTimer>> = _timers
     private var waiter: Job? = null
