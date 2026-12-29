@@ -96,15 +96,20 @@ that tablet.
 - **Everybody who may log in to Home Assistant** can have things signed, by using the entities or by writing a
   template. Signatures keep out those who have only the broker; they do not sort Home Assistant's users. The file
   signs for the present moment only, so nobody can take signatures for later along.
-- **What the tablet reports is not signed**, apart from `notify/response` and the answer to the check. A broker login
-  can still make up motion, the state of the lock, an alarm or any other state of the tablet towards Home Assistant.
-  Do not let an automation do something that matters on such a state alone.
+- **Most of what the tablet reports is not signed.** Signed are `notify/response`, the answer to the check and, once a
+  check has succeeded, the entities for the lock, motion and the call. A broker login can still make up everything else
+  towards Home Assistant, such as an alarm, the page shown or the battery, and can write to the unsigned topics
+  `state/lock`, `state/motion` and `state/call`. Do not let an automation do something that matters on such a state alone.
+- **A signed state can be held back or shown again for a short time.** `availability` is not signed, so a broker login can
+  make the tablet look offline. When it "comes back", Home Assistant no longer knows the time of the last state, and
+  accepts one recorded less than a minute ago until the tablet reports the next.
 - **Whoever can read Home Assistant's configuration files**, or a backup of them, reads the key in
   `custom_templates/kiolauncher.jinja`, and so does whoever gets the file on its way from the tablet. Make a new key at
   the tablet if the file may have got into the wrong hands.
 - **Whoever is on the tablet's setup page** can download the key or replace it; see below for when somebody else can be.
 - **An answer of the tablet** (`notify/response`) that Home Assistant checks counts for 60 seconds, and Home Assistant
-  does not remember which ones it has seen: somebody who records one can send it again within that minute.
+  does not remember which ones it has seen: somebody who records one can send it again within that minute. Give each card an id
+  of its own and wait for the answer to that card only, as in [the example](homeassistant.md#signed-commands).
 - **Messages are not hidden by the signature.** Only TLS keeps them from being read.
 - **Before the first check that fits**, a broker login can make the tablet say that the key is wrong or that the
   check arrived without a signature, by sending such a check itself. That is no reason to switch signatures off: a

@@ -251,6 +251,7 @@ The topic scheme is `kiolauncher/<device id>/…`, or `<prefix>/…` if one was 
 |---|---|---|
 | `availability` | out | `online` / `offline` (last will; published before the launcher leaves a broker on purpose) |
 | `state/<key>` | out | Retained value of one entity |
+| `signed/<key>` | out | The states in `Keys.SIGNED_STATES` once more, signed |
 | `set/<key>` | in | Command for one entity |
 | `command/error` | out | What was wrong with a command |
 | `set/check_signature`, `state/signature` | in, out | Trying the key for signed commands, signed both ways |
@@ -523,6 +524,9 @@ What is built in against misuse. What is still a problem is in [known problems](
   which carry a template then, and from the refusals. It is not in the backup, and can be switched on only after Home Assistant
   has signed once with the current key (`SignatureSetup.required`), at the tablet and on the setup page alike. A new key leaves the switch on.
   Entities sign through a `command_template` (`Discovery`); the answer on `notify/response` carries the tablet's signature.
+  So do the lock, motion and the call (`Keys.SIGNED_STATES`) on `signed/<key>`, but only once a check has succeeded, because an entity that checks shows nothing without
+  the file. Their entities refuse what is older than a minute or older than the state they have; the time of that is kept as their attribute `signed`,
+  as a template has no other memory (`SignatureFile.state`). What the broker kept over a restart of Home Assistant is therefore refused as well, and the tablet signs it anew when `homeassistant/status` says `online`.
   In the file the key sits inside a macro that cannot be imported, and that macro uses filters only, which a template that imports
   the file "with context" cannot replace by functions of its own. The time comes from a function, which can be replaced, so `kio_sign`
   compares it with the clock by a filter and signs only for the present moment. Message, time and signature of a command that was taken are

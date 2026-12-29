@@ -86,4 +86,7 @@ object Keys {
     const val TEMPERATURE = "temperature"
     const val HUMIDITY = "humidity"
     const val PRESSURE = "pressure"
+
+    /** What an automation may open a door or switch an alarm system on: Home Assistant can make sure these come from the tablet. */
+    val SIGNED_STATES = setOf(LOCK, MOTION, CALL, CALLER, CALL_OTHER)
 }
