@@ -48,4 +48,56 @@ class TryLimitTest {
         assertEquals(0, limit.blockedFor(40_000))
         assertEquals(60_000, wrong(limit, 5, now = 40_000).blockedFor(40_000))
     }
+
+    @Test
+    fun `the tries before a block are counted over any length of time`() {
+        var limit = TryLimit()
+        for (day in 1..4L) limit = limit.after(ok = false, now = day * 86_400_000)
+        assertEquals(0, limit.blockedFor(5 * 86_400_000L))
+        assertEquals(30_000, limit.after(ok = false, now = 5 * 86_400_000L).blockedFor(5 * 86_400_000L))
+    }
+
+    @Test
+    fun `after a pause there are four tries again before the next, longer one`() {
+        val first = wrong(TryLimit(), 5, now = 0)
+        val four = wrong(first, 4, now = 30_000)
+        assertEquals(0, four.blockedFor(30_000))
+        assertEquals(60_000, four.after(ok = false, now = 30_000).blockedFor(30_000))
+    }
+
+    @Test
+    fun `a pause ends at its last millisecond and not before`() {
+        val limit = wrong(TryLimit(), 5, now = 1_000)
+        assertEquals(1, limit.blockedFor(30_999))
+        assertEquals(0, limit.blockedFor(31_000))
+        assertEquals(0, limit.blockedFor(4_000_000_000_000))
+    }
+
+    @Test
+    fun `the right try after pauses begins with the short pause again`() {
+        val limit = wrong(TryLimit(), 25, now = 0).after(ok = true, now = 600_000)
+        assertEquals(30_000, wrong(limit, 5, now = 600_000).blockedFor(600_000))
+    }
+
+    @Test
+    fun `a stored end far in the future blocks no longer than the longest pause`() {
+        assertEquals(30_000, TryLimit(blocks = 1, blockedUntil = Long.MAX_VALUE).blockedFor(1_000))
+        assertEquals(600_000, TryLimit(blocks = Int.MAX_VALUE, blockedUntil = Long.MAX_VALUE).blockedFor(1_000))
+        assertEquals(30_000, TryLimit(blocks = 0, blockedUntil = Long.MAX_VALUE).blockedFor(1_000))
+        assertEquals(30_000, TryLimit(blocks = -7, blockedUntil = Long.MAX_VALUE).blockedFor(1_000))
+    }
+
+    @Test
+    fun `guessing as fast as the pauses allow gives a few hundred tries a day`() {
+        var limit = TryLimit()
+        var now = 0L
+        var tries = 0
+        while (now < 86_400_000) {
+            now += limit.blockedFor(now)
+            limit = limit.after(ok = false, now = now)
+            tries++
+        }
+        // Five every ten minutes once the pauses are at their longest; a pattern has some 390 000 possibilities.
+        assertEquals(true, tries in 700..750)
+    }
 }
