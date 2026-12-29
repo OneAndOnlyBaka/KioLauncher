@@ -34,25 +34,37 @@ class HaException(val failure: HaFailure, detail: String? = null) : Exception(de
  * One authenticated connection to Home Assistant's WebSocket API. Each command gets its own
  * channel on which its result and any events it produces arrive, in order.
  */
-class HaSocket private constructor(private val socket: WebSocket) {
+class HaSocket internal constructor(private val socket: WebSocket) {
     private val nextId = AtomicInteger(1)
     private val listeners = ConcurrentHashMap<Int, Channel<JsonObject>>()
     @Volatile var closed = false
         private set
 
-    /** Sends a command; everything Home Assistant answers to it is delivered to the returned channel. */
+    /** How many commands still have somebody listening for what Home Assistant says to them. */
+    internal val waiting: Int get() = listeners.size
+
+    /**
+     * Sends a command; everything Home Assistant answers to it is delivered to the returned channel.
+     * Whoever has heard enough hands it to [release]: a connection that stays open would otherwise keep it for good.
+     */
     fun command(type: String, body: JsonObjectBuilder.() -> Unit = {}): Channel<JsonObject> {
         val id = nextId.getAndIncrement()
         val channel = Channel<JsonObject>(Channel.UNLIMITED)
         listeners[id] = channel
-        if (closed) channel.close()
         val message = buildJsonObject {
             put("id", id)
             put("type", type)
             body()
         }
-        if (!socket.send(message.toString())) channel.close()
+        // Asked after the channel is listed, so that one listed while the connection ends is closed here or there.
+        if (closed || !socket.send(message.toString())) release(channel)
         return channel
+    }
+
+    /** Ends what [command] began: nothing more is delivered to [channel], and what is still in it can be read. */
+    fun release(channel: Channel<JsonObject>) {
+        listeners.values.remove(channel)
+        channel.close()
     }
 
     /** Sends a command and waits for its result message; null if there was none in time. */
@@ -64,12 +76,17 @@ class HaSocket private constructor(private val socket: WebSocket) {
                 null
             }
         } finally {
-            channel.close()
+            release(channel)
         }
     }
 
-    /** Audio for a running voice pipeline: the handler id it was given, followed by raw samples. */
+    /**
+     * Audio for a running voice pipeline: the handler id it was given, followed by raw samples. False if it
+     * was not sent.
+     */
     fun sendAudio(handlerId: Int, data: ByteArray, length: Int): Boolean {
+        // The frame has one byte for the id. One that does not fit would be cut down to the id of another handler.
+        if (handlerId !in 0..MAX_HANDLER_ID) return false
         val frame = ByteArray(length + 1)
         frame[0] = handlerId.toByte()
         System.arraycopy(data, 0, frame, 1, length)
@@ -83,7 +100,7 @@ class HaSocket private constructor(private val socket: WebSocket) {
         listeners.clear()
     }
 
-    private fun dispatch(message: JsonObject) {
+    internal fun dispatch(message: JsonObject) {
         val id = (message["id"] as? JsonPrimitive)?.intOrNull ?: return
         listeners[id]?.trySend(message)
     }
@@ -93,6 +110,7 @@ class HaSocket private constructor(private val socket: WebSocket) {
         private const val CONNECT_TIMEOUT_MS = 12_000L
         private const val MAX_CAUSES = 10
         private const val MAX_MESSAGE = 8_000_000
+        private const val MAX_HANDLER_ID = 0xFF
 
         /** The WebSocket status code for an ordinary end. */
         private const val NORMAL_CLOSURE = 1000
@@ -167,6 +185,7 @@ class HaSocket private constructor(private val socket: WebSocket) {
                     created?.let {
                         it.closed = true
                         it.listeners.values.forEach { channel -> channel.close() }
+                        it.listeners.clear()
                     }
                 }
             }

@@ -338,7 +338,7 @@ class AssistController(
             }
         } finally {
             run.microphone?.cancelAndJoin()
-            events.close()
+            socket.release(events)
         }
         val answer = run.answer
         if (answer == null) {
