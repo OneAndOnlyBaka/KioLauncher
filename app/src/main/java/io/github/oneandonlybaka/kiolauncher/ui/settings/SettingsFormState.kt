@@ -10,11 +10,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
+import io.github.oneandonlybaka.kiolauncher.backup.Backup
 import io.github.oneandonlybaka.kiolauncher.data.BackgroundSpec
 import io.github.oneandonlybaka.kiolauncher.data.ClockColor
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
 import io.github.oneandonlybaka.kiolauncher.data.Config
+import io.github.oneandonlybaka.kiolauncher.data.ConfigJson
 import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
 import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
@@ -22,6 +24,9 @@ import io.github.oneandonlybaka.kiolauncher.device.NightSchedule
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.music.HaPlayer
+import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
+import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
+import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
 import io.github.oneandonlybaka.kiolauncher.ui.theme.parseAccent
 import io.github.oneandonlybaka.kiolauncher.weather.Weather
 import java.time.LocalTime
@@ -232,7 +237,20 @@ internal class SettingsFormState(
     var screenTimeoutSeconds by screenTimeoutSeconds
 
     val dashboardUrlNormalized: String? get() = DashboardUrl.normalize(dashboardUrl)
-    val mqttHostValid: Boolean get() = mqttHost.trim().none { it.isWhitespace() || it == '/' }
+    val mqttHostValid: Boolean get() = hostLike(mqttHost)
+
+    // The telephone's fields follow the rules of the setup page and of a backup: what is stored here must come
+    // back from a backup, which leaves out what breaks them.
+    val sipServerValid: Boolean get() = hostLike(sipServer) && '@' !in sipServer
+    val sipUserValid: Boolean
+        get() = sipUser.trim().let { user -> user.length <= SetupForm.MAX_NAME && user.none { it.isWhitespace() || it == '@' || it == ':' } }
+    val sipDoorButtonsValid: Boolean
+        get() = filledLines(sipDoorButtons).let { it.size <= Backup.MAX_BUTTONS && DoorButton.parse(it).size == it.size }
+    val sipTargetsValid: Boolean
+        get() = filledLines(sipTargets).let { lines ->
+            lines.size <= ConfigJson.MAX_CALL_TARGETS && lines.all { it.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } &&
+                CallTarget.parse(lines).size == lines.size
+        }
     val mqttTopicValid: Boolean get() = Topics.isValidPrefix(mqttTopic.trim())
     val mqttPortNumber: Int? get() = mqttPort.trim().toIntOrNull()?.takeIf { it in PORTS }
 
@@ -285,9 +303,9 @@ internal class SettingsFormState(
             mqttPort = mqttPortNumber ?: stored.mqttPort,
             mqttTls = mqttTls,
             mqttCertPin = if (mqttTls) mqttCertPin else "",
-            mqttUser = mqttUser.trim(),
+            mqttUser = mqttUser.trim().take(SetupForm.MAX_USER),
             mqttTopic = if (mqttTopicValid) mqttTopic.trim() else stored.mqttTopic,
-            deviceName = deviceName.trim(),
+            deviceName = deviceName.trim().take(SetupForm.MAX_NAME),
             allowPlain = allowPlain,
             signedOnly = signedOnly,
             remoteConfig = remoteConfig,
@@ -354,12 +372,12 @@ internal class SettingsFormState(
             timerTone = timerTone,
             // Telephone
             sipEnabled = sipEnabled,
-            sipServer = sipServer.trim(),
-            sipUser = sipUser.trim(),
+            sipServer = if (sipServerValid) sipServer.trim() else stored.sipServer,
+            sipUser = if (sipUserValid) sipUser.trim() else stored.sipUser,
             sipTransport = sipTransport,
-            sipDoorNumber = sipDoorNumber.trim(),
-            sipDoorButtons = filledLines(sipDoorButtons),
-            sipTargets = filledLines(sipTargets),
+            sipDoorNumber = sipDoorNumber.trim().take(SetupForm.MAX_DOOR_NUMBER),
+            sipDoorButtons = if (sipDoorButtonsValid) filledLines(sipDoorButtons) else stored.sipDoorButtons,
+            sipTargets = if (sipTargetsValid) filledLines(sipTargets) else stored.sipTargets,
             sipRemoteCalls = sipRemoteCalls,
             // Device
             appNotifications = appNotifications,
@@ -372,6 +390,10 @@ internal class SettingsFormState(
 }
 
 private fun percent(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it in PERCENT }
+
+/** An address without a path, as broker and telephone system are entered. */
+private fun hostLike(text: String): Boolean =
+    text.trim().let { host -> host.length <= SetupForm.MAX_HOST && host.none { it.isWhitespace() || it == '/' } }
 
 private fun filledLines(text: String): List<String> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
 

@@ -243,4 +243,62 @@ class SettingsFormStateTest {
         form.showEntity("light", shown = true)
         assertEquals(emptySet<String>(), form.draft(stored).hiddenEntities)
     }
+
+    /** A backup leaves out what breaks these rules, so the form must not store it in the first place. */
+    @Test
+    fun theTelephoneKeepsWhatIsStoredWhileAFieldBreaksTheRulesOfSetupPageAndBackup() {
+        val kept = Config(
+            sipServer = "pbx.example",
+            sipUser = "panel",
+            sipDoorButtons = listOf("Door=#1"),
+            sipTargets = listOf("Office=20"),
+        )
+        val form = form(kept)
+        assertTrue(form.sipServerValid && form.sipUserValid && form.sipDoorButtonsValid && form.sipTargetsValid)
+
+        form.sipServer = "panel@pbx.example"
+        form.sipUser = "panel:secret"
+        form.sipDoorButtons = "Door=#1\nno keys here"
+        form.sipTargets = (1..9).joinToString("\n") { "Room $it=2$it" }
+        assertFalse(form.sipServerValid)
+        assertFalse(form.sipUserValid)
+        assertFalse(form.sipDoorButtonsValid)
+        assertFalse(form.sipTargetsValid)
+        assertEquals(kept, form.draft(kept))
+
+        form.sipTargets = "Room=" + "1".repeat(100)
+        assertFalse(form.sipTargetsValid)
+        form.sipTargets = "Nobody"
+        assertFalse(form.sipTargetsValid)
+        form.sipServer = "pbx.example/path"
+        assertFalse(form.sipServerValid)
+        form.sipServer = "x".repeat(256)
+        assertFalse(form.sipServerValid)
+        form.sipUser = "u".repeat(65)
+        assertFalse(form.sipUserValid)
+
+        form.sipServer = "pbx.example:5061"
+        form.sipUser = "panel2"
+        form.sipDoorButtons = "Door=#1\nGarage=#2"
+        form.sipTargets = (1..8).joinToString("\n") { "Room $it=2$it" }
+        val draft = form.draft(kept)
+        assertEquals("pbx.example:5061", draft.sipServer)
+        assertEquals("panel2", draft.sipUser)
+        assertEquals(listOf("Door=#1", "Garage=#2"), draft.sipDoorButtons)
+        assertEquals(8, draft.sipTargets.size)
+    }
+
+    @Test
+    fun namesAreNoLongerThanABackupBringsBack() {
+        val form = form()
+        form.deviceName = "n".repeat(100)
+        form.mqttUser = "u".repeat(300)
+        form.mqttHost = "h".repeat(256)
+        form.sipDoorNumber = "1".repeat(100)
+        val draft = form.draft(Config(mqttHost = "broker.example"))
+        assertEquals(64, draft.deviceName.length)
+        assertEquals(255, draft.mqttUser.length)
+        assertEquals("broker.example", draft.mqttHost)
+        assertEquals(64, draft.sipDoorNumber.length)
+    }
 }

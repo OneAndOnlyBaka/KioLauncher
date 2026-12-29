@@ -107,7 +107,7 @@ internal object SetupForm {
     private const val BRIGHTNESS_MAX = "auto_brightness_max"
 
     private val SIP_TRANSPORTS = listOf("udp", "tcp", "tls")
-    private const val MAX_NAME = 64
+    internal const val MAX_NAME = 64
     internal const val MAX_HOST = 255
     internal const val MAX_USER = 255
     private const val MAX_PASSWORD = 1024

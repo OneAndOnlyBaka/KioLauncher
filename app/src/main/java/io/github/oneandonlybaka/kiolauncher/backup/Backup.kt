@@ -259,6 +259,6 @@ object Backup {
     private const val MAX_DEPTH = 20
     private const val MAX_KEY = 40
     private const val MAX_SKIPPED = 10
-    private const val MAX_BUTTONS = 50
+    internal const val MAX_BUTTONS = 50
     private val pretty = Json { prettyPrint = true }
 }
