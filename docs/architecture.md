@@ -233,7 +233,9 @@ activity shows when the launcher itself is in front.
 Only the package `mqtt` knows MQTT topics. `HaCommands` takes every incoming message: it checks whether the message counts
 (signature, kept by the broker, too many) and whether the tablet allows what it asks for, and passes it on through the
 interface `Panel`. `HaEntities` announces the entities and publishes their states. Neither uses Android, so the gates
-and the announcements are unit-tested as a whole; `HaBridge` connects them to the broker and to the parts of the launcher.
+and the announcements are unit-tested as a whole; `HaBridge` connects them to the broker and to the parts of the launcher. Two gates lie behind
+`Panel` and are not covered by those tests: whether calls are allowed over MQTT (`KioApp`, `CallCommand.allowedOverMqtt`)
+and whether the assistant may listen (`AssistController.trigger`).
 `AlarmCenter` and `TimerCenter` are kept free of Android in the same way: they get a file, a clock and `Wakeups`, and
 their tests let the time pass by themselves.
 

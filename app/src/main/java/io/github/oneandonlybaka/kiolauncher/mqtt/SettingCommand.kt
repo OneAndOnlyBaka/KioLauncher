@@ -17,7 +17,7 @@ typealias ConfigChange = (Config) -> Config
 /**
  * The settings that have an entity of their own in Home Assistant and arrive on `set/<key>`.
  * Whether remote settings are allowed at all is decided by the caller. The dashboard address is
- * not among them: it is checked against what is stored, see [HaBridge].
+ * not among them: it is checked against what is stored, see [HaCommands].
  */
 object SettingCommand {
     private val CLOCK_LINE_KEYS = (1..Keys.CLOCK_LINES).map(Keys::clockLine).toSet()

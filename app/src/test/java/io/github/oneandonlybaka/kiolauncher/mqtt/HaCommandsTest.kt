@@ -51,6 +51,7 @@ class HaCommandsTest {
     private var now = 1_800_000_000_000L
     private var uptime = 5_000_000L
     private var latest = Long.MIN_VALUE
+    private var onAnswer = {}
 
     private val panel = object : Panel {
         override val closed get() = locked
@@ -77,18 +78,22 @@ class HaCommandsTest {
     }
     private val sounds = MutableStateFlow(AlarmSounds(listOf(Tone(title = "Bell", uri = "content://media/1")), emptyList(), SoundWords("Default", "File", "Radio", "Playlist")))
 
-    private fun commands(config: Config = open) = HaCommands(
+    private fun commands(config: Config = open) =
+        unconfigured().also { runBlocking { settings.update { _ -> config } }; it.configure(config, signatureKey) }
+
+    /** As it is before the stored settings have arrived. */
+    private fun unconfigured() = HaCommands(
         panel, alarms, sounds, settings, { signatureKey }, { topics }, { topic, text, retain ->
             assertEquals("answers to commands are not kept by the broker", false, retain)
             sent += topic to text
         },
-        { key, value -> states[key] = value }, { done += "announce entities" },
+        { key, value -> states[key] = value; onAnswer() }, { done += "announce entities" },
         object : LatestSigned {
             override fun read() = latest
             override fun write(time: Long) { latest = time }
         },
         scope, { now }, { uptime },
-    ).also { runBlocking { settings.update { _ -> config } }; it.configure(config, signatureKey) }
+    )
 
     /** Everything a tablet can allow, but the unlocking. */
     private val open = Config(deviceId = "test1", signedOnly = false, remoteConfig = true, dashboardUrl = "http://ha.example:8123/home")
@@ -105,23 +110,37 @@ class HaCommandsTest {
 
     @Test
     fun `before the settings are read nothing is taken`() {
-        val fresh = HaCommands(
-            panel, alarms, sounds, settings, { "" }, { topics }, { topic, text, _ -> sent += topic to text }, { _, _ -> }, {},
-            object : LatestSigned { override fun read() = latest; override fun write(time: Long) = Unit }, scope, { now }, { uptime },
-        )
+        val fresh = unconfigured()
         fresh.onMessage(t.command(Keys.LOCK), "LOCK", retained = false)
         assertEquals(emptyList<String>(), done)
         assertEquals("set/lock: not signed", problem)
     }
 
     @Test
+    fun `before the settings are read a good signature opens nothing either`() {
+        signatureKey = key
+        runBlocking { settings.update { _ -> open.copy(lockRemoteUnlock = true) } }
+        val fresh = unconfigured()
+        for ((topic, text) in listOf(
+            t.command(Keys.LOCK) to "UNLOCK", t.configSet to """{"clock_style":"flip"}""", t.alarmSet to """{"id":"a","time":"06:30"}""",
+        )) fresh.onMessage(topic, signed(topic, text), retained = false)
+        val off = "remote configuration is switched off on the tablet"
+        assertEquals(listOf(t.configError to off, t.alarmError to off), sent)
+        assertEquals(emptyList<String>(), done)
+        assertEquals(open.clockStyle, stored.clockStyle)
+        assertEquals(0, alarms.alarms.value.size)
+    }
+
+    @Test
     fun `what the broker has kept is never carried out`() {
+        signatureKey = key
         val commands = commands(open.copy(lockRemoteUnlock = true))
         for (topic in t.subscriptions - Topics.HA_STATUS - t.commandFilter + t.command(Keys.LOCK) + t.command(Keys.CHECK_SIGNATURE)) {
             commands.onMessage(topic, "UNLOCK", retained = true)
         }
         assertEquals(emptyList<String>(), done)
         assertEquals(emptyList<Any>(), sent)
+        assertNull("nor does it count as a check", commands.signatureCheck.value)
     }
 
     @Test
@@ -204,6 +223,31 @@ class HaCommandsTest {
         assertEquals(listOf("lock"), done)
     }
 
+    @Test
+    fun `a command signed before the launcher started is not taken`() {
+        signatureKey = key
+        val topic = t.command(Keys.LOCK)
+        val commands = commands(open.copy(signedOnly = true))
+        commands.onMessage(topic, signed(topic, "LOCK", at = now - 5_000), retained = false)
+        assertEquals("set/lock: sent before, or signed before the launcher started", problem)
+        // Once it has run for a while, one that was on its way for as long is fine.
+        now += 60_000
+        uptime += 60_000
+        commands.onMessage(topic, signed(topic, "LOCK", at = now - 5_000), retained = false)
+        assertEquals(listOf("lock"), done)
+    }
+
+    @Test
+    fun `one that overtook another does not turn back what is remembered`() {
+        signatureKey = key
+        val topic = t.command(Keys.LOCK)
+        val commands = commands(open.copy(signedOnly = true))
+        commands.onMessage(topic, signed(topic, "LOCK", at = now + 2_000), retained = false)
+        commands.onMessage(topic, signed(topic, "LOCK", at = now + 1_000), retained = false)
+        assertEquals(listOf("lock", "lock"), done)
+        assertEquals(now + 2_000, latest)
+    }
+
     // The switches at the tablet
 
     @Test
@@ -226,13 +270,15 @@ class HaCommandsTest {
 
     @Test
     fun `whether unlocking is allowed cannot be told from outside`() {
-        commands().set(Keys.LOCK, "UNLOCK")
-        assertEquals(emptyList<String>(), done)
-        val silent = sent.toList()
-        commands(open.copy(lockRemoteUnlock = true)).set(Keys.LOCK, "unlock")
-        assertEquals(listOf("unlock"), done)
-        assertEquals(silent, sent)
-        assertEquals(emptyList<Any>(), sent)
+        for (allowed in listOf(false, true)) {
+            val commands = commands(open.copy(lockRemoteUnlock = allowed))
+            // With a problem on record, one that is cleared would tell that the command was carried out.
+            commands.set(Keys.NIGHT, "maybe")
+            sent.clear()
+            commands.set(Keys.LOCK, "unlock")
+            assertEquals(if (allowed) listOf("unlock") else emptyList(), done)
+            assertEquals(emptyList<Any>(), sent)
+        }
     }
 
     @Test
@@ -383,8 +429,10 @@ class HaCommandsTest {
         repeat(100) { commands.onMessage(t.notify, "rubbish", retained = false) }
         repeat(100) { commands.onMessage(t.notify, """{"message":"x"}""", retained = false) }
         assertEquals(30, done.count { it == "notify" })
+        repeat(100) { commands.onMessage(t.timerSet, "rubbish", retained = false) }
         repeat(100) { commands.onMessage(t.timerSet, """{"duration":60}""", retained = false) }
         assertEquals(30, done.count { it.startsWith("timer") })
+        repeat(100) { commands.onMessage(t.announce, "{}", retained = false) }
         repeat(100) { commands.onMessage(t.announce, """{"message":"x"}""", retained = false) }
         assertEquals(12, done.count { it == "announce" })
         assertEquals("announce refused: too many within a minute", done.last())
@@ -436,6 +484,29 @@ class HaCommandsTest {
         val later = commands(open.copy(signatureChecked = true))
         later.onMessage(topic, "PRESS", retained = false)
         assertNull(later.signatureCheck.value)
+    }
+
+    @Test
+    fun `a flood of failing checks is cut off and leaves room for a good one`() {
+        signatureKey = key
+        val topic = t.command(Keys.CHECK_SIGNATURE)
+        val commands = commands()
+        repeat(30) { commands.onMessage(topic, "PRESS", retained = false) }
+        commands.onMessage(topic, signed(topic, "PRESS", with = "cd".repeat(32)), retained = false)
+        assertEquals("the thirty-first is not looked at", SignatureCheck.Unsigned, commands.signatureCheck.value)
+        commands.onMessage(topic, signed(topic, "PRESS"), retained = false)
+        assertEquals(SignatureCheck.Fine(now), commands.signatureCheck.value)
+    }
+
+    @Test
+    fun `a check that was good for a key replaced since then is not remembered`() {
+        signatureKey = key
+        val commands = commands()
+        val topic = t.command(Keys.CHECK_SIGNATURE)
+        val press = signed(topic, "PRESS")
+        onAnswer = { signatureKey = "cd".repeat(32) }
+        commands.onMessage(topic, press, retained = false)
+        assertEquals(false, stored.signatureChecked)
     }
 
     @Test

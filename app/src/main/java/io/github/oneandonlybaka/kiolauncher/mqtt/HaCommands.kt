@@ -24,7 +24,10 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** What a command from Home Assistant can set going at the tablet. Whether it may is decided before, in [HaCommands]. */
+/**
+ * What a command from Home Assistant can set going at the tablet. Whether it may is decided before, in [HaCommands],
+ * with two exceptions that are decided behind this interface: [call] and [assist].
+ */
 internal interface Panel {
     /** Whether the pattern lock holds the panel, or is not decided yet. */
     val closed: Boolean
@@ -36,10 +39,10 @@ internal interface Panel {
     fun announceRefused(problem: String)
     fun timer(command: TimerCommand)
 
-    /** Returns what is wrong with the command, null, or [HaCommands.UNTOLD]. */
+    /** Checks itself whether calls are allowed over MQTT. Returns what is wrong with the command, null, or [HaCommands.UNTOLD]. */
     fun call(payload: String): String?
 
-    /** Returns whether the assistant listens. */
+    /** Checks itself whether the assistant is switched on and may listen now. Returns whether it does. */
     fun assist(): Boolean
     fun player(on: Boolean)
     fun sleepTimer(minutes: Int)
