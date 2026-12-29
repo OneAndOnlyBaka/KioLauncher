@@ -50,6 +50,8 @@ Also by eye, on what is new:
 2. Open a pull request from `develop` (or `release/*`, `hotfix/*`) to `main` and merge it **as a merge commit**.
 3. The build on `main` works out the version (from `develop` or `release/*` the second number goes up, from
    `hotfix/*` the third; `release/1.0.0` names it itself), builds, signs, tags the merge commit and publishes.
+   Name a release branch `release/X.Y.Z` in full or with a word (`release/next`): `release/1.0` or `release/v1` is
+   refused after the merge, and `main` then holds a merge without a release.
    Nobody raises a version by hand and nobody pushes a tag `vX.Y.Z`.
 4. Merge `main` back into `develop` and push it, so that the next version is counted from the new tag.
 

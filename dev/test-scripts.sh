@@ -67,6 +67,15 @@ refuses main 0.2.3 release/0.2.2
 refuses main 1.0.0 release/0.99.99
 refuses main 0.2.3 release/0.100.0
 refuses main 0.2.3 release/2100.0.0
+# A release branch that begins like a version is one in full, or it would quietly become the next second number.
+for branch in release/1.0 release/v1 release/1 release/1.0.0.0 release/v1.0 release/1.0.0-rc release/1.0.x release/1.0.00 \
+    release/01.0.0 release/1.0.0/x release/2026-12 release/1x release/v2-design "release/1.0.0 "; do
+    refuses main 0.2.3 "$branch"
+done
+# A name that is no number stays a name, also one that begins with a v.
+for branch in release/photos release/vnext release/v release/next-1.0 release/x1.0.0 release/-1.0.0 release/.1 release/vv1.0.0; do
+    gives "name=0.3.0 code=30099 prerelease=false" main 0.2.3 "$branch"
+done
 # No number may run past what a versionCode can hold; there must not be a name without a code then.
 refuses main 0.99.3 develop
 refuses main 0.99.3 release/next

@@ -53,8 +53,12 @@ main)
     release/*)
         next="$major.$((minor + 1)).0"
         # A release branch that names a version decides it, which is how the first number goes up.
-        named=${branch#release/}; named=${named#v}
-        if [[ $named =~ $STABLE ]]; then
+        named=${branch#release/}
+        # What begins like a version is meant as one: "release/1.0" must not quietly become the next second number.
+        if [[ $named =~ ^v?[0-9] ]]; then
+            named=${named#v}
+            [[ $named =~ $STABLE ]] ||
+                die "'$branch' begins like a version but names none: a release branch is release/1.2.3 or has a name without a number in front, as release/next"
             new=$(code "$named"); old=$(code "$last")
             (( new > old )) || die "release/$named is not above the last release $last"
             next=$named

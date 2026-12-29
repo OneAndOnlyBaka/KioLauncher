@@ -103,8 +103,9 @@ flowchart LR
 ```
 
 - A merge into `main` is a release: from `develop` or `release/*` the second number goes up, from `hotfix/*` the
-  third; a branch named `release/1.0.0` names its version itself. The build tags the merge commit and writes
-  nothing else back.
+  third; a branch named `release/1.0.0` names its version itself. A release branch whose name begins with a number
+  (or `v` and a number) without being a whole version, as `release/1.0`, is refused and no release is made from
+  its merge. The build tags the merge commit and writes nothing else back.
 - A tag `v0.3.0-feature.1` (on `develop`, `feature/*`, `release/*`) or `v0.2.4-bug.1` (on `hotfix/*`, `bugfix/*`)
   from the owner makes a build to try out, published as a pre-release. It is always one of the version that comes
   next: after 0.2.3 a bug build is `0.2.4-bug.N` and a feature build `0.3.0-feature.N`, or of the version a release
