@@ -63,7 +63,7 @@ data class DisplayState(val on: Boolean, val brightness: Int)
  * Switches the display on and off and sets its brightness, using whichever [ControlTier] is available.
  * The real state (also after a touch or the power button) is published in [state].
  */
-class DisplayControl(context: Context, private val scope: CoroutineScope) {
+class DisplayControl(context: Context, private val scope: CoroutineScope) : Dimmable {
     private val context = context.applicationContext
     private val power = this.context.getSystemService(PowerManager::class.java)
     private val policy = this.context.getSystemService(DevicePolicyManager::class.java)
@@ -85,11 +85,10 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
         return asked != 0L && SystemClock.elapsedRealtime() - asked < ASKED_OFF_MS
     }
 
-    /** True while a brightness transition is running. */
-    val fading: Boolean get() = fade?.isActive == true
+    override val fading: Boolean get() = fade?.isActive == true
 
     private val _state = MutableStateFlow(DisplayState(power.isInteractive, readBrightness()))
-    val state: StateFlow<DisplayState> = _state
+    override val state: StateFlow<DisplayState> = _state
 
     val tier: ControlTier
         get() = when {
@@ -99,7 +98,7 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
         }
 
     /** Whether the user has allowed the launcher to change the brightness. */
-    val canSetBrightness: Boolean get() = Settings.System.canWrite(context)
+    override val canSetBrightness: Boolean get() = Settings.System.canWrite(context)
 
     fun start() {
         val filter = IntentFilter().apply {
@@ -176,7 +175,7 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
     }
 
     /** Sets the brightness in percent, optionally fading there over [transitionSeconds]. */
-    fun setBrightness(percent: Int, transitionSeconds: Double = 0.0): Boolean {
+    override fun setBrightness(percent: Int, transitionSeconds: Double): Boolean {
         if (!canSetBrightness) return false
         fade?.cancel()
         val target = percent.coerceIn(0, 100)
