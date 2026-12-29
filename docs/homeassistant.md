@@ -31,13 +31,13 @@ launcher's settings; `<tablet>` stands for the prefix Home Assistant gave the ta
 | Start music player, Stop music player | button | Only if the Squeezelite app is installed |
 | Alarm *name* | switch | One per alarm: on and off |
 | Alarm *name*: sound | select | One per alarm: what it wakes with, a tone of the tablet or a station or playlist of Music Assistant, see [Choosing the sound](#choosing-the-sound) |
-| Alarm | event | `ringing`, `unanswered` (nobody has answered for three minutes), `snoozed`, `dismissed`. An alarm that comes back or gives up by itself reports `snoozed` and `dismissed` as well |
+| Alarm | event | `ringing`, `unanswered` (nobody has answered for three minutes), `snoozed`, `dismissed`. An alarm that comes back or gives up by itself reports `snoozed` and `dismissed` as well, and so does one that makes way for another alarm that becomes due while it rings |
 | Next alarm, Next timer | sensor | Timestamps. Next alarm is there however far away the alarm is, while head line and clock on the tablet show it from 24 hours before |
 | Alarms paused until | sensor | The last day of the vacation while at least one alarm that is switched on is paused, the latest day if they differ; otherwise unknown |
 | Active timers | sensor | Number; the timers themselves are in the attributes |
 | Timer | event | `started`, `finished`, `stopped`, `cancelled` |
 | Sleep timer | number | Minutes until everything that plays on the tablet is stopped and the launcher comes to the front; 0–240, 0 switches it off. The state counts down |
-| Message response | event | `action`, `dismissed`, `timeout` |
+| Message response | event | `action`, `dismissed`, `timeout`, `dropped` (the card had to make room, see [Messages](#messages-with-answers)) |
 | Voice assistant | sensor | `idle`, `wake_word`, `listening`, `processing`, `responding`, `error` |
 | Battery, Charging, Power source, Battery temperature, Battery health | sensor | |
 | Illuminance, Proximity, Temperature, Humidity, Pressure | sensor | Only where the tablet has the hardware |
@@ -224,7 +224,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 | Topic | Direction | Content |
 |---|---|---|
 | `availability` | from tablet | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off) |
-| `state/<key>`, `set/<key>` | both | State and command of each entity |
+| `state/<key>`, `set/<key>` | both | State and command of each entity. A number of seconds is figures with or without a decimal point (`120`, `120.0`), nothing else |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
 | `notify` | to tablet | A message, see below |
@@ -256,10 +256,11 @@ data:
 ```
 
 The message appears as a card, also over other apps. `wake` switches the display on; without an
-answer the card disappears after `timeout` seconds. Sending the same `id` again replaces the card,
+answer the card disappears after `timeout` seconds; without `timeout`, or with `0` or `null`, it stays until it is answered. Sending the same `id` again replaces the card,
 an empty `message` removes it. A plain text instead of JSON is shown as it is.
 
-At most 20 cards wait at a time; one more puts the oldest away, without an answer. Cards that are waiting for an answer outlast a restart of the launcher or the tablet. Their
+At most 20 cards wait at a time; one more puts the oldest away, which is reported once as `dropped`, for example
+`{"event_type": "dropped", "id": "door"}`. Cards that are waiting for an answer outlast a restart of the launcher or the tablet. Their
 `timeout` keeps counting from when they were sent; one that ran out in the meantime is reported as
 `timeout` shortly after the start.
 
@@ -364,6 +365,9 @@ automation:
           payload: back
 ```
 
+In the JSON, `page` is one of the four words as a text; without it, or with `null`, the dashboard is meant. A `path`
+of `null` is no path, which is what a template writes when it has none.
+
 The same can be done with the *Dashboard view* text entity (`text.set_value` with the path).
 
 - `path` is a path on the server of the configured dashboard URL, starting with `/`. Other
@@ -398,6 +402,10 @@ The display is an ordinary light:
     transition: 5
 ```
 
+A message published to `set/display` by hand is `ON`, `OFF` or JSON with `state`, `brightness` (0 to 100; a
+fraction is cut off) and `transition` (0 to 3600 seconds). If one of them is of another kind or outside its range,
+as `"brightness": [50]` or `100.9`, the whole message does nothing and `command/error` says so.
+
 Below 5 percent the launcher darkens its own picture as well, which is darker than the panel can
 go by itself. Switching the display off needs the accessibility service or device owner mode.
 
@@ -430,7 +438,9 @@ Alarms are created on the tablet or by a message to `alarm/set`. Only `id` and, 
 
 Invalid fields are reported on `alarm/error`; the valid ones are applied all the same.
 Dates have to lie in the years 2000 to 2199.
-`alarm/command` takes `{"command": "snooze"}` and `{"command": "dismiss"}`.
+`alarm/command` takes `{"command": "snooze"}` and `{"command": "dismiss"}`. Both are for the alarm that rings. If none
+rings, `dismiss` ends every snooze that is waiting, so that those alarms do not come back; alarms that have not rung
+are left alone. `{"command": "dismiss", "id": "weekdays"}` is for that alarm only, ringing or snoozed; an `id` of `null` is the same as none.
 
 Music needs the Music Assistant integration, the long-lived access token in the launcher's settings and
 the tablet's player there or in the entity "Music player entity". The `uri` is the one Music Assistant uses; the alarm editor on the tablet lists
@@ -622,10 +632,10 @@ data:
   payload: '{"id": "pasta", "name": "Pasta", "duration": "00:09:00"}'
 ```
 
-`duration` is `HH:MM:SS` or a number of seconds; `id` and `name` are optional. Setting an `id` that
+`duration` is `HH:MM:SS`, `MM:SS` or a number of seconds, in figures only and at most 24 hours; `id` and `name` are optional. Setting an `id` that
 is already running starts that timer again. `timer/command` takes
 `{"command": "pause", "id": "pasta"}`, likewise `resume`, `cancel`, `stop` (a ringing timer) and
-`add` with a `duration`, and `{"command": "cancel_all"}`.
+`add` with a `duration`, and `{"command": "cancel_all"}`. `add` never leaves more than 24 hours on a timer.
 
 Once set, a timer needs neither Home Assistant nor the network.
 
@@ -639,7 +649,7 @@ data:
   value: 30
 ```
 
-It works also while Home Assistant may not change settings. What it stops is described in the
+A part of a minute counts as a whole one; only 0 switches the timer off. It works also while Home Assistant may not change settings. What it stops is described in the
 [user guide](user-guide.md#sleep-timer).
 
 To set it by voice, Home Assistant needs sentences of its own. In `config/custom_sentences/en/kio_sleep.yaml`:
@@ -776,6 +786,9 @@ switch cannot be set over MQTT. Hanging up, declining, holding and the door butt
     payload: '{"command":"door","button":"Garage"}'
 ```
 
+A `number` is made of the letters a to z, the digits 0 to 9 and `+ * # - _ .`, up to 64 of them. Anything else, a blank,
+an `@` or a letter such as `ü` for example, is refused, and `command/error` says so.
+
 A door button sends its key tones into the call that is running. Without a call the panel calls
 the intercom by itself, waits for it to answer and for its tone, sends the keys with the
 microphone off and hangs up; that takes as long as the intercom needs to answer.
@@ -873,7 +886,10 @@ data:
 `{"pause_video_on_leave": false}` keeps the launcher from pausing a film when its app is left for the launcher,
 which it otherwise also does when Home Assistant puts a page in front.
 
-Unknown keys and invalid values are reported on `config/error`; the rest is applied. `tiles` takes up to 200 apps. The MQTT
+Unknown keys and invalid values are reported on `config/error`; the rest is applied. `tiles` takes up to 200 apps.
+A whole number may be written the way a template on a number helper writes it, `120.0` or `1.2e2`; `120.5` is invalid.
+`auto_brightness_min` must not be above `auto_brightness_max`; to move both, send them in one message.
+`device_name` is one line of at most 64 characters. The MQTT
 password, the access token and the pattern can neither be read nor set this way. The Home
 Assistant address (`ha_url`) can be read but not set: the token goes to that address, so it is
 entered at the tablet or on the setup page. Left empty there, it becomes the server of the
@@ -882,7 +898,9 @@ Home Assistant address yourself; the settings show which server it would be. Cha
 Assistant still works and does not change it.
 
 The dashboard addresses (`dashboard_url`, `rest_dashboard_url`) can be changed to another page on
-the same server, not to another server; that is done at the tablet or on the setup page. A tablet without any address
+the same server, not to another server; that is done at the tablet or on the setup page. The server is the scheme, the
+name and the port as they are written, whatever the case of the letters, and the usual port of the scheme (80 for `http`, 443 for `https`) is the same as none. A user name and password before the server
+(`user:word@…`) can only be entered at the tablet or on the setup page: an address with others than those stored is refused, one without any is taken and drops them. An address with a name in other than ASCII letters, digits, `-`, `_` and `.`, or with a port that is no number from 1 to 65535, or longer than 2000 characters, is refused. A tablet without any address
 yet takes the first one from Home Assistant. `set/lock` with `UNLOCK` works only while "Home
 Assistant may unlock" is on in the lock settings. It is off by default; tablets set up when it was on by default keep it on. The whole remote configuration is off in a new
 installation and is switched on at the tablet or on the setup page ("Allow Home Assistant to change settings"); tablets set up when it was on by default keep it on.

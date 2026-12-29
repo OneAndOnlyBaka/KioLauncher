@@ -47,7 +47,8 @@ it is, the tablet cannot tell Home Assistant from anybody else who may publish t
 
 Whoever may only read the topics sees which page and dashboard view is open on the panel,
 when the alarms ring and from when to when a vacation is entered. If music for alarms is set up, the names of
-Music Assistant's radio stations and playlists are there too.
+Music Assistant's radio stations and playlists are there too. So is a user name and password that somebody wrote
+into the address of a dashboard (`https://user:word@…`).
 
 **What to do**
 

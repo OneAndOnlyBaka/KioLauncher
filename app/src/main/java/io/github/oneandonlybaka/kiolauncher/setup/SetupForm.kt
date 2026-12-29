@@ -24,7 +24,6 @@ import io.github.oneandonlybaka.kiolauncher.ui.settings.colorThemeLabel
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /** The areas of the settings, as on the tablet; each is a page with a form of its own. */
@@ -103,10 +102,11 @@ internal object SetupForm {
 
     /** What the page never sends back to the browser. */
     val SECRETS = setOf(MQTT_PASSWORD, HA_TOKEN, SIP_PASSWORD)
+    private const val BRIGHTNESS_MIN = "auto_brightness_min"
     private const val BRIGHTNESS_MAX = "auto_brightness_max"
 
     private val SIP_TRANSPORTS = listOf("udp", "tcp", "tls")
-    private const val MAX_NAME = 64
+    internal const val MAX_NAME = 64
     internal const val MAX_HOST = 255
     internal const val MAX_USER = 255
     private const val MAX_PASSWORD = 1024
@@ -149,7 +149,9 @@ internal object SetupForm {
             val next = if (allowed) field.write(config, value.trim()) else null
             if (next == null) errors += field.name else config = next
         }
-        if (section == SetupSection.Display && BRIGHTNESS_MAX in sent && config.autoBrightnessMax < config.autoBrightnessMin) errors += BRIGHTNESS_MAX
+        // Asked only where the two were on the page: a tablet without the sensor shows neither, whatever is stored.
+        val limits = rows(section, current, offer).any { it is SetupField && it.name == BRIGHTNESS_MAX } && (BRIGHTNESS_MIN in sent || BRIGHTNESS_MAX in sent)
+        if (limits && config.autoBrightnessMax < config.autoBrightnessMin) errors += BRIGHTNESS_MAX
         return if (errors.isEmpty()) Result(settled(current, config), secrets, errors) else Result(current, emptyMap(), errors)
     }
 
@@ -303,7 +305,7 @@ internal object SetupForm {
         add(Heading(R.string.dimming))
         if (offer.hasLight) {
             add(flag("auto_brightness", R.string.auto_brightness, R.string.auto_brightness_hint) { it.autoBrightness })
-            add(number("auto_brightness_min", R.string.auto_brightness_min) { it.autoBrightnessMin })
+            add(number(BRIGHTNESS_MIN, R.string.auto_brightness_min) { it.autoBrightnessMin })
             add(number(BRIGHTNESS_MAX, R.string.auto_brightness_max) { it.autoBrightnessMax })
         }
         if (offer.hasProximity) add(flag("proximity_wake", R.string.proximity_wake) { it.proximityWake })
@@ -400,7 +402,9 @@ internal object SetupForm {
             entered.takeIf { DoorButton.parse(it).size == it.size }?.let { copy(sipDoorButtons = it) }
         },
         lines("sip_targets", R.string.phone_targets, R.string.phone_targets_hint, { it.sipTargets }) { entered ->
-            entered.takeIf { CallTarget.parse(it).size == it.size }?.let { copy(sipTargets = it) }
+            // No more and no longer than Home Assistant may send and a backup brings back.
+            entered.takeIf { it.size <= ConfigJson.MAX_CALL_TARGETS && it.all { line -> line.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } && CallTarget.parse(it).size == it.size }
+                ?.let { copy(sipTargets = it) }
         },
         switch("sip_remote_calls", R.string.phone_remote_calls, R.string.phone_remote_calls_hint, { it.sipRemoteCalls }) { copy(sipRemoteCalls = it) },
     )
@@ -473,5 +477,5 @@ internal object SetupForm {
 
     /** This with [key] set to [value] by the rules for Home Assistant; null if they do not allow it. */
     private fun Config.with(key: String, value: JsonElement): Config? =
-        ConfigJson.apply(this, JsonObject(mapOf(key to value)).toString()).takeIf { it.errors.isEmpty() }?.config
+        ConfigJson.one(this, key, value)
 }

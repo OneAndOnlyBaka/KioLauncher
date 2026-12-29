@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.setup
 
+import io.github.oneandonlybaka.kiolauncher.backup.Backup
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Mode
@@ -200,5 +201,116 @@ class SetupFormTest {
         // And so it is not switched off by a page it was not on.
         assertTrue(SetupForm.apply(SetupSection.Display, Config(), emptyMap(), SetupOffer()).config.motionWake)
         assertNotNull(fields(SetupSection.Device, Config()).find { it.name == "entity_battery" })
+    }
+
+    @Test
+    fun whoMayBeCalledGoesByTheRuleOfHomeAssistantAndTheBackup() {
+        val nine = (1..9).joinToString("\n") { "Room $it=2$it" }
+        assertEquals(setOf("sip_targets"), send(SetupSection.Phone, Config(), "sip_targets" to nine).errors)
+        assertEquals(setOf("sip_targets"), send(SetupSection.Phone, Config(), "sip_targets" to "N".repeat(98) + "=20").errors)
+        val eight = (1..8).map { "Room $it=2$it" }
+        val saved = send(SetupSection.Phone, Config(deviceId = "ab12cd34"), "sip_targets" to eight.joinToString("\r\n", postfix = "\r\n")).config
+        assertEquals(eight, saved.sipTargets)
+        // What the page stores, a backup brings back.
+        val restored = Backup.apply(Config(), Backup.parse(Backup.encode(saved, emptyList()))!!, replaces = true)
+        assertEquals(emptyList<String>(), restored.skipped)
+        assertEquals(eight, restored.config.sipTargets)
+    }
+
+    @Test
+    fun theDarkestStaysBelowTheBrightestWhicheverOfTheTwoIsSent() {
+        val before = Config(autoBrightnessMin = 10, autoBrightnessMax = 50)
+        fun display(vararg sent: Pair<String, String>, offer: SetupOffer = this.offer) = SetupForm.apply(SetupSection.Display, before, sent.toMap(), offer)
+        assertEquals(setOf("auto_brightness_max"), display("auto_brightness_max" to "5").errors)
+        assertEquals(setOf("auto_brightness_max"), display("auto_brightness_min" to "60").errors)
+        assertEquals(before, display("auto_brightness_min" to "60").config)
+        assertEquals(60, display("auto_brightness_min" to "60", "auto_brightness_max" to "90").config.autoBrightnessMin)
+        assertEquals(50, display("auto_brightness_min" to "50").config.autoBrightnessMin)
+        // A tablet without the sensor has neither field; what is stored does not stand in the way of the rest.
+        val odd = Config(autoBrightnessMin = 60, autoBrightnessMax = 50)
+        val bare = SetupForm.apply(SetupSection.Display, odd, mapOf("night_brightness" to "5", "auto_brightness_min" to "70"), SetupOffer())
+        assertEquals(emptySet<String>(), bare.errors)
+        assertEquals(odd.copy(nightBrightness = 5), bare.config)
+    }
+
+    @Test
+    fun secretsHaveAnEndAndKeepTheirBlanks() {
+        fun sent(section: SetupSection, vararg fields: Pair<String, String>) = send(section, Config(), *fields)
+        assertEquals(mapOf("mqtt_password" to " p w "), sent(SetupSection.Connection, "mqtt_password" to "\r\n p w \r\n").secrets)
+        assertEquals(1024, sent(SetupSection.Connection, "mqtt_password" to "p".repeat(1024)).secrets["mqtt_password"]?.length)
+        assertEquals(4096, sent(SetupSection.Connection, "ha_token" to "t".repeat(4096) + " \n").secrets["ha_token"]?.length)
+        for ((section, name, length) in listOf(
+            Triple(SetupSection.Connection, "mqtt_password", 1025), Triple(SetupSection.Connection, "ha_token", 4097), Triple(SetupSection.Phone, "sip_password", 1025),
+        )) {
+            val result = sent(section, name to "x".repeat(length))
+            assertEquals(setOf(name), result.errors)
+            assertTrue(result.secrets.isEmpty())
+        }
+        // One typed together with something that is refused is not stored either, and none is taken from another page.
+        assertTrue(sent(SetupSection.Connection, "mqtt_password" to "secret", "mqtt_port" to "0").secrets.isEmpty())
+        assertTrue(sent(SetupSection.Home, "mqtt_password" to "x", "ha_token" to "y", "sip_password" to "z").secrets.isEmpty())
+        assertTrue(sent(SetupSection.Connection, "sip_password" to "z").secrets.isEmpty())
+    }
+
+    @Test
+    fun whatIsOnNoPageIsTakenFromNoForm() {
+        // Without encryption no certificate is on offer, and without a signature seen none can be asked for.
+        val before = Config(deviceId = "ab12cd34", photoFolder = "content://photos", mqttHost = "broker", mqttTls = false, signedOnly = false)
+        val sent = mapOf(
+            "device_id" to "ffffffff", "photo_folder" to "uploads", "pattern" to "1234", "lock_pattern" to "1234", "recovery_password" to "x",
+            "signed_only" to "on", "signature_checked" to "on", "mqtt_cert_pin" to fingerprint, "mqtt_cert" to fingerprint, "lock_enabled" to "on",
+            "assist_pipeline" to "p", "tiles" to "a.b", "entity_gone" to "on", "then" to "off", "id" to "1", "replaces" to "on",
+        )
+        for (section in SetupSection.entries) {
+            val result = SetupForm.apply(section, before, sent, offer.copy(hasPattern = false))
+            assertEquals(section.name, emptySet<String>(), result.errors)
+            assertEquals(section.name, before, result.config)
+            assertTrue(result.secrets.isEmpty())
+        }
+    }
+
+    @Test
+    fun everyFieldKeepsToItsBounds() {
+        val refused = listOf(
+            Triple(SetupSection.Connection, "mqtt_host", "a/b"), Triple(SetupSection.Connection, "mqtt_host", "a\tb"),
+            Triple(SetupSection.Connection, "mqtt_host", "h".repeat(256)), Triple(SetupSection.Connection, "mqtt_port", "0"),
+            Triple(SetupSection.Connection, "mqtt_port", "65536"), Triple(SetupSection.Connection, "mqtt_port", "-1"),
+            Triple(SetupSection.Connection, "mqtt_port", "1.5"), Triple(SetupSection.Connection, "mqtt_port", "8883x"),
+            Triple(SetupSection.Connection, "mqtt_user", "u".repeat(256)), Triple(SetupSection.Connection, "device_name", "n".repeat(65)),
+            Triple(SetupSection.Connection, "ha_url", "file:///sdcard/x.html"), Triple(SetupSection.Connection, "ha_url", "https://"),
+            Triple(SetupSection.Home, "dashboard_url", "intent://ha.example/#Intent;end"), Triple(SetupSection.Home, "mode", "Wall"),
+            Triple(SetupSection.Home, "background_blur", (Config.MAX_BLUR + 1).toString()), Triple(SetupSection.Home, "background_dim", ""),
+            Triple(SetupSection.Rest, "photo_seconds", (Config.PHOTO_SECONDS.last + 1).toString()),
+            Triple(SetupSection.Rest, "idle_seconds", (Config.MAX_IDLE_SECONDS + 1).toString()), Triple(SetupSection.Rest, "weather_entity", "light.x"),
+            Triple(SetupSection.Rest, "rest_dashboard_url", "data:text/html,x"), Triple(SetupSection.Rest, "clock_style", "none"),
+            Triple(SetupSection.Display, "idle_dim_brightness", "101"), Triple(SetupSection.Display, "night_brightness", "-1"),
+            Triple(SetupSection.Display, "night_end", "ab:cd"), Triple(SetupSection.Display, "night_clock_color", "pink"),
+            Triple(SetupSection.Sound, "assist_wake_word_model", "nobody"), Triple(SetupSection.Sound, "player_entity", "light.x"),
+            Triple(SetupSection.Phone, "sip_user", "a@b"), Triple(SetupSection.Phone, "sip_user", "a:b"), Triple(SetupSection.Phone, "sip_user", "a b"),
+            Triple(SetupSection.Phone, "sip_user", "u".repeat(65)), Triple(SetupSection.Phone, "sip_door_number", "1 2"),
+            Triple(SetupSection.Phone, "sip_door_number", "1".repeat(65)), Triple(SetupSection.Phone, "sip_server", "a/b"),
+            Triple(SetupSection.Phone, "sip_server", "s".repeat(256)), Triple(SetupSection.Phone, "sip_transport", "TLS"),
+            Triple(SetupSection.Phone, "sip_door_buttons", (1..51).joinToString("\n") { "Door $it=#1" }),
+            Triple(SetupSection.Phone, "sip_door_buttons", "D".repeat(1_998) + "=#1"),
+            Triple(SetupSection.Device, "motion_sensitivity", "4"), Triple(SetupSection.Device, "motion_sensitivity", ""),
+        )
+        for ((section, name, value) in refused) {
+            val result = send(section, Config(), name to value)
+            assertEquals("$name=${value.take(30)}", setOf(name), result.errors)
+            assertEquals(Config(), result.config)
+        }
+        assertEquals(Config.DEFAULT_MQTT_PORT, send(SetupSection.Connection, Config(mqttPort = 1), "mqtt_port" to "").config.mqttPort)
+        assertEquals(8884, send(SetupSection.Connection, Config(), "mqtt_port" to " 8884 ").config.mqttPort)
+        assertEquals(50, send(SetupSection.Phone, Config(), "sip_door_buttons" to (1..50).joinToString("\n") { "Door $it=#1" }).config.sipDoorButtons.size)
+    }
+
+    @Test
+    fun aSwitchIsOnOnlyWhenTheBrowserSaysSo() {
+        for (value in listOf("ON", "true", "1", "yes", "")) {
+            val got = SetupForm.apply(SetupSection.Lock, Config(), mapOf("lock_remote_unlock" to value, "lock_enabled" to value), offer).config
+            assertFalse(value, got.lockRemoteUnlock || got.lockEnabled)
+        }
+        val phone = SetupForm.apply(SetupSection.Phone, Config(), mapOf("sip_remote_calls" to "true", "sip_enabled" to "1"), offer).config
+        assertFalse(phone.sipRemoteCalls || phone.sipEnabled)
     }
 }

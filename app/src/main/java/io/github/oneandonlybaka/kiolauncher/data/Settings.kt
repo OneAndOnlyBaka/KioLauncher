@@ -2,6 +2,7 @@
 package io.github.oneandonlybaka.kiolauncher.data
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -18,9 +19,12 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
-/** Persistent launcher settings. Single store for changes made on the tablet, on the setup page and over MQTT. */
-class Settings(context: Context) {
-    private val store = context.applicationContext.dataStore
+/**
+ * Persistent launcher settings. Single store for changes made on the tablet, on the setup page and over MQTT.
+ * The store can be handed in, so that reading and writing are tested without a tablet.
+ */
+class Settings internal constructor(private val store: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.applicationContext.dataStore)
 
     val config: Flow<Config> = store.data.map(::read).distinctUntilChanged()
 

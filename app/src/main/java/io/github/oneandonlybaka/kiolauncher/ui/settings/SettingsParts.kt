@@ -156,7 +156,7 @@ internal enum class ShortInput(val keyboard: KeyboardType) {
 
     fun accepted(text: String): String = when (this) {
         Number -> digits(text)
-        Time -> text.filter { it.isDigit() || it == ':' }.take(TIME_LENGTH)
+        Time -> text.filter { it in '0'..'9' || it == ':' }.take(TIME_LENGTH)
         Plain -> text
     }
 }

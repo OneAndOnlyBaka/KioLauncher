@@ -28,10 +28,14 @@ object HaTemplate {
     /** The same over a connection that is there already and stays open afterwards. */
     suspend fun watch(socket: HaSocket, template: String, onResult: (JsonElement) -> Unit) {
         val channel = socket.command("render_template") { put("template", template) }
-        for (message in channel) {
-            if ((message["success"] as? JsonPrimitive)?.content == "false") return
-            val result = (message["event"] as? JsonObject)?.get("result") ?: continue
-            onResult(result)
+        try {
+            for (message in channel) {
+                if ((message["success"] as? JsonPrimitive)?.content == "false") return
+                val result = (message["event"] as? JsonObject)?.get("result") ?: continue
+                onResult(result)
+            }
+        } finally {
+            socket.release(channel)
         }
     }
 

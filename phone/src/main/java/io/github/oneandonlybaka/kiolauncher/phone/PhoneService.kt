@@ -71,11 +71,11 @@ class PhoneService : Service() {
         super.onDestroy()
     }
 
-    private fun trusted(uid: Int): Boolean {
-        if (uid == Process.myUid()) return true
-        return packageManager.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH &&
-            packageManager.getPackagesForUid(uid)?.contains(PhoneWire.LAUNCHER) == true
-    }
+    private fun trusted(uid: Int): Boolean = isLauncher(
+        own = uid == Process.myUid(),
+        sameKey = packageManager.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH,
+        packages = packageManager.getPackagesForUid(uid),
+    )
 
     private fun take(message: Message) {
         if (!trusted(message.sendingUid)) return
@@ -141,3 +141,11 @@ class PhoneService : Service() {
         const val PERMISSION_POLL_MS = 3_000L
     }
 }
+
+/**
+ * Whether whoever sent a message is served: the telephone app itself ([own]), or the launcher signed with the
+ * same key. The key alone is not enough, and neither is the name: another app of the same maker is not the
+ * launcher, and anybody can give an app the launcher's name on a tablet that does not have it yet.
+ */
+internal fun isLauncher(own: Boolean, sameKey: Boolean, packages: Array<String>?): Boolean =
+    own || (sameKey && packages?.contains(PhoneWire.LAUNCHER) == true)

@@ -28,9 +28,9 @@ sealed interface BackgroundSpec {
                 HEX.matches(value) -> Solid(value.substring(1).toInt(16))
                 value.startsWith("#") -> null
                 else -> {
-                    if ("://" !in value) return null
+                    // A picture has to name its scheme: what comes back changed had none, and `wall.jpg` is no address.
                     val url = DashboardUrl.normalize(value)
-                    if (url.isNullOrEmpty()) null else Remote(url)
+                    if (url.isNullOrEmpty() || url != value) null else Remote(url)
                 }
             }
         }

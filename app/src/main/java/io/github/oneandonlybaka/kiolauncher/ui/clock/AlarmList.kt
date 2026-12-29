@@ -30,6 +30,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
+import java.util.Locale
 
 private const val DAYS_IN_WEEK = 7
 
@@ -39,8 +40,10 @@ private val weekday: DateTimeFormatter get() = DateTimeFormatter.ofPattern("EEE"
 internal val alarmDayDate: DateTimeFormatter get() = TimeFormat.date("EEEdMMM", "EEE d. MMM")
 
 /** Where a day stands in the week as the system's language counts it: Sunday first in some, Monday in others. */
-internal fun weekPlace(day: DayOfWeek): Int =
-    (day.value - WeekFields.of(TimeFormat.locale).firstDayOfWeek.value + DAYS_IN_WEEK) % DAYS_IN_WEEK
+internal fun weekPlace(day: DayOfWeek): Int = weekPlace(day, TimeFormat.locale)
+
+internal fun weekPlace(day: DayOfWeek, locale: Locale): Int =
+    (day.value - WeekFields.of(locale).firstDayOfWeek.value + DAYS_IN_WEEK) % DAYS_IN_WEEK
 
 /** "Fri 06:30"; with the date where the weekday alone would be taken for the coming one. */
 fun formatAlarmTime(at: LocalDateTime, now: LocalDateTime = LocalDateTime.now()): String =

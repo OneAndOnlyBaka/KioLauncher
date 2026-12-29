@@ -27,7 +27,8 @@ object Shade {
 object NightSchedule {
     /** `22:00`, `6:30`; null if it is not a time of day. */
     fun parse(text: String): LocalTime? {
-        val match = Regex("(\\d{1,2}):(\\d{2})").matchEntire(text.trim()) ?: return null
+        // Not \d: on Android that takes the digits of every script.
+        val match = Regex("([0-9]{1,2}):([0-9]{2})").matchEntire(text.trim()) ?: return null
         val (hour, minute) = match.destructured
         return if (hour.toInt() in 0..23 && minute.toInt() in 0..59) LocalTime.of(hour.toInt(), minute.toInt()) else null
     }
@@ -45,6 +46,17 @@ object NightSchedule {
     }
 }
 
+/** What the [Dimmer] needs of the display, so that it can be tried without one. */
+interface Dimmable {
+    val state: StateFlow<DisplayState>
+    val canSetBrightness: Boolean
+
+    /** True while a brightness transition is running. */
+    val fading: Boolean
+
+    fun setBrightness(percent: Int, transitionSeconds: Double = 0.0): Boolean
+}
+
 /**
  * The automatic part of the brightness: darker after a while without a touch, and darker at night.
  *
@@ -54,7 +66,7 @@ object NightSchedule {
  */
 class Dimmer(
     private val settings: Settings,
-    private val display: DisplayControl,
+    private val display: Dimmable,
     private val inFront: StateFlow<Boolean>,
     private val scope: CoroutineScope,
     /** While this is true the automatic keeps its hands off, e.g. while an alarm brightens the display. */
@@ -65,6 +77,8 @@ class Dimmer(
     private val clock: () -> LocalTime = { LocalTime.now() },
     /** Light in the room in lux, if the tablet has a sensor for it. */
     private val lux: () -> Float? = { null },
+    /** Milliseconds that only ever go forward, to count the time without a touch. */
+    private val uptime: () -> Long = SystemClock::elapsedRealtime,
 ) {
     /** What the light automatic last set; a different brightness then means somebody changed it by hand. */
     private var autoSet: Int? = null
@@ -75,7 +89,7 @@ class Dimmer(
     private val _night = MutableStateFlow(false)
     val night: StateFlow<Boolean> = _night
 
-    @Volatile private var lastTouch = SystemClock.elapsedRealtime()
+    @Volatile private var lastTouch = uptime()
     @Volatile private var override: Boolean? = null
     private var scheduled = false
 
@@ -104,7 +118,7 @@ class Dimmer(
 
     /** Any touch on the launcher: bright again at once. */
     fun touched() {
-        lastTouch = SystemClock.elapsedRealtime()
+        lastTouch = uptime()
     }
 
     /** Night mode by hand; holds until the schedule next switches. */
@@ -113,14 +127,15 @@ class Dimmer(
         _night.value = on
     }
 
-    private fun step(config: Config) {
+    /** One look at the clock, the light and the display, and what follows from it; [start] takes one every half second. */
+    internal fun step(config: Config) {
         val night = updateNight(config)
         val state = display.state.value
         if (!state.on || !display.canSetBrightness || paused()) return
         val light = lux()
         val auto = lightLevel(config, light)
         val idle = config.idleDimSeconds > 0 && inFront.value &&
-            SystemClock.elapsedRealtime() - lastTouch >= config.idleDimSeconds * 1000L
+            uptime() - lastTouch >= config.idleDimSeconds * 1000L
         val reasons = night to idle
         val wanted = listOfNotNull(
             config.nightBrightness.takeIf { night },

@@ -68,7 +68,8 @@ class HaPlayer(private val socket: HaSocket, val entity: String) {
         fun parse(rendered: String): State? {
             val parts = rendered.trim().split('|')
             if (parts.size != 2) return null
-            return State(parts[0].trim(), parts[1].trim().toDoubleOrNull())
+            // "nan" and "inf" are numbers to the parser; calculated with, they would be sent back as a volume.
+            return State(parts[0].trim(), parts[1].trim().toDoubleOrNull()?.takeIf { it in 0.0..1.0 })
         }
     }
 }

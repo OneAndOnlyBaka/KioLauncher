@@ -32,7 +32,7 @@ import io.github.oneandonlybaka.kiolauncher.alarm.FullVolume
 import io.github.oneandonlybaka.kiolauncher.alarm.MusicAlarm
 import io.github.oneandonlybaka.kiolauncher.alarm.Ringer
 import io.github.oneandonlybaka.kiolauncher.alarm.SoundWords
-import io.github.oneandonlybaka.kiolauncher.alarm.Wakeups
+import io.github.oneandonlybaka.kiolauncher.alarm.AndroidWakeups
 import io.github.oneandonlybaka.kiolauncher.announce.Announcer
 import io.github.oneandonlybaka.kiolauncher.assist.AssistController
 import io.github.oneandonlybaka.kiolauncher.backup.BackupFiles
@@ -136,13 +136,13 @@ class KioApp : Application() {
             remembered = { store.getInt("before", -1).takeIf { it >= 0 } },
         )
     }
-    private val wakeups by lazy { Wakeups(this) }
+    private val wakeups by lazy { AndroidWakeups(this) }
     private val ringer by lazy { Ringer(this, scope) }
     private val musicAlarm by lazy { MusicAlarm(this, settings, secrets, scope) }
     val music by lazy { MusicLibrary(this, settings, secrets) }
     val alarms: AlarmCenter by lazy {
         AlarmCenter(
-            context = this,
+            file = File(filesDir, "alarms.json"),
             scope = scope,
             wakeups = wakeups,
             onEvent = { type, alarm -> bridge.publishAlarmEvent(type, alarm) },
@@ -153,7 +153,7 @@ class KioApp : Application() {
     private val alarmSounds = MutableStateFlow(AlarmSounds(emptyList(), emptyList(), SoundWords("", "", "", "")))
     val timers: TimerCenter by lazy {
         TimerCenter(
-            context = this,
+            file = File(filesDir, "timers.json"),
             scope = scope,
             wakeups = wakeups,
             onEvent = { type, timer -> bridge.publishTimerEvent(type, timer) },

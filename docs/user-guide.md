@@ -70,6 +70,15 @@ Enter the address of a Home Assistant dashboard under Settings → Home screen, 
 `http://homeassistant.local:8123/lovelace/tablet`. The page is embedded as it is; you sign in once
 and stay signed in. Leave the address empty to use the launcher without a dashboard.
 
+The server in an address is a name of the letters a to z, digits, `-`, `_` and `.` (a container's
+name such as `home_assistant` is one), or an IP address in its usual form (`192.0.2.7`, not `192.0.2`), with a port from 1 to 65535 if it has one. A name
+with other letters (`ü`, `é`) is not accepted. A user name and password may stand before the server
+(`https://user:word@…`) for a proxy that asks for them; with special characters written as `%40` and the like. That is for
+other pages: Home Assistant's own dashboards show only an error with such an address, because the browser part refuses to load their texts. They are part
+of the address, so they are not kept secret: the address goes to the MQTT broker and into a backup. The same
+rules hold for the address of Home Assistant and for a background image, but do not write a user name or password there: the launcher does not sign in with them. An address without `http://` or `https://`
+gets `http://` put before it; one that begins with `http:` or `https:` and not both strokes (`https:/…`) is refused, not guessed at.
+
 Home Assistant can bring the dashboard to the front, on a view of its choice, for instance the
 door camera when the bell rings, and send the tablet back to where it was afterwards.
 
@@ -129,7 +138,7 @@ Choose the style **Photos** under Settings → Rest screen and clock, then where
 - The order is that of the names, "Photo 2" before "Photo 10": first the photos of the folder, then its
   subfolders one after the other. At most 5000 photos are used. After a pause or a restart it goes on with the next one.
 - **Place and date** of the shot are written on the white border, as far as the camera stored them in the file; without a place only the
-  date, without both nothing. The place is the nearest town or village from a list in the launcher, so this needs no connection. The list
+  date, without both nothing. A date that lies more than a day ahead, from a camera whose clock was wrong, is left out. The place is the nearest town or village from a list in the launcher, so this needs no connection. The list
   has practically all places in Europe, elsewhere those with more than 500 people. Farther than 15 km from any of them, at sea for example, only the
   date appears. A quarter, a street or a sight is not named, and close to a border between two villages it may be the wrong one. JPEG, and WebP when uploaded, have been tried; on
   Android 11 the notes in a PNG are not found. Phones may leave the place out when photos are uploaded with their browser. "Write place and date on
@@ -236,6 +245,8 @@ The alarm clock is part of the launcher and rings without network or Home Assist
 - Any number of alarms, each with a time, a name and its days: single weekdays, every day, or once
   on a date.
 - **Skip the next one** leaves out one occurrence without switching the alarm off.
+- On the night the clocks go forward, an alarm in the hour that is skipped rings at the jump (at 03:00 where the
+  clock goes from 02:00 to 03:00). On the night they go back, an alarm in the hour that comes twice rings the first time only.
 - **Vacation** (shown once there is an alarm that repeats) silences the alarms you choose from a first
   to a last day, both included. You can enter it ahead of time. The alarms stay switched on and ring
   again by themselves afterwards. An alarm you set later is not affected, unless you choose it on
@@ -254,6 +265,8 @@ The alarm clock is part of the launcher and rings without network or Home Assist
   alarm volume, and the display goes to full brightness. If there is still no answer after ten minutes, it
   comes back after the snooze time, loud from the start, at most twice. Then it gives up, as perhaps nobody
   is at home. Your alarm volume is put back afterwards.
+- **Another alarm becomes due while one rings:** the one that rings makes way for it as if its ten minutes were
+  over, so one with oversleep protection comes back after its snooze time.
 
 Home Assistant sees the next alarm and until when alarms are paused, gets an event when one rings, goes unanswered for three minutes, is snoozed or switched off, has
 a switch and a choice of the sound per alarm, and can create and change alarms and enter a
@@ -378,7 +391,10 @@ under any name; see [security](security.md#over-udp-the-telephone-takes-calls-fr
 - **Door intercom:** enter the intercom's number and up to six buttons as `Name=Keys`, such as
   `Front door=#1`. During a call with the intercom the buttons send those key tones. From **Call**
   in the head line they call the intercom just to send them and hang up.
-- **Numbers to call:** a list of `Name=Number`, shown under **Call**.
+- **Numbers to call:** a list of up to eight `Name=Number`, shown under **Call**. A number, or a name the telephone system knows,
+  is made of the letters a to z, the digits 0 to 9 and `+ * # - _ .`, up to 64 of them; the name before the `=` can be anything. A line that is no name and
+  number, a ninth line, a door button without keys, or `@` and `:` where they do not belong mark the field red, and
+  it keeps what was stored until it is right.
 - During a call: **Microphone off**, **Hold**, **Hang up**, and **Ask somebody …** to call a second
   party while the first waits. A second caller knocks and can be taken; **Switch** changes between
   the two.
@@ -437,7 +453,7 @@ The same works from a computer or phone: the page of [Setup by browser](#setup-b
 one back, with the same question before anything is replaced.
 
 Not in the file are the passwords, the access token, the pattern and its password, the key for [signed commands](homeassistant.md#signed-commands) and its switch, the pictures and photos and the choice of the photos. It does hold
-addresses, user names, phone numbers and door codes.
+addresses (with a user name and password, if you wrote them into one), user names, phone numbers and door codes.
 
 Restoring replaces **all** settings and alarms. Before that you are shown how many alarms the file holds and which servers in the file this tablet does
 not know yet: restore only files of your own, as the passwords you enter afterwards go to these servers. With a file from
@@ -547,6 +563,8 @@ speakers. Corrections are welcome.
 | Android's own lock screen appears | Set the system's screen lock to "None" |
 | Cards do not appear over other apps | "Display over other apps" is not allowed |
 | The dashboard is stuck or on the wrong page | On the dashboard page, swipe down from the top edge and tap **Reload dashboard**. It starts over at the address in the settings and stays signed in. The Reload dashboard button in Home Assistant does the same, but keeps to the page Home Assistant asked for last |
+| Home Assistant shows a red error box, and names such as `media_browser` in its menu | The address has a user name and password in it (`https://user:word@…`), with which Home Assistant's page does not work. Enter it without them |
+| The dashboard stays empty and its address has a port that is no number from 1 to 65535 or an IP address in an unusual form (`0x7f.1`) | Such an address names no server to the launcher: nothing is loaded from it, and Home Assistant cannot change the dashboard address. Enter the address in its usual form, with a port that exists |
 | The dashboard shows an error | The launcher names it; a wrong address and a certificate Android does not trust are the usual reasons. For the latter install the certificate of your own authority in Android's settings (Security → Encryption & credentials → Install a certificate → CA certificate). An expired certificate and one for a different name are named as such |
 | The dashboard says that Android's web view refuses the certificate | Usually the certificate of your own authority was put into Android's *system* store (`/system/etc/security/cacerts`, possible on rooted devices). The web view then takes it for a public authority, and those may not vouch for names that exist only at home, such as `homeassistant.internal`. Remove it from the system store, restart the device and install it as a user certificate instead. Many other apps do not accept user certificates |
 | Voice assistant, weather or music alarms do not work | Settings → Connection → **Check access** tries the address and token of Home Assistant and names the problem |
@@ -563,6 +581,7 @@ speakers. Corrections are welcome.
 | No music can be chosen for an alarm | The tablet's player is not entered: Settings → Voice and sound → "Music player of this tablet in Home Assistant", or the entity "Music player entity" in Home Assistant |
 | A music alarm rings the tone instead | Is Squeezelite running and known to Music Assistant? Are the token and the player entity set? |
 | The assistant does not hear | Microphone permission; address, token and pipeline under Voice assistant. The address must be the one Home Assistant answers at: the assistant does not follow a redirect (from `http` to `https`, or to another port), though the dashboard does. While an alarm rings or the panel speaks, the wake word is not listened for |
+| The assistant shows its answer but does not speak it | Does the pipeline have a voice? If it has: the sound is fetched from Home Assistant or from an `https` address it names. An `http` address is fetched only while Home Assistant itself is entered with `http` and unencrypted connections are allowed |
 | The wake word does nothing | Does the **Assistant** button work? If so: speak the word the English way and from closer by, try another one, and switch echo cancellation the other way round. With **In Home Assistant** the pipeline needs a wake word engine. While locked, the assistant must be allowed in the lock settings |
 | The telephone says "not installed" or does not sign in | Is KioLauncher Phone installed from the same build? Has it been given microphone and network? |
 | The wrong language | The launcher follows the system language, or the per-app language on Android 13 and later |

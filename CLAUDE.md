@@ -11,10 +11,12 @@ Read before larger work: `docs/architecture.md` (how it is built and why), `docs
 
 ```sh
 ./gradlew -q testDebugUnitTest assembleDebug
+dev/test-scripts.sh          # after a change to dev/release-version.sh or dev/check-push.sh
 ```
 
 APKs: `app/build/outputs/apk/debug/app-debug.apk`, `phone/build/outputs/apk/debug/phone-debug.apk`.
-Unit tests cover parsers, payloads and arithmetic; everything else is checked on a tablet (skill
+Unit tests cover parsers, payloads, arithmetic and the parts kept free of Android (`HaCommands`, `HaEntities`,
+`AlarmCenter`, `TimerCenter`: give a new gate or rule a test there); everything else is checked on a tablet (skill
 `tablet`) against a backend in containers (skill `test-backend`).
 
 A change is not done when it compiles. If it shows on the screen or goes over MQTT, try it on the
@@ -33,8 +35,8 @@ tablet and look at the result. Say plainly what was checked and what was not.
   constructor and talk through `StateFlow`s and callbacks. No dependency-injection framework, one
   activity.
 - Anything that arrives from outside (MQTT, the setup page, Home Assistant) is parsed by a small
-  pure function into a typed command, bounded in size, with a unit test. `HaBridge` is the only
-  place that knows topics.
+  pure function into a typed command, bounded in size, with a unit test. Only the package `mqtt`
+  knows topics: `HaCommands` decides what a message may do, `HaEntities` reports, `HaBridge` ties both to the tablet.
 - User-visible texts go into `strings.xml` in **all eight languages** in the same change (skill
   `translations`). Dates and times go through `ui/clock/TimeFormat.kt`; technical values use
   `Locale.ROOT`.

@@ -18,7 +18,9 @@ object AutoBrightness {
     fun percent(lux: Float, min: Int, max: Int): Int {
         val low = min.coerceIn(0, 100)
         val high = max.coerceIn(low, 100)
-        val share = (log10(lux.coerceAtLeast(0f) + 1.0) / log10(FULL_LUX + 1.0)).coerceIn(0.0, 1.0)
+        // A sensor value that is no number counts as darkness; calculated with, it would lead below the lower limit.
+        val light = if (lux.isNaN()) 0f else lux.coerceAtLeast(0f)
+        val share = (log10(light + 1.0) / log10(FULL_LUX + 1.0)).coerceIn(0.0, 1.0)
         return (low + (high - low) * share).toInt()
     }
 

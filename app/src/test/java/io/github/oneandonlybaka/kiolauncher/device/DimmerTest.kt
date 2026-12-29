@@ -57,6 +57,18 @@ class DimmerTest {
     }
 
     @Test
+    fun timesAreWrittenWithAsciiDigitsOnly() {
+        // Android's \d and toInt() take the digits of every script; the stored time must not depend on that.
+        assertNull(NightSchedule.parse("\u0662\u0662:\u0660\u0660"))
+        assertNull(NightSchedule.parse("2\u0662:00"))
+        assertNull(NightSchedule.parse("22:0\uFF10"))
+        assertNull(NightSchedule.parse("-1:00"))
+        assertNull(NightSchedule.parse("22:60"))
+        assertEquals(LocalTime.of(23, 59), NightSchedule.parse("23:59"))
+        assertEquals(LocalTime.of(0, 0), NightSchedule.parse("0:00"))
+    }
+
+    @Test
     fun remoteSettings() {
         val result = ConfigJson.apply(
             Config(),

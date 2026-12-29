@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
 
 /**
  * Counts down to the moment when everything that plays is stopped, see [Silence]. There is one, and
@@ -76,7 +77,10 @@ class SleepTimer(
         fun minutesLeft(endsAt: Long?, now: Long): Int =
             if (endsAt == null || endsAt <= now) 0 else ((endsAt - now + MINUTE_MS - 1) / MINUTE_MS).toInt()
 
-        /** The minutes Home Assistant sends, with or without a decimal point; null if they are out of range. */
-        fun parse(value: String): Int? = value.trim().toDoubleOrNull()?.takeIf { it in 0.0..MAX_MINUTES.toDouble() }?.toInt()
+        /**
+         * The minutes Home Assistant sends, with or without a decimal point; null if they are out of range.
+         * A begun minute counts in full, as in [minutesLeft]: half a minute is not 0, which would switch the timer off.
+         */
+        fun parse(value: String): Int? = value.trim().toDoubleOrNull()?.takeIf { it in 0.0..MAX_MINUTES.toDouble() }?.let { ceil(it).toInt() }
     }
 }

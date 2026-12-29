@@ -187,11 +187,14 @@ class DashboardController(private val context: Context) {
     fun show(newUrl: String) {
         val there = if (loading || newUrl.isEmpty()) newUrl == url else !switching && DashboardUrl.isShowing(newUrl, shownAddress) &&
             // The same server with and without encryption are two pages: the one that is there must not stay for the other.
-            Plaintext.isPlain(newUrl) == shownPlain()
+            Plaintext.isPlain(newUrl) == shownPlain() &&
+            // The address on show does not tell the name and password it was loaded with.
+            DashboardUrl.sameLogin(newUrl, url)
         val open = !loading && error == null && url.isNotEmpty()
+        val sameLogin = DashboardUrl.sameLogin(newUrl, url)
         url = newUrl
         if (there) return
-        val script = if (open) ViewSwitch.script(newUrl, shownAddress) else null
+        val script = if (open && sameLogin) ViewSwitch.script(newUrl, shownAddress) else null
         if (script == null) reload() else switchView(script)
     }
 

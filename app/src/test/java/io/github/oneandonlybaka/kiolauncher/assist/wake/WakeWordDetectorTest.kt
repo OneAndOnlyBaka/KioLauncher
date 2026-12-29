@@ -72,4 +72,55 @@ class WakeWordDetectorTest {
     private companion object {
         const val LOUD = 200
     }
+
+    @Test
+    fun `no sound and half a piece are listened to without a word`() {
+        val model = Model()
+        val detector = detector(model)
+        val before = model.calls
+        assertEquals(-1, detector.listen(ShortArray(0)))
+        assertEquals(-1, detector.listen(loud, 0))
+        assertEquals(-1, detector.listen(loud, -3))
+        assertEquals(before, model.calls)
+        // Only as much as is said to be there: the rest of the array is old sound.
+        assertEquals(-1, detector.listen(loud, 480))
+        assertEquals(before + 1, model.calls)
+    }
+
+    @Test
+    fun `the end of the word lies within what was given`() {
+        val detector = detector(Model())
+        val end = detector.listen(loud, 9_000)
+        assertTrue("$end", end in 1..9_000)
+    }
+
+    @Test
+    fun `a model that is never sure hears nothing however loud it is`() {
+        val model = Model(sure = 0)
+        val detector = detector(model)
+        repeat(5) { assertEquals(-1, detector.listen(loud)) }
+        assertTrue(model.loud > 0)
+    }
+
+    @Test
+    fun `closing it closes the model`() {
+        var closed = 0
+        val model = object : WakeWordModel {
+            override val windows = 1
+            override fun probability(features: IntArray) = 0f
+            override fun close() { closed++ }
+        }
+        WakeWordDetector(model, 0.5f).close()
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun `every wake word has an id of its own and a sensible cutoff`() {
+        assertEquals(WakeWord.entries.size, WakeWord.entries.map { it.id }.toSet().size)
+        for (word in WakeWord.entries) {
+            assertEquals(word.name, word.phrase != null, word.onDevice)
+            assertTrue(word.name, word.cutoff > 0.5f && word.cutoff <= 1f)
+            assertTrue(word.name, Regex("[a-z_]+").matches(word.id))
+        }
+    }
 }

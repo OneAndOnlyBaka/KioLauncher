@@ -14,7 +14,7 @@ and the code around it. Do not trust the summary you were given; read the code.
 ## The model in one paragraph
 
 The tablet sits in a home network. The MQTT broker is trusted completely and messages are not
-signed unless the user has switched on "Only accept signed commands" (`mqtt/Signature.kt`, checked at one place in `HaBridge.onMessage`), so **everything reachable from an MQTT topic is reachable by anybody with a broker
+signed unless the user has switched on "Only accept signed commands" (`mqtt/Signature.kt`, checked at one place in `HaCommands.onMessage`), so **everything reachable from an MQTT topic is reachable by anybody with a broker
 login**: review as if the switch were off. Other attackers in scope: a person at the screen, a device in the network, another app
 on the tablet. Out of scope: somebody with ADB or the tablet in hand, a compromised Home Assistant.
 

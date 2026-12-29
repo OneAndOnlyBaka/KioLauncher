@@ -68,7 +68,7 @@ enter another one.
 ### An old backup file can be read by whoever has it
 
 Backups are locked with a password you choose. Files made by version 0.1.0 and before are not. They hold no
-passwords, but the addresses of your servers, user names, phone numbers, door codes, alarms and vacations.
+passwords, unless one was written into an address, but the addresses of your servers, user names, phone numbers, door codes, alarms and vacations.
 They may lie in the cloud storage of an app Android's file picker offered, or in the download folder of the
 computer or phone that opened the page of "Setup by browser".
 
@@ -78,10 +78,10 @@ computer or phone that opened the page of "Setup by browser".
 
 | To | What | When |
 |---|---|---|
-| MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages | Once a broker is entered |
+| MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, with a user name and password if one was written into them, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages | Once a broker is entered |
 | Home Assistant | Speech for the assistant, sentences to be spoken, requests for weather, music and the photos of a chosen album | When the function is used; the list of stations and playlists also at the start and every six hours, while Home Assistant may change settings; speech after the wake word, or all the time if Home Assistant listens for it |
 | Telephone system | Calls and their sound, no video | With the telephone set up |
-| The place you choose for a backup | Settings, tiles and alarms, locked with a password; without passwords, token, pattern, pictures and the choice of the photos | When you save a backup |
+| The place you choose for a backup | Settings, tiles and alarms, locked with a password; without passwords (except one written into an address), token, pattern, pictures and the choice of the photos | When you save a backup |
 | The place you choose for the file `kiolauncher.jinja`, and Home Assistant once it is there | The key for [signed commands](homeassistant.md#signed-commands) and the beginning of the tablet's topics | When you save the file at the tablet or download it from the setup page |
 | The browser signed in to the setup page | All settings, numbers to call and door codes included, never stored passwords; the key for signed commands, as one line on the page and in the file if it is downloaded; the names of uploaded photos and of the folders among the media of Home Assistant; the backup if it is downloaded | While the page is on |
 | Any address named in a background or announcement | A request that reveals the network's address | When Home Assistant sends such an address |

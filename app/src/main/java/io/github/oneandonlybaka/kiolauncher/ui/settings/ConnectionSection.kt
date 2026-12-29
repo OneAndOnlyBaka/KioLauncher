@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oneandonlybaka.kiolauncher.R
+import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
 import io.github.oneandonlybaka.kiolauncher.assist.HaException
 import io.github.oneandonlybaka.kiolauncher.assist.HaFailure
 import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
@@ -74,7 +75,7 @@ internal fun ConnectionSection(
     BrokerAccount(form, hasMqttPassword)
     OutlinedTextField(
         value = form.deviceName,
-        onValueChange = { form.deviceName = it },
+        onValueChange = { form.deviceName = it.take(SetupForm.MAX_NAME) },
         singleLine = true,
         label = { Text(stringResource(R.string.device_name)) },
         supportingText = { Text(stringResource(R.string.device_name_hint, deviceId)) },
@@ -191,7 +192,7 @@ private fun BrokerAccount(form: SettingsFormState, hasMqttPassword: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
             value = form.mqttUser,
-            onValueChange = { form.mqttUser = it },
+            onValueChange = { form.mqttUser = it.take(SetupForm.MAX_USER) },
             singleLine = true,
             label = { Text(stringResource(R.string.mqtt_user)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),

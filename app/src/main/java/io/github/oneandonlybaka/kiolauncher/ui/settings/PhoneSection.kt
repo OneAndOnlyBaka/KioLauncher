@@ -18,12 +18,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oneandonlybaka.kiolauncher.R
+import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneLink
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
 
 private val SIP_TRANSPORTS = listOf("udp", "tcp", "tls")
-private const val MAX_DOOR_NUMBER_LENGTH = 64
 
 /** The telephone: whether it is on, how it is doing, the SIP account and the door intercom. */
 @Composable
@@ -62,6 +62,7 @@ private fun SipAccount(form: SettingsFormState, secrets: Secrets) {
             value = form.sipServer,
             onValueChange = { form.sipServer = it.filterNot(Char::isWhitespace) },
             singleLine = true,
+            isError = !form.sipServerValid,
             label = { Text(stringResource(R.string.phone_server)) },
             supportingText = { Text(stringResource(R.string.phone_server_hint)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
@@ -71,6 +72,7 @@ private fun SipAccount(form: SettingsFormState, secrets: Secrets) {
             value = form.sipUser,
             onValueChange = { form.sipUser = it.filterNot(Char::isWhitespace) },
             singleLine = true,
+            isError = !form.sipUserValid,
             label = { Text(stringResource(R.string.mqtt_user)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
             modifier = Modifier.weight(1f),
@@ -93,7 +95,7 @@ private fun SipAccount(form: SettingsFormState, secrets: Secrets) {
 private fun DoorIntercom(form: SettingsFormState) {
     OutlinedTextField(
         value = form.sipDoorNumber,
-        onValueChange = { form.sipDoorNumber = it.filterNot(Char::isWhitespace).take(MAX_DOOR_NUMBER_LENGTH) },
+        onValueChange = { form.sipDoorNumber = it.filterNot(Char::isWhitespace).take(SetupForm.MAX_DOOR_NUMBER) },
         singleLine = true,
         label = { Text(stringResource(R.string.phone_door_number)) },
         supportingText = { Text(stringResource(R.string.phone_door_number_hint)) },
@@ -104,6 +106,7 @@ private fun DoorIntercom(form: SettingsFormState) {
         value = form.sipDoorButtons,
         onValueChange = { form.sipDoorButtons = it },
         minLines = 2,
+        isError = !form.sipDoorButtonsValid,
         label = { Text(stringResource(R.string.phone_door_buttons)) },
         supportingText = { Text(stringResource(R.string.phone_door_buttons_hint)) },
         modifier = Modifier.fillMaxWidth(),
@@ -116,6 +119,7 @@ private fun CallTargets(form: SettingsFormState) {
         value = form.sipTargets,
         onValueChange = { form.sipTargets = it },
         minLines = 2,
+        isError = !form.sipTargetsValid,
         label = { Text(stringResource(R.string.phone_targets)) },
         supportingText = { Text(stringResource(R.string.phone_targets_hint)) },
         modifier = Modifier.fillMaxWidth(),

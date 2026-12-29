@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.notify
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -70,5 +73,85 @@ class NotifyJsonTest {
         assertEquals(emptyList<StoredMessage>(), NotifyJson.restore("not json"))
         assertEquals(emptyList<StoredMessage>(), NotifyJson.restore("{}"))
         assertEquals(1, NotifyJson.restore("[{\"id\":\"a\",\"message\":\"x\"},{\"id\":\"b\"},7]").size)
+    }
+
+    private fun shown(payload: String) = (NotifyJson.parse(payload) as? NotifyCommand.Show)?.message
+
+    @Test
+    fun `texts, ids and labels are cut to what the panel can show`() {
+        val long = "x".repeat(10_000)
+        val message = shown("""{"id":"$long","title":"$long","message":"$long","actions":[{"id":"$long","label":"$long"}]}""")!!
+        assertEquals(64, message.id.length)
+        assertEquals(500, message.title.length)
+        assertEquals(500, message.message.length)
+        assertEquals(NotifyAction("x".repeat(64), "x".repeat(40)), message.actions.single())
+        assertEquals(500, shown(long)?.message?.length)
+    }
+
+    @Test
+    fun `texts may be in any script and are trimmed`() {
+        val message = shown("""{"id":" tür ","title":"  Haustür 🚪 ","message":"\n呼び鈴 \"dring\"\t","actions":[{"id":" öffnen ","label":" Öffnen "}]}""")
+        assertEquals(NotifyMessage("tür", "Haustür 🚪", "呼び鈴 \"dring\"", listOf(NotifyAction("öffnen", "Öffnen")), 0, false), message)
+        assertEquals("Привет", shown("  Привет \n")?.message)
+    }
+
+    @Test
+    fun `fields of the wrong kind count as missing, and unknown ones are passed over`() {
+        assertEquals(NotifyMessage("default", "", "x", emptyList(), 0, false), shown("""{"id":5,"title":7,"message":"x","wake":"perhaps","colour":"red","nested":{"a":[1]}}"""))
+        assertEquals(NotifyMessage("default", "", "x", emptyList(), 0, false), shown("""{"id":"  ","message":"x","wake":null}"""))
+        assertEquals(NotifyCommand.Remove("door"), NotifyJson.parse("""{"id":"door","title":7,"message":["x"]}"""))
+        assertEquals(NotifyCommand.Remove("default"), NotifyJson.parse(" \n\t "))
+        assertEquals(NotifyCommand.Remove("default"), NotifyJson.parse("{}"))
+        assertEquals(NotifyCommand.Remove("default"), NotifyJson.parse("""{"title":" ","message":"\n"}"""))
+    }
+
+    @Test
+    fun `a message has at most four buttons and a timeout of at most a day`() {
+        assertEquals(4, shown("""{"message":"x","actions":[{"id":"1"},{"id":"2"},{"id":"3"},{"id":"4"}]}""")?.actions?.size)
+        assertEquals(emptyList<NotifyAction>(), shown("""{"message":"x","actions":[]}""")?.actions)
+        assertEquals(0, shown("""{"message":"x","timeout":0}""")?.timeoutSeconds)
+        assertEquals(NotifyJson.MAX_TIMEOUT_SECONDS, shown("""{"message":"x","timeout":86400}""")?.timeoutSeconds)
+        assertEquals(60, shown("""{"message":"x","timeout":"60"}""")?.timeoutSeconds)
+        // As a template gives it when it has no number: no timeout, like a field that is not there.
+        assertEquals(0, shown("""{"message":"x","timeout":null}""")?.timeoutSeconds)
+        assertEquals(NotifyMessage("door", "", "x", emptyList(), 0, true), shown("""{"id":"door","message":"x","timeout":null,"wake":true}"""))
+        val bad = listOf(
+            """"timeout":86401""", """"timeout":"null"""", """"timeout":""""", """"timeout":-1""", """"timeout":1.5""", """"timeout":99999999999999999999""", """"timeout":true""", """"timeout":[60]""",
+            """"actions":{"id":"open"}""", """"actions":null""", """"actions":["open"]""", """"actions":[{"id":""}]""", """"actions":[{"id":"  "}]""",
+            """"actions":[{"id":5}]""", """"actions":[{"id":"a"},null]""",
+        )
+        for (field in bad) assertNull(field, NotifyJson.parse("""{"message":"x",$field}"""))
+    }
+
+    @Test
+    fun `what begins like JSON and is none is not shown as text`() {
+        for (payload in listOf("{", "{message: x}", "{\"message\":\"x\"} trailing", "{\"message\":\"x\"")) assertNull(payload, NotifyJson.parse(payload))
+        // Anything else is a sentence, also what looks like a list.
+        assertEquals("[1,2]", shown("[1,2]")?.message)
+        assertEquals("null", shown("null")?.message)
+    }
+
+    @Test
+    fun `an answer is valid JSON whatever is in the ids`() {
+        val answer = Json.parseToJsonElement(NotifyJson.response("action", "do\"or\n", "öp\\en")) as JsonObject
+        assertEquals(mapOf("event_type" to "action", "id" to "do\"or\n", "action" to "öp\\en"), answer.mapValues { (it.value as JsonPrimitive).content })
+    }
+
+    @Test
+    fun `a stored message has no more time left than its timeout`() {
+        val message = NotifyMessage("a", "", "x", emptyList(), 60, false)
+        assertEquals(60_000, StoredMessage(message, 1_060_000).left(1_000_000))
+        assertEquals(1, StoredMessage(message, 1_060_000).left(1_059_999))
+        assertEquals(0, StoredMessage(message, 1_060_000).left(1_060_000))
+        assertEquals(0, StoredMessage(message, 1_060_000).left(9_000_000))
+        assertEquals(60_000, StoredMessage(message, 1_060_000).left(0))
+        assertEquals(60_000, StoredMessage(message, Long.MAX_VALUE).left(-5))
+    }
+
+    @Test
+    fun `stored entries that are damaged are left out and bad ends count as none`() {
+        val text = """[{"id":"a","message":"x","expires_at":-5}, {"id":"b","message":"x","expires_at":"soon"}, {"id":"c","message":"x","timeout":-1},
+            {"id":"d","message":"x","actions":[{"label":"no id"}]}, [], "x", {"id":"e","title":"T","expires_at":12}]"""
+        assertEquals(listOf("a" to 0L, "b" to 0L, "e" to 12L), NotifyJson.restore(text).map { it.message.id to it.expiresAt })
     }
 }

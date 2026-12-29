@@ -43,8 +43,9 @@ import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSchedule
 import io.github.oneandonlybaka.kiolauncher.alarm.Tone
 import io.github.oneandonlybaka.kiolauncher.music.MusicLibrary
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.TextStyle as DayNameStyle
 import java.util.Locale
 
@@ -64,10 +65,21 @@ private typealias AlarmEdit = ((Alarm) -> Alarm) -> Unit
  * The alarm as it is stored: without a date that is no longer needed or already over, which would
  * keep the alarm from ringing, and without a day left out or a pause where the alarm does not repeat.
  */
-internal fun Alarm.readyToSave(now: LocalDateTime): Alarm {
-    val keptDate = date?.takeIf { !repeating && it.atTime(time).isAfter(now) }
+internal fun Alarm.readyToSave(now: Instant, zone: ZoneId): Alarm {
+    val keptDate = date?.takeIf { !repeating && AlarmSchedule.next(copy(enabled = true), now, zone) != null }
     return copy(date = keptDate, skip = skip?.takeIf { repeating }, pause = pause?.takeIf { repeating })
 }
+
+/**
+ * The day a one-off alarm without a date rings on, if it is set at [now]. Asked of the schedule and not read off
+ * the clock: in the hour that comes twice, a time the clock still has ahead may be over already.
+ */
+internal fun Alarm.dayWithoutDate(now: Instant, zone: ZoneId): LocalDate =
+    AlarmSchedule.next(copy(enabled = true, days = emptySet(), date = null), now, zone)!!.toLocalDate()
+
+/** The day a repeating alarm rings on next, whether or not that day is left out; null if it does not repeat. */
+internal fun Alarm.nextRepeatDay(now: Instant, zone: ZoneId): LocalDate? =
+    if (repeating) AlarmSchedule.next(copy(enabled = true, skip = null), now, zone)?.toLocalDate() else null
 
 /** One alarm with everything that can be set on it. Covers the screen it is placed in. */
 @Composable
@@ -84,10 +96,10 @@ internal fun AlarmEditor(
     var pickTone by remember { mutableStateOf(false) }
     var pickMusic by remember { mutableStateOf(false) }
     val edit: AlarmEdit = { alarm = it(alarm) }
-    val now = LocalDateTime.now()
-    // For a one-off alarm without a date: the day it would ring on.
-    val autoDate = AlarmSchedule.next(alarm.copy(enabled = true, days = emptySet(), date = null), now)!!.toLocalDate()
-    val nextRepeat = if (alarm.repeating) AlarmSchedule.next(alarm.copy(enabled = true, skip = null), now)?.toLocalDate() else null
+    val now = Instant.now()
+    val zone = ZoneId.systemDefault()
+    val autoDate = alarm.dayWithoutDate(now, zone)
+    val nextRepeat = alarm.nextRepeatDay(now, zone)
 
     CoveringPage {
         Column(
@@ -98,7 +110,7 @@ internal fun AlarmEditor(
                 .widthIn(max = 900.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            EditorTitle(isNew = isNew, onDelete = onDelete, onCancel = onCancel, onSave = { onSave(alarm.readyToSave(LocalDateTime.now())) })
+            EditorTitle(isNew = isNew, onDelete = onDelete, onCancel = onCancel, onSave = { onSave(alarm.readyToSave(Instant.now(), ZoneId.systemDefault())) })
             TimeSteppers(alarm, edit)
             OutlinedTextField(
                 value = alarm.name,

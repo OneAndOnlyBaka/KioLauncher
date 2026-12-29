@@ -207,6 +207,102 @@ class PhotoFrameTest {
         assertEquals(0, frame.table.value.prints.size)
     }
 
+    @Test
+    fun withoutPhotosItLooksAgainLaterAndShowsNothing() {
+        files = emptyList()
+        val frame = frame()
+        frame.steps(3)
+        assertEquals(FolderTrouble.Empty, frame.table.value.trouble)
+        assertEquals(0, frame.table.value.prints.size)
+        assertEquals(0, tried.size)
+        // Not after the time of a print, which may be a few seconds, but after its own.
+        assertEquals(30_000L, frame.waitMs(5_000))
+        assertEquals(30_000L, frame.waitMs(3_600_000))
+    }
+
+    @Test
+    fun aSinglePhotoLiesAloneAndIsReadOnce() {
+        files = listOf("only")
+        val frame = frame()
+        frame.steps(50)
+        assertEquals(listOf("only"), frame.seen())
+        assertEquals(1, frame.table.value.prints.size)
+        assertEquals(listOf("only"), tried)
+        assertNull(frame.table.value.trouble)
+    }
+
+    @Test
+    fun veryManyPhotosEachHaveTheirTurnBeforeTheFirstComesAgain() {
+        files = List(1_200) { "p$it" }
+        val frame = frame()
+        frame.steps(files!!.size)
+        assertEquals(files, tried)
+        frame.steps(3)
+        assertEquals(listOf("p0", "p1", "p2"), tried.takeLast(3))
+        assertEquals(listOf("p1196", "p1197", "p1198", "p1199", "p0", "p1", "p2").takeLast(4).toSet(), frame.seen().toSet())
+    }
+
+    @Test
+    fun noPhotoEverLiesThereTwice() {
+        for (count in 1..9) {
+            tried.clear()
+            marks.clear()
+            files = List(count) { "p$it" }
+            val frame = frame()
+            repeat(30) {
+                frame.steps(1)
+                val lying = frame.seen()
+                assertEquals("$count photos: $lying", lying.size, lying.toSet().size)
+                assertTrue("$count photos: $lying", lying.size <= minOf(count, PhotoFrame.PLACES))
+                // Where a new print covers an old one there are two for a moment, never more.
+                assertTrue(frame.table.value.prints.groupBy { it.place }.values.all { it.size <= 2 })
+            }
+            assertEquals(minOf(count, PhotoFrame.PLACES), frame.seen().size)
+        }
+    }
+
+    @Test
+    fun photosThatAreGoneLeaveTheTable() {
+        files = ('a'..'f').map { it.toString() }
+        val frame = frame()
+        frame.steps(4)
+        files = listOf("x")
+        time += 600_000
+        frame.steps(1)
+        assertEquals(listOf("x"), frame.seen())
+        files = emptyList()
+        time += 600_000
+        frame.steps(1)
+        assertEquals(emptyList<String>(), frame.seen())
+        assertEquals(FolderTrouble.Empty, frame.table.value.trouble)
+    }
+
+    @Test
+    fun aTimeBetweenPrintsThatIsNoneStillLeavesThemAMoment() {
+        files = ('a'..'f').map { it.toString() }
+        val frame = frame()
+        frame.steps(4)
+        assertEquals(700L, frame.waitMs(0))
+        assertEquals(700L, frame.waitMs(-60_000))
+        time += 1_000_000_000
+        assertEquals(700L, frame.waitMs(INTERVAL))
+    }
+
+    @Test
+    fun whatIsShownIsNotedPerFolder() {
+        files = ('a'..'f').map { it.toString() }
+        val frame = frame()
+        frame.steps(2)
+        assertEquals(listOf("b"), marks["folder"])
+        frame.open("other")
+        assertEquals(0, frame.table.value.prints.size)
+        frame.steps(1)
+        // Another folder begins at its own beginning, and the first one's place is not lost.
+        assertEquals(listOf("a"), frame.seen())
+        assertEquals(listOf("b"), marks["folder"])
+        assertEquals(listOf("a"), marks["other"])
+    }
+
     private companion object {
         const val INTERVAL = 30_000L
     }

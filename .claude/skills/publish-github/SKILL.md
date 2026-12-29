@@ -50,6 +50,8 @@ Also by eye, on what is new:
 2. Open a pull request from `develop` (or `release/*`, `hotfix/*`) to `main` and merge it **as a merge commit**.
 3. The build on `main` works out the version (from `develop` or `release/*` the second number goes up, from
    `hotfix/*` the third; `release/1.0.0` names it itself), builds, signs, tags the merge commit and publishes.
+   Name a release branch `release/X.Y.Z` in full or with a word (`release/next`): `release/1.0` or `release/v1` is
+   refused after the merge, and `main` then holds a merge without a release.
    Nobody raises a version by hand and nobody pushes a tag `vX.Y.Z`.
 4. Merge `main` back into `develop` and push it, so that the next version is counted from the new tag.
 
@@ -62,7 +64,8 @@ git tag v0.3.0-feature.1 && git push origin v0.3.0-feature.1     # on develop, f
 git tag v0.2.4-bug.1 && git push origin v0.2.4-bug.1             # on hotfix/* or bugfix/*
 ```
 
-The version must be above the last release, the number after the dot counts up from 1 (at most 98). It is
+The version is the one that comes next: after 0.2.3 a bug build is `0.2.4-bug.N`, a feature build `0.3.0-feature.N`
+(or of the version a `release/1.0.0` branch names); the number after the dot counts up from 1 (at most 98). It is
 published as a pre-release, which Obtainium shows only to those who asked for it (`docs/quickstart.md`).
 Tags cannot be moved afterwards.
 

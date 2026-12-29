@@ -79,7 +79,9 @@ class NowPlaying(
         fun format(state: String, artist: String, title: String): String? {
             if (state != "playing" || title.isBlank()) return null
             val text = listOf(knownArtist(artist), title.trim()).filter { it.isNotEmpty() }.joinToString(" – ")
-            return if (text.length <= Config.MAX_CLOCK_LINE) text else text.take(Config.MAX_CLOCK_LINE - 1) + "…"
+            if (text.length <= Config.MAX_CLOCK_LINE) return text
+            // Not cut in the middle of a sign that takes two places, of which the first alone shows as a box.
+            return text.take(Config.MAX_CLOCK_LINE - 1).dropLastWhile { it.isHighSurrogate() } + "…"
         }
     }
 }

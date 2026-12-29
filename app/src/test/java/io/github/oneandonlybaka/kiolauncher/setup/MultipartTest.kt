@@ -74,4 +74,82 @@ class MultipartTest {
         assertEquals(50_000, got.rest!!.readBytes().size)
         assertNull(SetupHttp.read(text.byteInputStream(), streamed = { 40_000L }) { 0 })
     }
+
+    @Test
+    fun aFileIsTakenFromTheFieldOfThatNameOnly() {
+        val odd = "--b1\r\nContent-Type: image/jpeg\r\n\r\nno name at all\r\n" +
+            "--b1\r\nContent-Disposition: form-data; name=\"photos\"; filename=\"a.jpg\"\r\n\r\nother field\r\n" +
+            "--b1\r\nContent-Disposition: form-data; filename=\"b.jpg\"\r\n\r\nno field\r\n" +
+            "--b1\r\ncontent-disposition: form-data;NAME=\"photo\";FileName=\"c.jpg\"\r\n\r\nyes\r\n--b1--\r\n"
+        assertEquals(listOf("c.jpg" to "yes"), read(odd))
+    }
+
+    @Test
+    fun aNameIsHandedOnAsItWasSentForWhoeverStoresItToClean() {
+        val names = listOf("../../databases/x.jpg", "C:\\Users\\me\\a.jpg", "/etc/hosts", "a\u0007b.jpg", ".hidden", "n".repeat(3_000))
+        val sent = names.joinToString("") { part("photo", it, "x") } + "--b1--\r\n"
+        assertEquals(names.map { it to "x" }, read(sent, size = 8_192))
+    }
+
+    @Test
+    fun whatStandsBeforeTheFirstPartAndBehindTheLastIsNoFile() {
+        assertEquals(listOf("1.jpg" to "one"), read("preamble --b1 --b1--\r\n" + part("photo", "1.jpg", "one") + "--b1--\r\n" + part("photo", "late.jpg", "no")))
+        assertEquals(emptyList<Any>(), read(""))
+        assertEquals(emptyList<Any>(), read("--b1"))
+        assertEquals(emptyList<Any>(), read("--b1\r\n"))
+    }
+
+    @Test
+    fun aLineThatOnlyBeginsLikeTheBoundaryIsNone() {
+        val inside = "one\r\n--b1x\r\n--b1-\r\n--b1--x\r\n--b1 x\r\n--b1\rx\r\n--b1${" ".repeat(100)}\r\ntwo"
+        val form = "--b1x\r\nstill before the first part\r\n" + part("photo", "1.jpg", inside) + part("photo", "2.jpg", "--b1y") + "--b1--\r\n"
+        val wanted = listOf("1.jpg" to inside, "2.jpg" to "--b1y")
+        for (drops in listOf(1, 2, 7, 1_000)) for (size in listOf(1, 13, 64, 5_000)) assertEquals("$drops $size", wanted, read(form, drops = drops, size = size))
+    }
+
+    @Test
+    fun blanksMayFollowABoundary() {
+        val form = "--b1 \t\r\n" + part("photo", "1.jpg", "one").substringAfter("\r\n") +
+            "--b1  \r\n" + part("photo", "2.jpg", "two").substringAfter("\r\n") + "--b1-- \t \r\n" + part("photo", "late.jpg", "no")
+        for (drops in listOf(1, 2, 7, 1_000)) for (size in listOf(1, 13, 64, 5_000)) {
+            assertEquals("$drops $size", listOf("1.jpg" to "one", "2.jpg" to "two"), read(form, drops = drops, size = size))
+        }
+    }
+
+    @Test
+    fun aFormThatEndsInsideItsLastBoundaryHasItsFilesWhole() {
+        for (end in listOf("--b1", "--b1-", "--b1--", "--b1-- ", "--b1--\r", "--b1 ", "--b1\r")) {
+            assertEquals(end, listOf("1.jpg" to "one"), read(part("photo", "1.jpg", "one") + end))
+        }
+    }
+
+    @Test
+    fun theLinesBeforeAFileHaveAnEnd() {
+        fun headed(length: Int) = "--b1\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"1.jpg\"\r\nX-Filler: ${"y".repeat(length)}\r\n\r\none\r\n--b1--\r\n"
+        assertEquals(listOf("1.jpg" to "one"), read(headed(3_000), size = 8_192))
+        assertEquals(emptyList<Any>(), read(headed(5_000), size = 8_192))
+    }
+
+    @Test
+    fun aBoundaryIsAsLongAsTheStandardAllows() {
+        fun of(type: String) = Multipart.boundary(HttpRequest("POST", "/", mapOf("content-type" to type), ByteArray(0)))
+        assertEquals("b".repeat(70), of("multipart/form-data; boundary=" + "b".repeat(70)))
+        assertNull(of("multipart/form-data; boundary=" + "b".repeat(71)))
+        assertNull(of("multipart/form-data; boundary="))
+        assertNull(of("multipart/form-data; boundary=\"\""))
+        assertNull(of("multipart/form-data; boundary=;x=y"))
+        assertEquals("b1", of("MULTIPART/FORM-DATA; charset=utf-8; boundary=b1"))
+    }
+
+    @Test
+    fun onlyTheLengthThatWasNamedIsHandedOut() {
+        val limited = Limited("12345rest".byteInputStream(), 5)
+        assertEquals('1'.code, limited.read())
+        assertEquals(0, limited.read(ByteArray(4), 0, 0))
+        assertEquals("2345", String(limited.readBytes()))
+        assertEquals(-1, limited.read())
+        assertEquals(-1, limited.read(ByteArray(4), 0, 4))
+        assertEquals(-1, Limited("x".byteInputStream(), 0).read())
+        assertThrows(IOException::class.java) { Limited("123".byteInputStream(), 5).readBytes() }
+    }
 }

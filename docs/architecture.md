@@ -103,12 +103,18 @@ flowchart LR
 ```
 
 - A merge into `main` is a release: from `develop` or `release/*` the second number goes up, from `hotfix/*` the
-  third; a branch named `release/1.0.0` names its version itself. The build tags the merge commit and writes
-  nothing else back.
+  third; a branch named `release/1.0.0` names its version itself. A release branch whose name begins with a number
+  (or `v` and a number) without being a whole version, as `release/1.0`, is refused and no release is made from
+  its merge. The build tags the merge commit and writes nothing else back.
 - A tag `v0.3.0-feature.1` (on `develop`, `feature/*`, `release/*`) or `v0.2.4-bug.1` (on `hotfix/*`, `bugfix/*`)
-  from the owner makes a build to try out, published as a pre-release.
+  from the owner makes a build to try out, published as a pre-release. It is always one of the version that comes
+  next: after 0.2.3 a bug build is `0.2.4-bug.N` and a feature build `0.3.0-feature.N`, or of the version a release
+  branch with its commit names. Anything else is refused, so no two builds share a `versionCode`.
 - `versionCode` is first number × 1 000 000 + second × 10 000 + third × 100 + stage, where a release has stage 99
   and a build to try out its number: a release installs over every build of its version, and nothing has to be counted.
+  The second and third number go up to 99, numbers have no leading zeros, and a version without a usable code stops
+  the build. `dev/test-scripts.sh` tries `dev/release-version.sh` and `dev/check-push.sh` with good and bad input;
+  the build runs it.
 - The job that signs has the key and runs nothing a commit could change: no checkout, no Gradle, no action of
   others. It checks that the result carries the certificate whose fingerprint is in `dev/release-cert.sha256`.
 - Before a push, `dev/check-push.sh` looks through every new commit for private addresses, secrets and personal
@@ -147,6 +153,8 @@ flowchart TB
 
     subgraph ha["Home Assistant link"]
         bridge["HaBridge"]
+        commands["HaCommands<br/>what a message may do"]
+        entities["HaEntities<br/>what is reported"]
         mqtt["MqttLink in MqttService"]
         socket["HaSocket<br/>WebSocket API"]
         sensors["SensorPublisher"]
@@ -170,7 +178,9 @@ flowchart TB
     core --> device
     core --> data
     bridge --> mqtt
-    bridge --> core
+    bridge --> commands
+    bridge --> entities
+    commands --> core
     bridge --> sensors
     assist --> socket
     announcer --> socket
@@ -198,7 +208,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant |
 | `ui/settings`, `ui/about`, `ui/theme`, `ui/dim` | Settings, licences, colour schemes, quick panel with the media row |
 | `apps` | Installed apps, tiles and their order, icon packs |
-| `mqtt` | Connection, topics, discovery payloads, and `HaBridge`, which maps topics to actions |
+| `mqtt` | Connection, topics, discovery payloads, `HaCommands`, which decides what a message may do, `HaEntities`, which reports to Home Assistant, and `HaBridge`, which ties both to the tablet |
 | `assist`, `announce`, `music`, `weather` | Everything that uses Home Assistant's WebSocket and REST API |
 | `alarm`, `timer` | Alarms and timers, their storage, the ringer, music alarms |
 | `photos` | The slide show of the clock style "Photos": its three sources (folder, album in Home Assistant, uploads), the order, which prints lie on the table |
@@ -221,7 +231,16 @@ activity shows when the launcher itself is in front.
 
 ## Home Assistant link
 
-`HaBridge` is the only place that knows MQTT topics. Incoming messages are parsed into typed
+Only the package `mqtt` knows MQTT topics. `HaCommands` takes every incoming message: it checks whether the message counts
+(signature, kept by the broker, too many) and whether the tablet allows what it asks for, and passes it on through the
+interface `Panel`. `HaEntities` announces the entities and publishes their states. Neither uses Android, so the gates
+and the announcements are unit-tested as a whole; `HaBridge` connects them to the broker and to the parts of the launcher. Two gates lie behind
+`Panel` and are not covered by those tests: whether calls are allowed over MQTT (`KioApp`, `CallCommand.allowedOverMqtt`)
+and whether the assistant may listen (`AssistController.trigger`).
+`AlarmCenter` and `TimerCenter` are kept free of Android in the same way: they get a file, a clock and `Wakeups`, and
+their tests let the time pass by themselves.
+
+Incoming messages are parsed into typed
 commands (`LightCommand`, `ShowCommand`, `NotifyCommand`, `CallCommand`, …) by small pure functions
 that are unit-tested, and then handed to the part that carries them out. Outgoing states are
 retained, so Home Assistant sees the current values after its own restart.
@@ -251,7 +270,7 @@ A message with answer buttons, end to end:
 sequenceDiagram
     participant HA as Home Assistant
     participant B as MQTT broker
-    participant Br as HaBridge
+    participant Br as HaBridge, HaCommands
     participant N as NotificationCenter
     participant UI as Card (activity or overlay)
     actor U as Person
@@ -450,7 +469,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 
 **Input from MQTT**
 - Every payload is parsed into a typed command; unknown keys and invalid values are refused and
-  reported on an error topic. Texts are cut to fixed lengths, lists are limited (four answer
+  reported on an error topic. Texts are cut to fixed lengths, addresses longer than 2000 characters are refused, lists are limited (four answer
   buttons, six door buttons), numbers have ranges.
 - Addresses must be `http` or `https`. Downloads are limited to 20 MB; a background must be served
   as an image.
@@ -480,7 +499,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   message cannot have the tablet fetch and play an address or open another app's file. A file chosen at the tablet stays possible.
 - The broker is told in the MQTT 5 connection that the tablet takes 64 KB (`MqttLink`), and delivers nothing longer; a broker
   that knows only MQTT 3.1.1 cannot be told, which the settings say. Retained messages on command topics are dropped
-  (`HaBridge.onMessage`), so no command is carried out again at every connection. `homeassistant/status` makes the tablet
+  (`HaCommands.onMessage`), so no command is carried out again at every connection. `homeassistant/status` makes the tablet
   announce itself at most every ten seconds.
 - While the tablet itself speaks an announcement, rings or plays an alarm's music, the assistant does not wait for its wake word and `set/assist`
   is refused; an announcement waits while somebody talks with the assistant (`KioApp.ownSound`, `Announcer`).
@@ -493,7 +512,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 - `dial` and `answer` on `call/command` are ignored unless "Home Assistant may start and answer
   calls" is on. That switch is off by default and is neither readable nor settable over MQTT.
   Ending, declining and holding a call and the door codes work without it.
-- **Signed commands.** With "Only accept signed commands" on, `HaBridge.onMessage` passes on only what `SignatureGate` let
+- **Signed commands.** With "Only accept signed commands" on, `HaCommands.onMessage` passes on only what `SignatureGate` let
   through: an envelope `{"p", "t", "s"}` whose signature fits the key, the topic it arrived on, the time and the text
   (`Signature.mac`, built like an HMAC out of SHA-256 over texts, because that is all a Home Assistant template can compute), not older
   or newer than a minute, not seen before and not from before the launcher started. That is decided at one place, before anybody
@@ -544,6 +563,10 @@ What is built in against misuse. What is still a problem is in [known problems](
 - A connection to Home Assistant that began with `https` does not go on to an `http` address a server redirects it to
   (`StayEncrypted`, and `HaSocket` before it sends the token).
 - Whatever sends the token gets address and token together from `HomeAccess`, which leaves the token out where it may not go.
+- The assistant's spoken answer is fetched from a path on Home Assistant or from a full `https` address, without the token
+  (`SpeechAddress`); a full `http` address only where Home Assistant itself is reached without encryption, and nothing with
+  another scheme, such as a file on the tablet. Only the address that is named is judged, not one its server redirects the
+  player to.
 - An installation from version 0.1.0 that used such a connection keeps it (`Settings.read`); the settings mark it.
 
 **Certificates**
@@ -562,6 +585,14 @@ What is built in against misuse. What is still a problem is in [known problems](
 - Over MQTT the dashboard can be moved to another page, not to another server: an address is taken
   only if it is on a server that an address entered at the tablet or on the setup page already points to. A tablet
   without any address takes the first one.
+- The server in an address is read strictly (`DashboardUrl.server`): a name of ASCII letters, digits, `-`, `_` and `.`
+  or an IPv6 address in brackets, and a port from 1 to 65535. A name that ends in a number is an IPv4 address of four
+  decimal parts or nothing. A user name and password may stand before it, in
+  characters that end a server name for no reader and with a single `@`; they do not count when servers are compared, but over MQTT only those already stored are taken (`DashboardUrl.remoteAllowed`). An encoded
+  character in the name, a backslash, a space or a control character make it no address, so that the launcher, the WebView and the client for
+  Home Assistant cannot find different servers in one text. Names are compared without regard to case and otherwise
+  as written; port 80 with `http` and 443 with `https` is the same as no port, and no other port is. A stored address that names no server this way keeps the first one from outside away as well,
+  and counts as one that came over MQTT when the address of Home Assistant is left empty.
 - The WebView does not follow links, redirects or forms that leave the host of the configured
   address. A sign-in through another host therefore does not work in the panel.
 - No JavaScript interface is exposed to pages. TLS errors are not skipped: a bad certificate
@@ -584,7 +615,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 **Backup**
 - A file is encrypted with AES-256-GCM, so one that was changed does not open. The key is made from the password with
   PBKDF2 (HMAC-SHA-256, 600,000 rounds, a random salt per file). Files from before there was a password are still read, with a warning.
-- A file is written and read only from the settings at the tablet or, after signing in, on the setup page; never over MQTT. Passwords, the token, the
+- A file is written and read only from the settings at the tablet or, after signing in, on the setup page; never over MQTT. Passwords (except one written into an address), the token, the
   pattern, the accepted certificate and the choice of the photos are not in it.
 - Restoring drops a stored password or the token before the new address is stored, if the server it
   belongs to changes: broker (host, port, or encryption switched off), Home Assistant (scheme, host, port) or telephone
@@ -600,7 +631,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   removed at the tablet, and the lock switch is refused while there is none. Tiles and alarms are not on the page (a restored backup
   replaces them).
 - What the page shows and what it takes are the same list (`SetupForm`), one area at a time; a field that is not in it, or not
-  offered on this tablet, is ignored, and a switch that was not on the page yet when it was opened keeps its value. Values follow the rules for Home Assistant (`ConfigJson.apply`) wherever these cover them. One invalid value
+  offered on this tablet, is ignored, and a switch that was not on the page yet when it was opened keeps its value. Values follow the rules for Home Assistant (`ConfigJson`, one setting at a time) wherever these cover them. One invalid value
   and nothing of the area is stored. A unit test fails if a setting is missing on the page,
   apart from the few it names, such as the choice of the photos, which has a page of its own (`PhotoPage`).
 - When the broker changes, the accepted broker certificate is dropped, as at the tablet. When the broker, Home Assistant or the

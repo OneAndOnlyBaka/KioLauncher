@@ -5,6 +5,7 @@ import io.github.oneandonlybaka.kiolauncher.data.text
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -35,7 +36,18 @@ data class NotifyMessage(
 )
 
 /** A waiting message as it is kept over a restart; [expiresAt] is 0 if it stays until answered. */
-data class StoredMessage(val message: NotifyMessage, val expiresAt: Long)
+data class StoredMessage(val message: NotifyMessage, val expiresAt: Long) {
+    /**
+     * Milliseconds until it ends, at [now]. Never more than its own timeout: a tablet that starts with its clock
+     * behind, as one without network does, would otherwise show it for as long as the clock was behind.
+     */
+    fun left(now: Long): Long {
+        val longest = (message.timeoutSeconds.takeIf { it > 0 } ?: NotifyJson.MAX_TIMEOUT_SECONDS) * 1000L
+        if (expiresAt <= now) return 0
+        // Out of range also where the difference is too big for a number.
+        return (expiresAt - now).takeIf { it in 1..longest } ?: longest
+    }
+}
 
 sealed interface NotifyCommand {
     data class Show(val message: NotifyMessage) : NotifyCommand
@@ -68,7 +80,7 @@ object NotifyJson {
         val actions = parseActions(root["actions"]) ?: return null
         if (actions.size > MAX_ACTIONS) return null
         val timeout = when (val raw = root["timeout"]) {
-            null -> 0
+            null, JsonNull -> 0
             else -> (raw as? JsonPrimitive)?.intOrNull?.takeIf { it in 0..MAX_TIMEOUT_SECONDS } ?: return null
         }
         val wake = (root["wake"] as? JsonPrimitive)?.booleanOrNull ?: false
@@ -87,7 +99,7 @@ object NotifyJson {
         }
     }
 
-    /** Payload for `notify/response` and the event entity. [type] is "action", "dismissed" or "timeout". */
+    /** Payload for `notify/response` and the event entity. [type] is "action", "dismissed", "timeout" or "dropped". */
     fun response(type: String, id: String, action: String?): String = buildJsonObject {
         put("event_type", type)
         put("id", id)

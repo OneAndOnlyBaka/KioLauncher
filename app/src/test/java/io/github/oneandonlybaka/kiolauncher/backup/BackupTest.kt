@@ -9,6 +9,8 @@ import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -197,5 +199,123 @@ class BackupTest {
         for (text in listOf("", "[]", "{}", "no", """{"kiolauncher_backup":1}""", Backup.encode(full, alarms).replace("\"kiolauncher_backup\": 1", "\"kiolauncher_backup\": 2"))) {
             assertNull(Backup.parse(text))
         }
+    }
+
+    /** A file somebody wrote by hand: only what is given stands in it. */
+    private fun written(tablet: String = "{}", settings: String = "{}", more: String = "\"alarms\":[]") =
+        Backup.parse("""{"kiolauncher_backup":1,"settings":$settings,"tablet":$tablet,$more}""")!!
+
+    @Test
+    fun whatIsSetAtTheTabletOnlyIsTakenFromNoPartOfAFile() {
+        val on = """{"lock_enabled":true,"signed_only":true,"signature_checked":true,"photo_folder":"uploads","mqtt_cert_pin":"AA:BB",
+            "pattern":"1234","recovery_password":"x","mqtt_password":"x","ha_token":"x","sip_password":"x","signature_key":"x","setup_identity":"x"}"""
+        for (content in listOf(written(tablet = on), written(settings = on), written(on, on))) {
+            assertEquals(Config(), Backup.apply(Config(), content, replaces = true).config)
+        }
+        val strict = Config(lockEnabled = true, signedOnly = true, signatureChecked = true, photoFolder = "uploads", mqttTls = true, mqttCertPin = "AA:BB")
+        val off = """{"lock_enabled":false,"signed_only":false,"signature_checked":false,"photo_folder":"","mqtt_cert_pin":""}"""
+        assertEquals(strict, Backup.apply(strict, written(off, off), replaces = true).config)
+    }
+
+    @Test
+    fun permissionsAreGivenInNoPartOfAFileAndInNoWayOfWritingThem() {
+        val keys = listOf("allow_plain", "remote_config", "lock_remote_unlock", "sip_remote_calls", "sip_answer_locked")
+        val strict = Config(allowPlain = false, remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false, sipAnswerLocked = false)
+        for (value in listOf("true", "\"true\"", "\"on\"", "1", "null", "[true]", "{\"a\":true}")) {
+            val all = keys.joinToString(",", "{", "}") { "\"$it\":$value" }
+            for (content in listOf(written(tablet = all), written(settings = all), written(all, all))) {
+                assertEquals(value, strict, Backup.apply(strict, content, replaces = true).config)
+                assertEquals(value, strict, Backup.apply(strict, content, replaces = false).config)
+            }
+        }
+        // Taking them away works from either part.
+        val open = Config(allowPlain = true, remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, sipAnswerLocked = true)
+        val none = keys.joinToString(",", "{", "}") { "\"$it\":false" }
+        assertEquals(strict, Backup.apply(open, written(tablet = none), replaces = false).config)
+        assertEquals(strict, Backup.apply(open, written(settings = none), replaces = false).config)
+    }
+
+    @Test
+    fun aSecondTabletKeepsItsIdentityWhereverTheFileNamesAnother() {
+        val own = Config(deviceId = "ab12cd34", deviceName = "Hall", mqttTopic = "hall")
+        val other = """{"device_id":"ef56ab78","device_name":"Kitchen","mqtt_topic":"kitchen"}"""
+        for (content in listOf(written(tablet = other), written(settings = other))) {
+            assertEquals(own, Backup.apply(own, content, replaces = false).config)
+            assertEquals(Config(deviceId = "ef56ab78", deviceName = "Kitchen", mqttTopic = "kitchen"), Backup.apply(own, content, replaces = true).config)
+        }
+    }
+
+    @Test
+    fun aValueOfTheWrongKindIsNamedAndChangesNothing() {
+        val wrong = listOf(
+            "mqtt_host" to "\"a b\"", "mqtt_host" to "\"a/b\"", "mqtt_host" to "\"a\\u0000b\"", "mqtt_host" to "[\"a\"]", "mqtt_host" to "null",
+            "mqtt_port" to "0", "mqtt_port" to "65536", "mqtt_port" to "-1", "mqtt_port" to "1.5", "mqtt_port" to "\"x\"", "mqtt_port" to "true",
+            "mqtt_tls" to "\"true\"", "mqtt_tls" to "1", "mqtt_user" to "\"a\\nb\"",
+            "dashboard_url" to "\"javascript:alert(1)\"", "dashboard_url" to "\"file:///sdcard/x.html\"", "rest_dashboard_url" to "\"ftp://x\"",
+            "ha_url" to "\"intent://x\"", "ha_url" to "\"https://\"", "ha_url" to "{}",
+            "sip_enabled" to "\"yes\"", "sip_transport" to "\"ws\"", "sip_user" to "\"a@b\"", "sip_server" to "\"a b\"",
+            "sip_door_buttons" to (1..51).joinToString(",", "[", "]") { "\"Door $it=#1\"" }, "sip_door_buttons" to "[1]", "sip_door_buttons" to "\"Door=#1\"",
+            "sip_targets" to (1..9).joinToString(",", "[", "]") { "\"Room $it=2$it\"" }, "sip_targets" to "[\"nobody\"]", "sip_targets" to "{}",
+            "timer_tone" to "\"https://elsewhere.example/a.mp3\"", "timer_tone" to "\"file:///data/x\"", "background" to "\"local\"",
+            "assist_wake_word_model" to "\"nobody\"",
+            "device_id" to "\"a/b\"", "device_id" to "\"\"", "device_name" to "\"${"n".repeat(65)}\"", "mqtt_topic" to "\"a/#\"",
+        )
+        for ((key, value) in wrong) {
+            for (content in listOf(written(tablet = "{\"$key\":$value}"), written(settings = "{\"$key\":$value}"))) {
+                val result = Backup.apply(Config(), content, replaces = true)
+                assertEquals("$key: ${value.take(40)}", listOf(key), result.skipped)
+                assertEquals("$key: ${value.take(40)}", Config(), result.config)
+            }
+        }
+    }
+
+    @Test
+    fun whatBelongsToTheTabletPartIsJudgedOnceInTheSharedPartToo() {
+        val tablet = (Json.parseToJsonElement(Backup.encode(full, alarms)) as JsonObject)["tablet"] as JsonObject
+        val moved = Backup.apply(Config(), written(settings = tablet.toString()), replaces = true)
+        assertEquals(emptyList<String>(), moved.skipped)
+        assertEquals(Backup.apply(Config(), written(tablet = tablet.toString()), replaces = true).config, moved.config)
+        for (key in tablet.keys) {
+            for (content in listOf(written(settings = "{\"$key\":{}}"), written("{\"$key\":{}}", "{\"$key\":{}}"))) {
+                assertEquals(key, listOf(key), Backup.apply(Config(), content, replaces = true).skipped)
+            }
+        }
+        assertEquals(listOf("nothing_known"), Backup.apply(Config(), written(settings = """{"nothing_known":1}"""), replaces = true).skipped)
+    }
+
+    @Test
+    fun aRangeTheWrongWayRoundIsNamedOnce() {
+        val result = Backup.apply(Config(), written(settings = """{"auto_brightness_min":"x","auto_brightness_max":0}"""), replaces = true)
+        assertEquals(result.skipped.distinct(), result.skipped)
+    }
+
+    @Test
+    fun aFileThatIsCutOffOrShapedOtherwiseIsNoBackup() {
+        val text = Backup.encode(full, alarms)
+        for (length in text.indices step 5) assertNull("$length", Backup.parse(text.take(length)))
+        assertNull(Backup.parse(text + text))
+        fun shaped(version: String = "1", settings: String = "{}", tablet: String = "{}", alarms: String = "[]") =
+            Backup.parse("""{"kiolauncher_backup":$version,"settings":$settings,"tablet":$tablet,"alarms":$alarms}""")
+        assertTrue(shaped() != null)
+        for (version in listOf("0", "-1", "2", "1.5", "true", "null", "[1]", "{}")) assertNull(version, shaped(version = version))
+        assertNull(shaped(settings = "[]"))
+        assertNull(shaped(settings = "\"x\""))
+        assertNull(shaped(tablet = "[]"))
+        assertNull(shaped(tablet = "null"))
+        assertNull(shaped(alarms = "{}"))
+        assertNull(shaped(alarms = "null"))
+        assertNull(Backup.parse("""{"kiolauncher_backup":1,"settings":{},"tablet":{}}"""))
+        // Alarms that are none are left out; the rest of the file still counts.
+        assertEquals(0, shaped(alarms = "[1,\"x\",{\"id\":7},[]]")!!.alarms.size)
+    }
+
+    @Test
+    fun anAcceptedCertificateStaysWithItsBrokerOnly() {
+        val trusting = Config(mqttHost = "broker.example", mqttPort = 8883, mqttTls = true, mqttCertPin = "AA:BB")
+        fun pin(file: Config) = Backup.apply(trusting, content(file), replaces = true).config.mqttCertPin
+        assertEquals("AA:BB", pin(trusting.copy(mqttCertPin = "", deviceName = "Other")))
+        assertEquals("", pin(trusting.copy(mqttHost = "elsewhere.example")))
+        assertEquals("", pin(trusting.copy(mqttPort = 8884)))
+        assertEquals("", pin(trusting.copy(mqttTls = false)))
     }
 }

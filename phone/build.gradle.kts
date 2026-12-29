@@ -53,4 +53,5 @@ android {
 dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.linphone.sdk)
+    testImplementation(libs.junit)
 }

@@ -19,4 +19,18 @@ class FrontPageTest {
         assertEquals(FrontPage("No network", null, listOf("Photo unreadable: a.jpg"), emptyList()), FrontPage.of(null, null, troubles, emptyList()))
         assertEquals(FrontPage(null, null, emptyList(), emptyList()), FrontPage.of("", null, emptyList(), emptyList()))
     }
+
+    @Test
+    fun `a message of a title or of a text alone is the headline without a story`() {
+        assertEquals(FrontPage("Laundry", null, troubles, emptyList()), FrontPage.of("  Laundry ", null, troubles, emptyList()))
+        assertEquals(FrontPage("Done.", null, troubles, emptyList()), FrontPage.of(null, "Done.", troubles, emptyList()))
+        assertEquals(FrontPage("Done.", null, troubles, emptyList()), FrontPage.of("\n\t", " Done. ", troubles, emptyList()))
+    }
+
+    @Test
+    fun `a message of blanks is none, and no trouble is reported twice`() {
+        val page = FrontPage.of(" ", "\n", troubles, listOf("Timer 5:00"))
+        assertEquals(FrontPage("No network", null, listOf("Photo unreadable: a.jpg"), listOf("Timer 5:00")), page)
+        assertEquals(FrontPage("No network", null, emptyList(), emptyList()), FrontPage.of(null, null, listOf("No network"), emptyList()))
+    }
 }

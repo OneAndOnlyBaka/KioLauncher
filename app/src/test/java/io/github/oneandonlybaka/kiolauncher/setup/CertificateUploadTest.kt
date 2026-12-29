@@ -11,6 +11,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -142,5 +143,47 @@ class CertificateUploadTest {
         val body = "--b\r\nContent-Disposition: form-data; name=\"certificate\"; filename=\"a\"\r\n\r\n".toByteArray() + bytes + "\r\n--b--\r\n".toByteArray()
         val request = HttpRequest("POST", "/certificate", mapOf("content-type" to "multipart/form-data; boundary=b"), body)
         assertArrayEquals(bytes, SetupHttp.file(request, "certificate"))
+    }
+
+    @Test
+    fun aDamagedFileIsRefusedAndBreaksNothing() {
+        selfSigned("a", p256)
+        openssl("pkcs12 -export -in a.crt -inkey a.key -out a.p12 -passout pass:secret")
+        File(dir, "a.pem").writeBytes(file("a.key") + file("a.crt"))
+        for ((name, password) in listOf("a.p12" to "secret", "a.pem" to "")) {
+            val whole = file(name)
+            assertNotNull(name, CertificateUpload.parse(listOf(whole), password, Instant.now()).identity)
+            for (length in 0 until whole.size step 23) {
+                val cut = CertificateUpload.parse(listOf(whole.copyOf(length)), password, Instant.now())
+                assertTrue("$name cut at $length", cut.identity == null && cut.problem != null)
+            }
+            // Whatever a changed byte leads to, it is an answer and never something thrown.
+            for (at in whole.indices step 7) {
+                val changed = whole.clone().also { it[at] = (it[at].toInt() xor 0x55).toByte() }
+                val result = CertificateUpload.parse(listOf(changed), password, Instant.now())
+                assertTrue("$name changed at $at", (result.identity == null) != (result.problem == null))
+            }
+        }
+    }
+
+    @Test
+    fun takesNoMoreKeysAndCertificatesThanAChainHas() {
+        selfSigned("a", p256)
+        val many = ByteArray(0) + file("a.key") + (1..11).fold(ByteArray(0)) { all, _ -> all + file("a.crt") }
+        assertEquals(Problem.Unreadable, CertificateUpload.parse(listOf(many), "", Instant.now()).problem)
+        // The key under its certificate, twice over: still the one pair.
+        assertNull(parse("a.crt", "a.key", "a.crt", "a.key").problem)
+    }
+
+    @Test
+    fun aStoredCertificateThatIsDamagedCountsAsNone() {
+        selfSigned("a", p256)
+        val stored = parse("a.crt", "a.key").identity!!.encode()
+        assertEquals(parse("a.crt", "a.key").identity!!.fingerprint, Identity.decode(stored)!!.fingerprint)
+        assertNull(Identity.decode(stored.lines().first()))
+        assertNull(Identity.decode(stored.lines().last()))
+        assertNull(Identity.decode(stored.dropLast(10)))
+        assertNull(Identity.decode(stored + "\n"))
+        assertNull(Identity.decode("\n"))
     }
 }
