@@ -184,13 +184,11 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     private fun isKnown(call: Call) = front?.call === call || back?.call === call
 
     private fun incoming(changed: Call): Boolean {
-        val first = front
-        when {
-            isKnown(changed) -> return false
-            first == null -> front = Leg(changed, CallPhase.Ringing)
-            // Somebody knocks while a call runs. There is room for one such caller.
-            back == null && first.phase == CallPhase.Active && !errandRunning -> back = Leg(changed, CallPhase.Ringing)
-            else -> {
+        if (isKnown(changed)) return false
+        when (arrival(front?.phase, back != null, errandRunning)) {
+            Arrival.Rings -> front = Leg(changed, CallPhase.Ringing)
+            Arrival.Knocks -> back = Leg(changed, CallPhase.Ringing)
+            Arrival.Busy -> {
                 changed.decline(Reason.Busy)
                 return false
             }
@@ -254,10 +252,8 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private fun describe(leg: Leg): PhoneCall {
         val remote = leg.call.remoteAddress
-        // A caller who withholds the number is shown as unknown, not under the word the system sends for that.
-        val number = remote.username.orEmpty().takeUnless { it.equals("anonymous", ignoreCase = true) }.orEmpty()
-        val name = remote.displayName?.takeIf { it.isNotBlank() && !it.equals("anonymous", ignoreCase = true) }
-        return PhoneCall(leg.phase, name ?: number, number, leg.since, held = leg.held)
+        val (name, number) = caller(remote.username, remote.displayName)
+        return PhoneCall(leg.phase, name, number, leg.since, held = leg.held)
     }
 
     /**
@@ -394,4 +390,28 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         const val PORT_RANDOM = -1
         const val PORT_NOT_OPENED = -2
     }
+}
+
+/** What becomes of a call that comes in. */
+internal enum class Arrival { Rings, Knocks, Busy }
+
+/**
+ * Where a new caller goes, given the call in [front] if there is one. Somebody may knock while a call runs, and
+ * there is room for one such caller: not while a call still rings or is being dialled, not behind a second
+ * call, and not during the short call that only sends a door code.
+ */
+internal fun arrival(front: CallPhase?, hasSecond: Boolean, errandRunning: Boolean): Arrival = when {
+    front == null -> Arrival.Rings
+    !hasSecond && front == CallPhase.Active && !errandRunning -> Arrival.Knocks
+    else -> Arrival.Busy
+}
+
+/**
+ * Name and number of the other side, from what the telephone system sends as [username] and [displayName]. A
+ * caller who withholds the number is shown as unknown, not under the word the system sends for that.
+ */
+internal fun caller(username: String?, displayName: String?): Pair<String, String> {
+    val number = username.orEmpty().takeUnless { it.equals("anonymous", ignoreCase = true) }.orEmpty()
+    val name = displayName?.takeIf { it.isNotBlank() && !it.equals("anonymous", ignoreCase = true) }
+    return (name ?: number) to number
 }
