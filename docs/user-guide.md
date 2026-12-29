@@ -157,7 +157,9 @@ photos, so both have to be done anew on another tablet.
 Optional. Set a pattern of at least four dots under Settings → Lock. The tablet then locks
 when the display goes off, after the idle time, on restart and when Home Assistant says so. A touch
 on the locked screen shows the pad. Five wrong patterns block it for half a minute, and each further five for
-longer, up to ten minutes; after the right pattern the pauses begin short again. The same pattern guards the settings.
+longer, up to ten minutes; after the right pattern the pauses begin short again. The pad goes away by itself after
+twenty seconds without a touch, except during such a pause, where it stays and counts down. The same pattern
+guards the settings.
 
 **The lock needs the accessibility service** (or device owner rights, see below). Without either it holds the
 launcher only: Android's bars can still be pulled in from the edge, and from there its settings and every other app.

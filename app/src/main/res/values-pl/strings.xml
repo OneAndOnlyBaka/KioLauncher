@@ -487,7 +487,7 @@
     <string name="ha_access_hint">Potrzebny dla asystenta głosowego, pogody, budzików z muzyką, komunikatów i odtwarzanego utworu.</string>
     <string name="lock_allowed">Dozwolone przy blokadzie</string>
     <string name="phone_remote_calls">Home Assistant może dzwonić i odbierać połączenia</string>
-    <string name="phone_remote_calls_hint">Wyłączone: przez MQTT można zakończyć połączenie, zawiesić je i wysłać kody drzwi, ale nie rozpocząć ani odebrać. Jedno i drugie otwiera mikrofon – włącz tylko wtedy, gdy nikt obcy nie ma dostępu do brokera.</string>
+    <string name="phone_remote_calls_hint">Dopóki jest wyłączone, przez MQTT można zakończyć połączenie, zawiesić je i wysłać kody drzwi, ale nie rozpocząć ani odebrać. Jedno i drugie otwiera mikrofon – włącz tylko wtedy, gdy nikt obcy nie ma dostępu do brokera.</string>
     <string name="mqtt_cert_unknown">Android nie zna certyfikatu brokera. Zanim go zaakceptujesz, porównaj ten odcisk z odciskiem na brokerze: %1$s</string>
     <string name="mqtt_cert_trust">Zaufaj temu certyfikatowi</string>
     <string name="mqtt_cert_trusted">Własny certyfikat brokera jest zaufany: %1$s</string>
@@ -522,7 +522,7 @@
     <string name="signed_only_off">Niepodpisane polecenia są przyjmowane: kto ma dostęp do brokera, może sterować tym tabletem.</string>
     <string name="signature_key_title">Klucz dla Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant może odblokować</string>
-    <string name="lock_remote_unlock_hint">Wyłączone: blokadę otwiera tylko wzór. Home Assistant nadal może blokować.</string>
+    <string name="lock_remote_unlock_hint">Gdy wyłączone, blokadę otwiera tylko wzór. Home Assistant może blokować w każdym przypadku.</string>
     <string name="mqtt_cert_changed">Broker pokazuje inny certyfikat niż zaakceptowany. Jeśli nie został wymieniony przez ciebie, ktoś może podsłuchiwać: nie akceptuj go. Nowy odcisk: %1$s</string>
     <string name="certificate_unknown">Android nie ufa certyfikatowi %1$s. Jeśli pochodzi z własnego urzędu, zainstaluj certyfikat tego urzędu w ustawieniach Androida (Zabezpieczenia → Szyfrowanie i dane logowania → Zainstaluj certyfikat → Certyfikat CA). Zaakceptowanie certyfikatu brokera nie obejmuje tego adresu.</string>
     <string name="certificate_date">Certyfikat %1$s wygasł lub nie jest jeszcze ważny. Sprawdź datę i godzinę na tym urządzeniu, a jeśli są poprawne, odnów certyfikat na serwerze.</string>

@@ -487,7 +487,7 @@
     <string name="ha_access_hint">Nodig voor de spraakassistent, het weer, wekkers met muziek, aankondigingen en de afgespeelde titel.</string>
     <string name="lock_allowed">Toegestaan bij vergrendeling</string>
     <string name="phone_remote_calls">Home Assistant mag bellen en oproepen aannemen</string>
-    <string name="phone_remote_calls_hint">Uit: via MQTT kan een gesprek worden beëindigd, in de wacht gezet en van deurcodes voorzien, maar niet gestart of aangenomen. Beide openen de microfoon: alleen inschakelen als geen onbekende je broker kan bereiken.</string>
+    <string name="phone_remote_calls_hint">Zolang dit uit staat, kan via MQTT een gesprek worden beëindigd, in de wacht gezet en van deurcodes voorzien, maar niet gestart of aangenomen. Beide openen de microfoon: alleen inschakelen als geen onbekende je broker kan bereiken.</string>
     <string name="mqtt_cert_unknown">Android kent het certificaat van de broker niet. Vergelijk deze vingerafdruk met die van je broker voordat je het accepteert: %1$s</string>
     <string name="mqtt_cert_trust">Dit certificaat vertrouwen</string>
     <string name="mqtt_cert_trusted">Het eigen certificaat van de broker wordt vertrouwd: %1$s</string>
@@ -522,7 +522,7 @@
     <string name="signed_only_off">Niet-ondertekende opdrachten worden aanvaard: wie toegang heeft tot de broker kan deze tablet bedienen.</string>
     <string name="signature_key_title">Sleutel voor Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant mag ontgrendelen</string>
-    <string name="lock_remote_unlock_hint">Uit: de vergrendeling opent alleen met het patroon. Home Assistant kan nog wel vergrendelen.</string>
+    <string name="lock_remote_unlock_hint">Staat dit uit, dan opent de vergrendeling alleen met het patroon. Vergrendelen kan Home Assistant altijd.</string>
     <string name="mqtt_cert_changed">De broker toont een ander certificaat dan het geaccepteerde. Als je het niet zelf hebt vervangen, luistert er misschien iemand mee: accepteer het dan niet. Nieuwe vingerafdruk: %1$s</string>
     <string name="certificate_unknown">Android vertrouwt het certificaat van %1$s niet. Komt het van een eigen autoriteit, installeer dan het certificaat van die autoriteit in de Android-instellingen (Beveiliging → Versleuteling en inloggegevens → Een certificaat installeren → CA-certificaat). Het geaccepteerde certificaat van de broker geldt niet voor dit adres.</string>
     <string name="certificate_date">Het certificaat van %1$s is verlopen of nog niet geldig. Controleer de datum en tijd van dit apparaat en vernieuw anders het certificaat op de server.</string>

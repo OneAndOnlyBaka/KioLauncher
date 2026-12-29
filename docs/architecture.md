@@ -338,7 +338,7 @@ stateDiagram-v2
     PatternPad --> Open: password for a forgotten pattern (removes the pattern)
     PatternPad --> Locked: cancel or timeout
     PatternPad --> Blocked: 5 wrong patterns or passwords
-    Blocked --> PatternPad: after 30 s
+    Blocked --> PatternPad: after the pause (the pad stays and counts down)
     Locked --> Open: unlock command from Home Assistant
 ```
 

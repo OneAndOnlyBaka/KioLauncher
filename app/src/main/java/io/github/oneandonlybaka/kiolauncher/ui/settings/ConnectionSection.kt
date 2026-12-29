@@ -204,7 +204,9 @@ private fun BrokerAccount(form: SettingsFormState, hasMqttPassword: Boolean) {
                 form.mqttPasswordEdited = true
             },
             label = R.string.mqtt_password,
-            placeholder = {
+            // Below the field, not as its placeholder: that one shows only while the field has the focus, and
+            // a stored password looked like none.
+            supportingText = {
                 if (hasMqttPassword && !form.mqttPasswordEdited) Text(stringResource(R.string.mqtt_password_stored))
             },
             modifier = Modifier.weight(1f),
@@ -245,8 +247,12 @@ private fun HomeAssistantAccess(form: SettingsFormState, hasHaToken: Boolean) {
             form.haTokenEdited = true
         },
         label = R.string.assist_token,
-        placeholder = { if (hasHaToken && !form.haTokenEdited) Text(stringResource(R.string.mqtt_password_stored)) },
-        supportingText = { Text(stringResource(R.string.assist_token_hint)) },
+        supportingText = {
+            Column {
+                if (hasHaToken && !form.haTokenEdited) Text(stringResource(R.string.mqtt_password_stored))
+                Text(stringResource(R.string.assist_token_hint))
+            }
+        },
         modifier = Modifier.fillMaxWidth(),
     )
 }

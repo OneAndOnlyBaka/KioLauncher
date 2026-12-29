@@ -487,7 +487,7 @@
     <string name="ha_access_hint">Serve per l\'assistente vocale, il meteo, le sveglie con musica, gli annunci e il titolo in riproduzione.</string>
     <string name="lock_allowed">Consentito da bloccato</string>
     <string name="phone_remote_calls">Home Assistant può chiamare e rispondere</string>
-    <string name="phone_remote_calls_hint">Disattivato: via MQTT una chiamata può essere chiusa, messa in attesa e ricevere codici porta, ma non avviata né accettata. Entrambe aprono il microfono: attivalo solo se nessun estraneo può raggiungere il tuo broker.</string>
+    <string name="phone_remote_calls_hint">Finché è disattivato, via MQTT una chiamata può essere chiusa, messa in attesa e ricevere codici porta, ma non avviata né accettata. Entrambe aprono il microfono: attivalo solo se nessun estraneo può raggiungere il tuo broker.</string>
     <string name="mqtt_cert_unknown">Android non conosce il certificato del broker. Confronta questa impronta con quella del tuo broker prima di accettarlo: %1$s</string>
     <string name="mqtt_cert_trust">Considera attendibile questo certificato</string>
     <string name="mqtt_cert_trusted">Il certificato proprio del broker è considerato attendibile: %1$s</string>
@@ -522,7 +522,7 @@
     <string name="signed_only_off">I comandi non firmati vengono accettati: chi ha accesso al broker può comandare questo tablet.</string>
     <string name="signature_key_title">Chiave per Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant può sbloccare</string>
-    <string name="lock_remote_unlock_hint">Disattivato: il blocco si apre solo con la sequenza. Home Assistant può comunque bloccare.</string>
+    <string name="lock_remote_unlock_hint">Se disattivato, il blocco si apre solo con la sequenza. Home Assistant può bloccare in ogni caso.</string>
     <string name="mqtt_cert_changed">Il broker mostra un certificato diverso da quello accettato. Se non l\'hai sostituito tu, qualcuno potrebbe essere in ascolto: non accettarlo. Nuova impronta: %1$s</string>
     <string name="certificate_unknown">Android non considera attendibile il certificato di %1$s. Se proviene da una tua autorità, installa il certificato di quell\'autorità nelle impostazioni di Android (Sicurezza → Crittografia e credenziali → Installa un certificato → Certificato CA). Accettare il certificato del broker non vale per questo indirizzo.</string>
     <string name="certificate_date">Il certificato di %1$s è scaduto o non è ancora valido. Controlla data e ora di questo dispositivo, altrimenti rinnova il certificato sul server.</string>
