@@ -278,6 +278,7 @@ internal class SettingsFormState(
      */
     fun draft(stored: Config): Config {
         val dashboard = dashboardUrlNormalized ?: stored.dashboardUrl
+        val brightest = autoBrightnessMaxNumber ?: stored.autoBrightnessMax
         return stored.copy(
             // Connection
             mqttHost = if (mqttHostValid) mqttHost.trim() else stored.mqttHost,
@@ -321,8 +322,9 @@ internal class SettingsFormState(
             weatherEntity = if (weatherEntityValid) weatherEntity.trim() else stored.weatherEntity,
             // Display
             autoBrightness = autoBrightness,
-            autoBrightnessMin = autoBrightnessMinNumber ?: stored.autoBrightnessMin,
-            autoBrightnessMax = autoBrightnessMaxNumber ?: stored.autoBrightnessMax,
+            // Not above the brightest that is stored with it: while that field still waits for its new value, the old pair stays.
+            autoBrightnessMin = autoBrightnessMinNumber?.takeIf { it <= brightest } ?: stored.autoBrightnessMin,
+            autoBrightnessMax = brightest,
             proximityWake = proximityWake,
             motionWake = motionWake,
             idleDimSeconds = idleDimSecondsNumber ?: stored.idleDimSeconds,
