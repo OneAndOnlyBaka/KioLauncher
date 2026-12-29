@@ -90,7 +90,7 @@ class SetupServer(
     private val certificate = SetupCertificate(context, secrets)
     @Volatile private var identity: Pair<Identity, SSLSocketFactory>? = null
     private var session: String? = null
-    private var failures = 0
+    private val tries = CodeTries(MAX_FAILURES)
 
     /** Counts how often the page was switched off, so that one being switched on notices it. */
     private var stops = 0
@@ -150,7 +150,7 @@ class SetupServer(
         identity = own
         session = null
         waiting = null
-        failures = 0
+        tries.reset()
         lastUse = System.nanoTime()
         val waiting = ArrayBlockingQueue<Runnable>(WAITING_REQUESTS)
         val pool = ThreadPoolExecutor(WORKERS, WORKERS, 30, TimeUnit.SECONDS, waiting, ThreadPoolExecutor.AbortPolicy())
@@ -415,17 +415,18 @@ class SetupServer(
     private fun logIn(request: HttpRequest, expected: String): Pair<ByteArray, (() -> Unit)?> {
         // The tablet shows it in two groups, and some type the gap as well.
         val code = SetupHttp.form(request)["code"].orEmpty().filterNot(Char::isWhitespace)
-        if (same(expected, code)) {
+        // Counted before it is looked at: tries that arrive together are not more than one after the other would be.
+        if (tries.begin() && same(expected, code)) {
             val token = token()
-            synchronized(lock) { session = token; failures = 0 }
+            synchronized(lock) { session = token }
+            tries.reset()
             lastUse = System.nanoTime()
             val headers = listOf("Location: /", "Set-Cookie: $COOKIE=$token; Secure; HttpOnly; SameSite=Strict; Path=/")
             return SetupHttp.response(HTTP_SEE_OTHER, headers = headers) to null
         }
         // Guessing is slow, and after a few tries it is over until somebody is at the tablet again.
         Thread.sleep(WRONG_CODE_DELAY_MS)
-        val over = synchronized(lock) { ++failures >= MAX_FAILURES }
-        return SetupHttp.response(HTTP_FORBIDDEN, pages.login(wrong = true)) to (if (over) ::stop else null)
+        return SetupHttp.response(HTTP_FORBIDDEN, pages.login(wrong = true)) to (if (tries.used) ::stop else null)
     }
 
     private fun save(section: SetupSection, request: HttpRequest): Pair<ByteArray, (() -> Unit)?> {
@@ -468,13 +469,6 @@ class SetupServer(
         Forgotten.MqttPassword -> secrets.mqttPassword
         Forgotten.HaToken -> secrets.haToken
         Forgotten.SipPassword -> secrets.sipPassword
-    }
-
-    /** A form post must come from the page itself, not from some other site open in the same browser. */
-    private fun sameOrigin(request: HttpRequest): Boolean {
-        val origin = request.headers["origin"] ?: return true
-        val from = runCatching { URI(origin) }.getOrNull() ?: return false
-        return from.scheme == "https" && from.authority != null && from.authority.equals(request.headers["host"], ignoreCase = true)
     }
 
     private fun same(a: String, b: String) = MessageDigest.isEqual(a.toByteArray(), b.toByteArray())
@@ -537,3 +531,28 @@ class SetupServer(
  */
 internal fun arrivesFromAnotherDevice(at: String?, from: String?, fromHere: Boolean, shown: List<String>): Boolean =
     at != null && at in shown && from != null && !fromHere && from !in shown
+
+/** A form post must come from the page itself, not from some other site open in the same browser. */
+internal fun sameOrigin(request: HttpRequest): Boolean {
+    val origin = request.headers["origin"] ?: return true
+    val from = runCatching { URI(origin) }.getOrNull() ?: return false
+    return from.scheme == "https" && from.authority != null && from.authority.equals(request.headers["host"], ignoreCase = true)
+}
+
+/** How often a code may be tried before somebody has to be at the tablet again. */
+internal class CodeTries(private val most: Int) {
+    private var count = 0
+
+    /** Whether another code may be looked at. It counts as a wrong one until [reset] says otherwise. */
+    @Synchronized
+    fun begin(): Boolean = count < most && run { count++; true }
+
+    /** After the right code, and when the page is switched on with a new one. */
+    @Synchronized
+    fun reset() {
+        count = 0
+    }
+
+    /** No try is left. */
+    val used: Boolean @Synchronized get() = count >= most
+}
