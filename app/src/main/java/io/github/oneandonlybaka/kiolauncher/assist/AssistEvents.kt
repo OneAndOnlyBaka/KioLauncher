@@ -74,7 +74,8 @@ object SpeechAddress {
      * A path is taken from Home Assistant itself. A full address is one in the network and nothing else: the
      * player would also open a file or another app's data. Without encryption it is fetched only where Home
      * Assistant itself is reached that way and that is allowed, so the spoken text does not cross readable
-     * although the conversation did not.
+     * although the conversation did not. This judges the address that is named: where its server sends the player
+     * on is not looked at.
      */
     fun of(home: String, allowPlain: Boolean, answer: String): String? {
         val address = answer.trim()

@@ -565,7 +565,8 @@ What is built in against misuse. What is still a problem is in [known problems](
 - Whatever sends the token gets address and token together from `HomeAccess`, which leaves the token out where it may not go.
 - The assistant's spoken answer is fetched from a path on Home Assistant or from a full `https` address, without the token
   (`SpeechAddress`); a full `http` address only where Home Assistant itself is reached without encryption, and nothing with
-  another scheme, such as a file on the tablet.
+  another scheme, such as a file on the tablet. Only the address that is named is judged, not one its server redirects the
+  player to.
 - An installation from version 0.1.0 that used such a connection keeps it (`Settings.read`); the settings mark it.
 
 **Certificates**
