@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.setup
 
+import kotlin.concurrent.thread
+import javax.net.ssl.X509TrustManager
+import javax.net.ssl.SSLSocket
+import javax.net.ssl.SSLServerSocket
+import javax.net.ssl.SSLContext
+import java.net.InetAddress
 import java.math.BigInteger
 import java.security.KeyPair
 import java.security.KeyPairGenerator
@@ -64,5 +70,49 @@ class SelfSignedTest {
         assertTrue(worthless(Duration.ofDays(825)))
         // Made while the clock was ahead.
         assertTrue(worthless(Duration.ofSeconds(-1)))
+    }
+
+    @Test
+    fun namesManyAddressesOfBothKinds() {
+        val six = ByteArray(16).also { it[0] = 0xfd.toByte(); it[15] = 1 }
+        val addresses = (1..40).map { byteArrayOf(192.toByte(), 0, 2, it.toByte()) } + six
+        val got = certificate(Instant.parse("2026-12-28T10:00:00Z"), addresses)
+        got.verify(pair.public)
+        val named = got.subjectAlternativeNames.filter { it[0] == 7 }.map { it[1] as String }
+        assertEquals(41, named.size)
+        assertTrue("192.0.2.40" in named && named.any { ':' in it })
+    }
+
+    @Test
+    fun answersAnEncryptedConnectionWithItsCertificateAndComesBackFromStorage() {
+        val from = Instant.now().minusSeconds(60)
+        val made = Identity(pair.private, listOf(certificate(from)))
+        val stored = Identity.decode(made.encode())!!
+        assertEquals(made.fingerprint, stored.fingerprint)
+        assertTrue(Regex("[0-9A-F]{2}(:[0-9A-F]{2}){31}").matches(stored.fingerprint))
+        assertEquals(1, stored.length)
+
+        val seen = ArrayList<X509Certificate>()
+        val anyone = object : X509TrustManager {
+            override fun checkClientTrusted(chain: Array<out X509Certificate>, type: String) = Unit
+            override fun checkServerTrusted(chain: Array<out X509Certificate>, type: String) { seen += chain }
+            override fun getAcceptedIssuers() = emptyArray<X509Certificate>()
+        }
+        val client = SSLContext.getInstance("TLS").apply { init(null, arrayOf(anyone), null) }.socketFactory
+        (stored.sslContext().serverSocketFactory.createServerSocket(0, 1, InetAddress.getLoopbackAddress()) as SSLServerSocket).use { server ->
+            val answering = thread {
+                repeat(2) { server.accept().use { it.getOutputStream().apply { write("ok".toByteArray()); flush() } } }
+            }
+            for (version in listOf("TLSv1.2", "TLSv1.3")) {
+                (client.createSocket(InetAddress.getLoopbackAddress(), server.localPort) as SSLSocket).use { socket ->
+                    socket.enabledProtocols = arrayOf(version)
+                    socket.soTimeout = 10_000
+                    assertEquals(version, "ok", String(socket.getInputStream().readBytes()))
+                    assertEquals(version, socket.session.protocol)
+                }
+            }
+            answering.join(10_000)
+        }
+        assertEquals(listOf(made.certificate, made.certificate), seen)
     }
 }
