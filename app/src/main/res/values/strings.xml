@@ -488,7 +488,7 @@
     <string name="ha_access_hint">Needed for the voice assistant, the weather, music alarms, announcements and the playing title.</string>
     <string name="lock_allowed">Allowed while locked</string>
     <string name="phone_remote_calls">Home Assistant may start and answer calls</string>
-    <string name="phone_remote_calls_hint">Off: over MQTT a call can be ended, put on hold and given door codes, but not started or answered. Either opens the microphone, so switch it on only if nobody you do not trust can reach your broker.</string>
+    <string name="phone_remote_calls_hint">While this is off, over MQTT a call can be ended, put on hold and given door codes, but not started or answered. Either opens the microphone, so switch it on only if nobody you do not trust can reach your broker.</string>
     <string name="mqtt_cert_unknown">Android does not know the broker\'s certificate. Compare this fingerprint with the one at your broker before you accept it: %1$s</string>
     <string name="mqtt_cert_trust">Trust this certificate</string>
     <string name="mqtt_cert_trusted">Trusting the broker\'s own certificate %1$s</string>
@@ -523,7 +523,7 @@
     <string name="signed_only_off">Unsigned commands are accepted: whoever has access to the broker can control this tablet.</string>
     <string name="signature_key_title">Key for Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant may unlock</string>
-    <string name="lock_remote_unlock_hint">Off: the lock opens with the pattern only. Home Assistant can still lock.</string>
+    <string name="lock_remote_unlock_hint">When this is off, the lock opens with the pattern only. Home Assistant can lock either way.</string>
     <string name="mqtt_cert_changed">The broker shows a different certificate than the one you accepted. If you did not replace it yourself, somebody may be listening in: do not accept it. New fingerprint: %1$s</string>
     <string name="certificate_unknown">Android does not trust the certificate of %1$s. If it comes from an authority of your own, install that authority\'s certificate in Android\'s settings (Security → Encryption &amp; credentials → Install a certificate → CA certificate). Accepting the broker\'s certificate does not cover this address.</string>
     <string name="certificate_date">The certificate of %1$s has expired or is not valid yet. Check the date and time of this device, and otherwise renew the certificate on the server.</string>

@@ -487,7 +487,7 @@
     <string name="ha_access_hint">Necesario para el asistente de voz, el tiempo, las alarmas con música, los anuncios y el título en reproducción.</string>
     <string name="lock_allowed">Permitido con bloqueo</string>
     <string name="phone_remote_calls">Home Assistant puede llamar y contestar llamadas</string>
-    <string name="phone_remote_calls_hint">Desactivado: por MQTT se puede terminar una llamada, ponerla en espera y enviarle códigos de puerta, pero no iniciarla ni contestarla. Ambas cosas abren el micrófono: actívalo solo si nadie ajeno puede llegar a tu broker.</string>
+    <string name="phone_remote_calls_hint">Mientras esté desactivado, por MQTT se puede terminar una llamada, ponerla en espera y enviarle códigos de puerta, pero no iniciarla ni contestarla. Ambas cosas abren el micrófono: actívalo solo si nadie ajeno puede llegar a tu broker.</string>
     <string name="mqtt_cert_unknown">Android no conoce el certificado del broker. Compara esta huella con la de tu broker antes de aceptarlo: %1$s</string>
     <string name="mqtt_cert_trust">Confiar en este certificado</string>
     <string name="mqtt_cert_trusted">Se confía en el certificado propio del broker: %1$s</string>
@@ -522,7 +522,7 @@
     <string name="signed_only_off">Se aceptan órdenes sin firmar: quien tenga acceso al broker puede controlar esta tableta.</string>
     <string name="signature_key_title">Clave para Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant puede desbloquear</string>
-    <string name="lock_remote_unlock_hint">Desactivado: el bloqueo solo se abre con el patrón. Home Assistant puede seguir bloqueando.</string>
+    <string name="lock_remote_unlock_hint">Si está desactivado, el bloqueo solo se abre con el patrón. Home Assistant puede bloquear en cualquier caso.</string>
     <string name="mqtt_cert_changed">El broker muestra un certificado distinto del que aceptaste. Si no lo has cambiado tú, puede que alguien esté escuchando: no lo aceptes. Nueva huella: %1$s</string>
     <string name="certificate_unknown">Android no confía en el certificado de %1$s. Si procede de una autoridad propia, instala el certificado de esa autoridad en los ajustes de Android (Seguridad → Cifrado y credenciales → Instalar un certificado → Certificado de CA). Aceptar el certificado del broker no sirve para esta dirección.</string>
     <string name="certificate_date">El certificado de %1$s ha caducado o aún no es válido. Comprueba la fecha y la hora de este dispositivo y, si son correctas, renueva el certificado en el servidor.</string>

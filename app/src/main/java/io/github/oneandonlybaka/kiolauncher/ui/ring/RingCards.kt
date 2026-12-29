@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -77,12 +78,19 @@ private fun RingCard(title: String, subtitle: String, later: RingAction, off: Ri
             Text(subtitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FilledTonalButton(onClick = later.onClick, modifier = Modifier.weight(1f).heightIn(min = 76.dp)) {
-                    Text(later.label, style = MaterialTheme.typography.titleLarge)
+                    RingLabel(later.label)
                 }
                 Button(onClick = off.onClick, modifier = Modifier.weight(1f).heightIn(min = 76.dp)) {
-                    Text(off.label, style = MaterialTheme.typography.titleLarge)
+                    RingLabel(off.label)
                 }
             }
         }
     }
+}
+
+/** One line that shrinks before it wraps: "Snooze 9 min" is long in some languages and the card is narrow. */
+@Composable
+private fun RingLabel(text: String) {
+    val style = MaterialTheme.typography.titleLarge
+    Text(text, style = style, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = style.fontSize))
 }

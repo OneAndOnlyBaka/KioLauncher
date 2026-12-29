@@ -487,7 +487,7 @@
     <string name="ha_access_hint">Necessário para o assistente de voz, a meteorologia, os alarmes com música, os anúncios e o título em reprodução.</string>
     <string name="lock_allowed">Permitido com bloqueio</string>
     <string name="phone_remote_calls">O Home Assistant pode ligar e atender chamadas</string>
-    <string name="phone_remote_calls_hint">Desligado: por MQTT uma chamada pode ser terminada, colocada em espera e receber códigos de porta, mas não iniciada nem atendida. Ambas abrem o microfone: ligue apenas se ninguém estranho alcançar o seu broker.</string>
+    <string name="phone_remote_calls_hint">Enquanto estiver desligado, por MQTT uma chamada pode ser terminada, colocada em espera e receber códigos de porta, mas não iniciada nem atendida. Ambas abrem o microfone: ligue apenas se ninguém estranho alcançar o seu broker.</string>
     <string name="mqtt_cert_unknown">O Android não conhece o certificado do broker. Compare esta impressão digital com a do seu broker antes de o aceitar: %1$s</string>
     <string name="mqtt_cert_trust">Confiar neste certificado</string>
     <string name="mqtt_cert_trusted">O certificado próprio do broker é de confiança: %1$s</string>
@@ -522,7 +522,7 @@
     <string name="signed_only_off">São aceites comandos não assinados: quem tiver acesso ao broker pode comandar este tablet.</string>
     <string name="signature_key_title">Chave para o Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant pode desbloquear</string>
-    <string name="lock_remote_unlock_hint">Desligado: o bloqueio só abre com o padrão. O Home Assistant pode continuar a bloquear.</string>
+    <string name="lock_remote_unlock_hint">Se estiver desligado, o bloqueio só abre com o padrão. O Home Assistant pode bloquear em qualquer caso.</string>
     <string name="mqtt_cert_changed">O broker mostra um certificado diferente do que aceitou. Se não o substituiu, alguém pode estar a escutar: não o aceite. Nova impressão digital: %1$s</string>
     <string name="certificate_unknown">O Android não confia no certificado de %1$s. Se vier de uma autoridade própria, instala o certificado dessa autoridade nas definições do Android (Segurança → Encriptação e credenciais → Instalar um certificado → Certificado da AC). Aceitar o certificado do broker não abrange este endereço.</string>
     <string name="certificate_date">O certificado de %1$s expirou ou ainda não é válido. Verifica a data e a hora deste dispositivo; se estiverem certas, renova o certificado no servidor.</string>

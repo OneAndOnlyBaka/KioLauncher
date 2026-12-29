@@ -487,7 +487,7 @@
     <string name="ha_access_hint">Wird für den Sprachassistenten, das Wetter, Musik-Wecker, Durchsagen und den laufenden Titel gebraucht.</string>
     <string name="lock_allowed">Gesperrt erlaubt</string>
     <string name="phone_remote_calls">Home Assistant darf anrufen und Anrufe annehmen</string>
-    <string name="phone_remote_calls_hint">Aus: Über MQTT lässt sich ein Anruf beenden, halten und mit Türcodes versehen, aber nicht beginnen oder annehmen. Beides öffnet das Mikrofon – nur einschalten, wenn niemand Fremdes deinen Broker erreicht.</string>
+    <string name="phone_remote_calls_hint">Solange dies aus ist, lässt sich über MQTT ein Anruf beenden, halten und mit Türcodes versehen, aber nicht beginnen oder annehmen. Beides öffnet das Mikrofon – nur einschalten, wenn niemand Fremdes deinen Broker erreicht.</string>
     <string name="mqtt_cert_unknown">Android kennt das Zertifikat des Brokers nicht. Vergleiche diesen Fingerabdruck mit dem an deinem Broker, bevor du es annimmst: %1$s</string>
     <string name="mqtt_cert_trust">Diesem Zertifikat vertrauen</string>
     <string name="mqtt_cert_trusted">Dem eigenen Zertifikat des Brokers wird vertraut: %1$s</string>
@@ -522,7 +522,7 @@
     <string name="signed_only_off">Unsignierte Befehle werden angenommen: Wer Zugang zum Broker hat, kann dieses Tablet steuern.</string>
     <string name="signature_key_title">Schlüssel für Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant darf entsperren</string>
-    <string name="lock_remote_unlock_hint">Aus: Die Sperre öffnet sich nur mit dem Muster. Sperren kann Home Assistant weiterhin.</string>
+    <string name="lock_remote_unlock_hint">Ohne diesen Schalter öffnet sich die Sperre nur mit dem Muster. Sperren kann Home Assistant immer.</string>
     <string name="mqtt_cert_changed">Der Broker zeigt ein anderes Zertifikat als das angenommene. Wenn du es nicht selbst getauscht hast, hört vielleicht jemand mit: dann nicht annehmen. Neuer Fingerabdruck: %1$s</string>
     <string name="certificate_unknown">Android vertraut dem Zertifikat von %1$s nicht. Stammt es von einer eigenen Zertifizierungsstelle, installiere deren Zertifikat in den Android-Einstellungen (Sicherheit → Verschlüsselung &amp; Anmeldedaten → Zertifikat installieren → CA-Zertifikat). Das angenommene Zertifikat des Brokers gilt hier nicht.</string>
     <string name="certificate_date">Das Zertifikat von %1$s ist abgelaufen oder noch nicht gültig. Prüfe Datum und Uhrzeit dieses Geräts und erneuere sonst das Zertifikat auf dem Server.</string>

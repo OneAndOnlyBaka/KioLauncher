@@ -487,7 +487,7 @@
     <string name="ha_access_hint">Nécessaire pour l\'assistant vocal, la météo, les réveils en musique, les annonces et le titre en cours.</string>
     <string name="lock_allowed">Autorisé quand verrouillé</string>
     <string name="phone_remote_calls">Home Assistant peut passer et prendre des appels</string>
-    <string name="phone_remote_calls_hint">Désactivé : par MQTT, un appel peut être terminé, mis en attente et recevoir des codes de porte, mais pas lancé ni pris. Les deux ouvrent le micro : à activer seulement si aucune personne non fiable n\'atteint votre broker.</string>
+    <string name="phone_remote_calls_hint">Tant que c\'est désactivé, par MQTT, un appel peut être terminé, mis en attente et recevoir des codes de porte, mais pas lancé ni pris. Les deux ouvrent le micro : à activer seulement si aucune personne non fiable n\'atteint votre broker.</string>
     <string name="mqtt_cert_unknown">Android ne connaît pas le certificat du broker. Comparez cette empreinte avec celle de votre broker avant de l\'accepter : %1$s</string>
     <string name="mqtt_cert_trust">Faire confiance à ce certificat</string>
     <string name="mqtt_cert_trusted">Le certificat propre au broker est accepté : %1$s</string>
@@ -522,7 +522,7 @@
     <string name="signed_only_off">Les commandes non signées sont acceptées : quiconque a accès au broker peut commander cette tablette.</string>
     <string name="signature_key_title">Clé pour Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant peut déverrouiller</string>
-    <string name="lock_remote_unlock_hint">Désactivé : le verrou ne s\'ouvre qu\'avec le schéma. Home Assistant peut toujours verrouiller.</string>
+    <string name="lock_remote_unlock_hint">Sans cette option, le verrou ne s\'ouvre qu\'avec le schéma. Home Assistant peut verrouiller dans tous les cas.</string>
     <string name="mqtt_cert_changed">Le broker présente un autre certificat que celui que vous avez accepté. Si vous ne l\'avez pas remplacé vous-même, quelqu\'un écoute peut-être : ne l\'acceptez pas. Nouvelle empreinte : %1$s</string>
     <string name="certificate_unknown">Android ne fait pas confiance au certificat de %1$s. S\'il vient de votre propre autorité, installez le certificat de celle-ci dans les paramètres d\'Android (Sécurité → Chiffrement et identifiants → Installer un certificat → Certificat CA). Accepter le certificat du broker ne suffit pas pour cette adresse.</string>
     <string name="certificate_date">Le certificat de %1$s a expiré ou n\'est pas encore valide. Vérifiez la date et l\'heure de cet appareil, sinon renouvelez le certificat sur le serveur.</string>
