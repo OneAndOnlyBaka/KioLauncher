@@ -605,7 +605,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   removed at the tablet, and the lock switch is refused while there is none. Tiles and alarms are not on the page (a restored backup
   replaces them).
 - What the page shows and what it takes are the same list (`SetupForm`), one area at a time; a field that is not in it, or not
-  offered on this tablet, is ignored, and a switch that was not on the page yet when it was opened keeps its value. Values follow the rules for Home Assistant (`ConfigJson.apply`) wherever these cover them. One invalid value
+  offered on this tablet, is ignored, and a switch that was not on the page yet when it was opened keeps its value. Values follow the rules for Home Assistant (`ConfigJson`, one setting at a time) wherever these cover them. One invalid value
   and nothing of the area is stored. A unit test fails if a setting is missing on the page,
   apart from the few it names, such as the choice of the photos, which has a page of its own (`PhotoPage`).
 - When the broker changes, the accepted broker certificate is dropped, as at the tablet. When the broker, Home Assistant or the
