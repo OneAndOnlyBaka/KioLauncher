@@ -57,9 +57,9 @@ for something that is remote already, follows the skill `security-finding`.
   `sensor`, `button`). Settings are `config` category entities, diagnostic values `diagnostic`.
   The English name there makes the entity's id: do not change it later. The name people see is a
   text `entity_<key>` in all eight languages, listed in `mqtt/EntityNames.kt` (a test looks for gaps).
-- `mqtt/HaBridge.kt`: publish the state when the setting changes (`setState`). A setting is
+- `mqtt/HaEntities.kt`: publish the state when the setting changes (`publishSettings`). A setting is
   parsed in `mqtt/SettingCommand.kt` (with a test); for anything else handle the
-  command in `onMessage`. Settings entities are refused while remote settings are switched off on
+  command in `mqtt/HaCommands.kt`, carry it out through `Panel` (in `mqtt/HaBridge.kt`), and test it in `HaCommandsTest`. Settings entities are refused while remote settings are switched off on
   the tablet; plain commands (display, messages, timers) are not.
 - Signatures need nothing here: `onMessage` checks them before it hands a message on, and `Discovery.message` gives
   every entity with a `command_topic` its signing template (a test goes through all of them). An entity kind that
@@ -72,7 +72,7 @@ for something that is remote already, follows the skill `security-finding`.
 
 Parse it in a small pure function next to the feature (`LightCommand.parse`, `ShowCommand.parse`,
 `CallCommand.parse`, `NotifyJson.parse`): strict, bounded, returning null for anything unknown,
-with a unit test. `HaBridge` only routes.
+with a unit test. `HaCommands` only routes.
 
 ## 5. Documentation
 

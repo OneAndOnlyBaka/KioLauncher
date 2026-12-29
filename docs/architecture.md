@@ -152,6 +152,8 @@ flowchart TB
 
     subgraph ha["Home Assistant link"]
         bridge["HaBridge"]
+        commands["HaCommands<br/>what a message may do"]
+        entities["HaEntities<br/>what is reported"]
         mqtt["MqttLink in MqttService"]
         socket["HaSocket<br/>WebSocket API"]
         sensors["SensorPublisher"]
@@ -175,7 +177,9 @@ flowchart TB
     core --> device
     core --> data
     bridge --> mqtt
-    bridge --> core
+    bridge --> commands
+    bridge --> entities
+    commands --> core
     bridge --> sensors
     assist --> socket
     announcer --> socket
@@ -203,7 +207,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant |
 | `ui/settings`, `ui/about`, `ui/theme`, `ui/dim` | Settings, licences, colour schemes, quick panel with the media row |
 | `apps` | Installed apps, tiles and their order, icon packs |
-| `mqtt` | Connection, topics, discovery payloads, and `HaBridge`, which maps topics to actions |
+| `mqtt` | Connection, topics, discovery payloads, `HaCommands`, which decides what a message may do, `HaEntities`, which reports to Home Assistant, and `HaBridge`, which ties both to the tablet |
 | `assist`, `announce`, `music`, `weather` | Everything that uses Home Assistant's WebSocket and REST API |
 | `alarm`, `timer` | Alarms and timers, their storage, the ringer, music alarms |
 | `photos` | The slide show of the clock style "Photos": its three sources (folder, album in Home Assistant, uploads), the order, which prints lie on the table |
@@ -226,7 +230,14 @@ activity shows when the launcher itself is in front.
 
 ## Home Assistant link
 
-`HaBridge` is the only place that knows MQTT topics. Incoming messages are parsed into typed
+Only the package `mqtt` knows MQTT topics. `HaCommands` takes every incoming message: it checks whether the message counts
+(signature, kept by the broker, too many) and whether the tablet allows what it asks for, and passes it on through the
+interface `Panel`. `HaEntities` announces the entities and publishes their states. Neither uses Android, so the gates
+and the announcements are unit-tested as a whole; `HaBridge` connects them to the broker and to the parts of the launcher.
+`AlarmCenter` and `TimerCenter` are kept free of Android in the same way: they get a file, a clock and `Wakeups`, and
+their tests let the time pass by themselves.
+
+Incoming messages are parsed into typed
 commands (`LightCommand`, `ShowCommand`, `NotifyCommand`, `CallCommand`, …) by small pure functions
 that are unit-tested, and then handed to the part that carries them out. Outgoing states are
 retained, so Home Assistant sees the current values after its own restart.
@@ -256,7 +267,7 @@ A message with answer buttons, end to end:
 sequenceDiagram
     participant HA as Home Assistant
     participant B as MQTT broker
-    participant Br as HaBridge
+    participant Br as HaBridge, HaCommands
     participant N as NotificationCenter
     participant UI as Card (activity or overlay)
     actor U as Person
@@ -485,7 +496,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   message cannot have the tablet fetch and play an address or open another app's file. A file chosen at the tablet stays possible.
 - The broker is told in the MQTT 5 connection that the tablet takes 64 KB (`MqttLink`), and delivers nothing longer; a broker
   that knows only MQTT 3.1.1 cannot be told, which the settings say. Retained messages on command topics are dropped
-  (`HaBridge.onMessage`), so no command is carried out again at every connection. `homeassistant/status` makes the tablet
+  (`HaCommands.onMessage`), so no command is carried out again at every connection. `homeassistant/status` makes the tablet
   announce itself at most every ten seconds.
 - While the tablet itself speaks an announcement, rings or plays an alarm's music, the assistant does not wait for its wake word and `set/assist`
   is refused; an announcement waits while somebody talks with the assistant (`KioApp.ownSound`, `Announcer`).
@@ -498,7 +509,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 - `dial` and `answer` on `call/command` are ignored unless "Home Assistant may start and answer
   calls" is on. That switch is off by default and is neither readable nor settable over MQTT.
   Ending, declining and holding a call and the door codes work without it.
-- **Signed commands.** With "Only accept signed commands" on, `HaBridge.onMessage` passes on only what `SignatureGate` let
+- **Signed commands.** With "Only accept signed commands" on, `HaCommands.onMessage` passes on only what `SignatureGate` let
   through: an envelope `{"p", "t", "s"}` whose signature fits the key, the topic it arrived on, the time and the text
   (`Signature.mac`, built like an HMAC out of SHA-256 over texts, because that is all a Home Assistant template can compute), not older
   or newer than a minute, not seen before and not from before the launcher started. That is decided at one place, before anybody
