@@ -127,6 +127,29 @@ class AlarmJsonTest {
     }
 
     @Test
+    fun `switching on and off and deleting take the words true and false as text too, shuffle and insist do not`() {
+        // Automations send them this way; what is taken must not change under them.
+        assertEquals(false, merged(""""enabled":"false"""").alarm?.enabled)
+        assertEquals(true, merged(""""enabled":"true"""", onto = base.copy(enabled = false)).alarm?.enabled)
+        assertEquals(emptyList<String>(), merged(""""enabled":"true"""").errors)
+        assertTrue(AlarmJson.deletes(json("""{"id":"a","delete":true}""")))
+        assertTrue(AlarmJson.deletes(json("""{"id":"a","delete":"true"}""")))
+        // In any case, as the parser reads the words.
+        assertTrue(AlarmJson.deletes(json("""{"id":"a","delete":"TRUE"}""")))
+        assertEquals(false, merged(""""enabled":"False"""").alarm?.enabled)
+        for (no in listOf("false", "\"false\"", "1", "\"1\"", "\"yes\"", "\"\"", "null", "[true]", "{}")) {
+            assertFalse(no, AlarmJson.deletes(json("""{"id":"a","delete":$no}""")))
+        }
+        assertFalse(AlarmJson.deletes(json("""{"id":"a"}""")))
+        // In a message that changes the alarm the field is passed over, whatever it holds.
+        assertEquals(emptyList<String>(), merged(""""delete":false,"name":"Kept"""").errors)
+        // What makes an alarm louder or harder to stop takes no text, in whatever case.
+        for (key in listOf("shuffle", "insist")) {
+            for (text in listOf("true", "false", "TRUE")) assertEquals("$key $text", "$key: expected true or false", refused("\"$key\":\"$text\""))
+        }
+    }
+
+    @Test
     fun `snooze and volume stay within their limits`() {
         assertEquals(1, merged(""""snooze_minutes":1""").alarm?.snoozeMinutes)
         assertEquals(Alarm.MAX_SNOOZE, merged(""""snooze_minutes":60""").alarm?.snoozeMinutes)

@@ -240,6 +240,9 @@ object AlarmJson {
         return Result(alarm, errors)
     }
 
+    /** Whether [json] asks for its alarm to be removed. Takes `"true"` as text too, as `enabled` does. */
+    fun deletes(json: JsonObject): Boolean = (json["delete"] as? JsonPrimitive)?.booleanOrNull == true
+
     /** `06:30`, or a time with seconds, of which only hour and minute are used. */
     private fun parseTime(text: String): LocalTime? =
         runCatching { LocalTime.parse(if (text.length == TIME_LENGTH) text else text.take(TIME_WITH_SECONDS_LENGTH)) }.getOrNull()

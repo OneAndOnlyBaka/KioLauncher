@@ -367,7 +367,7 @@ class AlarmCenter(
         val json = runCatching { Json.parseToJsonElement(payload) as? JsonObject }.getOrNull()
             ?: return listOf("expected a JSON object")
         val id = (json["id"] as? JsonPrimitive)?.content
-        if ((json["delete"] as? JsonPrimitive)?.booleanOrNull == true) {
+        if (AlarmJson.deletes(json)) {
             if (id == null) return listOf("id: missing")
             delete(id)
             return emptyList()
