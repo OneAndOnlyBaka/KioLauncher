@@ -704,6 +704,6 @@ Unit tests (`app/src/test`, 45 test classes) cover what can be tested without a 
 payloads, parsers for every MQTT command, settings as JSON, the pattern hash, alarm and timer
 arithmetic, tile order, time formats. Run them with `./gradlew test`.
 
-Everything that needs a device was tested by hand and with scripts over ADB on one tablet, against
+Everything that needs a device was tested by hand and with scripts over ADB, most of it on one tablet, against
 a backend in containers (`dev/compose.yaml`: Mosquitto, Home Assistant, Music Assistant, speech
 services; `dev/setup-asterisk.sh` for a telephone system). There are no instrumented tests.

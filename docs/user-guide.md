@@ -531,7 +531,7 @@ speakers. Corrections are welcome.
 
 ## Limits you should know
 
-- Developed and tested on **one tablet** (Android 17, landscape). It also runs on a small smart display
+- Developed and tested on **two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display
   with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried. Portrait and Android 12 to 16
   have not been tested.
 - **Device owner mode** has been tried in emulators only (Android 16 and 17), not on a real tablet and not together
