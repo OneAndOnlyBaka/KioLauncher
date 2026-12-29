@@ -100,6 +100,9 @@ internal class HaCommands(
     /** The key the entities were last announced for. */
     private var announcedKey: String? = null
 
+    /** What the topics begin with that a check of the signature has to be for. */
+    private var checkedBase: String? = null
+
     /** Whether something is on record at [Topics.commandError] that the next good command clears. */
     @Volatile private var commandFailed = false
 
@@ -120,9 +123,17 @@ internal class HaCommands(
             // The answer to the last check was signed with the old key: Home Assistant is to see that it no longer fits.
             if (announcedKey != null) {
                 if (key.isNotEmpty()) setState(Keys.SIGNATURE, checkAnswer(config, key, CHECK_NEW_KEY))
-                _signatureCheck.value = null
+                synchronized(_signatureCheck) { _signatureCheck.value = null }
             }
             announcedKey = key
+        }
+        // The signature covers the topic: with other topics Home Assistant's file has to be changed and tried again.
+        val base = Topics(config.deviceId, config.mqttTopic).base
+        synchronized(_signatureCheck) {
+            if (base != checkedBase) {
+                checkedBase = base
+                _signatureCheck.value = null
+            }
         }
         remoteConfig = config.remoteConfig
         remoteUnlock = config.lockRemoteUnlock
@@ -196,7 +207,11 @@ internal class HaCommands(
             // nothing about it, and must not talk the owner into switching signatures off.
             if (signatureChecked || _signatureCheck.value is SignatureCheck.Fine || !checkLimit.allow(uptime())) return
         }
-        _signatureCheck.value = check
+        synchronized(_signatureCheck) {
+            // The topics or the key may have changed since the message came: it says nothing about the new ones.
+            if (base != checkedBase || signatureKey() != key) return
+            _signatureCheck.value = check
+        }
         scope.launch {
             // The answer tells Home Assistant how its message fared, signed, so that it can tell whether the tablet's key is its own.
             setState(Keys.SIGNATURE, checkAnswer(settings.config.first(), key, answer))

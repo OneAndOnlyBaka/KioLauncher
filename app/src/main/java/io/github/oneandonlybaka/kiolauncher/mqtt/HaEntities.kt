@@ -62,8 +62,8 @@ internal class HaEntities(
 
     /** Whether the entities were last announced as signing ones; null before the first time. */
     private var announcedSigned: Boolean? = null
-    private var lastAnnounce = Long.MIN_VALUE / 2
-    private var announceDue = false
+    private val announcing = Paced(::announce)
+    private val confirming = Paced(::confirm)
 
     /** Sensors whose values are not to leave the tablet. */
     @Volatile private var withheld: Set<String> = emptySet()
@@ -115,6 +115,11 @@ internal class HaEntities(
     /** Only while holding [states]. */
     private fun publishState(t: Topics, key: String, value: String) {
         outbox.publish(t.state(key), value, retain = true)
+        publishSigned(t, key, value)
+    }
+
+    /** Only while holding [states]. */
+    private fun publishSigned(t: Topics, key: String, value: String) {
         val secret = signatureKey()
         if (key !in Keys.SIGNED_STATES || !signs(secret)) return
         val now = clock()
@@ -230,23 +235,62 @@ internal class HaEntities(
     }
 
     /**
-     * Home Assistant says it has started, or somebody says that the tablet is gone, which makes Home Assistant forget how old
-     * the signed states are that it has: everything is announced again, but not more often than every few
+     * Home Assistant says it has started: everything is announced again, but not more often than every few
      * seconds. Such a message needs no signature, and each one is answered with some hundred of the tablet's.
+     */
+    fun announceSoon() = announcing.soon()
+
+    /**
+     * Somebody says that the tablet is gone, which makes Home Assistant forget how old the signed states are that
+     * it has. Only what that undoes is told again: the entities themselves are still there.
      *
      * @param after wait at least that long, in milliseconds.
      */
-    fun announceSoon(after: Long = 0) {
-        val now = uptime()
-        val wait = synchronized(this) {
-            if (announceDue) return
-            (lastAnnounce + ANNOUNCE_EVERY_MS - now).coerceAtLeast(after).also { announceDue = it > 0 }
+    fun confirmSoon(after: Long) = confirming.soon(after)
+
+    /**
+     * Tells the signed states again every few minutes. The tablet does not learn of everything that leaves an old
+     * one in Home Assistant: an "offline" can be made too large for the broker to deliver it here, and a state
+     * can be refused because a clock was wrong for a moment.
+     */
+    suspend fun keepConfirming() {
+        while (true) {
+            delay(CONFIRM_EVERY_MS)
+            if (connected()) confirm()
         }
-        if (wait == 0L) return announce()
-        scope.launch {
-            delay(wait)
-            synchronized(this@HaEntities) { announceDue = false }
-            if (connected()) announce()
+    }
+
+    /** Says that the tablet is there, and in which state it is as far as that is signed. */
+    private fun confirm() {
+        val t = topics ?: return
+        confirming.happened()
+        outbox.publish(t.availability, Topics.ONLINE, retain = true)
+        synchronized(states) {
+            for (key in Keys.SIGNED_STATES) if (key !in withheld) states[key]?.let { publishSigned(t, key, it) }
+        }
+    }
+
+    /** Does [act] when asked to, but not more often than every few seconds, however often it is asked. */
+    private inner class Paced(private val act: () -> Unit) {
+        private var last = Long.MIN_VALUE / 2
+        private var due = false
+
+        @Synchronized
+        fun happened() {
+            last = uptime()
+        }
+
+        fun soon(after: Long = 0) {
+            val wait = synchronized(this) {
+                if (due) return
+                (last + ANSWER_EVERY_MS - uptime()).coerceAtLeast(after).also { due = it > 0 }
+            }
+            if (wait == 0L) return act()
+            scope.launch {
+                delay(wait)
+                synchronized(this@Paced) { due = false }
+                if (connected()) act()
+            }
         }
     }
 
@@ -254,7 +298,7 @@ internal class HaEntities(
     fun announce() {
         val t = topics ?: return
         val d = device ?: return
-        synchronized(this) { lastAnnounce = uptime() }
+        announcing.happened()
         for (topic in Discovery.retired(t)) outbox.publish(topic, "", retain = true)
         // The light is another kind of light when it signs, and Home Assistant only takes that for a new entity.
         val signed = signedOnly
@@ -285,7 +329,10 @@ internal class HaEntities(
         private const val ON = "ON"
         private const val OFF = "OFF"
         private const val MINUTE_MS = 60_000L
-        private const val ANNOUNCE_EVERY_MS = 10_000L
+        private const val ANSWER_EVERY_MS = 10_000L
+
+        /** Each time adds an entry per signed entity to Home Assistant's history, so not more often than it helps. */
+        private const val CONFIRM_EVERY_MS = 5 * MINUTE_MS
 
         fun timestamp(time: ZonedDateTime): String = time.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
 

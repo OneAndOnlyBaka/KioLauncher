@@ -500,8 +500,8 @@ What is built in against misuse. What is still a problem is in [known problems](
   message cannot have the tablet fetch and play an address or open another app's file. A file chosen at the tablet stays possible.
 - The broker is told in the MQTT 5 connection that the tablet takes 64 KB (`MqttLink`), and delivers nothing longer; a broker
   that knows only MQTT 3.1.1 cannot be told, which the settings say. Retained messages on command topics are dropped
-  (`HaCommands.onMessage`), so no command is carried out again at every connection. `homeassistant/status`, or an `offline` on `availability`, makes the tablet
-  announce itself at most every ten seconds.
+  (`HaCommands.onMessage`), so no command is carried out again at every connection. `homeassistant/status` makes the tablet
+  announce itself, and an `offline` on `availability` makes it confirm its signed states, each at most every ten seconds.
 - While the tablet itself speaks an announcement, rings or plays an alarm's music, the assistant does not wait for its wake word and `set/assist`
   is refused; an announcement waits while somebody talks with the assistant (`KioApp.ownSound`, `Announcer`).
   A conversation that is open when the tablet begins to sound is ended (`AssistController.start`), and an alarm's music
@@ -517,7 +517,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   through: an envelope `{"p", "t", "s"}` whose signature fits the key, the topic it arrived on, the time and the text
   (`Signature.mac`, built like an HMAC out of SHA-256 over texts, because that is all a Home Assistant template can compute), not older
   or newer than a minute, not seen before and not from before the launcher started. That is decided at one place, before anybody
-  looks at what a message says; only `homeassistant/status` and an `offline` on `availability` are taken unsigned, and all they do is have the tablet announce itself. With the switch off an unsigned message counts as before,
+  looks at what a message says; only `homeassistant/status` and an `offline` on `availability` are taken unsigned, and all they do is have the tablet announce itself or confirm its signed states. With the switch off an unsigned message counts as before,
   an envelope must still be good. The key is made on the tablet, kept in `Secrets` and leaves it only in the file for Home Assistant
   (`SignatureFile`), saved at the tablet or downloaded from the setup page: never over MQTT, not in the backup, not logged. The
   switch cannot be set over MQTT and is not published, though whoever reads at the broker can tell how it stands from the announced entities,
@@ -527,7 +527,9 @@ What is built in against misuse. What is still a problem is in [known problems](
   So do the lock, motion and the call (`Keys.SIGNED_STATES`) on `signed/<key>`, but only once a check has succeeded, because an entity that checks shows nothing without
   the file. Their entities refuse what is older than a minute or older than the state they have; the time of that is kept as their attribute `signed`,
   as a template has no other memory (`SignatureFile.state`). What the broker kept over a restart of Home Assistant is therefore refused as well, and the tablet signs it anew when `homeassistant/status` says `online`,
-  when its clock was set, and when anybody but itself says `offline` on `availability` (`HaEntities.announceSoon`). A change of the topics takes back that a check has succeeded (`Config.doubtingSignature`).
+  when its clock was set (`HaEntities.announceSoon`), and when anybody but itself says `offline` on `availability` (`HaEntities.confirmSoon`). It also does so every five minutes while it is awake
+  (`HaEntities.keepConfirming`): an `offline` over 64 KB makes Home Assistant forget the time too, and the broker does not deliver it to the tablet.
+  A change of the topics takes back that a check has succeeded (`Config.doubtingSignature`), and what the settings say about the last one.
   In the file the key sits inside a macro that cannot be imported, and that macro uses filters only, which a template that imports
   the file "with context" cannot replace by functions of its own. The time comes from a function, which can be replaced, so `kio_sign`
   compares it with the clock by a filter and signs only for the present moment. Message, time and signature of a command that was taken are

@@ -103,7 +103,7 @@ class HaBridge(
         outbox = outbox,
         setState = ::setState,
         onHomeAssistantStarted = { entities.announceSoon() },
-        onSaidOffline = { entities.announceSoon(after = CONTRADICT_MS) },
+        onSaidOffline = { entities.confirmSoon(after = CONTRADICT_MS) },
         signedBefore = StoredLatest(this.context.getSharedPreferences("signed_commands", Context.MODE_PRIVATE)),
         scope = scope,
         clock = System::currentTimeMillis,
@@ -143,6 +143,7 @@ class HaBridge(
         scope.launch { alarms.pausedUntil.collect { setState(Keys.ALARMS_PAUSED, it?.toString() ?: HaEntities.NONE) } }
         scope.launch { timers.timers.collect(entities::publishTimers) }
         scope.launch { sleepTimer.endsAt.collectLatest(entities::publishSleepTimer) }
+        scope.launch { entities.keepConfirming() }
         scope.launch { lock.closed.collect { setState(Keys.LOCK, if (it) "LOCKED" else "UNLOCKED") } }
         scope.launch { KioAccessibilityService.connected.collect { setState(Keys.ACCESSIBILITY, HaEntities.onOff(it)) } }
         scope.launch { motion.motion.collect { setState(Keys.MOTION, HaEntities.onOff(it)) } }

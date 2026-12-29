@@ -321,17 +321,64 @@ class HaEntitiesTest {
         assertEquals(4, announced())
     }
 
+    /** Topics that something was sent to, without what was there before. */
+    private fun sentSince(act: () -> Unit): List<String> {
+        sent.clear()
+        act()
+        return sent.map { it.first }
+    }
+
+    private val signedAgain by lazy { listOf(t.availability, t.signedState(Keys.LOCK), t.signedState(Keys.CALL)) }
+
     @Test
-    fun `an announcement can be made to wait, once for many`() {
-        entities.configure(config)
-        entities.moveTo(t, device)
-        repeat(5) { entities.announceSoon(after = 1_000) }
-        scope.advanceTimeBy(999)
-        assertEquals(0, sent.size)
-        scope.advanceTimeBy(2)
-        assertEquals(1, sent.count { it == t.availability to "online" })
-        scope.advanceTimeBy(60_000)
-        assertEquals(1, sent.count { it == t.availability to "online" })
+    fun `an offline from somebody else is answered with the signed states only, once for many`() {
+        key = Signature.newKey()
+        for (name in listOf(Keys.LOCK, Keys.CALL, Keys.MOTION, Keys.BATTERY)) entities.setState(name, "a")
+        start(signing.copy(motionEnabled = false))
+        assertEquals(emptyList<String>(), sentSince {
+            repeat(5) { entities.confirmSoon(after = 1_000) }
+            scope.advanceTimeBy(999)
+        })
+        assertEquals(signedAgain.toSet(), sentSince { scope.advanceTimeBy(2) }.toSet())
+        assertEquals("the states come after the tablet is there again", t.availability to "online", sent.first())
+        assertEquals(3, sent.size)
+        assertTrue(fits(t.signedState(Keys.LOCK), kept.getValue(t.signedState(Keys.LOCK)), key))
+        assertEquals("at most every ten seconds", emptyList<String>(), sentSince {
+            entities.confirmSoon(after = 1_000)
+            scope.advanceTimeBy(9_000)
+        })
+        assertEquals(3, sentSince { scope.advanceTimeBy(1_001) }.size)
+    }
+
+    @Test
+    fun `signed states are told again every five minutes, later than before`() {
+        key = Signature.newKey()
+        entities.setState(Keys.LOCK, "LOCKED")
+        entities.setState(Keys.CALL, "idle")
+        start(signing)
+        val first = kept.getValue(t.signedState(Keys.LOCK))
+        val job = scope.launch { entities.keepConfirming() }
+        scope.runCurrent()
+        assertEquals(emptyList<String>(), sentSince { scope.advanceTimeBy(299_999) })
+        assertEquals(signedAgain.toSet(), sentSince { scope.advanceTimeBy(2) }.toSet())
+        val second = kept.getValue(t.signedState(Keys.LOCK))
+        assertTrue(fits(t.signedState(Keys.LOCK), second, key))
+        assertTrue("LOCKED" in second && second != first)
+        connected = false
+        assertEquals("not without a connection", emptyList<String>(), sentSince { scope.advanceTimeBy(300_000) })
+        connected = true
+        assertEquals(3, sentSince { scope.advanceTimeBy(300_000) }.size)
+        job.cancel()
+    }
+
+    @Test
+    fun `without signatures only the presence is confirmed`() {
+        entities.setState(Keys.LOCK, "LOCKED")
+        start()
+        assertEquals(listOf(t.availability), sentSince {
+            entities.confirmSoon(after = 1_000)
+            scope.advanceTimeBy(1_001)
+        })
     }
 
     @Test
