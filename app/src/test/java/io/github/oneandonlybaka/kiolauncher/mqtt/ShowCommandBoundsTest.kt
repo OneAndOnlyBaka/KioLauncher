@@ -128,7 +128,7 @@ class ShowCommandBoundsTest {
         }
     }
 
-    /** Home Assistant reads `%61` as `a` and takes any number of strokes for one; so does the check. */
+    /** A server may read `%61` as `a` and take several strokes for one; the check reads an address as leniently as that. */
     @Test
     fun theSignInAndTheInterfaceAreNotReportedHoweverTheyAreWritten() {
         val server = "https://ha.example:8123"

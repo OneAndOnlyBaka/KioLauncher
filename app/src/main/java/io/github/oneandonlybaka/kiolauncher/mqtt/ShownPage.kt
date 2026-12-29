@@ -44,7 +44,7 @@ data class ShownInside(val page: ShownPage = ShownPage.Other, val view: String =
             if (!DashboardUrl.sameServer(address, dashboardUrl)) return ""
             val uri = runCatching { URI(address) }.getOrNull() ?: return ""
             val path = uri.rawPath.orEmpty()
-            // As the server reads it: Home Assistant takes `%61` for `a`, and the check must not be easier to pass than that.
+            // As a lenient server would read it, `%61` as `a` and several strokes as one: the check must not be easier to pass than the server.
             val read = uri.path.orEmpty().replace(STROKES, "/") + "/"
             return if (path.length > MAX_VIEW || PRIVATE.any(read::startsWith)) "" else path
         }
