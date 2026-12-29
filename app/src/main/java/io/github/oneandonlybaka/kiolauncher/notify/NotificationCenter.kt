@@ -46,12 +46,14 @@ class NotificationCenter(
         _messages.value = waiting.map { it.message }
         for (entry in waiting) {
             if (entry.expiresAt > 0) {
-                expires[entry.message.id] = entry.expiresAt
-                arm(entry.message, entry.expiresAt - time)
+                val left = entry.left(time)
+                expires[entry.message.id] = time + left
+                arm(entry.message, left)
             }
         }
+        // Also for an end that was brought nearer, see [StoredMessage.left].
+        if (gone.isNotEmpty() || waiting.any { it.expiresAt > 0 && it.expiresAt != expires[it.message.id] }) save()
         if (gone.isNotEmpty()) {
-            save()
             // A little later: right after the start there is no connection to report through.
             scope.launch {
                 delay(REPORT_AFTER_MS)

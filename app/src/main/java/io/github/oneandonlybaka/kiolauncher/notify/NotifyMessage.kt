@@ -35,7 +35,18 @@ data class NotifyMessage(
 )
 
 /** A waiting message as it is kept over a restart; [expiresAt] is 0 if it stays until answered. */
-data class StoredMessage(val message: NotifyMessage, val expiresAt: Long)
+data class StoredMessage(val message: NotifyMessage, val expiresAt: Long) {
+    /**
+     * Milliseconds until it ends, at [now]. Never more than its own timeout: a tablet that starts with its clock
+     * behind, as one without network does, would otherwise show it for as long as the clock was behind.
+     */
+    fun left(now: Long): Long {
+        val longest = (message.timeoutSeconds.takeIf { it > 0 } ?: NotifyJson.MAX_TIMEOUT_SECONDS) * 1000L
+        if (expiresAt <= now) return 0
+        // Out of range also where the difference is too big for a number.
+        return (expiresAt - now).takeIf { it in 1..longest } ?: longest
+    }
+}
 
 sealed interface NotifyCommand {
     data class Show(val message: NotifyMessage) : NotifyCommand
