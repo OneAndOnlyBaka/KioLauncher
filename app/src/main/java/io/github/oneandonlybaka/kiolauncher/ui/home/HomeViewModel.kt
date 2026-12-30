@@ -20,9 +20,11 @@ import io.github.oneandonlybaka.kiolauncher.apps.TileOrder
 import io.github.oneandonlybaka.kiolauncher.data.Background
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.device.ControlTier
+import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
+import io.github.oneandonlybaka.kiolauncher.ui.settings.TypedSecrets
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -32,6 +34,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -160,19 +164,24 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         updateTiles { TileOrder.move(it, visible, packageName, delta) }
     }
 
+    /** One after the other: address and password of a server belong together. */
+    private val saving = Mutex()
+
     /**
      * Saves the settings form; a secret that is null stays as it is. Tiles are edited elsewhere and are left as they are.
      *
      * What was typed is stored only after the addresses, and what it replaces goes before them: neither may
      * reach the other's server for a moment. Not to be broken off in between, or the secret would be gone.
      */
-    fun saveSettings(form: Config, mqttPassword: String?, haToken: String?, sipPassword: String?) = viewModelScope.launch {
-        withContext(NonCancellable) {
+    fun saveSettings(form: Config, typed: TypedSecrets) = viewModelScope.launch {
+        withContext(NonCancellable) { saving.withLock {
             val secrets = graph.secrets
-            if (mqttPassword != null) secrets.setMqttPassword("")
-            if (haToken != null) secrets.setHaToken("")
-            if (sipPassword != null) secrets.setSipPassword("")
+            if (typed.mqttPassword != null) secrets.setMqttPassword("")
+            if (typed.haToken != null) secrets.setHaToken("")
+            if (typed.sipPassword != null) secrets.setSipPassword("")
+            if (typed.doorCameraPassword != null) secrets.setDoorCameraPassword("")
             settings.update {
+                if (!DoorCameraAddress.sameServer(it.doorCamera, form.doorCamera)) secrets.setDoorCameraPassword("")
                 // What the form does not decide stays, and it cannot ask for signatures before Home Assistant has shown one.
                 form.copy(
                     tiles = it.tiles,
@@ -181,10 +190,11 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                     signedOnly = SignatureSetup.required(it, form.signedOnly),
                 )
             }
-            mqttPassword?.let(secrets::setMqttPassword)
-            haToken?.let { secrets.setHaToken(it.trim()) }
-            sipPassword?.let(secrets::setSipPassword)
-        }
+            typed.mqttPassword?.let(secrets::setMqttPassword)
+            typed.haToken?.let { secrets.setHaToken(it.trim()) }
+            typed.sipPassword?.let(secrets::setSipPassword)
+            typed.doorCameraPassword?.let(secrets::setDoorCameraPassword)
+        } }
     }
 
     fun deviceStatus() = DeviceStatus(

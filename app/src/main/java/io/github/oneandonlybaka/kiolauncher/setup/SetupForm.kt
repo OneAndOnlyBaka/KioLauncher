@@ -13,6 +13,7 @@ import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
 import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
+import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.CertPin
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneCert
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneCertificate
@@ -108,9 +109,10 @@ internal object SetupForm {
     const val MQTT_PASSWORD = "mqtt_password"
     const val HA_TOKEN = "ha_token"
     const val SIP_PASSWORD = "sip_password"
+    const val DOOR_CAMERA_PASSWORD = "door_camera_password"
 
     /** What the page never sends back to the browser. */
-    val SECRETS = setOf(MQTT_PASSWORD, HA_TOKEN, SIP_PASSWORD)
+    val SECRETS = setOf(MQTT_PASSWORD, HA_TOKEN, SIP_PASSWORD, DOOR_CAMERA_PASSWORD)
     private const val BRIGHTNESS_MIN = "auto_brightness_min"
     private const val BRIGHTNESS_MAX = "auto_brightness_max"
 
@@ -429,6 +431,13 @@ internal object SetupForm {
         lines("sip_door_buttons", R.string.phone_door_buttons, R.string.phone_door_buttons_hint, { it.sipDoorButtons }) { entered ->
             entered.takeIf { DoorButton.parse(it).size == it.size }?.let { copy(sipDoorButtons = it) }
         },
+        SetupField("door_camera", Caption(R.string.door_camera), FieldKind.Url, Caption(R.string.door_camera_hint), read = { it.doorCamera }) { c, text ->
+            text.takeIf(DoorCameraAddress::isValid)?.let { c.copy(doorCamera = it) }
+        },
+        SetupField("door_camera_user", Caption(R.string.mqtt_user), FieldKind.Text, read = { it.doorCameraUser }) { c, text ->
+            text.takeIf { it.length <= DoorCameraAddress.MAX_NAME }?.let { c.copy(doorCameraUser = it) }
+        },
+        SetupField(DOOR_CAMERA_PASSWORD, Caption(R.string.mqtt_password), FieldKind.Secret),
         lines("sip_targets", R.string.phone_targets, R.string.phone_targets_hint, { it.sipTargets }) { entered ->
             // No more and no longer than Home Assistant may send and a backup brings back.
             entered.takeIf { it.size <= ConfigJson.MAX_CALL_TARGETS && it.all { line -> line.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } && CallTarget.parse(it).size == it.size }

@@ -271,7 +271,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 | `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller` and `call_other` with the tablet's signature, where [signed commands](#signed-commands) are in use |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
-| `notify` | to tablet | A message, see below |
+| `notify` | to tablet | A message, also with pictures and camera streams, see below |
 | `notify/response` | from tablet | What happened to a message |
 | `announce`, `announce/error` | to / from tablet | Something to speak or play; what went wrong with it |
 | `alarm/set`, `alarm/vacation`, `alarm/command`, `alarm/error` | to / from tablet | Create, change, pause and answer alarms |
@@ -301,7 +301,7 @@ data:
 
 The message appears as a card, also over other apps. `wake` switches the display on, or starts the display timeout anew if it is on; without an
 answer the card disappears after `timeout` seconds; without `timeout`, or with `0` or `null`, it stays until it is answered. Sending the same `id` again replaces the card,
-an empty `message` removes it. A plain text instead of JSON is shown as it is.
+an empty `message`, without title, buttons or pictures, removes it. A plain text instead of JSON is shown as it is.
 
 At most 20 cards wait at a time; one more puts the oldest away, which is reported once as `dropped`, for example
 `{"event_type": "dropped", "id": "door"}`. Cards that are waiting for an answer outlast a restart of the launcher or the tablet. Their
@@ -341,6 +341,103 @@ automation:
         target:
           entity_id: light.front_door
 ```
+
+### Pictures and cameras in a message
+
+With `media` the message takes nearly the whole display and shows pictures and camera streams side by side, with the text and
+the buttons below. Both can be mixed:
+
+```yaml
+action: mqtt.publish
+data:
+  topic: kiolauncher/<id>/notify
+  payload: >
+    {"id": "garden", "title": "Movement in the garden", "message": "Switch the light on?",
+     "media": [{"camera": "camera.garden", "label": "Garden", "priority": 10},
+               {"camera": "camera.drive", "label": "Drive"},
+               {"image": "/local/plan.jpg"}, {"image": "image.last_visitor"}],
+     "actions": [{"id": "light", "label": "Light on"}, {"id": "no", "label": "No"}],
+     "timeout": 120, "wake": true}
+```
+
+| Field | Meaning |
+|---|---|
+| `media` | Up to 12 entries. An entry that cannot be used has the whole message refused, which `command/error` reports |
+| `camera` | The live stream of a camera entity |
+| `image` | A still: an `image.…` or `camera.…` entity, a path in Home Assistant such as `/local/plan.jpg`, or a web address |
+| `label` | Written on the picture, up to 60 characters |
+| `priority` | A whole number, 0 if missing. Higher ones come first; equal ones keep the order of the list |
+| `call` | Whether the message is shown during a call, see [below](#pictures-during-a-call) |
+
+Up to four are shown at once, fewer where they would become too small. The others are on further pages, reached with the arrows or by swiping. Only
+the streams in sight run, without sound, and none while the display is off.
+
+This needs the address of Home Assistant and an access token (Settings → Connection). The token's user must be allowed to see the
+cameras.
+
+**How a stream is shown.** The tablet tries, one after the other, what Home Assistant offers for the camera, and stays for ten minutes with what worked:
+
+1. **WebRTC**, nearly without delay. The tablet has to reach Home Assistant's port 18555 (TCP) for that, and its Android System WebView
+   has to play the camera's video format.
+2. **HLS**, just as smooth, but a few seconds behind.
+3. **Single pictures**, as many as Home Assistant delivers, at most about five a second where it fetches them one by one. That
+   can be as few as one every two or three seconds.
+
+A stream that breaks off or stands still is started again by itself. Home Assistant may hand out the last picture of a camera that is gone; the tablet cannot
+tell it from a new one.
+
+**Bringing a camera to the front.** With `update` only the pictures of a message that is still waiting are replaced; its text, buttons
+and timeout stay, and streams that go on being shown are not interrupted. If the panel is on another page it goes back to the first, unless somebody has turned the pages in the last ten
+seconds. A message that has been answered or closed does not come back.
+
+```yaml
+automation:
+  - alias: Show the camera that sees movement first
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.drive_motion
+        to: "on"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/notify
+          payload: >
+            {"id": "garden", "update": true,
+             "media": [{"camera": "camera.drive", "label": "Drive", "priority": 20},
+                       {"camera": "camera.garden", "label": "Garden", "priority": 10}]}
+```
+
+### Pictures during a call
+
+While the telephone rings or somebody speaks, messages with pictures wait beneath the call, unless they are meant for it:
+
+| `call` | The message |
+|---|---|
+| missing or `false` | is not shown during a call if it has pictures; it comes back afterwards |
+| `true` | is shown at once, and beside the call while there is one |
+| `"only"` | is shown beside a call only and goes when it ends, or after `timeout` (60 seconds if missing) when none comes; both are reported as `timeout` |
+
+So it does not matter whether the message arrives shortly before or after the first ring:
+
+```yaml
+automation:
+  - alias: Show the garden when the door rings
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.doorbell
+        to: "on"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/notify
+          payload: >
+            {"id": "ring", "call": "only", "title": "Somebody is at the door", "message": "Switch the light on?",
+             "media": [{"camera": "camera.garden", "label": "Garden"}],
+             "actions": [{"id": "light", "label": "Light on"}]}
+```
+
+The [camera at the door](user-guide.md#the-camera-at-the-door), which is set at the tablet, always comes first, then the pictures of all these messages by
+`priority`. Of their texts and buttons the newest is shown, below the call card. An answer or the × closes that message together with its pictures.
 
 ## Announcements
 

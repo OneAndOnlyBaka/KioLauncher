@@ -455,6 +455,15 @@ class HaCommandsTest {
     }
 
     @Test
+    fun `cameras that change places do not use up the room of messages`() {
+        val commands = commands()
+        repeat(100) { commands.onMessage(t.notify, """{"id":"a","update":true,"media":[{"camera":"camera.a"}]}""", retained = false) }
+        assertEquals(30, done.count { it == "notify" })
+        commands.onMessage(t.notify, """{"message":"x"}""", retained = false)
+        assertEquals(31, done.count { it == "notify" })
+    }
+
+    @Test
     fun `an announcement that says nothing is refused on its own topic`() {
         commands().onMessage(t.announce, """{"volume":5}""", retained = false)
         assertEquals(listOf("announce refused: not understood"), done)

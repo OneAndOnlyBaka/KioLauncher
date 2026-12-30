@@ -462,6 +462,16 @@
     <string name="phone_door_number_hint">A extensão que o intercomunicador tem na central telefónica, por exemplo 20. As suas chamadas passam então a chamar-se “Intercomunicador”, e só elas mostram os botões abaixo.</string>
     <string name="phone_door_buttons">Botões para o intercomunicador da porta</string>
     <string name="phone_door_buttons_hint">Um por linha, como Nome=Teclas, por exemplo Porta da frente=#1, Garagem=#2, Luz=#3. Durante uma chamada, o botão envia os tons das teclas; em “Ligar”, liga brevemente por si ao intercomunicador para os enviar.</string>
+    <string name="door_camera">Câmara da porta</string>
+    <string name="door_camera_hint">Mostrada durante as chamadas do intercomunicador. O tablet contacta a câmara diretamente, por exemplo rtsp://camera.local/stream ou http://camera.local/snapshot.jpg. O nome de utilizador e a palavra-passe vão nos respetivos campos, não no endereço.</string>
+    <string name="door_camera_refused">A câmara recusa o nome de utilizador e a palavra-passe.</string>
+    <string name="door_camera_check">Verificar a imagem</string>
+    <string name="door_camera_check_end">Fechar a imagem</string>
+    <string name="pictures_previous">Imagens anteriores</string>
+    <string name="pictures_next">Imagens seguintes</string>
+    <string name="pictures_none">Sem imagem. A tentar novamente.</string>
+    <string name="pictures_unusable">Não é possível mostrar esta imagem.</string>
+    <string name="pictures_no_access">Sem acesso ao Home Assistant. Verifique o endereço e o token de acesso nas definições.</string>
     <string name="call_door_station">Intercomunicador</string>
     <string name="call_on_hold">Em espera · %1$s</string>
     <string name="call_hold">Pôr em espera</string>

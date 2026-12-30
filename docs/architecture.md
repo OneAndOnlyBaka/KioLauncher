@@ -210,6 +210,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `ui/dashboard` | The WebView, its error handling and recovery |
 | `ui/clock` | Clock styles, the Black Forest scene, the table with photos, newspaper and pocket watch, alarm and timer pages, time and date formats |
 | `ui/lock` | Rest screen and pattern pad |
+| `ui/media` | Pictures and streams beside each other, with pages (`MediaGrid`, `GridShape`), and the scenes for a message and a call |
 | `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant |
 | `ui/settings`, `ui/about`, `ui/theme`, `ui/dim` | Settings, licences, colour schemes, quick panel with the media row |
 | `apps` | Installed apps, tiles and their order, icon packs |
@@ -219,7 +220,8 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `photos` | The slide show of the clock style "Photos": its three sources (folder, album in Home Assistant, uploads), the order, which prints lie on the table |
 | `sleep` | The sleep timer and how it silences the tablet |
 | `backup` | Settings and alarms as a file, and what may be taken from one |
-| `notify` | Message cards from Home Assistant, kept across restarts |
+| `notify` | Message cards from Home Assistant, kept across restarts; which pictures belong to them, in which order, and which are shown during a call (`Gallery`) |
+| `media` | Fetches pictures and streams: `HaMedia` from Home Assistant, `DoorCamera` from the camera at the door |
 | `lock` | Lock state and the pattern hash |
 | `device` | Display, brightness, volumes, accessibility service, device admin, lock guard, screen timeout |
 | `sensors` | Device sensors for Home Assistant, motion detection, audio meter |
@@ -511,6 +513,8 @@ What is built in against misuse. What is still a problem is in [known problems](
 - The number of the door intercom and the key tones of its buttons are set at the tablet or on the setup
   page, or come with a backup restored there, never over MQTT, so `door` over MQTT can only call that intercom and send those codes. For that call the microphone
   is switched off from the start.
+- The address and user of the camera at the door are neither readable nor settable over MQTT, as some cameras want a key in the address; the password is in the Keystore-encrypted store. An address with
+  `user:password@` is refused. Another server entered at the tablet, or the same one with less protection, on the setup page or by a backup, drops the password (`DoorCameraAddress.sameServer`). Redirects are not followed.
 - Whom the panel offers to call (`sip_targets`) is readable but set at the tablet or on the setup page only, like the
   door intercom: a touch on a familiar name must not lead to a number that came over MQTT.
 - A sound for an alarm or a timer that arrives over MQTT must be a sound in the tablet's media store (`RemoteTone`), so a
@@ -578,10 +582,11 @@ What is built in against misuse. What is still a problem is in [known problems](
   the same key.
 
 **Encryption**
-- No connection that would carry a password, the token or commands goes without encryption unless somebody has switched on "Allow
+- No connection that would carry the broker's password, the token or commands goes without encryption unless somebody has switched on "Allow
   unencrypted connections" at the tablet or on the setup page. It cannot be read or set over MQTT, and a backup can only switch it off. `HaBridge` then does not
   connect, and `DashboardController` neither loads an `http` address nor follows a link or redirect to one. A page that came
   without encryption is replaced when the switch goes off or its address changes to `https`, also while another app is in front.
+- The telephone over UDP or TCP and the camera at the door do not ask for that consent: many of these devices offer nothing else ([security](security.md#unencrypted-connections-can-be-allowed)).
 - `MqttLink` decides about every reconnect by itself, so a connection that is waiting to try again does not come back once
   the settings no longer allow it.
 - A connection to Home Assistant that began with `https` does not go on to an `http` address a server redirects it to
@@ -635,6 +640,21 @@ What is built in against misuse. What is still a problem is in [known problems](
 - A token that was refused is not tried again until it or the address changes, since Home Assistant can ban a device for that.
 - The kept copies carry of the camera's notes only the day and the place to about a kilometre.
 - Another choice deletes the photos kept from the album before, and gives back the access to a folder.
+
+**Pictures and cameras in messages**
+- The token goes only to the configured Home Assistant and there only to fixed paths (`HaPath.tokenAllowed`), without following redirects. Web addresses are
+  fetched without it.
+- One request finds out whether the token is accepted before several tiles ask at once; a refused one is not tried again until it or the address changes.
+  A picture that is answered with 401 without the token is not asked for again either, and after ten such addresses nothing is asked for without the token until the launcher starts anew or the address or token changes:
+  Home Assistant counts these as failed attempts to sign in and may ban the tablet.
+- WebRTC runs in a WebView with one page of the launcher's own (`assets/live.html`), which may load nothing. `LiveView` carries what it has to agree with the
+  camera, so the page never sees the token. STUN servers are taken out of what Home Assistant suggests: they stand in the internet and would learn of
+  every look at a camera (`IceServers`).
+- What is read is bounded: 8 MB for a picture, 4 MB for one of a sequence. Stills are decoded one after the other, those of the camera at the door apart from the others, and one in a message
+  that is too large or no picture is not fetched again while it is in sight. What the video player throws over a camera's answer is caught on its own thread (`VideoPlayer`), so nothing that goes wrong with a picture ends the launcher (`Pictures.keepShowing`). Pictures are decoded no larger than they are shown, and neither stored nor logged.
+- Streams run only while their page is in sight, the display is on and the launcher or its window over another app is in front.
+- Messages that only change pictures (`update`) have a limit of their own, so that they do not use up the room of real ones.
+- A stream whose picture stands still for five to ten seconds is ended: an old picture must not pass for what happens now (`VideoPlayer`).
 
 **Backup**
 - A file is encrypted with AES-256-GCM, so one that was changed does not open. The key is made from the password with

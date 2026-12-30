@@ -58,7 +58,7 @@ class SealedBackupTest {
 
     @Test
     fun aSecretGoesWithItsServer() {
-        val before = Config(mqttHost = "a", mqttPort = 1883, mqttTls = false, haUrl = "http://ha.example", sipServer = "pbx", sipTransport = "udp")
+        val before = Config(mqttHost = "a", mqttPort = 1883, mqttTls = false, haUrl = "http://ha.example", sipServer = "pbx", sipTransport = "udp", doorCamera = "http://cam.example/x")
         fun lost(after: Config, from: Config = before) = Forgotten.between(from, after)
         assertEquals(emptySet<Forgotten>(), lost(before.copy(deviceName = "x", mqttTls = true, sipTransport = "tls")))
         assertEquals(setOf(Forgotten.MqttPassword), lost(before.copy(mqttPort = 1884)))
@@ -73,7 +73,7 @@ class SealedBackupTest {
         assertEquals(setOf(Forgotten.SipPassword), lost(trusting))
         assertEquals(setOf(Forgotten.SipPassword), lost(trusting.copy(sipCert = "BBBB"), from = trusting))
         assertEquals(emptySet<Forgotten>(), lost(trusting.copy(sipCert = ""), from = trusting))
-        val safe = before.copy(mqttTls = true, haUrl = "https://ha.example", sipTransport = "tls")
+        val safe = before.copy(mqttTls = true, haUrl = "https://ha.example", sipTransport = "tls", doorCamera = "https://cam.example/x")
         assertEquals(Forgotten.entries.toSet(), lost(before, from = safe))
         assertEquals(emptySet<Forgotten>(), lost(Config(deviceName = "x"), from = Config()))
     }

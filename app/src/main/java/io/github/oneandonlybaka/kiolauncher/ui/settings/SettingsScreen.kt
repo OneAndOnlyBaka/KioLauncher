@@ -57,6 +57,7 @@ import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.device.ControlTier
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
+import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.mqtt.SensorCaps
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
@@ -103,7 +104,7 @@ fun SettingsScreen(
     onImportImage: (Uri, done: (Boolean) -> Unit) -> Unit,
     device: DeviceStatus,
     onRemoveDeviceOwner: () -> Unit,
-    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
+    onSave: (Config, TypedSecrets) -> Unit,
     onBack: () -> Unit,
     lock: LockController,
     tones: List<Tone>,
@@ -150,7 +151,7 @@ private fun SettingsForm(
     onImportImage: (Uri, done: (Boolean) -> Unit) -> Unit,
     device: DeviceStatus,
     onRemoveDeviceOwner: () -> Unit,
-    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
+    onSave: (Config, TypedSecrets) -> Unit,
     onBack: () -> Unit,
     lock: LockController,
     tones: List<Tone>,
@@ -197,7 +198,7 @@ private fun SettingsForm(
                         Section.Display -> DisplaySection(form, caps, hasFrontCamera)
                         Section.Lock -> LockSection(form, lock, device.tier)
                         Section.Sound -> SoundSection(form, tones)
-                        Section.Phone -> PhoneSection(form, app.phone, app.secrets)
+                        Section.Phone -> PhoneSection(form, config, app.phone, app.secrets)
                         Section.Device -> DeviceSection(form, device, sensors, hasFrontCamera, onRemoveDeviceOwner) { BackupPart(config, backupNotice) }
                     }
                 }
@@ -221,7 +222,7 @@ private fun AutoSave(
     form: SettingsFormState,
     config: Config,
     editing: Boolean,
-    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
+    onSave: (Config, TypedSecrets) -> Unit,
     onStale: () -> Unit,
 ) {
     // Measured against the stored settings this form knows, not against the latest: what a restored
@@ -233,20 +234,27 @@ private fun AutoSave(
     var sentPassword by remember { mutableStateOf<String?>(null) }
     var sentToken by remember { mutableStateOf<String?>(null) }
     var sentSipPassword by remember { mutableStateOf("") }
+    var sentCameraPassword by remember { mutableStateOf("") }
     val newPassword = form.mqttPassword.takeIf { form.mqttPasswordEdited && it != sentPassword }
     val newToken = form.haToken.takeIf { form.haTokenEdited && it != sentToken }
     val newSipPassword = form.sipPassword.takeIf { it.isNotEmpty() && it != sentSipPassword }
-    val pending = draft != sent || newPassword != null || newToken != null || newSipPassword != null
+    // With another server the stored one is dropped, see HomeViewModel.saveSettings; what still stands in the field is meant for the new one.
+    // Beside an address that is not finished it waits, or it would be stored for the camera before.
+    val otherCamera = !DoorCameraAddress.sameServer(sent.doorCamera, draft.doorCamera)
+    val newCameraPassword = form.doorCameraPassword.takeIf { form.doorCameraValid && it.isNotEmpty() && (it != sentCameraPassword || otherCamera) }
+    val typed = TypedSecrets(newPassword, newToken, newSipPassword, newCameraPassword)
+    val pending = draft != sent || typed != TypedSecrets()
     val commit by rememberUpdatedState {
         if (pending) {
             if (newSipPassword != null) sentSipPassword = newSipPassword
+            if (newCameraPassword != null) sentCameraPassword = newCameraPassword
             if (newPassword != null) sentPassword = newPassword
             if (newToken != null) sentToken = newToken
             sent = draft
-            onSave(form.draft(config), newPassword, newToken, newSipPassword)
+            onSave(form.draft(config), typed)
         }
     }
-    LaunchedEffect(draft, form.mqttPassword, form.haToken, form.sipPassword, editing, form.mqttTopicTyping) {
+    LaunchedEffect(draft, form.mqttPassword, form.haToken, form.sipPassword, form.doorCameraPassword, editing, form.mqttTopicTyping) {
         if (editing) delay(TYPING_PAUSE_MS)
         // Half a prefix would announce the tablet in Home Assistant under that name.
         if (form.mqttTopicTyping) awaitCancellation()
@@ -265,6 +273,12 @@ private fun AutoSave(
             }
         }
     }
+}
+
+/** Passwords and token typed anew; null for what stays as it is stored. */
+data class TypedSecrets(val mqttPassword: String? = null, val haToken: String? = null, val sipPassword: String? = null, val doorCameraPassword: String? = null) {
+    /** Not the secrets themselves, wherever this ends up in a message. */
+    override fun toString() = "TypedSecrets"
 }
 
 /** The sections in which something is missing or failing; they get a dot in the menu. */

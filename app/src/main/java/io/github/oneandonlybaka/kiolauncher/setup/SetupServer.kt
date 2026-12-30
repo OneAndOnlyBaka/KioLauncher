@@ -455,6 +455,7 @@ class SetupServer(
             result.secrets[SetupForm.MQTT_PASSWORD]?.let(secrets::setMqttPassword)
             result.secrets[SetupForm.HA_TOKEN]?.let(secrets::setHaToken)
             result.secrets[SetupForm.SIP_PASSWORD]?.let(secrets::setSipPassword)
+            result.secrets[SetupForm.DOOR_CAMERA_PASSWORD]?.let(secrets::setDoorCameraPassword)
             tellTheTablet()
             forgotten.any { kept(it).value.isEmpty() }
         }
@@ -470,6 +471,7 @@ class SetupServer(
         Forgotten.MqttPassword -> secrets.mqttPassword
         Forgotten.HaToken -> secrets.haToken
         Forgotten.SipPassword -> secrets.sipPassword
+        Forgotten.DoorCameraPassword -> secrets.doorCameraPassword
     }
 
     private fun same(a: String, b: String) = MessageDigest.isEqual(a.toByteArray(), b.toByteArray())

@@ -37,6 +37,20 @@ class OverlayHost(private val appContext: Context) : LifecycleOwner, SavedStateR
         registry.currentState = Lifecycle.State.CREATED
     }
 
+    /**
+     * Whether the window covers the whole display, as pictures need it, or only its cards. Everything it covers
+     * takes the touches away from the app beneath.
+     */
+    fun cover(whole: Boolean) {
+        val current = view ?: return
+        val params = current.layoutParams as? WindowManager.LayoutParams ?: return
+        val size = if (whole) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT
+        if (params.width == size) return
+        params.width = size
+        params.height = size
+        runCatching { manager?.updateViewLayout(current, params) }
+    }
+
     val isShowing: Boolean get() = view != null
 
     /** Returns false if the launcher has no way to draw over other apps. */

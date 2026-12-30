@@ -17,13 +17,20 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings as AndroidSettings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmCenter
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmMusic
@@ -50,6 +57,7 @@ import io.github.oneandonlybaka.kiolauncher.device.LockGuard
 import io.github.oneandonlybaka.kiolauncher.device.ScreenTimeout
 import io.github.oneandonlybaka.kiolauncher.device.UnlockActivity
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
+import io.github.oneandonlybaka.kiolauncher.media.HaMedia
 import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.HaBridge
 import io.github.oneandonlybaka.kiolauncher.mqtt.Keys
@@ -61,6 +69,7 @@ import io.github.oneandonlybaka.kiolauncher.music.MusicLibrary
 import io.github.oneandonlybaka.kiolauncher.music.NowPlaying
 import io.github.oneandonlybaka.kiolauncher.music.PlaybackControl
 import io.github.oneandonlybaka.kiolauncher.music.VideoPause
+import io.github.oneandonlybaka.kiolauncher.notify.Gallery
 import io.github.oneandonlybaka.kiolauncher.notify.NotificationCenter
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoAlbum
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoBookmark
@@ -77,15 +86,18 @@ import io.github.oneandonlybaka.kiolauncher.setup.SetupServer
 import io.github.oneandonlybaka.kiolauncher.sip.CallCommand
 import io.github.oneandonlybaka.kiolauncher.sip.CallPhase
 import io.github.oneandonlybaka.kiolauncher.sip.CallQuiet
-import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneLink
 import io.github.oneandonlybaka.kiolauncher.sleep.Silence
 import io.github.oneandonlybaka.kiolauncher.sleep.SleepTimer
 import io.github.oneandonlybaka.kiolauncher.timer.TimerCenter
 import io.github.oneandonlybaka.kiolauncher.ui.assist.AssistCard
-import io.github.oneandonlybaka.kiolauncher.ui.call.CallCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.WiredCallCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.callTiles
 import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
+import io.github.oneandonlybaka.kiolauncher.ui.media.CallScene
+import io.github.oneandonlybaka.kiolauncher.ui.media.MediaMessage
+import io.github.oneandonlybaka.kiolauncher.ui.media.Question
 import io.github.oneandonlybaka.kiolauncher.ui.notify.NotifyCards
 import io.github.oneandonlybaka.kiolauncher.ui.notify.OverlayHost
 import io.github.oneandonlybaka.kiolauncher.ui.ring.RingCards
@@ -124,8 +136,11 @@ class KioApp : Application() {
             onWake = { display.screenOn() },
             onResult = { type, id, action -> bridge.publishNotifyResult(type, id, action) },
             file = File(filesDir, "notifications.json"),
+            inCall = { phone.call.value != null },
         )
     }
+    /** Pictures and streams that a message names. */
+    val media by lazy { HaMedia(settings, secrets) }
     val lock by lazy { LockController(settings, secrets, display, scope, getSharedPreferences("lock_tries", MODE_PRIVATE), inUse = { !behindAnotherApp }) }
     val dimmer by lazy {
         val store = getSharedPreferences("dimmer", MODE_PRIVATE)
@@ -303,6 +318,7 @@ class KioApp : Application() {
             takeCallCommands()
             keepDisplayOnDuringCalls()
             quietenOtherSoundDuringCalls()
+            endMessagesWithTheCall()
             publishCallStates()
             nowPlaying.start()
             videoPause.start()
@@ -453,6 +469,15 @@ class KioApp : Application() {
             "kiolauncher:call",
         ).apply { setReferenceCounted(false) }
         phone.call.collect { if (it != null) awake.acquire(CALL_AWAKE_LIMIT_MS) else if (awake.isHeld) awake.release() }
+    }
+
+    /** Messages that were meant for the call only go with it. */
+    private fun endMessagesWithTheCall() = scope.launch {
+        var calling = false
+        phone.call.collect {
+            if (calling && it == null) notifications.callEnded()
+            calling = it != null
+        }
     }
 
     /** Other sound gives way for as long as there is a call, from the first ring on. */
@@ -606,7 +631,7 @@ class KioApp : Application() {
     /** Shows waiting messages and whatever rings above other apps whenever the launcher is not in front. */
     private fun watchOverlay() = scope.launch(Dispatchers.Main) {
         combine(notifications.messages, ringingNow, launcherInFront, assist.state, phone.call) { messages, ringing, inFront, assistant, calling ->
-            Triple(messages.isNotEmpty() || assistant.visible || calling != null, ringing, inFront)
+            Triple(Gallery.outsideCall(messages).isNotEmpty() || assistant.visible || calling != null, ringing, inFront)
         }.distinctUntilChanged().collect { (hasMessages, ringing, inFront) ->
             if (inFront || !(hasMessages || ringing)) {
                 overlay.hide()
@@ -627,41 +652,46 @@ class KioApp : Application() {
             val alarm by alarms.ringing.collectAsState()
             val timerList by timers.timers.collectAsState()
             val assistant by assist.state.collectAsState()
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                OverlayCallCard(look)
-                AssistCard(assistant, onCancel = assist::cancel)
-                RingCards(
-                    alarm = alarm,
-                    timers = timerList.filter { it.ringing },
-                    onSnooze = alarms::snooze,
-                    onDismiss = alarms::dismiss,
-                    onTimerStop = timers::stop,
-                    onTimerPlus = { timers.add(it, TIMER_EXTRA_MS) },
-                )
-                NotifyCards(messages = messages, onAnswer = notifications::answer, onDismiss = notifications::dismiss)
+            val calling by phone.call.collectAsState()
+            // Not while it is still open whether the launcher is locked: [LockController.closed].
+            val canAnswer = look?.sipAnswerLocked == true || !lock.closed.collectAsState().value
+            val active = display.state.collectAsState().value.on
+            val tiles = callTiles(this@KioApp, look, calling, messages)
+            val front = Gallery.front(messages, inCall = calling != null)
+            val question = if (calling != null) Gallery.question(messages) else null
+            val whole = tiles.isNotEmpty() || front != null
+            SideEffect { overlay.cover(whole) }
+            if (tiles.isNotEmpty()) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = CALL_SCRIM_ALPHA)).pointerInput(Unit) {}) {
+                    CallScene(this@KioApp, tiles, question, active) { WiredCallCard(this@KioApp, look, calling, canAnswer) }
+                }
+            } else if (front != null) {
+                MediaMessage(this@KioApp, front, active)
+            }
+            // Where the window covers everything the cards keep to their corner, as they do without pictures.
+            Box(if (whole) Modifier.fillMaxSize() else Modifier, contentAlignment = Alignment.TopEnd) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (tiles.isEmpty()) {
+                        WiredCallCard(this@KioApp, look, calling, canAnswer)
+                        question?.let { Question(this@KioApp, it) }
+                    }
+                    AssistCard(assistant, onCancel = assist::cancel)
+                    RingCards(
+                        alarm = alarm,
+                        timers = timerList.filter { it.ringing },
+                        onSnooze = alarms::snooze,
+                        onDismiss = alarms::dismiss,
+                        onTimerStop = timers::stop,
+                        onTimerPlus = { timers.add(it, TIMER_EXTRA_MS) },
+                    )
+                    NotifyCards(
+                        messages = Gallery.cards(messages, inCall = calling != null),
+                        onAnswer = notifications::answer,
+                        onDismiss = notifications::dismiss,
+                    )
+                }
             }
         }
-    }
-
-    @Composable
-    private fun OverlayCallCard(look: Config?) {
-        val calling by phone.call.collectAsState()
-        CallCard(
-            call = calling,
-            // Not while it is still open whether the launcher is locked: [LockController.closed].
-            canAnswer = look?.sipAnswerLocked == true || !lock.closed.collectAsState().value,
-            doors = DoorButton.parse(look?.sipDoorButtons.orEmpty()),
-            doorNumber = look?.sipDoorNumber.orEmpty(),
-            onAnswer = phone::answer,
-            targets = CallTarget.parse(look?.sipTargets.orEmpty()),
-            onHangUp = phone::hangUp,
-            onDecline = phone::decline,
-            onHold = phone::hold,
-            onSwap = phone::swap,
-            onDial = phone::dial,
-            onDoor = { call(CallCommand.Door(it.name)) },
-            onMute = phone::setMuted,
-        )
     }
 
     private fun bringLauncherToFront() {
@@ -687,6 +717,7 @@ class KioApp : Application() {
     }
 
     private companion object {
+        const val CALL_SCRIM_ALPHA = 0.7f
         /** System surfaces that pop up over the current app without replacing it. */
         const val OWN_SOUND_FADES_MS = 1_500L
 

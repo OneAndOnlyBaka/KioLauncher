@@ -95,7 +95,7 @@ private fun Card(message: NotifyMessage, onAnswer: (NotifyAction) -> Unit, onDis
 }
 
 @Composable
-private fun TitleAndText(message: NotifyMessage, modifier: Modifier = Modifier) {
+internal fun TitleAndText(message: NotifyMessage, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (message.title.isNotEmpty()) {
             Text(
@@ -119,7 +119,7 @@ private fun TitleAndText(message: NotifyMessage, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun DismissButton(onDismiss: () -> Unit) {
+internal fun DismissButton(onDismiss: () -> Unit) {
     val close = stringResource(R.string.dismiss)
     Box(
         Modifier
@@ -135,7 +135,7 @@ private fun DismissButton(onDismiss: () -> Unit) {
 
 /** The answers the message offers, side by side; the first is the one that stands out. */
 @Composable
-private fun ActionButtons(actions: List<NotifyAction>, onAnswer: (NotifyAction) -> Unit) {
+internal fun ActionButtons(actions: List<NotifyAction>, onAnswer: (NotifyAction) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         actions.forEachIndexed { index, action ->
             Button(

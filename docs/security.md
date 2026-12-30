@@ -36,11 +36,16 @@ it is, the tablet cannot tell Home Assistant from anybody else who may publish t
   silent sound file among them, keep the wake word off for as long as they come; the button on the panel still works.
   Give the assistant in Home Assistant no locks and no alarm system;
 - create, change, delete, switch off and pause alarms, so that one does not ring;
+- **show any camera** the access token may see, on the panel, over the lock as well, and put any picture with any label beside a call, a false view of
+  the door for instance. The pictures go to the panel only, not to that person;
+- **cover the panel** with messages whose pictures take the whole display, the pattern pad included. × closes each, and up to thirty a minute can follow, with as many changes of their pictures.
+  Alarms, timers and calls stay above them;
 - show messages, wake the display, ring timers and have the panel speak, at night too. Only
   floods are cut off, and a flood also keeps real messages away for up to a minute;
 - stop everything that plays and bring the launcher to the front with the sleep timer, and set an alarm that gets loud;
 - change the remote settings, and make the tablet request any `http` or `https` address, also one
-  only reachable inside your network. They learn little more than whether it worked;
+  only reachable inside your network, for a picture in a message again and again until it works or the message is gone. They learn little more than whether it worked. Where Home Assistant bans addresses after failed sign-ins, up to ten requests for closed paths after each start of the
+  launcher, and announcements, can get the tablet banned;
 - **send a message of any length**, where the broker speaks only MQTT 3 (the settings then say so). A tablet
   with little memory may stop over it, and a retained one comes again with every connection. A broker that
   speaks MQTT 5 is told that the tablet takes 64 KB and delivers nothing longer.
@@ -131,7 +136,7 @@ dashboard only if "Allow unencrypted connections" (Settings → Connection) is o
 it is on, the MQTT password, the access token, the sign-in at the dashboard and all commands to such servers cross the network
 readable. The token gives full access to Home Assistant with the rights of its user.
 
-The switch does not cover two things:
+The switch does not cover three things:
 
 - **Calls.** The telephone signs in over UDP by default, or TCP, and then neither the sign-in nor the sound of a call is
   encrypted. The password itself is not sent, but whoever records the sign-in can try passwords against it. With "TLS"
@@ -139,6 +144,9 @@ The switch does not cover two things:
   call goes on without, and the panel does not say so.
 - **Pictures and sounds** that Home Assistant names by an `http` address, for a message, the background or an announcement.
   Neither the password nor the token goes along.
+- **The camera at the door.** `rtsp` and `http` are not encrypted, and few cameras offer anything else: whoever can read the traffic sees the picture.
+  Most cameras ask for the password in a way that does not show it ("Digest"). One that asks in the plain way ("Basic") gets it readable, and so does
+  whoever can answer in the camera's place. RTSP with encryption is not supported.
 
 **What to do**
 
@@ -148,6 +156,7 @@ The switch does not cover two things:
   broker's before accepting (`openssl x509 -in server.crt -noout -fingerprint -sha256`).
   Accepting it unseen may mean accepting an attacker's.
 - Create the token for a separate Home Assistant user, not for an administrator.
+- Give the camera at the door a user of its own that may only look, with a password used nowhere else, and keep cameras in a part of the network guests cannot reach.
 - Use "TLS" for the telephone if your telephone system offers it, switch encrypted sound on there (in Asterisk
   `media_encryption=sdes` for the tablet's account), and use a long password. If the tablet asks whether to trust the
   telephone system's certificate, compare the fingerprint first, as for the broker. Give the telephone system a
@@ -159,7 +168,7 @@ The switch does not cover two things:
 The telephone signs in at your telephone system, and calls are meant to come from there. Over UDP, which is what
 it uses unless you choose otherwise, they arrive at a port of the tablet that any device in your network can send to as
 well. Such a device can make the panel ring, at night too, and name itself as it likes: with the number of the door
-intercom the call shows as the door, with its buttons. Whoever answers it and presses one sends the door's code
+intercom the call shows as the door, with its buttons and the picture of its camera. Whoever answers it and presses one sends the door's code
 to that device. If "Home Assistant may start and answer calls" is on, that device and a broker login together are
 a microphone in the room.
 

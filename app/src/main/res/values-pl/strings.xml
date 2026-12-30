@@ -462,6 +462,16 @@
     <string name="phone_door_number_hint">Numer wewnętrzny domofonu w centrali telefonicznej, na przykład 20. Połączenia z niego mają wtedy nazwę „Domofon” i tylko przy nich widoczne są poniższe przyciski.</string>
     <string name="phone_door_buttons">Przyciski domofonu</string>
     <string name="phone_door_buttons_hint">Po jednym w wierszu jako Nazwa=Klawisze, na przykład Drzwi wejściowe=#1, Garaż=#2, Światło=#3. Podczas rozmowy przycisk wysyła tony klawiszy; w sekcji „Zadzwoń” sam na chwilę łączy się z domofonem, aby je wysłać.</string>
+    <string name="door_camera">Kamera przy drzwiach</string>
+    <string name="door_camera_hint">Widoczna podczas połączeń z domofonu. Tablet łączy się z kamerą bezpośrednio, na przykład rtsp://camera.local/stream lub http://camera.local/snapshot.jpg. Nazwę użytkownika i hasło należy wpisać w osobnych polach, nie w adresie.</string>
+    <string name="door_camera_refused">Kamera odrzuca nazwę użytkownika i hasło.</string>
+    <string name="door_camera_check">Sprawdź obraz</string>
+    <string name="door_camera_check_end">Zamknij obraz</string>
+    <string name="pictures_previous">Poprzednie obrazy</string>
+    <string name="pictures_next">Następne obrazy</string>
+    <string name="pictures_none">Brak obrazu. Trwa ponowna próba.</string>
+    <string name="pictures_unusable">Nie można wyświetlić tego obrazu.</string>
+    <string name="pictures_no_access">Brak dostępu do Home Assistant. Sprawdź adres i token dostępu w ustawieniach.</string>
     <string name="call_door_station">Domofon</string>
     <string name="call_on_hold">Zawieszone · %1$s</string>
     <string name="call_hold">Zawieś</string>

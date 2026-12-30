@@ -76,8 +76,7 @@ fun CallCard(
     modifier: Modifier = Modifier,
 ) {
     if (call == null) return
-    // Without a number for the intercom every call may be the door; with one only that call is.
-    val fromDoor = doorNumber.isBlank() || call.number == doorNumber
+    val fromDoor = call.isDoor(doorNumber)
     val other = call.other
     val doorName = stringResource(R.string.call_door_station)
     // Choosing whom to ask while this call waits: the card shows the list in place of its buttons.

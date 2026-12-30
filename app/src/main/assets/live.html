@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Shows one camera over WebRTC. See LiveView.kt, which carries what is said here to Home Assistant. -->
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src mediastream: blob:">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain}</style>
+</head><body><video autoplay muted playsinline></video><script>
+'use strict';
+const STALL_MS = 10000;
+const video = document.querySelector('video');
+let port, connection, early = [];
+const say = (type, more) => port.postMessage(JSON.stringify({type, ...more}));
+
+onmessage = event => {
+  if (port || !event.ports.length) return;
+  port = event.ports[0];
+  port.onmessage = message => take(JSON.parse(message.data)).catch(() => say('failed'));
+};
+
+async function take(message) {
+  if (message.type === 'start') await start(message);
+  if (message.type === 'answer') {
+    await connection.setRemoteDescription({type: 'answer', sdp: message.sdp});
+    for (const candidate of early.splice(0)) await add(candidate);
+  }
+  if (message.type === 'candidate') {
+    if (connection.remoteDescription) await add(message.candidate); else early.push(message.candidate);
+  }
+}
+
+async function add(candidate) {
+  // Some servers leave out which part it belongs to; there is one.
+  if (candidate.sdpMid == null && candidate.sdpMLineIndex == null) candidate = {...candidate, sdpMLineIndex: 0};
+  // One candidate of several may be of no use here.
+  await connection.addIceCandidate(candidate).catch(() => {});
+}
+
+async function start({configuration, dataChannel}) {
+  connection = new RTCPeerConnection(configuration);
+  // Only cameras that need the channel also insist on sound being asked for. It is never played.
+  if (dataChannel) connection.addTransceiver('audio', {direction: 'recvonly'});
+  connection.addTransceiver('video', {direction: 'recvonly'});
+  if (dataChannel) connection.createDataChannel(dataChannel);
+  connection.ontrack = ({track}) => { if (track.kind === 'video') video.srcObject = new MediaStream([track]); };
+  connection.onicecandidate = ({candidate}) => { if (candidate && candidate.candidate) say('candidate', {candidate: candidate.toJSON()}); };
+  connection.onconnectionstatechange = () => { if (connection.connectionState === 'failed') say('failed'); };
+  const offer = await connection.createOffer();
+  await connection.setLocalDescription(offer);
+  say('offer', {sdp: offer.sdp});
+  watch();
+}
+
+// Counted where pictures are decoded: a page asks for no frames while it is not in sight.
+function watch() {
+  let decoded = 0, last = performance.now();
+  setInterval(async () => {
+    for (const report of (await connection.getStats()).values()) {
+      if (report.type !== 'inbound-rtp' || report.kind !== 'video' || !(report.framesDecoded > decoded)) continue;
+      if (!decoded) say('playing');
+      decoded = report.framesDecoded;
+      last = performance.now();
+    }
+    if (decoded && performance.now() - last > STALL_MS) say('failed');
+  }, 300);
+}
+</script></body></html>

@@ -31,6 +31,7 @@ class BackupTest {
         nightBrightness = 9, nightClockStyle = null, nightClockColor = null, timerTone = "content://1", timersOnLock = false,
         homeAfterLock = true, appNotifications = false, pauseVideoOnLeave = false, playerAutostart = true, assistEnabled = true,
         sipEnabled = true, sipServer = "pbx.example", sipUser = "12", sipTransport = "tls", sipCert = "AAAA", sipDoorNumber = "30",
+        doorCamera = "rtsp://cam.example/stream", doorCameraUser = "cam",
         sipDoorButtons = listOf("Door=#1"), sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true,
         lockRemoteUnlock = true, mqttCertPin = "AA:BB", haUrl = "https://ha.example", assistPipeline = "p1", assistWakeWord = true,
         assistWakeWordModel = WakeWord.entries.last { it.onDevice && it != Config().assistWakeWordModel }, assistWhenLocked = true, assistEchoCancel = true,
@@ -95,6 +96,7 @@ class BackupTest {
         fun forget(from: Config) = Backup.apply(full, content(from), replaces = true).forget
         assertEquals(setOf(Forgotten.HaToken), forget(full.copy(haUrl = "http://ha.example")))
         assertEquals(setOf(Forgotten.SipPassword), forget(full.copy(sipServer = "other.example")))
+        assertEquals(setOf(Forgotten.DoorCameraPassword), forget(full.copy(doorCamera = "rtsp://other.example/stream")))
         val other = Backup.apply(full, content(full.copy(mqttHost = "other.example")), replaces = true)
         assertEquals(setOf(Forgotten.MqttPassword), other.forget)
         assertEquals("", other.config.mqttCertPin)
@@ -117,7 +119,7 @@ class BackupTest {
     fun newServersAreNamed() {
         assertEquals(emptyList<String>(), Backup.newServers(full, content()))
         assertEquals(listOf("other.example"), Backup.newServers(full, content(full.copy(mqttHost = "other.example"))))
-        assertEquals(listOf("https://ha.example", "broker.example", "pbx.example"), Backup.newServers(Config(), content()))
+        assertEquals(listOf("https://ha.example", "broker.example", "pbx.example", "rtsp://cam.example:554"), Backup.newServers(Config(), content()))
     }
 
     @Test
@@ -160,6 +162,8 @@ class BackupTest {
         fun restored(config: Config) = Backup.apply(Config(), content(config), replaces = true)
         assertEquals("", restored(Config(sipServer = "pbx.example@evil.example")).config.sipServer)
         assertEquals("", restored(Config(sipDoorNumber = "30 31")).config.sipDoorNumber)
+        assertEquals("", restored(Config(doorCamera = "rtsp://user:secret@cam.example/")).config.doorCamera)
+        assertEquals("", restored(Config(doorCameraUser = "u".repeat(101))).config.doorCameraUser)
         assertEquals("", restored(Config(sipDoorNumber = "3".repeat(65))).config.sipDoorNumber)
         assertEquals(emptyList<String>(), restored(Config(sipDoorButtons = listOf("Door=#1", "no keys"))).config.sipDoorButtons)
         assertEquals("", restored(Config(mqttHost = "b".repeat(256))).config.mqttHost)

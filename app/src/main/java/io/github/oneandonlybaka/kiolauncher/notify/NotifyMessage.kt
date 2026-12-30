@@ -33,7 +33,12 @@ data class NotifyMessage(
     val timeoutSeconds: Int,
     /** Switch the display on for this message. */
     val wake: Boolean,
-)
+    val media: List<Media> = emptyList(),
+    val call: CallUse = CallUse.Never,
+) {
+    /** Nothing to read and nothing to see. */
+    val isEmpty get() = title.isEmpty() && message.isEmpty() && media.isEmpty()
+}
 
 /** A waiting message as it is kept over a restart; [expiresAt] is 0 if it stays until answered. */
 data class StoredMessage(val message: NotifyMessage, val expiresAt: Long) {
@@ -52,7 +57,10 @@ data class StoredMessage(val message: NotifyMessage, val expiresAt: Long) {
 sealed interface NotifyCommand {
     data class Show(val message: NotifyMessage) : NotifyCommand
 
-    /** Empty title and message: take the message with this id away again. */
+    /** Other pictures, or another order, for a message that is still waiting; everything else about it stays. */
+    data class Update(val id: String, val media: List<Media>, val wake: Boolean) : NotifyCommand
+
+    /** Neither text nor pictures: take the message with this id away again. */
     data class Remove(val id: String) : NotifyCommand
 }
 
@@ -60,9 +68,13 @@ object NotifyJson {
     const val DEFAULT_ID = "default"
     const val MAX_ACTIONS = 4
     const val MAX_TIMEOUT_SECONDS = 24 * 3600
+
+    /** How long a message that is meant for a call only waits for one, unless it says so itself. */
+    const val CALL_WAIT_SECONDS = 60
     private const val MAX_TEXT = 500
     private const val MAX_ID = 64
     private const val MAX_LABEL = 40
+    private const val ONLY = "only"
 
     /** Returns null if the payload is not usable. A plain text payload is shown as a message without buttons. */
     fun parse(payload: String): NotifyCommand? {
@@ -75,7 +87,12 @@ object NotifyJson {
         val id = root.text("id")?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_ID) ?: DEFAULT_ID
         val title = root.text("title")?.trim().orEmpty().take(MAX_TEXT)
         val message = root.text("message")?.trim().orEmpty().take(MAX_TEXT)
-        if (title.isEmpty() && message.isEmpty()) return NotifyCommand.Remove(id)
+        val media = Media.parse(root["media"]) ?: return null
+        val wake = (root["wake"] as? JsonPrimitive)?.booleanOrNull ?: false
+        if ((root["update"] as? JsonPrimitive)?.booleanOrNull == true) {
+            return if (root["media"] is JsonArray) NotifyCommand.Update(id, media, wake) else null
+        }
+        if (title.isEmpty() && message.isEmpty() && media.isEmpty()) return NotifyCommand.Remove(id)
 
         val actions = parseActions(root["actions"]) ?: return null
         if (actions.size > MAX_ACTIONS) return null
@@ -83,8 +100,18 @@ object NotifyJson {
             null, JsonNull -> 0
             else -> (raw as? JsonPrimitive)?.intOrNull?.takeIf { it in 0..MAX_TIMEOUT_SECONDS } ?: return null
         }
-        val wake = (root["wake"] as? JsonPrimitive)?.booleanOrNull ?: false
-        return NotifyCommand.Show(NotifyMessage(id, title, message, actions, timeout, wake))
+        val call = parseCall(root["call"]) ?: return null
+        val wait = if (call == CallUse.Only && timeout == 0) CALL_WAIT_SECONDS else timeout
+        return NotifyCommand.Show(NotifyMessage(id, title, message, actions, wait, wake, media, call))
+    }
+
+    private fun parseCall(raw: JsonElement?): CallUse? {
+        if (raw == null || raw is JsonNull) return CallUse.Never
+        val value = raw as? JsonPrimitive ?: return null
+        return when {
+            value.isString -> CallUse.Only.takeIf { value.content == ONLY }
+            else -> value.booleanOrNull?.let { if (it) CallUse.Also else CallUse.Never }
+        }
     }
 
     /** The buttons of a message; none if the field is missing, null if it is not a list of buttons with an id each. */
@@ -109,6 +136,7 @@ object NotifyJson {
     /** The waiting messages as one JSON text, for the file that outlasts a restart. */
     fun store(entries: List<StoredMessage>): String = buildJsonArray {
         for ((message, expiresAt) in entries) {
+            val media = Media.store(message.media)
             add(
                 buildJsonObject {
                     put("id", message.id)
@@ -117,6 +145,8 @@ object NotifyJson {
                     put("timeout", message.timeoutSeconds)
                     put("wake", message.wake)
                     put("expires_at", expiresAt)
+                    put("media", media)
+                    if (message.call == CallUse.Only) put("call", ONLY) else put("call", message.call == CallUse.Also)
                     putJsonArray("actions") {
                         for (action in message.actions) {
                             add(buildJsonObject { put("id", action.id); put("label", action.label) })

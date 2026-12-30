@@ -3,12 +3,15 @@ package io.github.oneandonlybaka.kiolauncher.notify
 
 import io.github.oneandonlybaka.kiolauncher.data.replaceWith
 import java.io.File
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 /**
@@ -21,6 +24,8 @@ class NotificationCenter(
     private val onResult: (type: String, id: String, action: String?) -> Unit,
     /** Where the waiting messages are kept, so that a restart of the launcher does not lose them. */
     private val file: File? = null,
+    /** A message that is meant for a call does not run out while there is one. */
+    private val inCall: () -> Boolean = { false },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val _messages = MutableStateFlow<List<NotifyMessage>>(emptyList())
@@ -63,10 +68,27 @@ class NotificationCenter(
     }
 
     private fun arm(message: NotifyMessage, after: Long) {
-        timeouts[message.id] = scope.launch {
+        val clock = scope.launch(start = CoroutineStart.LAZY) {
             delay(after)
-            finish(message, "timeout", null)
+            runOut(message.id, coroutineContext.job)
         }
+        timeouts[message.id] = clock
+        clock.start()
+    }
+
+    /** Looked up by its id: the pictures may have been changed since the clock was started. */
+    @Synchronized
+    private fun runOut(id: String, clock: Job) {
+        // A newer message with the same id has a clock of its own.
+        if (timeouts[id] !== clock) return
+        val message = _messages.value.firstOrNull { it.id == id } ?: return
+        if (message.call != CallUse.Only || !inCall()) finish(message, "timeout", null)
+    }
+
+    /** What was meant for the call only goes with it. */
+    @Synchronized
+    fun callEnded() {
+        for (message in _messages.value.filter { it.call == CallUse.Only }) finish(message, "timeout", null)
     }
 
     private fun save() {
@@ -79,6 +101,7 @@ class NotificationCenter(
     fun handle(command: NotifyCommand) {
         when (command) {
             is NotifyCommand.Remove -> remove(command.id)
+            is NotifyCommand.Update -> update(command)
             is NotifyCommand.Show -> {
                 val message = command.message
                 timeouts.remove(message.id)?.cancel()
@@ -102,6 +125,16 @@ class NotificationCenter(
         }
     }
 
+    /** Keeps its place, its buttons and its end; one that is gone already does not come back. */
+    private fun update(command: NotifyCommand.Update) {
+        val before = _messages.value.firstOrNull { it.id == command.id } ?: return
+        val after = before.copy(media = command.media)
+        if (after.isEmpty) return remove(command.id)
+        _messages.update { list -> list.map { if (it.id == command.id) after else it } }
+        save()
+        if (command.wake) onWake()
+    }
+
     /** The user tapped an action button. */
     fun answer(message: NotifyMessage, action: NotifyAction) = finish(message, "action", action.id)
 
@@ -111,10 +144,13 @@ class NotificationCenter(
     @Synchronized
     private fun finish(message: NotifyMessage, type: String, action: String?) {
         // Report only if this exact message is still showing (it may have been replaced or answered).
-        if (_messages.value.none { it === message }) return
+        if (_messages.value.none { it === message || isUpdateOf(it, message) }) return
         remove(message.id)
         onResult(type, message.id, action)
     }
+
+    /** The pictures changed in the moment somebody touched a button: it is still the same question. */
+    private fun isUpdateOf(now: NotifyMessage, before: NotifyMessage) = now.media != before.media && now.copy(media = before.media) == before
 
     private fun remove(id: String) {
         timeouts.remove(id)?.cancel()

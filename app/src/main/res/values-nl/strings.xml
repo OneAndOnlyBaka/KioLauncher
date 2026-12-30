@@ -462,6 +462,16 @@
     <string name="phone_door_number_hint">Het toestelnummer van de intercom op de telefooncentrale, bijvoorbeeld 20. Oproepen daarvan heten dan “Deurintercom”, en alleen daarbij verschijnen de knoppen hieronder.</string>
     <string name="phone_door_buttons">Knoppen voor de deurintercom</string>
     <string name="phone_door_buttons_hint">Eén per regel als Naam=Toetsen, bijvoorbeeld Voordeur=#1, Garage=#2, Licht=#3. Tijdens een gesprek stuurt de knop de toetstonen; onder “Bellen” belt hij de intercom daarvoor zelf even op.</string>
+    <string name="door_camera">Camera bij de deur</string>
+    <string name="door_camera_hint">Zichtbaar tijdens oproepen van de deurintercom. De tablet vraagt de camera rechtstreeks, bijvoorbeeld rtsp://camera.local/stream of http://camera.local/snapshot.jpg. Gebruikersnaam en wachtwoord horen in hun eigen velden, niet in het adres.</string>
+    <string name="door_camera_refused">De camera weigert gebruikersnaam en wachtwoord.</string>
+    <string name="door_camera_check">Beeld controleren</string>
+    <string name="door_camera_check_end">Beeld sluiten</string>
+    <string name="pictures_previous">Vorige beelden</string>
+    <string name="pictures_next">Volgende beelden</string>
+    <string name="pictures_none">Geen beeld. Er wordt opnieuw geprobeerd.</string>
+    <string name="pictures_unusable">Deze afbeelding kan niet worden getoond.</string>
+    <string name="pictures_no_access">Geen toegang tot Home Assistant. Controleer het adres en het toegangstoken in de instellingen.</string>
     <string name="call_door_station">Deurintercom</string>
     <string name="call_on_hold">In de wacht · %1$s</string>
     <string name="call_hold">In de wacht</string>

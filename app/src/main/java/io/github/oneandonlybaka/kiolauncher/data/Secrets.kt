@@ -68,6 +68,16 @@ class Secrets(context: Context) {
         _sipPassword.value = value
     }
 
+    private val _doorCameraPassword = MutableStateFlow(read(KEY_DOOR_CAMERA_PASSWORD))
+
+    /** Password of the camera at the door; empty if none is stored. */
+    val doorCameraPassword: StateFlow<String> = _doorCameraPassword
+
+    fun setDoorCameraPassword(value: String) {
+        write(KEY_DOOR_CAMERA_PASSWORD, value)
+        _doorCameraPassword.value = value
+    }
+
     private val _setupIdentity = MutableStateFlow(read(KEY_SETUP_IDENTITY))
 
     /** Certificate and key somebody uploaded for the setup page; empty while the tablet's own are used. */
@@ -129,6 +139,7 @@ class Secrets(context: Context) {
         const val KEY_PATTERN = "pattern"
         const val KEY_RECOVERY = "pattern_recovery"
         const val KEY_HA_TOKEN = "ha_token"
+        const val KEY_DOOR_CAMERA_PASSWORD = "door_camera_password"
         const val KEY_SIP_PASSWORD = "sip_password"
         const val KEY_SETUP_IDENTITY = "setup_identity"
         const val KEY_SIGNATURE = "signature_key"

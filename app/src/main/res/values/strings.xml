@@ -463,6 +463,16 @@
     <string name="phone_door_number_hint">The extension the intercom has at the telephone system, for example 20. Its calls are then named “Door intercom”, and only they show the buttons below.</string>
     <string name="phone_door_buttons">Buttons for the door intercom</string>
     <string name="phone_door_buttons_hint">One per line as Name=Keys, for example Front door=#1, Garage=#2, Light=#3. During a call the button sends the key tones; under “Call” it calls the intercom briefly by itself to send them.</string>
+    <string name="door_camera">Camera at the door</string>
+    <string name="door_camera_hint">Shown during calls from the door intercom. The tablet asks the camera directly, for example rtsp://camera.local/stream or http://camera.local/snapshot.jpg. User and password go into their own fields, not into the address.</string>
+    <string name="door_camera_refused">The camera refuses user name and password.</string>
+    <string name="door_camera_check">Check the picture</string>
+    <string name="door_camera_check_end">Close the picture</string>
+    <string name="pictures_previous">Previous pictures</string>
+    <string name="pictures_next">Next pictures</string>
+    <string name="pictures_none">No picture. Trying again.</string>
+    <string name="pictures_unusable">This picture cannot be shown.</string>
+    <string name="pictures_no_access">No access to Home Assistant. Please check the address and the access token in the settings.</string>
     <string name="call_door_station">Door intercom</string>
     <string name="call_on_hold">On hold · %1$s</string>
     <string name="call_hold">Hold</string>
