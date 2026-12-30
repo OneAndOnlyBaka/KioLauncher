@@ -311,12 +311,18 @@ flowchart LR
 
 Where the launcher's process ends while the display is dark, for an update above all, Android goes on with the home
 screen that lies beneath, the one the tablet came with. The launcher therefore stores whether it was in front, and opens
-itself as the home screen when it starts again (`HomeReturn`); another app that was in front stays there.
+itself as the home screen when it starts again (`HomeReturn`); another app that was in front stays there, and so does one
+opened from the launcher since. An app that opens over it in the dark is noticed only with the accessibility service.
 
 The accessibility service is configured as narrowly as Android allows: it receives only
 window-state changes and cannot read window content (`canRetrieveWindowContent="false"`).
 
-Device owner mode has been tried in emulators only (Android 16 and 17), not on a real tablet.
+Giving device owner rights back (`DisplayControl.giveUpDeviceOwner`) switches Android's lock screen on again first: Android
+keeps it off otherwise.
+
+Device owner mode has been tried on one tablet (Android 17) with the lock, calls, a timer, an update in the dark, a restart
+and giving the rights back. Not tried there: alarms, message cards, `lockNow`, safe mode, and that the lock screen is on
+again after giving the rights back.
 
 ## Lock and rest screen
 

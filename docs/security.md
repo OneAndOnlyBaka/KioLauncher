@@ -242,8 +242,8 @@ The lock keeps out guests and children, not somebody with time or a computer:
 
 As [device owner](user-guide.md#a-firmer-lock-device-owner) the launcher pins itself while it is locked: Home, the
 overview, the notification shade and the power menu do nothing, no other app can be started, and it comes back
-locked after a restart. This has been tried **in emulators only** (Android 16 and 17), never on a real tablet, and
-not with the telephone app. The traces on the glass and ADB stay, and so does Android's safe mode: on many tablets
+locked after a restart. This has been tried briefly on one tablet, not in daily use. After a restart about a
+quarter of a minute passes there until the launcher is in front and pinned. The traces on the glass and ADB stay, and so does Android's safe mode: on many tablets
 holding a key while it starts brings it up without any added app, and so without the launcher and its lock.
 
 **What to do:** do not rely on the pattern where a stranger is alone with the tablet, and leave USB
