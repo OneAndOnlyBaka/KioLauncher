@@ -44,6 +44,7 @@ import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.device.Dimmer
 import io.github.oneandonlybaka.kiolauncher.device.DisplayControl
+import io.github.oneandonlybaka.kiolauncher.device.HomeReturn
 import io.github.oneandonlybaka.kiolauncher.device.KioAccessibilityService
 import io.github.oneandonlybaka.kiolauncher.device.LockGuard
 import io.github.oneandonlybaka.kiolauncher.device.ScreenTimeout
@@ -260,12 +261,15 @@ class KioApp : Application() {
         if (inFront) behindAnotherApp = false
         else if (getSystemService(PowerManager::class.java).isInteractive) behindAnotherApp = true
         launcherInFront.value = inFront
+        homeReturn.note(!behindAnotherApp)
     }
+    private lateinit var homeReturn: HomeReturn
     private val overlay by lazy { OverlayHost(this) }
     val background by lazy { BackgroundStore(this, settings, events, scope) }
 
     override fun onCreate() {
         super.onCreate()
+        homeReturn = HomeReturn(this)
         scope.launch {
             settings.pinHomeAssistantOnce()
             ensureDeviceIdentity()
@@ -289,6 +293,7 @@ class KioApp : Application() {
             KioAccessibilityService.onForeground = ::onForegroundApp
             guardAndroidWhileLocked()
             comeToFrontWhenLocking()
+            launch(Dispatchers.Main) { homeReturn.comeBack(launcherInFront.value) }
             background.start()
             watchOverlay()
             motion.start()
