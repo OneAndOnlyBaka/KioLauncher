@@ -135,9 +135,14 @@ object ClockItemJson {
         return if (number in 0.0..100.0) Gauge.Percent(number.roundToInt()) else null
     }
 
-    private fun shortened(text: String): String =
-        if (text.length <= Config.MAX_CLOCK_LINE) text
-        else text.take(Config.MAX_CLOCK_LINE - 1).dropLastWhile { it.isHighSurrogate() }.trimEnd() + "…"
+    /** Ends between two words, unless the last one is so long that much would be lost. */
+    private fun shortened(text: String): String {
+        if (text.length <= Config.MAX_CLOCK_LINE) return text
+        val room = Config.MAX_CLOCK_LINE - 1
+        val blank = text.lastIndexOf(' ', room)
+        val end = if (blank > room / 2) blank else room
+        return text.take(end).dropLastWhile { it.isHighSurrogate() }.trimEnd() + "…"
+    }
 
     fun store(items: List<PlacedItem>): String = buildJsonArray {
         for ((item, since) in items) add(

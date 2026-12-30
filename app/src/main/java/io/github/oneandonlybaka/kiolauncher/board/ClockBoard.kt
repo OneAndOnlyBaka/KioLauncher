@@ -22,7 +22,7 @@ data class BoardLine(
     /** So many urgent lines found no room. */
     val waiting: Int = 0,
 ) {
-    /** Only words, as the launcher's own lines are. */
+    /** Only words, as the free lines are. */
     val plain: Boolean get() = tone == Tone.Neutral && icon == null && reading == null && turn == null && waiting == 0
 }
 
@@ -35,6 +35,10 @@ object ClockBoard {
 
     /** The night clock shows no more than this. */
     private const val MOST_AT_NIGHT = 2
+
+    /** The launcher's own alarms and timers have their icons on every clock, as what comes from Home Assistant has. */
+    const val ALARM_ICON = "mdi:alarm"
+    const val TIMER_ICON = "mdi:timer-outline"
 
     /** Items of one category take turns, each for this long. */
     const val TURN_MS = 8_000L
@@ -77,7 +81,7 @@ object ClockBoard {
         val quiet = (if (night) emptyList() else others.map { turn(it, now) }) + freeLines.filter { it.isNotBlank() }.map { BoardLine(it) }
         val own = listOfNotNull(playing, news).map { BoardLine(it) }
         val rest = if (night) MOST else most
-        return (first + listOfNotNull(nextAlarm).map { BoardLine(it) } + quiet.take(rest - first.size) + own).take(room(style))
+        return (first + listOfNotNull(nextAlarm).map { BoardLine(it, icon = ALARM_ICON) } + quiet.take(rest - first.size) + own).take(room(style))
     }
 
     /** One group for each line. While something in a category is urgent, only that is shown of it. */

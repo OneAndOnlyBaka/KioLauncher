@@ -33,11 +33,11 @@ private const val THIN_HAND = 0.014f
  * the time of the next alarm, if one is set.
  */
 @Composable
-fun SeventiesClock(now: LocalDateTime, color: Color, modifier: Modifier = Modifier, alarm: LocalDateTime? = null) {
+fun SeventiesClock(now: LocalDateTime, color: Color, modifier: Modifier = Modifier, alarm: LocalDateTime? = null, /** The dial, as a part of the height. */ dial: Float = 1f) {
     val measurer = rememberTextMeasurer()
     Canvas(modifier) {
         val centre = Offset(size.width / 2, size.height / 2)
-        val r = size.height * 0.48f
+        val r = size.height * 0.48f * dial
         stripe(color, centre, r)
         minuteMarks(centre, r)
         for (i in 1..12) numeral(color, i, onDial(centre, i * 30.0, r * 0.7f), r * 0.21f)

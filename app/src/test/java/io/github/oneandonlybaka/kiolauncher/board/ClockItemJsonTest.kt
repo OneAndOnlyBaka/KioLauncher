@@ -55,6 +55,8 @@ class ClockItemJsonTest {
     fun `a long text is cut, never through a sign of two parts`() {
         assertEquals("x".repeat(60), item("""{"id":"a","text":"${"x".repeat(60)}"}""")?.text)
         assertEquals("x".repeat(59) + "…", item("""{"id":"a","text":"${"x".repeat(61)}"}""")?.text)
+        val words = "Kellerfenster Wohnzimmerfenster Badezimmerfenster und Terrassentür offen"
+        assertEquals("Kellerfenster Wohnzimmerfenster Badezimmerfenster und…", item("""{"id":"a","text":"$words"}""")?.text)
         assertEquals("x".repeat(58) + "…", item("""{"id":"a","text":"${"x".repeat(58)}😀😀"}""")?.text)
     }
 

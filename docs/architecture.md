@@ -209,7 +209,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `ui` (files directly in it) | What the activity shows: the pages, the screens opened from them, the overlays above |
 | `ui/home` | Tile grid, all-apps list, edit mode, head line |
 | `ui/dashboard` | The WebView, its error handling and recovery |
-| `ui/clock` | Clock styles, how each draws an item from Home Assistant (`ItemSkins`), the Black Forest scene, the table with photos, newspaper and pocket watch, alarm and timer pages, time and date formats |
+| `ui/clock` | Clock styles, how each draws an item from Home Assistant (`ItemSkins`) and fits a text into its place (`Words`), the Black Forest scene, the table with photos, newspaper and pocket watch, alarm and timer pages, time and date formats |
 | `ui/lock` | Rest screen and pattern pad |
 | `ui/media` | Pictures and streams beside each other, with pages (`MediaGrid`, `GridShape`), and the scenes for a message and a call |
 | `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant |

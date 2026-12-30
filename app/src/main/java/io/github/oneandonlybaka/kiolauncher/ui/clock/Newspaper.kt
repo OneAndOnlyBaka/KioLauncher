@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,7 +33,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -162,10 +163,22 @@ private fun Ad(line: BoardLine, width: Dp, still: Boolean, modifier: Modifier) {
     Box(modifier.border(1.dp, INK.copy(alpha = 0.6f)).padding(horizontal = width * 0.015f, vertical = width * 0.006f), contentAlignment = Alignment.Center) {
         if (!line.plain) {
             val ink = ToneColors.ink(line.tone)?.let { Color(it) } ?: INK
-            ItemLine(line, ItemSkin.of(ClockStyle.Photos), ink, width * 0.044f, still, stacked = true)
+            val skin = ItemSkin.of(ClockStyle.Photos)
+            ItemLine(line, skin, ink, width * 0.044f, still, stacked = true) { words ->
+                // A timer: its time changes every second and must not have its name fitted anew each time.
+                val name = line.text.substringAfter('\n', "")
+                if (name.isEmpty()) {
+                    Words(line.text, skin.writing(ink), width * 0.044f, 2, words)
+                } else {
+                    Column(words, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(line.text.substringBefore('\n'), style = skin.writing(ink).sized(width * 0.044f), maxLines = 1, softWrap = false)
+                        Words(name, skin.writing(ink), width * 0.044f, 1)
+                    }
+                }
+            }
             return@Box
         }
-        Text(line.text, style = printed(FontWeight.Normal).copy(textAlign = TextAlign.Center).sized(width * 0.048f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Words(line.text, LocalTextStyle.current.merge(printed(FontWeight.Normal)), width * 0.048f, 2)
     }
 }
 
@@ -216,7 +229,8 @@ private fun FittedLine(text: String, style: TextStyle, largest: Dp) {
 @Composable
 private fun Rule(thickness: Dp) = Canvas(Modifier.fillMaxWidth().height(thickness)) { drawRect(INK) }
 
-private fun printed(weight: FontWeight) = TextStyle(color = INK, fontFamily = FontFamily.Serif, fontWeight = weight)
+/** Its columns are narrow: words are hyphenated by the rules of the tablet's language, as in any newspaper. */
+private fun printed(weight: FontWeight) = TextStyle(color = INK, fontFamily = FontFamily.Serif, fontWeight = weight, hyphens = Hyphens.Auto)
 
 /** Sized with the page and not with Android's font size, as everything on the table is. */
 @Composable

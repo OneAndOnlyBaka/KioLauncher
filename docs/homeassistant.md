@@ -1002,7 +1002,7 @@ The last one takes the washing machine away again.
 | Field | Meaning |
 |---|---|
 | `id` | Required. A message with the same `id` replaces the item; one with only the `id`, or with an empty `text`, removes it. Letters without accents, digits, `_`, `.` and `-`, up to 64, so an entity id fits |
-| `text` | What it says. Longer than 60 characters is cut |
+| `text` | What it says, up to 60 characters; a longer one is cut after a whole word. How large it is written follows from the room the clock has, see below |
 | `tone` | `alarm`, `warning`, `info`, `done` or `neutral` (the default). The colour follows from it and is tuned to the clock colour; free colours are not possible |
 | `icon` | Any icon of Home Assistant that starts with `mdi:`, except the logos of brands. Without one, `alarm`, `warning`, `info` and `done` have their own. With an unknown name the item appears all the same, with the icon of its tone, and `command/error` says so |
 | `progress` | 0 to 100 for a bar, or `"spinner"` for something that goes on for an unknown time |
@@ -1021,6 +1021,11 @@ So that the clock does not get crowded:
 - While something in a category is an alarm, only that is shown of the category; then only warnings, then the rest.
 - The style **Minimal**, meant for the night, shows alarms and warnings only, at most two and dimmed, and with them the free lines. **Photos** prints as many as its newspaper has room for.
 - The tablet keeps up to 12 items. With one more, the oldest of the least important goes. It takes 60 messages with progress or countdown a minute, and 60 others.
+
+A text that is too long for its place, here and in the free lines, is written a little smaller first, then with its words hyphenated, then smaller
+still and in one line more, down to a good half of the usual size. Only what does not fit even then ends with "…", after a whole word where it has several. Words
+are hyphenated by the rules of the **tablet's language**, so write the texts in that language. Android brings these rules for German, English,
+French and Spanish among others; where it has none, words stay whole and are written smaller.
 
 Items do not wake the display and make no sound; use a [message](#messages-with-answers) for that. They can be read while the
 panel is locked, and come back after a restart of the launcher. What came in the last five seconds before it may be missing. They do not

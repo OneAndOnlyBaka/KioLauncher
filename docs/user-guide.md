@@ -115,6 +115,10 @@ Below or beside the clock:
   an open window, the oven. The free lines count among the three. Every clock draws them in its own manner. How to send them is in [Items on the clock](homeassistant.md#items-on-the-clock),
 - how many **notifications** are waiting in apps that have a tile.
 
+Alarm and timers have an icon in front. A text too long for its place is written smaller or hyphenated by the rules of the tablet's
+language, and shortened only as a last resort. With the picture upright, the Black Forest and the seventies clock become smaller and have their
+lines below them; beside a message card the seventies clock becomes smaller as well.
+
 The clock moves a little from time to time so that nothing burns into the panel. Swiping up and
 down on the rest screen changes the brightness.
 
@@ -581,8 +585,7 @@ speakers. Corrections are welcome.
 - **Signed commands** have been tried in an emulator against one Home Assistant (2026.10 in a container), not yet in daily use.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
-- The **items from Home Assistant on the clock** have been tried in an emulator (Android 11) only, on all eight clocks. With the picture upright they stand over the
-  dial of the Black Forest and the seventies clock.
+- The **items from Home Assistant on the clock** have been tried in an emulator (Android 11) only, on all eight clocks, lying and upright.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
 - **Pictures and cameras** in messages and calls have been tried with cameras made for the test, not with a real one: on one tablet (Android 17) over WebRTC,
   four at once for a minute, and in an emulator (Android 11) over HLS and as single pictures, all through Home Assistant. The camera at the door was tried

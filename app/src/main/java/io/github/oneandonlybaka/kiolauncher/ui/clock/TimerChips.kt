@@ -20,9 +20,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.oneandonlybaka.kiolauncher.R
+import io.github.oneandonlybaka.kiolauncher.board.ClockBoard
+import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import io.github.oneandonlybaka.kiolauncher.timer.KioTimer
 import io.github.oneandonlybaka.kiolauncher.timer.TimerJson
 
@@ -81,6 +84,14 @@ fun TimerChips(timers: List<KioTimer>, modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+private fun WithPicture(color: Color, high: Dp, line: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(high * 0.35f)) {
+        ItemPicture(ClockBoard.TIMER_ICON, ItemSkin.of(ClockStyle.Digital), color, high)
+        line()
+    }
+}
+
 /**
  * Timers on the rest screen: the one that runs out first in large type, the others listed below.
  * Sits on a dark plate so it stays readable above a dashboard as well.
@@ -96,9 +107,10 @@ fun TimerBoard(timers: List<KioTimer>, now: Long, color: Color, modifier: Modifi
             .padding(horizontal = 28.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TimerLine(sorted.first(), now, TextStyle(fontSize = 44.sp, fontWeight = FontWeight.Light, color = color))
+        WithPicture(color, 44.dp) { TimerLine(sorted.first(), now, TextStyle(fontSize = 44.sp, fontWeight = FontWeight.Light, color = color)) }
         for (timer in sorted.drop(1).take(MAX_BOARD_LINES - 1)) {
-            TimerLine(timer, now, MaterialTheme.typography.titleLarge.copy(color = color.copy(alpha = 0.7f)))
+            val dimmed = color.copy(alpha = color.alpha * 0.7f)
+            WithPicture(dimmed, 22.dp) { TimerLine(timer, now, MaterialTheme.typography.titleLarge.copy(color = dimmed)) }
         }
         if (sorted.size > MAX_BOARD_LINES) Text("+${sorted.size - MAX_BOARD_LINES}", style = MaterialTheme.typography.titleMedium, color = color.copy(alpha = 0.6f))
     }

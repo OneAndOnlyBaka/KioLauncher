@@ -14,19 +14,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -80,12 +88,14 @@ fun BigClock(
     clearEnd: Dp = 0.dp,
     /** How far the clock is moved against burn-in, for the style that fills the screen. */
     shift: DpOffset = DpOffset.Zero,
+    /** What the way to alarms and timers takes in the lower corner at the end; nothing may run into it. */
+    corner: DpSize = DpSize.Zero,
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         when (style) {
-            ClockStyle.Forest -> ForestFace(color, forest, now, extras, weather, temperature, still, dark, timers, nowMillis, clearEnd, shift)
+            ClockStyle.Forest -> ForestFace(color, forest, now, extras, weather, temperature, still, dark, timers, nowMillis, clearEnd, shift, corner)
             ClockStyle.Seventies -> SeventiesFace(color, now, extras, weather, temperature, alarm, still || dark)
-            else -> PlainFace(style, color, now, extras, weather, still || dark)
+            else -> PlainFace(style, color, now, extras, weather, still || dark, corner)
         }
     }
 }
@@ -108,6 +118,7 @@ private fun BoxWithConstraintsScope.ForestFace(
     nowMillis: Long,
     clearEnd: Dp,
     shift: DpOffset,
+    corner: DpSize,
 ) {
     val width = maxWidth
     val height = maxHeight
@@ -115,7 +126,13 @@ private fun BoxWithConstraintsScope.ForestFace(
     val upright = width < height * 0.95f
     // Message cards lie at the end of the line: the clock and its lines keep to the rest.
     val room = width - clearEnd
-    val shield = if (upright) width * 0.92f else min(height * 0.62f, room * 0.52f)
+    val quiet = extras.isEmpty() && timers.isEmpty()
+    val shield = when {
+        !upright -> min(height * 0.62f, room * 0.52f)
+        quiet -> width * 0.92f
+        // Half of the height is for what there is to say.
+        else -> min(width * 0.92f, height * 0.35f)
+    }
     // Two thirds across, so the wood has room to the left of it; beside a card as far over
     // as there is room. A panel standing on its short side hangs the clock in the middle.
     val centre = if (clearEnd > 0.dp) room - shield / 2 - 8.dp else width * 2 / 3
@@ -133,24 +150,41 @@ private fun BoxWithConstraintsScope.ForestFace(
             },
             still,
         )
-        // Timers and what else there is to say stand to the left of the clock, or below it,
-        // in the lettering of the shield.
-        // Where the room beside the clock is narrow, the lettering is smaller instead of cut off.
-        val beside = centre - shield / 2 - height * 0.05f - 40.dp
-        ForestBoard(
-            color,
-            extras,
-            timers,
-            nowMillis,
-            if (upright) height else height * (beside / (height * 0.5f)).coerceIn(0.5f, 1f),
-            if (upright) {
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = height * 0.04f)
-            } else {
-                Modifier.align(Alignment.CenterStart).padding(start = 40.dp).width(beside)
-            },
-            still = still || dark,
-        )
+        if (upright) {
+            // Below the board of the clock, on a board of its own in front of pendulum and weights.
+            val top = shield * SHIELD_HEIGHT + 16.dp
+            val left = height - top - corner.height - 24.dp
+            if (!quiet) {
+                ForestBoard(
+                    color, extras, timers, nowMillis, min(height, width * 1.2f), left - 40.dp,
+                    Modifier.align(Alignment.TopCenter).padding(top = top).widthIn(max = width - 48.dp)
+                        .drawBehind { plaque(color) }.padding(horizontal = 28.dp, vertical = 20.dp),
+                    still = still || dark,
+                )
+            }
+        } else {
+            // Timers and what else there is to say stand to the left of the clock, in the lettering of the shield.
+            // Where the room beside the clock is narrow, the lettering is smaller instead of cut off.
+            val beside = centre - shield / 2 - height * 0.05f - 40.dp
+            ForestBoard(
+                color, extras, timers, nowMillis, height * (beside / (height * 0.5f)).coerceIn(0.5f, 1f), height * 0.92f,
+                Modifier.align(Alignment.CenterStart).padding(start = 40.dp).width(beside),
+                still = still || dark,
+            )
+        }
     }
+}
+
+/** The height of the shield clock's board with its arch, in widths. */
+private const val SHIELD_HEIGHT = 1.42f
+
+/** A painted board without a clock: dark wood with the double frame of the shield. */
+private fun DrawScope.plaque(color: Color) {
+    val line = 2.dp.toPx()
+    drawRect(shade(color, SHIELD_WOOD))
+    drawRect(shade(color, 0.75f), style = Stroke(line))
+    val inset = line * 3
+    drawRect(shade(color, SHIELD_PAINT), Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset), style = Stroke(line * 0.5f))
 }
 
 /**
@@ -167,10 +201,30 @@ private fun BoxWithConstraintsScope.SeventiesFace(
     alarm: LocalDateTime?,
     still: Boolean,
 ) {
-    val height = maxHeight
-    SeventiesClock(now, color, Modifier.fillMaxSize(), alarm)
-    val side = (maxWidth - height) / 2 - height * 0.03f
+    // Timers and the keyboard may leave the clock nothing.
+    if (maxHeight <= 0.dp) return
     val dimmed = color.copy(alpha = 0.75f)
+    if (maxWidth < maxHeight) {
+        // Upright there is no room beside the dial, but below it.
+        val dial = min(maxWidth, maxHeight * 0.55f)
+        val unit = maxWidth * 0.85f
+        val room = maxWidth * 0.9f
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(unit * 0.05f)) {
+            SeventiesClock(now, color, Modifier.fillMaxWidth().height(dial), alarm)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 0.1f)) {
+                SeventiesDate(now, dimmed, unit, room * 0.5f)
+                if (weather != null) SeventiesWeather(weather.first, temperature, dimmed, unit, room * 0.4f)
+            }
+            SeventiesLines(extras, color, unit, room, still)
+        }
+        return
+    }
+    val height = maxHeight
+    // Beside a message card the dial gives way, or nothing could be read left and right of it.
+    val narrow = maxWidth < height * 1.5f
+    val dial = if (narrow) maxWidth * 0.5f else min(height, maxWidth * 0.57f)
+    SeventiesClock(now, color, Modifier.fillMaxSize(), alarm, dial / height)
+    val side = (maxWidth - dial) / 2 - height * 0.03f
     for (left in listOf(true, false)) {
         Column(
             Modifier.align(if (left) Alignment.CenterStart else Alignment.CenterEnd).width(side),
@@ -186,7 +240,7 @@ private fun BoxWithConstraintsScope.SeventiesFace(
             }
             // Two items with long words need more than their half of the column; there is room below it.
             Box(Modifier.height(height * 0.3f).wrapContentHeight(Alignment.Top, unbounded = true), contentAlignment = Alignment.TopCenter) {
-                SeventiesLines(extras.filterIndexed { index, _ -> (index % 2 == 0) == left }.take(2), color, height, side, still)
+                SeventiesLines(extras.filterIndexed { index, _ -> (index % 2 == 0) == left }.take(2), color, height, side, still, if (narrow) 3 else 2)
             }
         }
     }
@@ -219,18 +273,14 @@ private fun SeventiesWeather(condition: String, temperature: String?, color: Col
 }
 
 @Composable
-private fun SeventiesLines(lines: List<BoardLine>, color: Color, height: Dp, room: Dp, still: Boolean) {
+private fun SeventiesLines(lines: List<BoardLine>, color: Color, height: Dp, room: Dp, still: Boolean, most: Int = 2) {
     val dimmed = color.copy(alpha = 0.75f)
-    val lineSize = with(LocalDensity.current) { (height * 0.042f).toSp() }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(height * 0.015f)) {
         for (line in lines) {
             if (!line.plain) {
-                SeventiesItem(line, if (line.tone == Tone.Neutral) dimmed else ToneColors.of(line.tone, color), height, room, still)
-            } else if (letterable(line.text)) {
-                // In the dial's lettering where it has the signs, else in plain letters.
-                DialLabel(line.text, dimmed, height * 0.036f, room)
+                SeventiesItem(line, if (line.tone == Tone.Neutral) dimmed else ToneColors.of(line.tone, color), height, room, still, most)
             } else {
-                Text(line.text, color = dimmed, fontSize = lineSize, textAlign = TextAlign.Center)
+                SeventiesWords(line.text, LocalTextStyle.current.copy(color = dimmed), height, room, most)
             }
         }
     }
@@ -238,20 +288,24 @@ private fun SeventiesLines(lines: List<BoardLine>, color: Color, height: Dp, roo
 
 /** Something from Home Assistant, its words in the dial's lettering where that has the signs. */
 @Composable
-private fun SeventiesItem(line: BoardLine, color: Color, height: Dp, room: Dp, still: Boolean) {
+private fun SeventiesItem(line: BoardLine, color: Color, height: Dp, room: Dp, still: Boolean, most: Int) {
     val skin = ItemSkin.of(ClockStyle.Seventies)
     val high = height * 0.042f
     val beside = room - if (line.icon != null) high * 1.75f else 0.dp
-    // Long words are written plain, in two lines: squeezed into one, the lettering could not be read.
-    val fits = letterable(line.text) && height * 0.036f * letteredWidth(line.text) <= beside * 1.4f
-    ItemLine(line, skin, color, high, still, stacked = true) { modifier ->
-        if (fits) DialLabel(line.text, color, height * 0.036f, beside, modifier) else Words(line.text, skin.writing(color), high, 2, modifier)
-    }
+    ItemLine(line, skin, color, high, still, stacked = true) { SeventiesWords(line.text, skin.writing(color), height, beside, most, it) }
+}
+
+/** In the dial's lettering where it has the signs, or in [most] lines of plain writing. Long texts are written plain: squeezed into one line, the lettering could not be read. */
+@Composable
+private fun SeventiesWords(text: String, style: TextStyle, height: Dp, room: Dp, most: Int, modifier: Modifier = Modifier) {
+    val high = height * 0.036f
+    if (letterable(text) && high * letteredWidth(text) <= room * 1.4f) DialLabel(text, style.color, high, room, modifier)
+    else Words(text, style, height * 0.042f, most, modifier)
 }
 
 /** The clocks that stand in the middle with their lines below them: figures, flip cards, segments or a plain dial. */
 @Composable
-private fun BoxWithConstraintsScope.PlainFace(style: ClockStyle, color: Color, now: LocalDateTime, extras: List<BoardLine>, weather: Pair<String, String>?, still: Boolean) {
+private fun BoxWithConstraintsScope.PlainFace(style: ClockStyle, color: Color, now: LocalDateTime, extras: List<BoardLine>, weather: Pair<String, String>?, still: Boolean, corner: DpSize) {
     val width = maxWidth
     val height = maxHeight
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(height * 0.04f)) {
@@ -290,9 +344,11 @@ private fun BoxWithConstraintsScope.PlainFace(style: ClockStyle, color: Color, n
         // An upright picture is high but narrow.
         val high = min(height * 0.055f, width * 0.06f)
         val lineSize = with(LocalDensity.current) { high.toSp() }
+        // Lying, the lowest line stands beside what is in the corner. All keep clear of it, so that they stay in the middle.
+        val within = if (width < height) Modifier else Modifier.widthIn(max = width - corner.width * 2)
         for ((index, line) in lines.withIndex()) {
             if (line.plain) {
-                Text(line.text, color = dimmed, fontSize = lineSize)
+                Words(line.text, LocalTextStyle.current.copy(color = dimmed), high, if (width < height) 2 else 1, within)
             } else {
                 val tint = ToneColors.of(line.tone, color)
                 val held = when {
@@ -300,7 +356,7 @@ private fun BoxWithConstraintsScope.PlainFace(style: ClockStyle, color: Color, n
                     line.tone == Tone.Neutral -> dimmed
                     else -> tint
                 }
-                ItemLine(line, ItemSkin.of(style), held, high, still, stacked = width < height)
+                ItemLine(line, ItemSkin.of(style), held, high, still, within, stacked = width < height, shortBar = width < height * 1.5f)
             }
             // The weather comes right after the date (or first, where there is no date).
             if (weather != null && index == 0 && style != ClockStyle.Minimal) WeatherLine(weather, dimmed, height * 0.1f, lineSize)

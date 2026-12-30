@@ -22,7 +22,8 @@ class ClockBoardTest {
     fun `without items everything stands as it always did`() {
         val all = lines(free = listOf("one", "", "two"), alarm = "Alarm", playing = "Song", news = "3 new")
         assertEquals(listOf("Alarm", "one", "two", "Song", "3 new"), all.texts)
-        assertTrue(all.all { it.plain })
+        assertEquals("only the alarm has an icon", listOf(ClockBoard.ALARM_ICON, null, null, null, null), all.map { it.icon })
+        assertTrue(all.drop(1).all { it.plain })
     }
 
     @Test
