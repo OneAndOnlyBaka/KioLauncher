@@ -33,8 +33,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -87,7 +87,7 @@ fun BigClock(
     /** Room at the end of the line that message cards cover, for the style that fills the screen. */
     clearEnd: Dp = 0.dp,
     /** How far the clock is moved against burn-in, for the style that fills the screen. */
-    shift: DpOffset = DpOffset.Zero,
+    shift: () -> IntOffset = { IntOffset.Zero },
     /** What the way to alarms and timers takes in the lower corner at the end; nothing may run into it. */
     corner: DpSize = DpSize.Zero,
 ) {
@@ -117,7 +117,7 @@ private fun BoxWithConstraintsScope.ForestFace(
     timers: List<KioTimer>,
     nowMillis: Long,
     clearEnd: Dp,
-    shift: DpOffset,
+    shift: () -> IntOffset,
     corner: DpSize,
 ) {
     val width = maxWidth
@@ -137,7 +137,7 @@ private fun BoxWithConstraintsScope.ForestFace(
     // as there is room. A panel standing on its short side hangs the clock in the middle.
     val centre = if (clearEnd > 0.dp) room - shield / 2 - 8.dp else width * 2 / 3
     // Only the clock and the lines wander against burn-in; the woods stay where they are.
-    Box(Modifier.fillMaxSize().offset(x = shift.x, y = shift.y)) {
+    Box(Modifier.fillMaxSize().offset { shift() }) {
         ShieldClock(
             now,
             color,

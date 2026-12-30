@@ -119,7 +119,7 @@ Alarm and timers have an icon in front. A text too long for its place is written
 language, and shortened only as a last resort. With the picture upright, the Black Forest and the seventies clock become smaller and have their
 lines below them; beside a message card the seventies clock becomes smaller as well.
 
-The clock moves a little from time to time so that nothing burns into the panel. Swiping up and
+The clock creeps a few pixels to the side, up or down every minute so that nothing burns into the panel. Swiping up and
 down on the rest screen changes the brightness.
 
 ### Photo frame

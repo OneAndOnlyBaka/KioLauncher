@@ -41,8 +41,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -78,10 +78,6 @@ private const val DRAG_DP_PER_PERCENT = 4
 
 /** The value of the dragged brightness while no finger is dragging. */
 private const val NOT_DRAGGING = -1
-
-/** The clock stands at one of this many places, in rows of [BURN_IN_COLUMNS], a new one every minute. */
-private const val BURN_IN_PLACES = 8
-private const val BURN_IN_COLUMNS = 4
 
 /** More timers than this are only counted in the newspaper. */
 private const val TIMER_ADS = 4
@@ -195,12 +191,6 @@ fun RestScreen(
     }
 }
 
-/** How far the clock is moved in this minute, so that it does not burn into the panel. */
-internal fun burnInShift(minute: Int): DpOffset {
-    val place = minute % BURN_IN_PLACES
-    return DpOffset(((place % BURN_IN_COLUMNS) * 6 - 9).dp, ((place / BURN_IN_COLUMNS) * 8 - 4).dp)
-}
-
 /** The table with the photos. They change only while it is in sight. */
 @Composable
 private fun RestPhotos(frame: PhotoFrame, captions: Boolean, now: LocalDateTime, nowMillis: Long, still: Boolean, extras: ClockExtras) {
@@ -223,6 +213,7 @@ private fun RestPhotos(frame: PhotoFrame, captions: Boolean, now: LocalDateTime,
     val timers = extras.timers.sortedBy { it.left(nowMillis) }
     val ads = urgent + timers.take(TIMER_ADS).map { BoardLine(timerAd(it, nowMillis), icon = ClockBoard.TIMER_ICON) } +
         listOfNotNull((timers.size - TIMER_ADS).takeIf { it > 0 }?.let { BoardLine("+$it", icon = ClockBoard.TIMER_ICON) }) + others
+    val shift = burnInShift(now)
     // The same page while nothing on it changes, so that it is not set anew every second.
     val page = remember(extras.message, troubles, ads) { FrontPage.of(extras.message?.title, extras.message?.message, troubles, ads) }
     val words = extras.weather?.let { Weather.conditionText(it.first) }?.let { stringResource(it) }
@@ -232,7 +223,7 @@ private fun RestPhotos(frame: PhotoFrame, captions: Boolean, now: LocalDateTime,
         captions = captions,
         weather = extras.weather?.let { NewsWeather(it.first, words, extras.temperature) },
         page = page,
-        shift = burnInShift(now.minute),
+        shift = { shift.value },
         still = still || extras.dark,
         modifier = Modifier.fillMaxSize(),
     )
@@ -257,7 +248,8 @@ private fun RestClock(
     corner: DpSize,
     upright: Boolean,
 ) {
-    val shift = burnInShift(now.minute)
+    val place = burnInShift(now)
+    val shift = { place.value }
     if (forest) {
         // The woods fill the whole screen; the clock writes timers and lines beside itself.
         BigClock(
@@ -292,7 +284,7 @@ private fun ClockAboveTimers(
     still: Boolean,
     extras: ClockExtras,
     clearEnd: Dp,
-    shift: DpOffset,
+    shift: () -> IntOffset,
     corner: DpSize,
     upright: Boolean,
 ) {
@@ -324,7 +316,7 @@ private fun ClockAboveTimers(
                 .padding(horizontal = CLOCK_MARGIN, vertical = 20.dp)
                 // Upright the lines take the whole width and end above the corner. Timers do that for them.
                 .padding(bottom = if (upright && extras.timers.isEmpty()) corner.height else 0.dp)
-                .offset(x = shift.x, y = shift.y),
+                .offset { shift() },
         )
         // The timers take their own room, so the clock never runs into them.
         // With the dark night clock the timers keep back as well.

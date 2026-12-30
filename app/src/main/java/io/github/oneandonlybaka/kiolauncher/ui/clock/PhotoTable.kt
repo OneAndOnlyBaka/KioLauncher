@@ -50,10 +50,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import io.github.oneandonlybaka.kiolauncher.photos.Caption
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoFrame
 import io.github.oneandonlybaka.kiolauncher.photos.Print
@@ -110,7 +108,7 @@ fun PhotoTable(
     weather: NewsWeather?,
     page: FrontPage,
     /** How far newspaper and watch are moved against burn-in. The photos change by themselves. */
-    shift: DpOffset,
+    shift: () -> IntOffset,
     still: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -122,7 +120,7 @@ fun PhotoTable(
         Wood(Modifier.fillMaxSize())
         val watch = with(LocalDensity.current) {
             WatchPlace(
-                Offset((width * lie.watch.x + shift.x).toPx(), (height * lie.watch.y + shift.y).toPx()),
+                Offset((width * lie.watch.x).toPx(), (height * lie.watch.y).toPx()),
                 (if (upright) minOf(width * 0.21f, height * 0.115f) else minOf(height * 0.18f, width * 0.115f)).toPx(),
                 chainToRight = upright,
             )
@@ -132,9 +130,10 @@ fun PhotoTable(
             weather,
             page,
             // The chain rises a little above the watch before it falls.
-            readable = with(LocalDensity.current) { (watch.bow.y - watch.radius * 0.12f).toDp() } - height * lie.paper.y - shift.y,
+            readable = with(LocalDensity.current) { (watch.bow.y - watch.radius * 0.12f).toDp() } - height * lie.paper.y,
             modifier = Modifier
-                .absoluteOffset(width * lie.paper.x + shift.x, height * lie.paper.y + shift.y)
+                .absoluteOffset { shift() }
+                .absoluteOffset(width * lie.paper.x, height * lie.paper.y)
                 // It may go beyond the picture: the newspaper does not end where the table does.
                 .wrapContentSize(AbsoluteAlignment.TopLeft, unbounded = true)
                 .size(width * lie.paperSize.x, height * lie.paperSize.y)
@@ -153,7 +152,7 @@ fun PhotoTable(
                 modifier = Modifier.absoluteOffset(width * place.x, height * place.y),
             )
         }
-        PocketWatch(now.toLocalTime(), watch)
+        PocketWatch(now.toLocalTime(), watch, Modifier.absoluteOffset { shift() })
     }
 }
 
