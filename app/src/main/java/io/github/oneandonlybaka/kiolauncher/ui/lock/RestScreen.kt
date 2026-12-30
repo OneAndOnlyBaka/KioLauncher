@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.oneandonlybaka.kiolauncher.R
+import io.github.oneandonlybaka.kiolauncher.board.BoardLine
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
@@ -82,13 +83,14 @@ private const val PLATE_ALPHA = 0.72f
 
 /** What the clock of the rest screen shows besides the time. */
 private class ClockExtras(
-    val lines: List<String>,
+    val lines: List<BoardLine>,
     val weather: Pair<String, String>?,
     val temperature: String?,
     val alarm: LocalDateTime?,
     val timers: List<KioTimer>,
     val message: NotifyMessage?,
     val warnings: List<String>,
+    val dark: Boolean,
 )
 
 /**
@@ -105,7 +107,10 @@ fun RestScreen(
     photoFrame: PhotoFrame,
     /** The newest message, for the style that has a newspaper to print it in. */
     message: NotifyMessage? = null,
-    extras: List<String>,
+    /** The lines below the clock at a moment, in milliseconds, for a clock of a style. */
+    board: (style: ClockStyle, now: Long) -> List<BoardLine>,
+    /** The display is dark, though the launcher still draws. */
+    dark: Boolean = false,
     weather: Pair<String, String>? = null,
     temperature: String? = null,
     alarm: LocalDateTime? = null,
@@ -145,7 +150,7 @@ fun RestScreen(
         } else {
             // While the pattern is being drawn nothing behind it moves: the pad must follow the finger.
             val still = locked && askPattern
-            val shown = ClockExtras(extras, weather, temperature, alarm, timers, message, warnings)
+            val shown = ClockExtras(board(config.clockStyle, nowMillis), weather, temperature, alarm, timers, message, warnings, dark)
             if (photos) RestPhotos(photoFrame, config.photoCaptions, now, nowMillis, still, shown)
             else RestClock(config = config, color = color, now = now, nowMillis = nowMillis, forest = forest, still = still, extras = shown, clearEnd = clearEnd)
         }
@@ -199,7 +204,9 @@ private fun RestPhotos(frame: PhotoFrame, captions: Boolean, now: LocalDateTime,
         },
         table.unreadable?.let { stringResource(R.string.news_photo_unreadable, it) },
     )
-    val ads = extras.timers.sortedBy { it.left(nowMillis) }.map { timerAd(it, nowMillis) } + extras.lines
+    // What is urgent comes before the timers: the last ones go when the page is full.
+    val (urgent, others) = extras.lines.partition { it.tone.urgent }
+    val ads = urgent + extras.timers.sortedBy { it.left(nowMillis) }.map { BoardLine(timerAd(it, nowMillis)) } + others
     // The same page while nothing on it changes, so that it is not set anew every second.
     val page = remember(extras.message, troubles, ads) { FrontPage.of(extras.message?.title, extras.message?.message, troubles, ads) }
     val words = extras.weather?.let { Weather.conditionText(it.first) }?.let { stringResource(it) }
@@ -210,6 +217,7 @@ private fun RestPhotos(frame: PhotoFrame, captions: Boolean, now: LocalDateTime,
         weather = extras.weather?.let { NewsWeather(it.first, words, extras.temperature) },
         page = page,
         shift = burnInShift(now.minute),
+        still = still || extras.dark,
         modifier = Modifier.fillMaxSize(),
     )
 }
@@ -243,6 +251,7 @@ private fun RestClock(
             temperature = extras.temperature,
             alarm = extras.alarm,
             still = still,
+            dark = extras.dark,
             forest = Color(config.forestColor.rgb),
             timers = extras.timers,
             nowMillis = nowMillis,
@@ -281,6 +290,7 @@ private fun ClockAboveTimers(
             temperature = extras.temperature,
             alarm = extras.alarm,
             still = still,
+            dark = extras.dark,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()

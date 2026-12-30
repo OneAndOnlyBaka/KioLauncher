@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.assist.AssistState
+import io.github.oneandonlybaka.kiolauncher.board.ClockBoard
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
@@ -141,6 +142,7 @@ private fun RestLayer(
     cardsWidth: Int,
 ) {
     BackHandler { }
+    val timers = if (mode.locked && !config.timersOnLock) emptyList() else info.runningTimers
     RestScreen(
         clearEnd = if (Gallery.cards(info.messages, inCall = false).isEmpty()) 0.dp else with(LocalDensity.current) { cardsWidth.toDp() } + CARDS_CLEARANCE,
         config = restConfig(config, mode.night, showDashboard = lockedView != null),
@@ -155,8 +157,11 @@ private fun RestLayer(
         weather = info.weather?.let { it.condition to info.weatherLine.orEmpty() },
         temperature = info.weather?.temperatureText(),
         alarm = info.nextAlarm?.at,
-        extras = listOfNotNull(info.nextAlarmLine) + config.clockLines.filter { it.isNotBlank() } + listOfNotNull(info.playingLine, info.newsLine),
-        timers = if (mode.locked && !config.timersOnLock) emptyList() else info.runningTimers,
+        board = { style, now ->
+            ClockBoard.lines(info.clockItems, config.clockLines, info.nextAlarmLine, info.playingLine, info.newsLine, timers.size, style, now)
+        },
+        dark = !mode.display.on,
+        timers = timers,
         onTools = {
             vm.lock.wake()
             vm.show(Screen.Clock)

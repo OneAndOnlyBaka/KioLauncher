@@ -75,6 +75,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     val assist = graph.assist
     val motion = graph.motion
     val nowPlaying = graph.nowPlaying
+    val clockItems = graph.clockItems
     val playback get() = graph.playback
     val weather = graph.weather
     val photoFrame = graph.photoFrame

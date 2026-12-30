@@ -111,6 +111,8 @@ Below or beside the clock:
 - running **timers**,
 - the **title playing** on the tablet's music player,
 - up to three **free lines** that Home Assistant fills, an outside temperature for example,
+- up to three **items** from Home Assistant with a colour for their meaning, an icon, and a bar, a countdown or a spinner: a washing machine,
+  an open window, the oven. The free lines count among the three. Every clock draws them in its own manner. How to send them is in [Items on the clock](homeassistant.md#items-on-the-clock),
 - how many **notifications** are waiting in apps that have a tile.
 
 The clock moves a little from time to time so that nothing burns into the panel. Swiping up and

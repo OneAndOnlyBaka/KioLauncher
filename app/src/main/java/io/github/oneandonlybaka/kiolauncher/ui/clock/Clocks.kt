@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -29,6 +30,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import io.github.oneandonlybaka.kiolauncher.board.BoardLine
+import io.github.oneandonlybaka.kiolauncher.board.Tone
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import io.github.oneandonlybaka.kiolauncher.timer.KioTimer
 import java.time.LocalDateTime
@@ -56,7 +59,7 @@ fun BigClock(
     style: ClockStyle,
     color: Color,
     now: LocalDateTime,
-    extras: List<String>,
+    extras: List<BoardLine>,
     modifier: Modifier = Modifier,
     /** Condition (as Home Assistant names it) and the words to show beside its picture. */
     weather: Pair<String, String>? = null,
@@ -66,6 +69,8 @@ fun BigClock(
     alarm: LocalDateTime? = null,
     /** Stop what moves by itself, while something in front needs the panel's full attention. */
     still: Boolean = false,
+    /** The display is dark: what Home Assistant has going round stands still as well. */
+    dark: Boolean = false,
     /** The colour of the woods, for the style that has them. */
     forest: Color = color,
     /** Running timers, for the style that writes them beside its clock itself. */
@@ -78,9 +83,9 @@ fun BigClock(
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         when (style) {
-            ClockStyle.Forest -> ForestFace(color, forest, now, extras, weather, temperature, still, timers, nowMillis, clearEnd, shift)
-            ClockStyle.Seventies -> SeventiesFace(color, now, extras, weather, temperature, alarm)
-            else -> PlainFace(style, color, now, extras, weather)
+            ClockStyle.Forest -> ForestFace(color, forest, now, extras, weather, temperature, still, dark, timers, nowMillis, clearEnd, shift)
+            ClockStyle.Seventies -> SeventiesFace(color, now, extras, weather, temperature, alarm, still || dark)
+            else -> PlainFace(style, color, now, extras, weather, still || dark)
         }
     }
 }
@@ -94,10 +99,11 @@ private fun BoxWithConstraintsScope.ForestFace(
     color: Color,
     forest: Color,
     now: LocalDateTime,
-    extras: List<String>,
+    extras: List<BoardLine>,
     weather: Pair<String, String>?,
     temperature: String?,
     still: Boolean,
+    dark: Boolean,
     timers: List<KioTimer>,
     nowMillis: Long,
     clearEnd: Dp,
@@ -133,7 +139,7 @@ private fun BoxWithConstraintsScope.ForestFace(
         val beside = centre - shield / 2 - height * 0.05f - 40.dp
         ForestBoard(
             color,
-            extras.take(3),
+            extras,
             timers,
             nowMillis,
             if (upright) height else height * (beside / (height * 0.5f)).coerceIn(0.5f, 1f),
@@ -142,6 +148,7 @@ private fun BoxWithConstraintsScope.ForestFace(
             } else {
                 Modifier.align(Alignment.CenterStart).padding(start = 40.dp).width(beside)
             },
+            still = still || dark,
         )
     }
 }
@@ -154,10 +161,11 @@ private fun BoxWithConstraintsScope.ForestFace(
 private fun BoxWithConstraintsScope.SeventiesFace(
     color: Color,
     now: LocalDateTime,
-    extras: List<String>,
+    extras: List<BoardLine>,
     weather: Pair<String, String>?,
     temperature: String?,
     alarm: LocalDateTime?,
+    still: Boolean,
 ) {
     val height = maxHeight
     SeventiesClock(now, color, Modifier.fillMaxSize(), alarm)
@@ -176,8 +184,9 @@ private fun BoxWithConstraintsScope.SeventiesFace(
                     SeventiesWeather(weather.first, temperature, dimmed, height, side)
                 }
             }
-            Box(Modifier.height(height * 0.3f), contentAlignment = Alignment.TopCenter) {
-                SeventiesLines(extras.filterIndexed { index, _ -> (index % 2 == 0) == left }.take(2), dimmed, height, side)
+            // Two items with long words need more than their half of the column; there is room below it.
+            Box(Modifier.height(height * 0.3f).wrapContentHeight(Alignment.Top, unbounded = true), contentAlignment = Alignment.TopCenter) {
+                SeventiesLines(extras.filterIndexed { index, _ -> (index % 2 == 0) == left }.take(2), color, height, side, still)
             }
         }
     }
@@ -210,40 +219,59 @@ private fun SeventiesWeather(condition: String, temperature: String?, color: Col
 }
 
 @Composable
-private fun SeventiesLines(lines: List<String>, color: Color, height: Dp, room: Dp) {
+private fun SeventiesLines(lines: List<BoardLine>, color: Color, height: Dp, room: Dp, still: Boolean) {
+    val dimmed = color.copy(alpha = 0.75f)
     val lineSize = with(LocalDensity.current) { (height * 0.042f).toSp() }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(height * 0.015f)) {
         for (line in lines) {
-            // In the dial's lettering where it has the signs, else in plain letters.
-            if (letterable(line)) {
-                DialLabel(line, color, height * 0.036f, room)
+            if (!line.plain) {
+                SeventiesItem(line, if (line.tone == Tone.Neutral) dimmed else ToneColors.of(line.tone, color), height, room, still)
+            } else if (letterable(line.text)) {
+                // In the dial's lettering where it has the signs, else in plain letters.
+                DialLabel(line.text, dimmed, height * 0.036f, room)
             } else {
-                Text(line, color = color, fontSize = lineSize, textAlign = TextAlign.Center)
+                Text(line.text, color = dimmed, fontSize = lineSize, textAlign = TextAlign.Center)
             }
         }
     }
 }
 
+/** Something from Home Assistant, its words in the dial's lettering where that has the signs. */
+@Composable
+private fun SeventiesItem(line: BoardLine, color: Color, height: Dp, room: Dp, still: Boolean) {
+    val skin = ItemSkin.of(ClockStyle.Seventies)
+    val high = height * 0.042f
+    val beside = room - if (line.icon != null) high * 1.75f else 0.dp
+    // Long words are written plain, in two lines: squeezed into one, the lettering could not be read.
+    val fits = letterable(line.text) && height * 0.036f * letteredWidth(line.text) <= beside * 1.4f
+    ItemLine(line, skin, color, high, still, stacked = true) { modifier ->
+        if (fits) DialLabel(line.text, color, height * 0.036f, beside, modifier) else Words(line.text, skin.writing(color), high, 2, modifier)
+    }
+}
+
 /** The clocks that stand in the middle with their lines below them: figures, flip cards, segments or a plain dial. */
 @Composable
-private fun BoxWithConstraintsScope.PlainFace(style: ClockStyle, color: Color, now: LocalDateTime, extras: List<String>, weather: Pair<String, String>?) {
+private fun BoxWithConstraintsScope.PlainFace(style: ClockStyle, color: Color, now: LocalDateTime, extras: List<BoardLine>, weather: Pair<String, String>?, still: Boolean) {
     val width = maxWidth
     val height = maxHeight
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(height * 0.04f)) {
         val date = now.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(TimeFormat.locale))
-        val lines = if (style == ClockStyle.Minimal) extras else listOf(date) + extras
+        val lines = if (style == ClockStyle.Minimal) extras else listOf(BoardLine(date)) + extras
         // Each line below the clock takes about a ninth of the height; the dial gives way.
         val dial = minOf(0.62f, 0.94f - 0.115f * (lines.size + if (weather != null) 1 else 0)).coerceAtLeast(0.3f)
+        // Five lines, the date and the weather leave less room than the figures would take.
+        val below = 0.11f * lines.size + if (weather != null) 0.15f else 0f
+        fun fitted(high: Dp) = min(high, (height * (0.98f - below)).coerceAtLeast(height * 0.2f))
         // The width counts as well: beside a message card the clock has a narrow place.
         // The clocks that show figures say "AM" or "PM" beside them where the day has twice twelve hours.
         val half = if (style == ClockStyle.Analog) "" else TimeFormat.suffix(now.hour)
         val beside = if (half.isEmpty()) 0.dp else height * 0.16f
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(height * 0.03f)) {
             when (style) {
-                ClockStyle.Digital -> TextClock(now, color, min(height * 0.34f, (width - beside) / 2.9f), FontWeight.Light)
-                ClockStyle.Minimal -> TextClock(now, color.copy(alpha = 0.35f), min(height * 0.26f, (width - beside) / 2.9f), FontWeight.Thin)
-                ClockStyle.Radio -> SegmentClock(now, color, Modifier.width(min((width - beside) * 0.8f, height * 1.9f)))
-                ClockStyle.Flip -> FlipClock(now, color, min(height * 0.42f, (width - beside) / 3.3f))
+                ClockStyle.Digital -> TextClock(now, color, min(fitted(height * 0.4f) * 0.85f, (width - beside) / 2.9f), FontWeight.Light)
+                ClockStyle.Minimal -> TextClock(now, color.copy(alpha = 0.35f), min(min(fitted(height * 0.31f) * 0.85f, height * 0.26f), (width - beside) / 2.9f), FontWeight.Thin)
+                ClockStyle.Radio -> SegmentClock(now, color, Modifier.width(fitted(min((width - beside) * 0.8f, height * 1.9f) / 2.9f) * 2.9f))
+                ClockStyle.Flip -> FlipClock(now, color, fitted(min(height * 0.42f, (width - beside) / 3.3f)))
                 ClockStyle.Analog -> AnalogClock(now, color, Modifier.height(height * dial))
                 // These have faces of their own; that of the photos is [PhotoTable].
                 ClockStyle.Forest, ClockStyle.Seventies, ClockStyle.Photos -> Unit
@@ -259,9 +287,21 @@ private fun BoxWithConstraintsScope.PlainFace(style: ClockStyle, color: Color, n
             }
         }
         val dimmed = color.copy(alpha = if (style == ClockStyle.Minimal) 0.3f else 0.7f)
-        val lineSize = with(LocalDensity.current) { (height * 0.055f).toSp() }
+        // An upright picture is high but narrow.
+        val high = min(height * 0.055f, width * 0.06f)
+        val lineSize = with(LocalDensity.current) { high.toSp() }
         for ((index, line) in lines.withIndex()) {
-            Text(line, color = dimmed, fontSize = lineSize)
+            if (line.plain) {
+                Text(line.text, color = dimmed, fontSize = lineSize)
+            } else {
+                val tint = ToneColors.of(line.tone, color)
+                val held = when {
+                    style == ClockStyle.Minimal -> tint.copy(alpha = 0.4f)
+                    line.tone == Tone.Neutral -> dimmed
+                    else -> tint
+                }
+                ItemLine(line, ItemSkin.of(style), held, high, still, stacked = width < height)
+            }
             // The weather comes right after the date (or first, where there is no date).
             if (weather != null && index == 0 && style != ClockStyle.Minimal) WeatherLine(weather, dimmed, height * 0.1f, lineSize)
         }

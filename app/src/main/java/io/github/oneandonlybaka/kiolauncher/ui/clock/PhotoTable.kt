@@ -111,6 +111,7 @@ fun PhotoTable(
     page: FrontPage,
     /** How far newspaper and watch are moved against burn-in. The photos change by themselves. */
     shift: DpOffset,
+    still: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier.clipToBounds(), contentAlignment = AbsoluteAlignment.TopLeft) {
@@ -138,6 +139,7 @@ fun PhotoTable(
                 .wrapContentSize(AbsoluteAlignment.TopLeft, unbounded = true)
                 .size(width * lie.paperSize.x, height * lie.paperSize.y)
                 .graphicsLayer { rotationZ = lie.paperTurn },
+            still = still,
         )
         val longest = if (upright) minOf(width * 0.47f, height * 0.235f) else minOf(width * 0.33f, height * 0.53f)
         for (print in prints) key(print.serial) {

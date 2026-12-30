@@ -30,6 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import io.github.oneandonlybaka.kiolauncher.R
+import io.github.oneandonlybaka.kiolauncher.board.BoardLine
+import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import io.github.oneandonlybaka.kiolauncher.timer.KioTimer
 import io.github.oneandonlybaka.kiolauncher.timer.TimerJson
 
@@ -61,11 +63,12 @@ private val WHITESPACE = Regex("\\s+")
 @Composable
 internal fun ForestBoard(
     color: Color,
-    lines: List<String>,
+    lines: List<BoardLine>,
     timers: List<KioTimer>,
     nowMillis: Long,
     height: Dp,
     modifier: Modifier = Modifier,
+    still: Boolean = false,
 ) {
     if (lines.isEmpty() && timers.isEmpty()) return
     val written = ForestType.written(color)
@@ -80,8 +83,12 @@ internal fun ForestBoard(
             Canvas(Modifier.width(height * 0.3f).height(height * 0.02f)) { divider(color) }
         }
         for (line in lines) {
+            if (!line.plain) {
+                ItemLine(line, ItemSkin.of(ClockStyle.Forest), ToneColors.of(line.tone, color), height * 0.046f, still, stacked = true)
+                continue
+            }
             Text(
-                line,
+                line.text,
                 style = written.copy(fontSize = letters(height, 0.046f), textAlign = TextAlign.Center),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -144,7 +151,7 @@ private fun DrawScope.divider(color: Color) {
 }
 
 /** An oval field with a double rim, as the shield has for the temperature. */
-private fun DrawScope.field(color: Color, size: Size, stroke: Float) {
+internal fun DrawScope.field(color: Color, size: Size, stroke: Float) {
     drawOval(shade(color, 0.06f), Offset.Zero, size)
     drawOval(shade(color, 0.75f), Offset.Zero, size, style = Stroke(stroke))
     val inset = stroke * 2.2f

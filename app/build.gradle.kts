@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import groovy.json.JsonSlurper
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -60,7 +64,12 @@ android {
     }
 }
 
+/** The pictures the build makes the launcher's icons from; not a library, so nothing else sees it. */
+val iconPictures: Configuration by configurations.creating { isTransitive = false }
+
 dependencies {
+    iconPictures(libs.mdi.svg)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -107,6 +116,40 @@ abstract class ThirdPartyList : DefaultTask() {
     }
 }
 
+/**
+ * Writes the Material Design Icons into one asset, a line for each: its name and the path of its picture. The logos of
+ * brands stay out, see "Brand / Logo" in the list of the icons. The pictures come from Maven Central at build time, so
+ * none of them lies in this repository.
+ */
+@CacheableTask
+abstract class MdiIcons : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val pictures: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        ZipFile(pictures.singleFile).use { zip ->
+            fun text(entry: ZipEntry) = zip.getInputStream(entry).bufferedReader().readText()
+            val entries = zip.entries().asSequence().toList()
+            val list = JsonSlurper().parseText(text(entries.single { it.name.endsWith("/meta.json") })) as List<*>
+            val brands = list.map { it as Map<*, *> }.filter { "Brand / Logo" in it["tags"] as List<*> }.map { it["name"] as String }.toSet()
+            // Should the mark be called something else one day, the logos would slip in unnoticed.
+            check(brands.size > 200 && "android" in brands) { "The logos of brands cannot be told apart any more" }
+            val path = Regex(" d=\"([^\"]+)\"")
+            val lines = entries.filter { it.name.endsWith(".svg") }.map { it to it.name.substringAfterLast('/').removeSuffix(".svg") }
+                .filter { (_, name) -> name !in brands }
+                .map { (entry, name) -> name + " " + path.findAll(text(entry)).single().groupValues[1] }
+                .sorted()
+            check(lines.size > 7000) { "Only ${lines.size} icons" }
+            outputDir.get().asFile.resolve("icons/mdi.txt").also { it.parentFile.mkdirs() }.writeText(lines.joinToString("\n", postfix = "\n"))
+        }
+    }
+}
+
 androidComponents {
     onVariants { variant ->
         val task = tasks.register<ThirdPartyList>("${variant.name}ThirdPartyList") {
@@ -128,5 +171,13 @@ androidComponents {
             )
         }
         variant.sources.assets?.addGeneratedSourceDirectory(task, ThirdPartyList::outputDir)
+        val icons = tasks.register<MdiIcons>("${variant.name}MdiIcons") { pictures.from(iconPictures) }
+        variant.sources.assets?.addGeneratedSourceDirectory(icons, MdiIcons::outputDir)
+        if (variant.name == "debug") tasks.withType<Test>().configureEach {
+            // A test goes through all of them.
+            val made = icons.flatMap { it.outputDir.file("icons/mdi.txt") }
+            inputs.file(made).withPathSensitivity(PathSensitivity.NONE)
+            jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dkio.icons=${made.get().asFile}") })
+        }
     }
 }

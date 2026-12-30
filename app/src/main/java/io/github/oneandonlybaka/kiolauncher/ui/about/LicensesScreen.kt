@@ -112,6 +112,7 @@ private fun LicenseOverview(modules: List<String>, onRead: (String) -> Unit, onB
             }
             item {
                 LicensedRow(what = Licenses.FONT, license = Licenses.OFL, readable = true, onRead = onRead)
+                LicensedRow(what = Licenses.ICONS, license = Licenses.APACHE, readable = true, onRead = onRead)
                 LicensedRow(what = Licenses.PLACES, license = Licenses.CC_BY, readable = true, onRead = onRead)
             }
             items(Licenses.WAKE_WORD) { (what, license) ->

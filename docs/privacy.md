@@ -47,12 +47,12 @@ settings off.
 
 ### Everybody in front of the panel can read along
 
-Also while locked, the panel shows messages from Home Assistant, callers, running timers and, if
+Also while locked, the panel shows messages from Home Assistant, callers, running timers, the lines and items Home Assistant puts on the clock and, if
 chosen, the read-only dashboard or the photos of the clock style "Photos", with the town and day they were taken and the file name of one that cannot be read. If the dashboard was open when the panel locked, that view stays
 readable. It shows the pictures and cameras Home Assistant sends with a message too, and during a call the camera at the door. Of other apps it shows only how many notifications wait, never
 from whom or what about.
 
-**What to do:** send nothing private as a message, and no camera whose picture is not for everybody in the room. "Show running timers while locked" and
+**What to do:** send nothing private as a message or to the clock, and no camera whose picture is not for everybody in the room. "Show running timers while locked" and
 "Show other apps' notifications" can be switched off; choose the clock instead of the dashboard for the locked panel, choose photos that everybody may see, switch "Write place and date on the photos" off if these are nobody's business, and
 switch on "Go to the start page when locking" so that the view last open does not stay in sight.
 
@@ -100,7 +100,7 @@ only. That was one moment, not a recording of all traffic.
 
 ## What stays on the tablet
 
-Settings, alarms, timers, unanswered messages, the background picture, uploaded photos, up to 500 photos of an album in Home Assistant, which photos were chosen and which was shown last, the list of radio stations
+Settings, alarms, timers, unanswered messages, items on the clock until their time is over, the background picture, uploaded photos, up to 500 photos of an album in Home Assistant, which photos were chosen and which was shown last, the list of radio stations
 and playlists (their names also go to the broker, see above), and the dashboard's login and cache. All of it is private
 to the apps, passwords, the token and the key for signed commands are encrypted in addition (of the pattern and the password for a forgotten pattern only hashes are kept), and Android backups are off. Of signed commands the tablet keeps only the time of the last one it took. Messages
 are deleted once answered, closed or timed out.

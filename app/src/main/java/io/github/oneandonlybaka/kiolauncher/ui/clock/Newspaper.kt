@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import io.github.oneandonlybaka.kiolauncher.board.BoardLine
+import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import java.time.LocalDate
 
 /** What can be read in the newspaper besides the date and the weather. */
@@ -48,14 +50,14 @@ data class FrontPage(
     /** Short reports on what is wrong with the tablet or the photos. */
     val reports: List<String>,
     /** Next alarm, timers and the like, first to go when room is short. */
-    val ads: List<String>,
+    val ads: List<BoardLine>,
 ) {
     companion object {
         /**
          * The newest message makes the headline; without one the most important of the [troubles],
          * which come in that order. A message has a title, a text or both.
          */
-        fun of(title: String?, text: String?, troubles: List<String>, ads: List<String>): FrontPage {
+        fun of(title: String?, text: String?, troubles: List<String>, ads: List<BoardLine>): FrontPage {
             val message = listOfNotNull(title, text).map { it.trim() }.filter { it.isNotEmpty() }
             return FrontPage(
                 headline = message.firstOrNull() ?: troubles.firstOrNull(),
@@ -79,7 +81,7 @@ data class NewsWeather(val condition: String, val words: String?, val temperatur
  * the date, the weather and the news can be read, down to [readable]; everything else is grey lines.
  */
 @Composable
-fun Newspaper(date: LocalDate, weather: NewsWeather?, page: FrontPage, readable: Dp, modifier: Modifier = Modifier) {
+fun Newspaper(date: LocalDate, weather: NewsWeather?, page: FrontPage, readable: Dp, modifier: Modifier = Modifier, still: Boolean = false) {
     BoxWithConstraints(modifier.drawWithCache {
         val sheets = Sheets(size)
         onDrawBehind { doublePage(sheets) }
@@ -91,7 +93,7 @@ fun Newspaper(date: LocalDate, weather: NewsWeather?, page: FrontPage, readable:
                 val unit = min(width, readable * 1.65f)
                 Masthead(date, unit)
                 if (weather != null) WeatherReport(weather, unit)
-                News(page, unit)
+                News(page, unit, still)
             }
             Canvas(Modifier.fillMaxSize().padding(top = width * 0.02f)) { articles(Offset.Zero, size, columns = 3, seed = 3) }
         }
@@ -132,7 +134,7 @@ private fun WeatherReport(weather: NewsWeather, width: Dp) {
 }
 
 @Composable
-private fun News(page: FrontPage, width: Dp) {
+private fun News(page: FrontPage, width: Dp, still: Boolean) {
     AsRoomAllows(width * 0.018f, Modifier.fillMaxSize().padding(top = width * 0.018f)) {
         if (page.headline != null) {
             Text(page.headline, style = printed(FontWeight.Black).sized(width * 0.07f), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -146,7 +148,7 @@ private fun News(page: FrontPage, width: Dp) {
         }
         for (pair in page.ads.chunked(2)) {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(width * 0.02f)) {
-                for (ad in pair) Ad(ad, width, Modifier.weight(1f).fillMaxHeight())
+                for (ad in pair) Ad(ad, width, still, Modifier.weight(1f).fillMaxHeight())
             }
         }
         // The room that is left is filled as the rest of the page is.
@@ -154,11 +156,16 @@ private fun News(page: FrontPage, width: Dp) {
     }
 }
 
-/** Two lines in a frame, as in the classified ads. */
+/** Two lines in a frame, as in the classified ads; one from Home Assistant with its icon and how far it is. */
 @Composable
-private fun Ad(text: String, width: Dp, modifier: Modifier) {
+private fun Ad(line: BoardLine, width: Dp, still: Boolean, modifier: Modifier) {
     Box(modifier.border(1.dp, INK.copy(alpha = 0.6f)).padding(horizontal = width * 0.015f, vertical = width * 0.006f), contentAlignment = Alignment.Center) {
-        Text(text, style = printed(FontWeight.Normal).copy(textAlign = TextAlign.Center).sized(width * 0.048f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (!line.plain) {
+            val ink = ToneColors.ink(line.tone)?.let { Color(it) } ?: INK
+            ItemLine(line, ItemSkin.of(ClockStyle.Photos), ink, width * 0.044f, still, stacked = true)
+            return@Box
+        }
+        Text(line.text, style = printed(FontWeight.Normal).copy(textAlign = TextAlign.Center).sized(width * 0.048f), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

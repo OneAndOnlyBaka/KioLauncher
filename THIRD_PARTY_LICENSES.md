@@ -14,6 +14,7 @@ if a library is added that has no licence assigned in `Licenses.kt`.
 |---|---|
 | Apache License 2.0 | AndroidX with Jetpack Compose and Media3, Kotlin and kotlinx libraries, JetBrains annotations, HiveMQ MQTT Client, Netty, RxJava 2, Dagger, Guava, JCTools, JSpecify, javax.inject, OkHttp, Okio, LiteRT (formerly TensorFlow Lite) |
 | Apache License 2.0 | The wake word models Okay Nabu, Hey Jarvis and Hey Mycroft by Kevin Ahrendt, `app/src/main/assets/wakeword/`, unchanged, taken from github.com/esphome/micro-wake-word-models. `SpeechFeatures.kt` is a Kotlin version of TensorFlow's microfrontend (Copyright The TensorFlow Authors) |
+| Apache License 2.0 | The outlines of the Material Design Icons (Pictogrammers, version 7.4.47, pictogrammers.com), used for the symbols of clock items; taken from the package `org.webjars.npm:mdi__svg` when the app is built, without the icons marked as brands or logos. The repository holds none of them |
 | GNU General Public License 3.0 | Linphone SDK (liblinphone and the libraries it brings along, Belledonne Communications), the SIP library in the separate telephone app (`phone/`), not in the launcher itself; taken as a built library from download.linphone.org/maven_repository, source at gitlab.linphone.org/BC/public/linphone-sdk |
 | BSD 3-Clause | Protocol Buffers, bundled in `androidx.datastore:datastore-preferences-external-protobuf` (Copyright 2008 Google Inc.); `FixedFft.kt` is a Kotlin version of a part of KISS FFT (Copyright 2003-2010 Mark Borgerding) |
 | MIT No Attribution | Reactive Streams |
