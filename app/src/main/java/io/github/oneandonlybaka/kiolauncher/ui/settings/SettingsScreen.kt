@@ -196,7 +196,7 @@ private fun SettingsForm(
                         Section.Home -> HomeSection(form, iconPacks, onImportImage)
                         Section.Rest -> RestSection(form)
                         Section.Display -> DisplaySection(form, caps, hasFrontCamera)
-                        Section.Lock -> LockSection(form, lock, device.tier)
+                        Section.Lock -> LockSection(form, lock, device.tier, phoneInstalled = Section.Phone in sections)
                         Section.Sound -> SoundSection(form, tones)
                         Section.Phone -> PhoneSection(form, config, app.phone, app.secrets)
                         Section.Device -> DeviceSection(form, device, sensors, hasFrontCamera, onRemoveDeviceOwner) { BackupPart(config, backupNotice) }

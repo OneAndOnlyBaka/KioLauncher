@@ -58,6 +58,8 @@ data class SetupOffer(
     val hasProximity: Boolean = false,
     val hasCamera: Boolean = false,
     val hasPattern: Boolean = false,
+    /** Whether the telephone app is installed. */
+    val hasPhone: Boolean = false,
     /** Fingerprint of the certificate the broker shows, if it is one nobody has accepted. */
     val brokerCertificate: String? = null,
     /** The certificate over which signing in at the telephone system fails. */
@@ -357,7 +359,7 @@ internal object SetupForm {
         add(Heading(R.string.lock_allowed))
         add(flag("timers_on_lock", R.string.timers_on_lock) { it.timersOnLock })
         add(flag("assist_when_locked", R.string.assist_when_locked) { it.assistWhenLocked })
-        add(switch("sip_answer_locked", R.string.phone_answer_locked, read = { it.sipAnswerLocked }) { copy(sipAnswerLocked = it) })
+        if (offer.hasPhone) add(switch("sip_answer_locked", R.string.phone_answer_locked, read = { it.sipAnswerLocked }) { copy(sipAnswerLocked = it) })
         add(switch("lock_remote_unlock", R.string.lock_remote_unlock, R.string.lock_remote_unlock_hint, { it.lockRemoteUnlock }) { copy(lockRemoteUnlock = it) })
     }
 

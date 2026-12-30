@@ -26,6 +26,7 @@ class SetupFormTest {
         hasProximity = true,
         hasCamera = true,
         hasPattern = true,
+        hasPhone = true,
         brokerCertificate = fingerprint,
         phoneCertificate = PhoneCertificate("AAEC", CertificateFault.Unknown, "pbx"),
     )
@@ -244,6 +245,19 @@ class SetupFormTest {
         // And so it is not switched off by a page it was not on.
         assertTrue(SetupForm.apply(SetupSection.Display, Config(), emptyMap(), SetupOffer()).config.motionWake)
         assertNotNull(fields(SetupSection.Device, Config()).find { it.name == "entity_battery" })
+    }
+
+    @Test
+    fun answeringWhileLockedIsOfferedOnlyWithTheTelephoneApp() {
+        val without = offer.copy(hasPhone = false)
+        assertTrue(fields(SetupSection.Lock, Config()).any { it.name == "sip_answer_locked" })
+        assertTrue(fields(SetupSection.Lock, Config(), without).none { it.name == "sip_answer_locked" })
+        for (stored in listOf(true, false)) {
+            val before = Config(sipAnswerLocked = stored)
+            // A page opened without the app keeps what is stored, also when the app has come back since.
+            assertEquals(before, SetupForm.apply(SetupSection.Lock, before, page(SetupSection.Lock, before, without), offer).config)
+            assertEquals(before, SetupForm.apply(SetupSection.Lock, before, page(SetupSection.Lock, before), without).config)
+        }
     }
 
     @Test
