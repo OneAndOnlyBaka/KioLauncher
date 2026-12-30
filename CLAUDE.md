@@ -11,7 +11,7 @@ Read before larger work: `docs/architecture.md` (how it is built and why), `docs
 
 ```sh
 ./gradlew -q testDebugUnitTest assembleDebug
-dev/test-scripts.sh          # after a change to dev/release-version.sh or dev/check-push.sh
+dev/test-scripts.sh          # after a change to dev/release-version.sh, dev/check-push.sh, dev/tidy.sh or dev/hooks
 ```
 
 APKs: `app/build/outputs/apk/debug/app-debug.apk`, `phone/build/outputs/apk/debug/phone-debug.apk`.

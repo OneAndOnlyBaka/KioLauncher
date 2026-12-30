@@ -5,7 +5,11 @@
 #   a tag from the owner         a build to try out, published as a pre-release: v0.3.0-feature.1 on develop,
 #                                feature/* or release/*, v0.2.4-bug.1 on hotfix/* or bugfix/*
 #
-# Nothing is written back to the repository but the tag of a release. The version is computed
+# What is no longer needed is deleted (dev/tidy.sh): a feature/* or bugfix/* once it is merged into develop, and the
+# builds to try out that a newer build or a release takes the place of. Their tags stay. The branch of a pull request
+# is deleted by GitHub itself.
+#
+# Nothing else is written back to the repository but the tag of a release. The version is computed
 # (dev/release-version.sh) and handed to Gradle.
 #
 # The key is kept away from the build: "package" builds unsigned APKs without any secret, and "sign" signs them
@@ -178,3 +182,43 @@ jobs:
           else
             gh release create "v$NAME" dist/* --target "$GITHUB_SHA" --title "KioLauncher v$NAME" --generate-notes
           fi
+
+  tidy-branches:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Delete the branches that are merged into develop
+        run: |
+          set -euo pipefail
+          dev/tidy.sh branches "$GITHUB_SHA" refs/remotes/origin/ > merged.txt
+          while read -r commit branch; do
+            # Only as it was looked at: a branch somebody has pushed to in the meantime stays.
+            git push --force-with-lease="refs/heads/$branch:$commit" origin ":refs/heads/$branch" ||
+              echo "::warning::$branch was not deleted"
+          done < merged.txt
+
+  tidy-releases:
+    needs: [version, sign]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Delete the builds to try out that this one takes the place of
+        run: |
+          set -euo pipefail
+          gh release list --limit 200 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease) | .tagName' > builds.txt
+          dev/tidy.sh releases "$NAME" < builds.txt > old.txt
+          while read -r tag; do
+            gh release delete "$tag" --yes || echo "::warning::$tag was not deleted"
+          done < old.txt

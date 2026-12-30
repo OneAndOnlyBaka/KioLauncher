@@ -27,7 +27,7 @@ The real history is pushed, so every commit is public as it is. Commits use the 
 ## Checks before any push
 
 ```bash
-git config core.hooksPath dev/hooks     # once per clone: the hook then runs the check on every push
+git config core.hooksPath dev/hooks     # once per clone: runs the check on every push, deletes merged branches
 dev/check-push.sh origin/develop..develop     # or without arguments: everything origin does not have
 ```
 
@@ -67,7 +67,14 @@ git tag v0.2.4-bug.1 && git push origin v0.2.4-bug.1             # on hotfix/* o
 The version is the one that comes next: after 0.2.3 a bug build is `0.2.4-bug.N`, a feature build `0.3.0-feature.N`
 (or of the version a `release/1.0.0` branch names); the number after the dot counts up from 1 (at most 98). It is
 published as a pre-release, which Obtainium shows only to those who asked for it (`docs/quickstart.md`).
-Tags cannot be moved afterwards.
+Tags cannot be moved afterwards. A bug build needs its branch on GitHub: cut it before the branch is merged into
+`develop`, because it is deleted then.
+
+## What goes by itself
+
+Merged `feature/*` and `bugfix/*` branches (locally with the merge into `develop`, on GitHub after its green build), and
+builds to try out that a newer one of the same series or a release takes the place of. Tags, releases and
+`local-history` stay. The rules are in `dev/tidy.sh`. Look at the run after a push: a warning there names what was not deleted.
 
 ## Settings of the repository
 
