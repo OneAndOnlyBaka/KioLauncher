@@ -198,6 +198,7 @@ internal class SetupPages(
     private fun isStored(secret: String) = when (secret) {
         SetupForm.MQTT_PASSWORD -> secrets.mqttPassword
         SetupForm.HA_TOKEN -> secrets.haToken
+        SetupForm.DOOR_CAMERA_PASSWORD -> secrets.doorCameraPassword
         else -> secrets.sipPassword
     }.value.isNotEmpty()
 

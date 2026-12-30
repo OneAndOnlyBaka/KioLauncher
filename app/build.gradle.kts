@@ -75,6 +75,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     implementation(libs.litert)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.exoplayer.hls)
+    implementation(libs.media3.exoplayer.rtsp)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

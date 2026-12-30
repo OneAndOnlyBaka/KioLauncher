@@ -16,7 +16,7 @@ dev/test-scripts.sh          # after a change to dev/release-version.sh, dev/che
 
 APKs: `app/build/outputs/apk/debug/app-debug.apk`, `phone/build/outputs/apk/debug/phone-debug.apk`.
 Unit tests cover parsers, payloads, arithmetic and the parts kept free of Android (`HaCommands`, `HaEntities`,
-`AlarmCenter`, `TimerCenter`: give a new gate or rule a test there); everything else is checked on a tablet (skill
+`AlarmCenter`, `TimerCenter`, `Gallery`: give a new gate or rule a test there); everything else is checked on a tablet (skill
 `tablet`) against a backend in containers (skill `test-backend`).
 
 A change is not done when it compiles. If it shows on the screen or goes over MQTT, try it on the
@@ -50,6 +50,7 @@ tablet and look at the result. Say plainly what was checked and what was not.
   account, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking and
   calls over MQTT, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted certificates of the broker and the telephone system. Dashboard addresses change server only at
   the tablet or on the setup page (`DashboardUrl.remoteAllowed`).
+  The address and user of the camera at the door are not even readable there, and its password is a secret like the others.
   The Home Assistant address, the door intercom's number and codes and whom the panel offers to call are readable but set only at
   the tablet or on the setup page, or restored from a backup there; nothing that carries the token may take its address from a remote setting.
   `dial` and `answer` over MQTT need that switch. The setup web page can be switched on only at the tablet; it may

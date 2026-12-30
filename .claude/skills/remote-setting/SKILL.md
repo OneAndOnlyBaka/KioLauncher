@@ -17,7 +17,7 @@ Whoever may publish to the broker can use it unless the user has switched on sig
 So before anything else:
 
 - **Never remote, neither readable nor settable:** broker credentials, the Home Assistant token,
-  the SIP account and password, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that
+  the SIP account and password, the address, user and password of the camera at the door, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that
   allow calls and unlocking over MQTT (`sipRemoteCalls`, `lockRemoteUnlock`), the accepted
   certificates of the broker (`mqttCertPin`) and the telephone system (`sipCert`), the switch for unencrypted connections (`allowPlain`), the key for signed commands and its switch (`Secrets.signatureKey`, `signedOnly`), the setup web page. An address that arrives over MQTT must
   pass `DashboardUrl.remoteAllowed` (same server as one entered at the tablet or on the setup page). The Home Assistant address and

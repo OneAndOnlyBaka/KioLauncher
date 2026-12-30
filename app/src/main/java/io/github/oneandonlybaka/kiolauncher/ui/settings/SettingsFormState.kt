@@ -22,6 +22,7 @@ import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
 import io.github.oneandonlybaka.kiolauncher.device.NightSchedule
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
+import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.music.HaPlayer
 import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
@@ -94,6 +95,9 @@ internal class SettingsFormState(
     sipTransport: MutableState<String>,
     sipCert: MutableState<String>,
     sipDoorNumber: MutableState<String>,
+    doorCamera: MutableState<String>,
+    doorCameraUser: MutableState<String>,
+    doorCameraPassword: MutableState<String>,
     sipDoorButtons: MutableState<String>,
     sipTargets: MutableState<String>,
     sipAnswerLocked: MutableState<Boolean>,
@@ -193,6 +197,12 @@ internal class SettingsFormState(
     var sipCert by sipCert
     var sipDoorNumber by sipDoorNumber
 
+    var doorCamera by doorCamera
+    var doorCameraUser by doorCameraUser
+
+    /** What was typed as the new password of the camera; empty leaves the stored one. */
+    var doorCameraPassword by doorCameraPassword
+
     /** One door button on each line. */
     var sipDoorButtons by sipDoorButtons
 
@@ -246,6 +256,7 @@ internal class SettingsFormState(
     val sipServerValid: Boolean get() = hostLike(sipServer) && '@' !in sipServer
     val sipUserValid: Boolean
         get() = sipUser.trim().let { user -> user.length <= SetupForm.MAX_NAME && user.none { it.isWhitespace() || it == '@' || it == ':' } }
+    val doorCameraValid: Boolean get() = DoorCameraAddress.isValid(doorCamera.trim())
     val sipDoorButtonsValid: Boolean
         get() = filledLines(sipDoorButtons).let { it.size <= Backup.MAX_BUTTONS && DoorButton.parse(it).size == it.size }
     val sipTargetsValid: Boolean
@@ -379,6 +390,8 @@ internal class SettingsFormState(
             sipTransport = sipTransport,
             sipCert = if (sipTransport == "tls") sipCert else "",
             sipDoorNumber = sipDoorNumber.trim().take(SetupForm.MAX_DOOR_NUMBER),
+            doorCamera = if (doorCameraValid) doorCamera.trim() else stored.doorCamera,
+            doorCameraUser = doorCameraUser.trim().take(DoorCameraAddress.MAX_NAME),
             sipDoorButtons = if (sipDoorButtonsValid) filledLines(sipDoorButtons) else stored.sipDoorButtons,
             sipTargets = if (sipTargetsValid) filledLines(sipTargets) else stored.sipTargets,
             sipRemoteCalls = sipRemoteCalls,
@@ -470,6 +483,9 @@ internal fun rememberSettingsFormState(config: Config, lock: LockController): Se
         sipTransport = rememberSaveable { mutableStateOf(config.sipTransport) },
         sipCert = rememberSaveable { mutableStateOf(config.sipCert) },
         sipDoorNumber = rememberSaveable { mutableStateOf(config.sipDoorNumber) },
+        doorCamera = rememberSaveable { mutableStateOf(config.doorCamera) },
+        doorCameraUser = rememberSaveable { mutableStateOf(config.doorCameraUser) },
+        doorCameraPassword = rememberSaveable { mutableStateOf("") },
         sipDoorButtons = rememberSaveable { mutableStateOf(config.sipDoorButtons.joinToString("\n")) },
         sipTargets = rememberSaveable { mutableStateOf(config.sipTargets.joinToString("\n")) },
         sipAnswerLocked = rememberSaveable { mutableStateOf(config.sipAnswerLocked) },

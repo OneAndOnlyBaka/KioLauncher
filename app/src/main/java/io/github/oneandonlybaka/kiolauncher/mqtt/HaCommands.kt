@@ -108,6 +108,9 @@ internal class HaCommands(
 
     // Home Assistant sends these one at a time. A flood of them is somebody else, or a loop.
     private val notifyLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+
+    /** Apart from the messages: cameras that change places must not keep the question from the door away. */
+    private val updateLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
     private val announceLimit = RateLimit(ANNOUNCEMENTS_PER_WINDOW, LIMIT_WINDOW_MS)
     private val reportLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
 
@@ -242,7 +245,7 @@ internal class HaCommands(
     private fun onNotify(payload: String): String? {
         // Counted after parsing: rubbish must not use up the room of real messages.
         val message = NotifyJson.parse(payload) ?: return NOT_UNDERSTOOD
-        if (!notifyLimit.allow(uptime())) return TOO_MANY
+        if (!(if (message is NotifyCommand.Update) updateLimit else notifyLimit).allow(uptime())) return TOO_MANY
         panel.notify(message)
         return null
     }

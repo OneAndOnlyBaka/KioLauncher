@@ -86,4 +86,5 @@ internal fun Secrets.forget(what: Set<Forgotten>) {
     if (Forgotten.MqttPassword in what) setMqttPassword("")
     if (Forgotten.HaToken in what) setHaToken("")
     if (Forgotten.SipPassword in what) setSipPassword("")
+    if (Forgotten.DoorCameraPassword in what) setDoorCameraPassword("")
 }

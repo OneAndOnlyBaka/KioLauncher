@@ -21,9 +21,16 @@ Podman is installed, Docker is not.
 | `kio-test-whisper`, `-piper`, `-wakeword` | Wyoming speech services | inside the compose network |
 | `kio-test-asterisk` | Telephone system, **host network** | SIP 5160 (UDP/TCP), RTP 10200–10249 |
 
+| `kio-test-ha-cams` | A second Home Assistant with five cameras, **host network**, same user and token | 127.0.0.1:8125, WebRTC 18555 |
+| `kio-test-rtsp` | The cameras: `cam1`–`cam5`, and `door` with user `door` / `kio-door` | RTSP 127.0.0.1:8654 |
+
 Start and set up: `dev/compose.yaml`, then `dev/setup-ha.sh`, `dev/setup-ma.py`,
 `dev/setup-assist.py`; the telephone system with `dev/setup-asterisk.sh`. Tokens and passwords
 made for the tests live only in `dev/.data/` (ignored by git). Never print them.
+
+The two for cameras come from `dev/setup-cameras.sh` (with `lan` the RTSP server is open to the network) and are removed afterwards: they keep several
+video encoders busy while a stream is shown. The WebView of the emulator (version 83) has no H.264 for WebRTC and go2rtc sends no VP8, so there streams come over HLS.
+Before placing a test call look at `pjsip show contacts`: the account `tablet` may belong to a real tablet, which then rings.
 
 For encrypted MQTT, `dev/setup-mqtt-tls.sh` starts `kio-test-mqtt-tls` (TLS only, home-made
 certificate, 127.0.0.1:8884, same user) and prints the certificate's fingerprint; forward 8884 as

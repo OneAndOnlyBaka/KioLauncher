@@ -25,7 +25,7 @@ and dim the display and ask you questions.
 |---|---|
 | ![Black Forest clock](docs/img/clock-forest.png) | **A rest screen worth looking at.** [Eight clocks](#eight-clocks), among them a Black Forest shield clock in a thicket where animals pass and the woods take on the weather Home Assistant reports. Or a dashboard that is shown live but cannot be touched. |
 | ![Photos on a table with a newspaper and a pocket watch](docs/img/clock-photos.png) | **A photo frame.** Prints of your photos fall onto a table, with place and date on the white border, beside a newspaper with date, weather and news and a pocket watch. The photos come from a folder on the tablet, an album in Home Assistant, or your phone. |
-| ![Message with answers](docs/img/message.png) | **Questions from Home Assistant.** Cards with answer buttons, shown over whatever app is running and over the lock. Your answer triggers an automation. |
+| ![Message with answers](docs/img/message.png) | **Questions from Home Assistant.** Cards with answer buttons, shown over whatever app is running and over the lock. Your answer triggers an automation. With pictures and live cameras side by side, if you like. |
 | ![Alarms and timers](docs/img/alarms.png) | **A real alarm clock.** Alarms by weekday or date that ring without network, with a tone or with a radio station or playlist from Music Assistant. If the music does not come, the tone rings. |
 | ![Door call](docs/img/call-active.png) | **The door intercom on the panel.** An optional SIP phone app: a call from the door shows as a card, and buttons send the codes that open the door or switch the light. |
 
@@ -35,6 +35,8 @@ and dim the display and ask you questions.
   light, a lock, alarms, timers and nearly every setting. Nothing to install in Home Assistant.
 - Your dashboard is embedded as a page. Home Assistant can bring a view to the front, such as the door
   camera when the bell rings.
+- Messages bring pictures and camera streams along, several at once, in the order Home Assistant gives; during a call only those
+  meant for it.
 - Sensors without the companion app: light, proximity, battery, Wi-Fi, and motion by the front camera,
   whose pictures are compared on the tablet and never stored or sent.
 
@@ -118,9 +120,9 @@ the tablet to it, for shops and signs as much as for homes.
 |---|---|---|---|
 | **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too | A locked-down browser; can be the home screen too, with a page of apps |
 | **Connection** | MQTT with discovery; nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
-| **Cards from Home Assistant** | Up to four answer buttons, over other apps and the lock | Pictures and Markdown; reports a tap on the card | Text over the screen |
+| **Cards from Home Assistant** | Up to four answer buttons, pictures and live cameras, over other apps and the lock | Pictures and Markdown; reports a tap on the card | Text over the screen |
 | **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, spoken phrase, skipping from the screensaver | – |
-| **Door intercom** | SIP phone app of its own, with up to six door buttons, hold and a second call | SIP through plugins made by others | – |
+| **Door intercom** | SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold and a second call | SIP through plugins made by others | – |
 | **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Clock, animated weather, night sky, photos, Immich | Websites, photos, videos, a simple clock |
 | **Licence** | GPL: use, change and pass on, also commercially | CC BY-NC-ND 4.0: free for personal use, source is public, no passing on of changed versions; plugins are allowed | Commercial: 8.90 € plus tax once per device for the PLUS features, among them kiosk mode, screensaver and what Home Assistant needs; free to try |
 | **Sent to the developer** | Nothing | Anonymized usage data and crash reports, can be switched off | Crash reports and a licence check; no usage data |
@@ -144,8 +146,10 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
   Releases are made by a build on GitHub that works out the version and signs in a step of its own; builds to
   try out have been made with it, **a release has not yet**.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
-  telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video. On the test tablet, echo is handled by
+  telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video in the call itself. On the test tablet, echo is handled by
   letting only one side be heard at a time.
+- **Pictures and cameras** in messages and calls have been tried in an emulator with cameras made for the test, not with real ones, and
+  WebRTC only against a stand-in, not through Home Assistant.
 - **Pausing a film** when its app is left has been tried with small test apps, not with a streaming
   service, and guesses what is a film where the app does not say.
 - **The sleep timer** has been tried in an emulator with one music player. Apps that do not react to being paused

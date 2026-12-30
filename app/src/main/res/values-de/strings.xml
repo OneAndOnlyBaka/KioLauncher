@@ -462,6 +462,16 @@
     <string name="phone_door_number_hint">Die Nebenstelle, unter der die Sprechanlage an der Telefonanlage hängt, zum Beispiel 20. Ihre Anrufe heißen dann „Türsprechanlage“, und nur bei ihnen erscheinen die Knöpfe unten.</string>
     <string name="phone_door_buttons">Knöpfe für die Türsprechanlage</string>
     <string name="phone_door_buttons_hint">Einer pro Zeile als Name=Tasten, zum Beispiel Haustür=#1, Garage=#2, Licht=#3. Im Gespräch sendet der Knopf die Tastentöne; unter „Anrufen“ ruft er die Sprechanlage dafür kurz selbst an.</string>
+    <string name="door_camera">Kamera an der Tür</string>
+    <string name="door_camera_hint">Erscheint bei Anrufen der Türsprechanlage. Das Tablet fragt die Kamera direkt, zum Beispiel rtsp://camera.local/stream oder http://camera.local/snapshot.jpg. Benutzername und Passwort gehören in die eigenen Felder, nicht in die Adresse.</string>
+    <string name="door_camera_refused">Die Kamera lehnt Benutzername und Passwort ab.</string>
+    <string name="door_camera_check">Bild prüfen</string>
+    <string name="door_camera_check_end">Bild schließen</string>
+    <string name="pictures_previous">Vorige Bilder</string>
+    <string name="pictures_next">Nächste Bilder</string>
+    <string name="pictures_none">Kein Bild. Neuer Versuch läuft.</string>
+    <string name="pictures_unusable">Dieses Bild lässt sich nicht anzeigen.</string>
+    <string name="pictures_no_access">Kein Zugang zu Home Assistant. Bitte Adresse und Zugriffstoken in den Einstellungen prüfen.</string>
     <string name="call_door_station">Türsprechanlage</string>
     <string name="call_on_hold">Gehalten · %1$s</string>
     <string name="call_hold">Halten</string>

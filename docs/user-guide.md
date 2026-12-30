@@ -239,6 +239,13 @@ appears over whatever is on the screen, also over other apps and over the lock, 
 display on. Your answer goes back to Home Assistant, where an automation acts on it. A card
 without an answer disappears after its time; cards that are still waiting survive a restart.
 
+A message can bring **pictures and live cameras** along. It then takes nearly the whole display: up to four pictures at once, the
+question and its buttons below. If there are more, touch the arrows at the sides or swipe. Home Assistant decides what is shown and in which order, and can
+bring a camera to the front that has just seen something move. Several such messages lie on top of each other, the newest in front; × closes one.
+All cameras are silent. How to send them: [Pictures and cameras in a message](homeassistant.md#pictures-and-cameras-in-a-message).
+
+These pictures are shown over the lock as well: whoever stands in front of the panel sees them.
+
 ## Alarms
 
 ![Alarms and timers](img/alarms.png)
@@ -415,7 +422,21 @@ used. The telephone system has to show a certificate:
 - During a call: **Microphone off**, **Hold**, **Hang up**, and **Ask somebody …** to call a second
   party while the first waits. A second caller knocks and can be taken; **Switch** changes between
   the two.
-- Sound only; there is no video.
+- The call itself is sound only. A picture of who is at the door comes from a camera, see below.
+
+### The camera at the door
+
+Under Settings → Telephone (SIP) → **Camera at the door** you can enter a camera that is shown as soon as the door intercom rings, and during the
+call. The tablet asks it directly, without Home Assistant.
+
+- `rtsp://…` for a live stream (H.264, or what else the tablet can play), or `http://…` or `https://…` for a sequence of pictures (MJPEG) or a single one, which is fetched
+  up to five times a second. The address is in the camera's manual, often under "RTSP" or "snapshot".
+- User name and password go into their own fields. An address with `user:password@` in it is refused.
+- **Check the picture** shows at once whether it works.
+- If a number is entered for the door intercom, the camera is shown only for calls with it; without one, for every call.
+
+What Home Assistant [sends for the call](homeassistant.md#pictures-during-a-call) stands after it. Without a camera and
+without such a message the call card looks as above.
 
 On tablets whose built-in echo cancellation does not work, the phone lets only one side be heard
 at a time while the other speaks.
@@ -447,12 +468,12 @@ keeps its stored value until it is.
 | **Display** | Brightness by the light in the room; wake at approach or movement; dimming when idle; display timeout; night mode with its own brightness, clock style and colour |
 | **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls; whether Home Assistant may unlock (off by default) |
 | **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers |
-| **Telephone (SIP)** | Only while KioLauncher Phone is installed. Account and transport; with TLS, trusting a certificate the telephone system made itself; door intercom and its buttons; numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
+| **Telephone (SIP)** | Only while KioLauncher Phone is installed. Account and transport; with TLS, trusting a certificate the telephone system made itself; door intercom, its buttons and the [camera at the door](#the-camera-at-the-door); numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
 | **Device** | Which level of rights is active and what is missing, with links to the Android pages; other apps' notifications; pausing videos when leaving their app (on by default); which sensors are reported to Home Assistant; motion detection by camera; [backup](#backup-and-moving-to-another-tablet); version and licences |
 
 Nearly all of these can also be set from Home Assistant, as single entities or as JSON for several
 tablets at once. Passwords, the token, the pattern, the choice of the photos, the address of Home Assistant, the number and
-buttons of the door intercom, the switches that let Home Assistant unlock and start or answer calls, and a
+buttons of the door intercom and everything about its camera, the switches that let Home Assistant unlock and start or answer calls, and a
 broker certificate you accepted cannot, nor can the wake word be moved to "In Home Assistant". The dashboard can be moved to another page from Home Assistant, to
 another server only at the tablet or on the page of [Setup by browser](#setup-by-browser); links that lead out of that server are not followed. A value Home Assistant changes while the
 settings are open on the tablet appears there at once, unless you are in the middle of typing.
@@ -559,7 +580,11 @@ speakers. Corrections are welcome.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
-- There is **no video** from a door camera in the call card, no call transfer, no conference. If the person you speak
+- **Pictures and cameras** in messages and calls have been tried in an emulator (Android 11) with cameras made for the test, not with a real one. WebRTC was tried
+  there against a stand-in, not through Home Assistant, because the emulator cannot play what Home Assistant sends that way; HLS and single pictures
+  were tried through Home Assistant. The camera at the door was tried over RTSP and
+  over HTTP, single pictures and MJPEG, with programs that stand in for a camera.
+- There is **no video in the SIP call** itself, no call transfer, no conference. If the person you speak
   with tells the tablet to call somebody else (a SIP transfer), it does not; you stay with that person until they hang up.
   A telephone system that passes a call on by letting a new one take its place makes the tablet ring for the new one;
   while a second call is there already, the new one is told that the line is busy.
@@ -579,6 +604,9 @@ speakers. Corrections are welcome.
 | A film plays on after its app was left, or music stops | Settings → Device: notification access must be given for films to be paused. Which app shows films is a guess, see [Music](#music); switch "Pause videos when leaving their app" off if it stops the wrong one |
 | The sleep timer ran out and an app plays on | Settings → Device: notification access lets the launcher tell apps to pause. A few apps react to nothing, see [Sleep timer](#sleep-timer) |
 | After the sleep timer no music plays through Music Assistant | The player app was closed because Home Assistant could not be asked. Start it again, and enter address, token and player entity |
+| A picture or camera says "No picture. Trying again." | Does the camera show a picture in Home Assistant? Is it switched on? For the camera at the door: is the address right? |
+| A picture says "No access to Home Assistant" or "The camera refuses user name and password." | The tablet does not go on trying, so that it is not shut out. Enter the token, or user name and password, again |
+| A camera in a message is some seconds behind | It came over HLS. See [how a stream is shown](homeassistant.md#pictures-and-cameras-in-a-message) for what WebRTC needs |
 | The display does not go off, the lock does not hold | Settings → Device: the accessibility service may have been switched off, which some systems do after an update |
 | Android's own lock screen appears | Set the system's screen lock to "None" |
 | Cards do not appear over other apps | "Display over other apps" is not allowed |

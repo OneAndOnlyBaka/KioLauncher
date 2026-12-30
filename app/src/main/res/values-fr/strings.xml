@@ -462,6 +462,16 @@
     <string name="phone_door_number_hint">Le poste de l\'interphone sur le standard téléphonique, par exemple 20. Ses appels sont alors nommés « Interphone », et eux seuls affichent les boutons ci-dessous.</string>
     <string name="phone_door_buttons">Boutons pour l\'interphone</string>
     <string name="phone_door_buttons_hint">Un par ligne sous la forme Nom=Touches, par exemple Porte d\'entrée=#1, Garage=#2, Lumière=#3. Pendant un appel, le bouton envoie les tonalités des touches ; sous « Appeler », il appelle brièvement l\'interphone de lui-même pour les envoyer.</string>
+    <string name="door_camera">Caméra de la porte</string>
+    <string name="door_camera_hint">Affichée pendant les appels de l\'interphone. La tablette interroge la caméra directement, par exemple rtsp://camera.local/stream ou http://camera.local/snapshot.jpg. Le nom d\'utilisateur et le mot de passe vont dans leurs propres champs, pas dans l\'adresse.</string>
+    <string name="door_camera_refused">La caméra refuse le nom d\'utilisateur et le mot de passe.</string>
+    <string name="door_camera_check">Vérifier l\'image</string>
+    <string name="door_camera_check_end">Fermer l\'image</string>
+    <string name="pictures_previous">Images précédentes</string>
+    <string name="pictures_next">Images suivantes</string>
+    <string name="pictures_none">Pas d\'image. Nouvel essai en cours.</string>
+    <string name="pictures_unusable">Cette image ne peut pas être affichée.</string>
+    <string name="pictures_no_access">Pas d\'accès à Home Assistant. Vérifiez l\'adresse et le jeton d\'accès dans les paramètres.</string>
     <string name="call_door_station">Interphone</string>
     <string name="call_on_hold">En attente · %1$s</string>
     <string name="call_hold">Mettre en attente</string>

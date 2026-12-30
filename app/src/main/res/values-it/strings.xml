@@ -462,6 +462,16 @@
     <string name="phone_door_number_hint">L\'interno che il citofono ha sul centralino telefonico, ad esempio 20. Le sue chiamate vengono allora indicate come “Citofono”, e solo queste mostrano i pulsanti qui sotto.</string>
     <string name="phone_door_buttons">Pulsanti per il citofono</string>
     <string name="phone_door_buttons_hint">Uno per riga nella forma Nome=Tasti, ad esempio Porta d\'ingresso=#1, Garage=#2, Luce=#3. Durante una chiamata il pulsante invia i toni dei tasti; sotto “Chiama” chiama brevemente il citofono da solo per inviarli.</string>
+    <string name="door_camera">Telecamera alla porta</string>
+    <string name="door_camera_hint">Mostrata durante le chiamate del citofono. Il tablet interroga direttamente la telecamera, per esempio rtsp://camera.local/stream o http://camera.local/snapshot.jpg. Nome utente e password vanno nei rispettivi campi, non nell\'indirizzo.</string>
+    <string name="door_camera_refused">La telecamera rifiuta nome utente e password.</string>
+    <string name="door_camera_check">Verifica l\'immagine</string>
+    <string name="door_camera_check_end">Chiudi l\'immagine</string>
+    <string name="pictures_previous">Immagini precedenti</string>
+    <string name="pictures_next">Immagini successive</string>
+    <string name="pictures_none">Nessuna immagine. Nuovo tentativo in corso.</string>
+    <string name="pictures_unusable">Questa immagine non può essere mostrata.</string>
+    <string name="pictures_no_access">Nessun accesso a Home Assistant. Controlla l\'indirizzo e il token di accesso nelle impostazioni.</string>
     <string name="call_door_station">Citofono</string>
     <string name="call_on_hold">In attesa · %1$s</string>
     <string name="call_hold">Metti in attesa</string>

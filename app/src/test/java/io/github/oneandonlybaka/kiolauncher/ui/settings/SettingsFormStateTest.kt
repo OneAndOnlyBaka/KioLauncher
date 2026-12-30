@@ -68,6 +68,9 @@ class SettingsFormStateTest {
         sipTransport = mutableStateOf(config.sipTransport),
         sipCert = mutableStateOf(config.sipCert),
         sipDoorNumber = mutableStateOf(config.sipDoorNumber),
+        doorCamera = mutableStateOf(config.doorCamera),
+        doorCameraUser = mutableStateOf(config.doorCameraUser),
+        doorCameraPassword = mutableStateOf(""),
         sipDoorButtons = mutableStateOf(config.sipDoorButtons.joinToString("\n")),
         sipTargets = mutableStateOf(config.sipTargets.joinToString("\n")),
         sipAnswerLocked = mutableStateOf(config.sipAnswerLocked),
@@ -301,10 +304,12 @@ class SettingsFormStateTest {
         form.mqttUser = "u".repeat(300)
         form.mqttHost = "h".repeat(256)
         form.sipDoorNumber = "1".repeat(100)
+        form.doorCamera = "rtsp://user:secret@cam.example/"
         val draft = form.draft(Config(mqttHost = "broker.example"))
         assertEquals(64, draft.deviceName.length)
         assertEquals(255, draft.mqttUser.length)
         assertEquals("broker.example", draft.mqttHost)
         assertEquals(64, draft.sipDoorNumber.length)
+        assertEquals("", draft.doorCamera)
     }
 }

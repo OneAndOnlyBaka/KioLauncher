@@ -4,7 +4,10 @@ package io.github.oneandonlybaka.kiolauncher.notify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,6 +17,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class NotificationCenterTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -27,7 +31,7 @@ class NotificationCenterTest {
     @After
     fun stop() = scope.cancel()
 
-    private fun center(file: File? = null) = NotificationCenter(scope, { wakes++ }, { type, id, action -> results += Triple(type, id, action) }, file) { time }
+    private fun center(file: File? = null) = NotificationCenter(scope, { wakes++ }, { type, id, action -> results += Triple(type, id, action) }, file, now = { time })
     private fun message(id: String, text: String = "Text", timeout: Int = 0, wake: Boolean = false, actions: List<NotifyAction> = emptyList()) =
         NotifyMessage(id, "", text, actions, timeout, wake)
     private fun NotificationCenter.show(message: NotifyMessage) = handle(NotifyCommand.Show(message))
@@ -198,5 +202,67 @@ class NotificationCenterTest {
         center.show(message("a"))
         assertEquals(listOf("a"), center(file).ids())
         assertFalse(File(file.parentFile, file.name + ".tmp").exists())
+    }
+
+    @Test
+    fun `new pictures leave place, buttons and end of a message as they are`() {
+        val center = center()
+        val garden = Media(Media.Kind.Camera, "camera.garden")
+        val door = message("door", timeout = 60, actions = listOf(NotifyAction("open", "Open")))
+        center.show(door)
+        center.show(message("b"))
+        val shown = center.messages.value.first()
+        center.handle(NotifyCommand.Update("door", listOf(garden), wake = true))
+        assertEquals(listOf(door.copy(media = listOf(garden)), message("b")), center.messages.value)
+        assertEquals(1, wakes)
+        // Touched in the moment the pictures changed.
+        center.answer(shown, NotifyAction("open", "Open"))
+        assertEquals(listOf(Triple("action", "door", "open")), results)
+        assertEquals(listOf("b"), center.ids())
+    }
+
+    @Test
+    fun `new pictures do not bring back a message that is gone`() {
+        val center = center()
+        center.show(message("door"))
+        center.dismiss(center.messages.value.single())
+        center.handle(NotifyCommand.Update("door", listOf(Media(Media.Kind.Camera, "camera.a")), wake = true))
+        assertEquals(emptyList<String>(), center.ids())
+        assertEquals(0, wakes)
+    }
+
+    @Test
+    fun `without its last picture a message without text is gone`() {
+        val center = center()
+        center.show(message("a", text = "").copy(media = listOf(Media(Media.Kind.Camera, "camera.a"))))
+        center.handle(NotifyCommand.Update("a", emptyList(), wake = false))
+        assertEquals(emptyList<String>(), center.ids())
+        assertEquals(emptyList<Any>(), results)
+    }
+
+    @Test
+    fun `what is meant for a call only goes with the call`() {
+        val center = center()
+        center.show(message("a").copy(call = CallUse.Also))
+        center.show(message("b", timeout = 60).copy(call = CallUse.Only))
+        center.callEnded()
+        assertEquals(listOf("a"), center.ids())
+        assertEquals(listOf(Triple("timeout", "b", null)), results)
+    }
+
+    @Test
+    fun `what is meant for a call only runs out while waiting for one, not during it`() = runTest {
+        var calling = true
+        val center = NotificationCenter(this, {}, { type, id, action -> results += Triple(type, id, action) }, inCall = { calling })
+        center.show(message("b", timeout = 60).copy(call = CallUse.Only))
+        advanceTimeBy(61_000)
+        assertEquals(listOf("b"), center.ids())
+        calling = false
+        center.show(message("b", timeout = 60).copy(call = CallUse.Only))
+        advanceTimeBy(59_000)
+        assertEquals(listOf("b"), center.ids())
+        advanceTimeBy(2_000)
+        assertEquals(emptyList<String>(), center.ids())
+        assertEquals(listOf(Triple("timeout", "b", null)), results)
     }
 }

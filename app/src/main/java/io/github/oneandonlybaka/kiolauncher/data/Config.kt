@@ -179,6 +179,12 @@ data class Config(
     val sipCert: String = "",
     /** The number of the door intercom at the telephone system; empty if there is none. */
     val sipDoorNumber: String = "",
+    /**
+     * Address of the camera at the door, asked directly: rtsp or http(s); empty for none. Neither readable nor settable
+     * over MQTT, as some cameras want their key in it. Its password is in [Secrets].
+     */
+    val doorCamera: String = "",
+    val doorCameraUser: String = "",
     /** Buttons that send key tones to the intercom, one `Name=Keys` each, e.g. `Front door=#1`. */
     val sipDoorButtons: List<String> = emptyList(),
     /** Whom the panel can call, one `Name=Number` each. */

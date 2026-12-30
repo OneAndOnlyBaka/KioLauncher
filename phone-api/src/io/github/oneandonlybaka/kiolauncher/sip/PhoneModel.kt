@@ -35,7 +35,13 @@ data class PhoneCall(
     val muted: Boolean = false,
     val held: Boolean = false,
     val other: PhoneCall? = null,
-)
+) {
+    /** Whether this is the door intercom. Without a [doorNumber] every call may be the door; with one only that call is. */
+    fun isDoor(doorNumber: String) = doorNumber.isBlank() || number == doorNumber
+
+    /** Also where the door knocks or waits behind this call. */
+    fun involvesDoor(doorNumber: String) = isDoor(doorNumber) || other?.isDoor(doorNumber) == true
+}
 
 /**
  * The account the telephone signs in with. [certificate] is the telephone system's own certificate that somebody

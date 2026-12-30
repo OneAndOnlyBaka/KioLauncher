@@ -28,12 +28,12 @@ import io.github.oneandonlybaka.kiolauncher.assist.AssistState
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
+import io.github.oneandonlybaka.kiolauncher.notify.Gallery
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyMessage
-import io.github.oneandonlybaka.kiolauncher.sip.CallCommand
-import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
-import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCall
 import io.github.oneandonlybaka.kiolauncher.ui.assist.AssistCard
-import io.github.oneandonlybaka.kiolauncher.ui.call.CallCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.WiredCallCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.callTiles
 import io.github.oneandonlybaka.kiolauncher.ui.dashboard.DashboardController
 import io.github.oneandonlybaka.kiolauncher.ui.dim.PlaybackRow
 import io.github.oneandonlybaka.kiolauncher.ui.dim.QuickPanel
@@ -42,6 +42,8 @@ import io.github.oneandonlybaka.kiolauncher.ui.home.HomeViewModel
 import io.github.oneandonlybaka.kiolauncher.ui.home.Screen
 import io.github.oneandonlybaka.kiolauncher.ui.home.statusWarnings
 import io.github.oneandonlybaka.kiolauncher.ui.lock.RestScreen
+import io.github.oneandonlybaka.kiolauncher.ui.media.CallScene
+import io.github.oneandonlybaka.kiolauncher.ui.media.MediaMessage
 import io.github.oneandonlybaka.kiolauncher.ui.notify.NotifyCards
 import io.github.oneandonlybaka.kiolauncher.ui.ring.RingCards
 
@@ -65,7 +67,8 @@ private val HEAD_LINE_HEIGHT = 88.dp
 
 /**
  * Everything that lies above the pages, from the bottom up: the rest screen with the lock, the
- * assistant, the shade that dims, the quick panel, ringing alarms and timers, a call, messages.
+ * assistant, the shade that dims, the quick panel, a message with pictures, ringing alarms and timers, a call, the
+ * small cards of other messages.
  */
 @Composable
 fun BoxScope.Overlays(
@@ -83,14 +86,9 @@ fun BoxScope.Overlays(
     // How wide the message cards are, so that the clock can keep clear of them.
     var cardsWidth by remember { mutableIntStateOf(0) }
     if (mode.resting) RestLayer(vm, restDashboard, config, mode, lockedView, pageHeld, info, cardsWidth)
-    AssistCard(
-        state = assistState,
-        onCancel = vm.assist::cancel,
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(bottom = 32.dp),
-    )
+    val calling by app.phone.call.collectAsStateWithLifecycle()
+    val inFront = Gallery.front(info.messages, inCall = calling != null)
+    if (inFront == null) AssistLayer(vm, assistState)
     ShadeLayer(mode.display.brightness)
     if (!mode.locked) {
         val onDashboard = vm.screen == Screen.Home && !mode.resting && vm.currentPage == ShowPage.Dashboard
@@ -104,16 +102,31 @@ fun BoxScope.Overlays(
             playback = { PlaybackRow(vm.playback) },
         )
     }
+    if (inFront != null) {
+        MediaMessage(app, inFront, active = mode.display.on)
+        // Above the pictures: that the microphone listens must be seen, and it must be possible to end it.
+        AssistLayer(vm, assistState)
+    }
     if (info.ringing) RingLayer(vm, info)
-    CallLayer(app, config, mode.locked)
+    calling?.let { CallLayer(app, config, mode, it, info.messages) }
     MessageCards(
         vm = vm,
-        messages = info.messages,
+        messages = Gallery.cards(info.messages, inCall = calling != null),
         resting = mode.resting,
         onWidth = { cardsWidth = it },
         modifier = Modifier.align(Alignment.TopEnd),
     )
 }
+
+@Composable
+private fun BoxScope.AssistLayer(vm: HomeViewModel, state: AssistState) = AssistCard(
+    state = state,
+    onCancel = vm.assist::cancel,
+    modifier = Modifier
+        .align(Alignment.BottomCenter)
+        .windowInsetsPadding(WindowInsets.safeDrawing)
+        .padding(bottom = 32.dp),
+)
 
 /** The clock or the read-only dashboard, with the pattern lock where it is on. */
 @Composable
@@ -129,7 +142,7 @@ private fun RestLayer(
 ) {
     BackHandler { }
     RestScreen(
-        clearEnd = if (info.messages.isEmpty()) 0.dp else with(LocalDensity.current) { cardsWidth.toDp() } + CARDS_CLEARANCE,
+        clearEnd = if (Gallery.cards(info.messages, inCall = false).isEmpty()) 0.dp else with(LocalDensity.current) { cardsWidth.toDp() } + CARDS_CLEARANCE,
         config = restConfig(config, mode.night, showDashboard = lockedView != null),
         brightness = mode.display.brightness,
         onBrightness = { vm.display.setBrightness(it) },
@@ -137,7 +150,7 @@ private fun RestLayer(
         pageHeld = pageHeld,
         restDashboard = restDashboard,
         photoFrame = vm.photoFrame,
-        message = info.messages.lastOrNull(),
+        message = Gallery.outsideCall(info.messages).lastOrNull(),
         warnings = statusWarnings(info.status),
         weather = info.weather?.let { it.condition to info.weatherLine.orEmpty() },
         temperature = info.weather?.temperatureText(),
@@ -182,25 +195,11 @@ private fun RingLayer(vm: HomeViewModel, info: PanelInfo) {
 
 /** Above everything, also above the lock: a call must be seen, and its ringing must be stoppable. */
 @Composable
-private fun CallLayer(app: KioApp, config: Config, locked: Boolean) {
-    val calling by app.phone.call.collectAsStateWithLifecycle()
-    if (calling == null) return
+private fun CallLayer(app: KioApp, config: Config, mode: PanelMode, call: PhoneCall, messages: List<NotifyMessage>) {
     Scrim(CALL_SCRIM_ALPHA) {
-        CallCard(
-            call = calling,
-            canAnswer = config.sipAnswerLocked || !locked,
-            doors = remember(config.sipDoorButtons) { DoorButton.parse(config.sipDoorButtons) },
-            doorNumber = config.sipDoorNumber,
-            onAnswer = app.phone::answer,
-            targets = remember(config.sipTargets) { CallTarget.parse(config.sipTargets) },
-            onHangUp = app.phone::hangUp,
-            onDecline = app.phone::decline,
-            onHold = app.phone::hold,
-            onSwap = app.phone::swap,
-            onDial = app.phone::dial,
-            onDoor = { app.call(CallCommand.Door(it.name)) },
-            onMute = app.phone::setMuted,
-        )
+        CallScene(app, callTiles(app, config, call, messages), Gallery.question(messages), active = mode.display.on) {
+            WiredCallCard(app, config, call, canAnswer = config.sipAnswerLocked || !mode.locked)
+        }
     }
 }
 

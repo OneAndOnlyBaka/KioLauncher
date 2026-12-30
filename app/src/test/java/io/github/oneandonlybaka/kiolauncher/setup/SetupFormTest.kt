@@ -333,6 +333,8 @@ class SetupFormTest {
             Triple(SetupSection.Phone, "sip_user", "u".repeat(65)), Triple(SetupSection.Phone, "sip_door_number", "1 2"),
             Triple(SetupSection.Phone, "sip_door_number", "1".repeat(65)), Triple(SetupSection.Phone, "sip_server", "a/b"),
             Triple(SetupSection.Phone, "sip_server", "s".repeat(256)), Triple(SetupSection.Phone, "sip_transport", "TLS"),
+            Triple(SetupSection.Phone, "door_camera", "rtsp://user:secret@cam.example/"), Triple(SetupSection.Phone, "door_camera", "file:///x"),
+            Triple(SetupSection.Phone, "door_camera_user", "u".repeat(101)),
             Triple(SetupSection.Phone, "sip_door_buttons", (1..51).joinToString("\n") { "Door $it=#1" }),
             Triple(SetupSection.Phone, "sip_door_buttons", "D".repeat(1_998) + "=#1"),
             Triple(SetupSection.Device, "motion_sensitivity", "4"), Triple(SetupSection.Device, "motion_sensitivity", ""),
