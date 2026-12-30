@@ -14,6 +14,7 @@ import io.github.oneandonlybaka.kiolauncher.sip.PhoneRules
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -43,8 +44,16 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private var core: Core? = null
 
-    /** The account [core] was made for. */
-    private var signedIn: PhoneLine? = null
+    /** The account as the launcher gave it last, and what the library made of the one in use. */
+    private var wanted: PhoneLine? = null
+    private var account: Account? = null
+
+    /** A change of the account that waits for more to come, and one that waits until the old account is signed out. */
+    private var settling: Job? = null
+    private var leaving: Job? = null
+
+    /** Whether the account in use has had its second attempt at once, see [tryAgain]. */
+    private var triedAgain = false
 
     private class Leg(val call: Call, var phase: CallPhase, var since: Long = 0L, var held: Boolean = false)
 
@@ -68,9 +77,20 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         get() = Build.VERSION.SDK_INT < LocalNetwork.SINCE_SDK ||
             context.checkSelfPermission(LocalNetwork.PERMISSION) == PackageManager.PERMISSION_GRANTED
 
-    /** Signs in as [line] says, or signs out. */
+    /**
+     * Signs in as [line] says, or signs out. A new password arrives as two changes, first without it and then with
+     * it: only the last of several is used, or the tablet would sign in without a password in between.
+     */
     fun line(line: PhoneLine) = onMain {
-        runCatching { apply(line) }
+        settling?.cancel()
+        settling = scope.launch(Dispatchers.Main) {
+            delay(SETTLE_MS)
+            attempt { apply(line) }
+        }
+    }
+
+    private fun attempt(step: () -> Unit) {
+        runCatching(step)
             .onFailure { error -> status.value = PhoneStatus.Failed(error.message ?: error.javaClass.simpleName) }
     }
 
@@ -80,41 +100,92 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
      * would go on taking calls that nobody is told about any more.
      */
     fun close() {
-        runCatching { apply(PhoneLine(false, "", "", "", "")) }
+        settling?.cancel()
+        runCatching { signOut() }
     }
 
     /** Tries to sign in at once, where it would otherwise wait for its next attempt. */
     fun retry() = onMain { core?.refreshRegisters() }
 
     private fun apply(line: PhoneLine) {
-        val wanted = line.enabled && line.server.isNotEmpty() && line.user.isNotEmpty()
+        val next = line.takeIf { it.enabled && it.server.isNotEmpty() && it.user.isNotEmpty() }
         // The launcher may say the same again, for instance when it looks for this app anew: a running call goes on.
-        if (wanted && core != null && line == signedIn) return
-        // Another account gets a telephone of its own. In the same one, both would use one connection: the telephone
-        // system takes them for the same device, and signing out the old account, which may come later, signs out
-        // the new one. A new password always arrives as two changes, first without it and then with it.
-        signOut()
-        if (wanted) signIn(line)
+        if (core != null && next == wanted) return
+        wanted = next
+        status.value = if (next == null) PhoneStatus.Off else PhoneStatus.Connecting
+        // Without an account the core that runs goes on without one, for the next: starting another has its price.
+        if (core == null) core = if (next == null) return else PhoneCore.create(context, listener)
+        endCalls()
+        // Still waiting for an account before this one: what is wanted now follows it.
+        if (leaving == null) leave()
+    }
+
+    /** Ends every call and forgets it at once, whatever the library still reports about it. */
+    private fun endCalls() {
+        front = null
+        back = null
+        errand = null
+        errandRunning = false
+        call.value = null
+        runCatching { core?.terminateAllCalls() }
+    }
+
+    /**
+     * Signs the old account out and waits for the answer before the new one signs in. Both use one connection, so the
+     * telephone system takes them for the same device: signing out the old one afterwards would sign out the new one.
+     * The core stays the same and goes on running, see [PhoneCore.create].
+     */
+    private fun leave() {
+        val old = account
+        if (old == null || !holdsOn(old.state)) return signIn()
+        leaving = scope.launch(Dispatchers.Main) {
+            delay(SIGN_OUT_MS)
+            Log.w(TAG, "no answer to signing out")
+            attempt { signIn() }
+        }
+        val params = old.params.clone()
+        params.setRegisterEnabled(false)
+        old.params = params
+    }
+
+    /**
+     * One more attempt soon after the connection broke, where the library itself waits longer. A telephone system
+     * closes a connection it holds to be unused, and a new account may just then try to use it.
+     */
+    private fun tryAgain(broken: Account) {
+        if (triedAgain) return
+        triedAgain = true
+        scope.launch(Dispatchers.Main) {
+            delay(TRY_AGAIN_MS)
+            if (account === broken && broken.state == RegistrationState.Failed) runCatching { broken.refreshRegister() }
+        }
     }
 
     private fun signOut() {
-        // Each step on its own: the telephone must stop even if hanging up fails.
+        endCalls()
         core?.let {
-            runCatching { it.terminateAllCalls() }
             // Signs out at the telephone system and waits about a second at most for the answer. The account must still
             // be there for that: taken away before, the tablet would stay in the system's list as reachable.
             runCatching { it.stop() }
         }
         core = null
-        signedIn = null
-        front = null
-        back = null
-        call.value = null
+        wanted = null
+        account = null
+        leaving?.cancel()
+        leaving = null
         status.value = PhoneStatus.Off
     }
 
-    private fun signIn(line: PhoneLine) {
-        val phone = PhoneCore.create(context, listener).also { core = it }
+    /** Signs in with the account that is [wanted], in place of the one before; without one it only gives that up. */
+    private fun signIn() {
+        leaving?.cancel()
+        leaving = null
+        val phone = core ?: return
+        account = null
+        endCalls()
+        phone.clearAccounts()
+        phone.clearAllAuthInfo()
+        val line = wanted ?: return listenOnlyWhereNeeded(phone, null)
         val factory = Factory.instance()
         val host = line.server.substringBefore(':')
         val transport = when (line.transport) {
@@ -135,11 +206,11 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         params.setPushNotificationAllowed(false)
         params.setRemotePushNotificationAllowed(false)
         phone.addAuthInfo(factory.createAuthInfo(line.user, null, line.password, null, null, host))
-        val account = phone.createAccount(params)
-        phone.addAccount(account)
-        phone.setDefaultAccount(account)
-        signedIn = line
-        status.value = PhoneStatus.Connecting
+        val entered = phone.createAccount(params)
+        account = entered
+        triedAgain = false
+        phone.addAccount(entered)
+        phone.setDefaultAccount(entered)
     }
 
     /**
@@ -150,8 +221,10 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
      * Over TCP and TLS the tablet opens the connection and calls arrive on it, so no port is opened at all.
      * Over UDP that cannot be had: what the telephone system sends arrives at the port the tablet sent from,
      * and so does what anybody else sends there.
+     *
+     * Without an account ([transport] null) there is nothing to listen for.
      */
-    private fun listenOnlyWhereNeeded(phone: Core, transport: TransportType) {
+    private fun listenOnlyWhereNeeded(phone: Core, transport: TransportType?) {
         val transports = phone.transports
         transports.udpPort = if (transport == TransportType.Udp) PORT_RANDOM else PORT_NONE
         transports.tcpPort = if (transport == TransportType.Tcp) PORT_NOT_OPENED else PORT_NONE
@@ -164,20 +237,18 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private val listener = object : CoreListenerStub() {
         override fun onAccountRegistrationStateChanged(core: Core, account: Account, state: RegistrationState, message: String) {
-            // The telephone of an account given up may still have something to say.
-            if (core !== this@Phone.core) return
-            status.value = when (state) {
-                RegistrationState.Ok -> PhoneStatus.Ready
-                RegistrationState.Failed -> PhoneStatus.Failed(message)
-                RegistrationState.Progress -> PhoneStatus.Connecting
-                // Signing in again while signed in is no news.
-                RegistrationState.Refreshing -> status.value
-                else -> PhoneStatus.Off
+            // An account given up may still have something to say.
+            if (account !== this@Phone.account) return
+            if (leaving == null) {
+                status.value = statusOf(state, message, status.value)
+                if (state == RegistrationState.Failed && account.error == Reason.IOError) tryAgain(account)
+            } else if (!holdsOn(state)) {
+                // Not from within the report: the account it is about is taken away.
+                onMain { if (leaving != null) attempt { signIn() } }
             }
         }
 
         override fun onCallStateChanged(core: Core, changed: Call, state: Call.State, message: String) {
-            if (core !== this@Phone.core) return
             // Neither number nor name: only the course of the call, to find out where one got stuck.
             Log.i(TAG, "call: $state, was ${front?.phase} and ${back?.phase}, known ${isKnown(changed)}")
             if (callChanged(core, changed, state)) publish()
@@ -191,6 +262,11 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
      */
     fun check() = onMain {
         val phone = core ?: return@onMain
+        val signedIn = account?.state == RegistrationState.Ok
+        if (signedIn && leaving == null && status.value != PhoneStatus.Ready) {
+            Log.w(TAG, "signing in was not reported, still ${status.value.id}")
+            status.value = PhoneStatus.Ready
+        }
         for (leg in listOfNotNull(front, back)) {
             val state = leg.call.state
             if (!missed(leg.phase, state)) continue
@@ -212,8 +288,16 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private fun isKnown(call: Call) = front?.call === call || back?.call === call
 
+    /** Whether calls can be made and taken: not between two accounts, where they would still go through the old one. */
+    private val inService: Boolean
+        get() = account != null && leaving == null
+
     private fun incoming(changed: Call): Boolean {
         if (isKnown(changed)) return false
+        if (!inService) {
+            changed.decline(Reason.Busy)
+            return false
+        }
         when (arrival(front?.phase, back != null, errandRunning)) {
             Arrival.Rings -> front = Leg(changed, CallPhase.Ringing)
             Arrival.Knocks -> back = Leg(changed, CallPhase.Ringing)
@@ -342,6 +426,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /** Calls a number. During a call that is a second call, and the first waits on hold. */
     fun dial(number: String) = onMain {
         val phone = core ?: return@onMain
+        if (!inService) return@onMain
         val first = front
         if (first != null && (first.phase != CallPhase.Active || back != null || errandRunning)) return@onMain
         if (!hasMicrophone || !PhoneRules.dialable(number)) return@onMain
@@ -367,7 +452,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
             return@onMain
         }
         val phone = core ?: return@onMain
-        if (!hasMicrophone || !PhoneRules.dialable(number)) return@onMain
+        if (!inService || !hasMicrophone || !PhoneRules.dialable(number)) return@onMain
         val address = addressOf(phone, number) ?: return@onMain
         errand = keys
         errandRunning = true
@@ -407,6 +492,12 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     }
 
     private companion object {
+        /** How long a change of the account waits for another one. */
+        const val SETTLE_MS = 300L
+
+        /** How long the new account waits for the old one to be signed out. */
+        const val SIGN_OUT_MS = 2_000L
+        const val TRY_AGAIN_MS = 1_000L
         const val ERRAND_WAIT_MS = 2_500L
 
         /** The time allowed for each key tone of an errand before the call is ended. */
@@ -419,6 +510,20 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         const val PORT_RANDOM = -1
         const val PORT_NOT_OPENED = -2
     }
+}
+
+/** Whether an account in [state] is known to the telephone system, or about to be. */
+internal fun holdsOn(state: RegistrationState): Boolean =
+    state == RegistrationState.Ok || state == RegistrationState.Progress || state == RegistrationState.Refreshing
+
+/** What the launcher is told when the account goes to [state], after it was told [before]. */
+internal fun statusOf(state: RegistrationState, message: String, before: PhoneStatus): PhoneStatus = when (state) {
+    RegistrationState.Ok -> PhoneStatus.Ready
+    RegistrationState.Failed -> PhoneStatus.Failed(message)
+    RegistrationState.Progress -> PhoneStatus.Connecting
+    // Signing in again while signed in is no news.
+    RegistrationState.Refreshing -> before
+    else -> PhoneStatus.Off
 }
 
 /** What becomes of a call that comes in. */

@@ -60,18 +60,16 @@ class PhoneService : Service() {
 
     override fun onBind(intent: Intent?): IBinder = inbox.binder
 
-    override fun onUnbind(intent: Intent?): Boolean {
-        client = null
-        told = null
-        // The launcher is gone (closed, updated or crashed): no telephone without it.
-        phone.close()
-        return false
+    override fun onDestroy() {
+        super.onDestroy()
+        end()
     }
 
-    override fun onDestroy() {
+    /** Signs out and ends the process: the next start gets one of its own, see [PhoneCore.create]. */
+    private fun end() {
         phone.close()
         scope.cancel()
-        super.onDestroy()
+        Process.killProcess(Process.myPid())
     }
 
     private fun trusted(uid: Int): Boolean = isLauncher(
@@ -96,23 +94,16 @@ class PhoneService : Service() {
     }
 
     /**
-     * Ends the telephone when the launcher's process ends. [onUnbind] alone does not say so: Android calls it
-     * only once nobody is bound any more, and any app may bind. It would get nothing, but by holding on it
-     * would keep a telephone signed in and ringing that has nobody left to show or end a call.
+     * Ends the telephone when the launcher's process ends. [onUnbind] is no sign of that: any app may bind, and Android
+     * calls it when such an app lets go while the launcher holds on, but not while such an app still holds on. It
+     * would get nothing, but would keep a telephone signed in and ringing that has nobody left to show or end a call.
+     * For it Android starts the service anew, without an account.
      */
     private fun watch(launcher: Messenger?) {
         val binder = launcher?.binder ?: return
-        runCatching {
-            binder.linkToDeath({
-                scope.launch {
-                    if (client?.binder === binder) {
-                        client = null
-                        told = null
-                        phone.close()
-                    }
-                }
-            }, 0)
-        }
+        runCatching { binder.linkToDeath({ scope.launch { if (client?.binder === binder) end() } }, 0) }
+            // It ended before its greeting was read, so nothing would report that any more.
+            .onFailure { end() }
     }
 
     private fun carryOut(command: Bundle) {
@@ -140,8 +131,8 @@ class PhoneService : Service() {
         if (sent) {
             told = state
         } else {
+            // Tried again at the next look. Whether the launcher has ended is for [watch] to say.
             Log.w(TAG, "launcher not reached")
-            client = null
         }
     }
 

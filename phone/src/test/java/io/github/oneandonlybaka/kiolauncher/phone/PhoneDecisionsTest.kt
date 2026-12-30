@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.linphone.core.Call
+import org.linphone.core.RegistrationState
 
 /** Whom the telephone app serves, which callers it lets through, and what it dials. */
 class PhoneDecisionsTest {
@@ -129,5 +130,22 @@ class PhoneDecisionsTest {
         for (held in listOf(Call.State.Pausing, Call.State.Paused, Call.State.PausedByRemote, Call.State.Resuming, Call.State.Updating)) {
             assertFalse(missed(CallPhase.Active, held))
         }
+    }
+
+    @Test
+    fun anAccountIsWaitedForOnlyWhileTheTelephoneSystemMayKnowIt() {
+        for (known in listOf(RegistrationState.Ok, RegistrationState.Progress, RegistrationState.Refreshing)) assertTrue(holdsOn(known))
+        for (gone in listOf(RegistrationState.None, RegistrationState.Cleared, RegistrationState.Failed)) assertFalse(holdsOn(gone))
+    }
+
+    @Test
+    fun theLauncherIsToldWhatTheAccountDoes() {
+        val before = PhoneStatus.Ready
+        assertEquals(PhoneStatus.Ready, statusOf(RegistrationState.Ok, "", PhoneStatus.Connecting))
+        assertEquals(PhoneStatus.Connecting, statusOf(RegistrationState.Progress, "", before))
+        assertEquals(PhoneStatus.Failed("Unauthorized"), statusOf(RegistrationState.Failed, "Unauthorized", before))
+        assertEquals(before, statusOf(RegistrationState.Refreshing, "", before))
+        assertEquals(PhoneStatus.Off, statusOf(RegistrationState.Cleared, "", before))
+        assertEquals(PhoneStatus.Off, statusOf(RegistrationState.None, "", before))
     }
 }
