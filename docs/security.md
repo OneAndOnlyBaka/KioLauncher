@@ -40,6 +40,9 @@ it is, the tablet cannot tell Home Assistant from anybody else who may publish t
   the door for instance. The pictures go to the panel only, not to that person;
 - **cover the panel** with messages whose pictures take the whole display, the pattern pad included. × closes each, and up to thirty a minute can follow, with as many changes of their pictures.
   Alarms, timers and calls stay above them;
+- **write on the clock**, over the lock as well: an item can look like one of the launcher's own lines, such as a next alarm that does not
+  exist, stays up to seven days and comes back after a restart. Such a person can also remove or replace real items, and with alarms of their own keep
+  yours from being seen most of the time. At the tablet nobody can clear them; only a message with the same `id` or the end of its time does;
 - show messages, wake the display, ring timers and have the panel speak, at night too. Only
   floods are cut off, and a flood also keeps real messages away for up to a minute;
 - stop everything that plays and bring the launcher to the front with the sleep timer, and set an alarm that gets loud;

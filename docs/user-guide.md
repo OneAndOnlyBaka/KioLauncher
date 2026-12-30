@@ -111,9 +111,15 @@ Below or beside the clock:
 - running **timers**,
 - the **title playing** on the tablet's music player,
 - up to three **free lines** that Home Assistant fills, an outside temperature for example,
+- up to three **items** from Home Assistant with a colour for their meaning, an icon, and a bar, a countdown or a spinner: a washing machine,
+  an open window, the oven. The free lines count among the three. Every clock draws them in its own manner. How to send them is in [Items on the clock](homeassistant.md#items-on-the-clock),
 - how many **notifications** are waiting in apps that have a tile.
 
-The clock moves a little from time to time so that nothing burns into the panel. Swiping up and
+Alarm and timers have an icon in front. A text too long for its place is written smaller or hyphenated by the rules of the tablet's
+language, and shortened only as a last resort. With the picture upright, the Black Forest and the seventies clock become smaller and have their
+lines below them; beside a message card the seventies clock becomes smaller as well.
+
+The clock creeps a few pixels to the side, up or down every minute so that nothing burns into the panel. Swiping up and
 down on the rest screen changes the brightness.
 
 ### Photo frame
@@ -579,6 +585,8 @@ speakers. Corrections are welcome.
 - **Signed commands** have been tried in an emulator against one Home Assistant (2026.10 in a container), not yet in daily use.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
+- The **items from Home Assistant on the clock** have been tried on all eight clocks: lying on one tablet (Android 17), upright in an emulator (Android 11) only.
+  Together with a title that is playing they have not been tried.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
 - **Pictures and cameras** in messages and calls have been tried with cameras made for the test, not with a real one: on one tablet (Android 17) over WebRTC,
   four at once for a minute, and in an emulator (Android 11) over HLS and as single pictures, all through Home Assistant. The camera at the door was tried

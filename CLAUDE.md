@@ -70,7 +70,8 @@ tablet and look at the result. Say plainly what was checked and what was not.
   that touch any of the points above.
 - **No icons, logos or brand names of others in the repo:** no app icons, no screenshots with
   them, no maker's name on a clock face. Generated source images and scratch files stay outside
-  the repo.
+  the repo. The icons of clock items (Material Design Icons) come from a Maven package when the app is built, without those marked as
+  brands (task `MdiIcons` in `app/build.gradle.kts`); do not add any by hand.
 - No keys, tokens, passwords, private addresses, host names, device serials or e-mail addresses
   in the repo. Documentation uses placeholders. Test secrets live in `dev/.data/` (ignored).
 

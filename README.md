@@ -46,6 +46,8 @@ and dim the display and ask you questions.
 - **Oversleep protection** gets loud and comes back if nobody gets up.
 - Home Assistant can create alarms and choose what each one wakes with.
 - **Sleep timer:** stops music and films and returns to the start page. Ordinary timers, several at once.
+- **Home Assistant writes on the clock:** a washing machine with its progress, a countdown for the oven, an open window in the colour of a warning,
+  with any Material Design icon that is not a brand, drawn in the manner of each clock.
 - **Dimming that suits a bedroom:** darker than the panel's own minimum, by idle time, at night, by the light in the room.
 
 **Music, films and voice**

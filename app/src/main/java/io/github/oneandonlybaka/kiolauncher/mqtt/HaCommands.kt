@@ -5,6 +5,8 @@ import io.github.oneandonlybaka.kiolauncher.LauncherEvent
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmCenter
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSounds
 import io.github.oneandonlybaka.kiolauncher.announce.Announcement
+import io.github.oneandonlybaka.kiolauncher.board.ClockItemCommand
+import io.github.oneandonlybaka.kiolauncher.board.ClockItemJson
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.ConfigJson
 import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
@@ -34,6 +36,9 @@ internal interface Panel {
 
     fun notify(command: NotifyCommand)
     fun announce(announcement: Announcement)
+
+    /** Returns what was wrong with it, for example an icon nobody knows, or null. */
+    fun clockItem(command: ClockItemCommand): String?
 
     /** An announcement that is not played, and why. */
     fun announceRefused(problem: String)
@@ -116,6 +121,10 @@ internal class HaCommands(
 
     /** For checks of the signature that fail, apart from the reports: rubbish must not use up what a real check needs to be answered. */
     private val checkLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+    private val clockLimit = RateLimit(CLOCK_ITEMS_PER_WINDOW, LIMIT_WINDOW_MS)
+
+    /** For what does not report progress: a washing machine that tells each percent must not keep an alarm away, nor its end. */
+    private val clockOtherLimit = RateLimit(CLOCK_ITEMS_PER_WINDOW, LIMIT_WINDOW_MS)
     private val timerLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
 
     /** Takes over the switches of the tablet, and the key that is in use with them. */
@@ -177,6 +186,7 @@ internal class HaCommands(
         }
         when (topic) {
             t.notify -> report(t, "notify", onNotify(payload))
+            t.clockItem -> report(t, "clock/item", onClockItem(payload))
             t.announce -> onAnnouncement(payload)
             t.configSet -> onConfigSet(t, payload)
             t.alarmSet -> changeAlarms(t) { alarms.handleSet(payload) }
@@ -248,6 +258,13 @@ internal class HaCommands(
         if (!(if (message is NotifyCommand.Update) updateLimit else notifyLimit).allow(uptime())) return TOO_MANY
         panel.notify(message)
         return null
+    }
+
+    private fun onClockItem(payload: String): String? {
+        val command = ClockItemJson.parse(payload) ?: return NOT_UNDERSTOOD
+        val progress = command is ClockItemCommand.Show && command.item.gauge != null && !command.item.tone.urgent
+        if (!(if (progress) clockLimit else clockOtherLimit).allow(uptime())) return TOO_MANY
+        return panel.clockItem(command)
     }
 
     private fun onAnnouncement(payload: String) {
@@ -406,6 +423,9 @@ internal class HaCommands(
         private const val OFF = "OFF"
         private const val LIMIT_WINDOW_MS = 60_000L
         private const val MESSAGES_PER_WINDOW = 30
+
+        /** More than messages: several bars may move at once. */
+        private const val CLOCK_ITEMS_PER_WINDOW = 60
         private const val ANNOUNCEMENTS_PER_WINDOW = 12
         private const val MAX_REPORTED_TOPIC = 64
         private const val NOT_UNDERSTOOD = "not understood"

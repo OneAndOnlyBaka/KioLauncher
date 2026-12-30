@@ -135,6 +135,6 @@ class TopicsTest {
     fun onlyTheCommandsOfTheEntitiesAreHeardAsAWhole() {
         assertEquals(listOf("kiolauncher/abcd1234/set/#"), topics.subscriptions.filter { '#' in it || '+' in it })
         assertEquals(topics.commandFilter, topics.subscriptions.first())
-        assertEquals(12, topics.subscriptions.size)
+        assertEquals(13, topics.subscriptions.size)
     }
 }

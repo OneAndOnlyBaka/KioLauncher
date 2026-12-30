@@ -12,6 +12,8 @@ import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSounds
 import io.github.oneandonlybaka.kiolauncher.announce.Announcement
 import io.github.oneandonlybaka.kiolauncher.announce.Announcer
 import io.github.oneandonlybaka.kiolauncher.assist.AssistController
+import io.github.oneandonlybaka.kiolauncher.board.ClockItemCenter
+import io.github.oneandonlybaka.kiolauncher.board.ClockItemCommand
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
@@ -61,6 +63,7 @@ class HaBridge(
     private val events: MutableSharedFlow<LauncherEvent>,
     private val display: DisplayControl,
     private val notifications: NotificationCenterRef,
+    private val clockItems: ClockItemCenter,
     private val lock: LockController,
     private val alarms: AlarmCenter,
     private val sounds: StateFlow<AlarmSounds>,
@@ -264,6 +267,7 @@ class HaBridge(
     private inner class TabletPanel : Panel {
         override val closed get() = lock.closed.value
         override fun notify(command: NotifyCommand) = notifications.get().handle(command)
+        override fun clockItem(command: ClockItemCommand) = clockItems.handle(command)
         override fun announce(announcement: Announcement) = announcer.handle(announcement)
         override fun announceRefused(problem: String) = publishAnnounceResult(problem)
         override fun timer(command: TimerCommand) = timers.handle(command)

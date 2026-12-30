@@ -16,6 +16,9 @@ object Licenses {
     const val CC_BY = "CC-BY-4.0"
     const val PLACES = "Names of places from GeoNames (geonames.org), selected and shortened"
 
+    /** The icons for the lines on the clock. */
+    const val ICONS = "Material Design Icons by Pictogrammers, without the logos of brands"
+
     /** Parts of the wake word detection that are no libraries: models as assets, and code translated to Kotlin. */
     val WAKE_WORD = listOf(
         "microWakeWord models by Kevin Ahrendt (ESPHome)" to APACHE,

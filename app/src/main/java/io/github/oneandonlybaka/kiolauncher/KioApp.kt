@@ -43,6 +43,8 @@ import io.github.oneandonlybaka.kiolauncher.alarm.AndroidWakeups
 import io.github.oneandonlybaka.kiolauncher.announce.Announcer
 import io.github.oneandonlybaka.kiolauncher.assist.AssistController
 import io.github.oneandonlybaka.kiolauncher.backup.BackupFiles
+import io.github.oneandonlybaka.kiolauncher.board.ClockItemCenter
+import io.github.oneandonlybaka.kiolauncher.board.IconBook
 import io.github.oneandonlybaka.kiolauncher.data.BackgroundStore
 import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
 import io.github.oneandonlybaka.kiolauncher.data.Config
@@ -139,6 +141,11 @@ class KioApp : Application() {
             inCall = { phone.call.value != null },
         )
     }
+    val icons by lazy { IconBook { assets.open(IconBook.FILE) } }
+
+    /** What Home Assistant wants to be seen on the clock. */
+    val clockItems by lazy { ClockItemCenter(scope, File(filesDir, "clock_items.json"), hasIcon = { icons.outline(it) != null }) }
+
     /** Pictures and streams that a message names. */
     val media by lazy { HaMedia(settings, secrets) }
     val lock by lazy { LockController(settings, secrets, display, scope, getSharedPreferences("lock_tries", MODE_PRIVATE), inUse = { !behindAnotherApp }) }
@@ -212,7 +219,7 @@ class KioApp : Application() {
             .stateIn(scope, SharingStarted.Eagerly, false)
     }
     val bridge: HaBridge by lazy {
-        HaBridge(this, settings, secrets, events, display, { notifications }, lock, alarms, alarmSounds, timers, sleepTimer, assist, dimmer, motion, announcer, scope)
+        HaBridge(this, settings, secrets, events, display, { notifications }, clockItems, lock, alarms, alarmSounds, timers, sleepTimer, assist, dimmer, motion, announcer, scope)
     }
 
     val phone by lazy { PhoneLink(this, settings, secrets, scope, onRing = { display.screenOn() }) }
@@ -405,7 +412,10 @@ class KioApp : Application() {
             override fun onReceive(context: Context, intent: Intent) {
                 alarms.check()
                 timers.check()
-                if (intent.action == Intent.ACTION_TIME_CHANGED) bridge.clockChanged()
+                if (intent.action == Intent.ACTION_TIME_CHANGED) {
+                    clockItems.followClock()
+                    bridge.clockChanged()
+                }
             }
         }, timeChanged)
     }

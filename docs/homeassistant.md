@@ -19,7 +19,7 @@ launcher's settings; `<tablet>` stands for the prefix Home Assistant gave the ta
 | Dim after, Rest screen after | number | Seconds without a touch until the display is dimmed and until the rest screen (clock) appears; 0 = never |
 | Clock style, Clock colour, Forest colour, Rest screen | select | Look of the rest and lock screen; the forest colour is that of the woods behind the Black Forest clock. The style "Photos" (`photos`) shows photos whose source can be chosen at the tablet or on its setup page only; they can lie among the [media of Home Assistant](user-guide.md#photo-frame); the seconds per photo are `photo_seconds` (10 to 3600), place and date on the photos `photo_captions` (`true` or `false`), on `config/set` |
 | Colour scheme | select | Colours of the launcher's own pages: `ocean`, `amber`, `forest`, `rose`, `violet`, `graphite`, `black` |
-| Clock line 1–3 | text | Free lines below the big clock |
+| Clock line 1–3 | text | Free lines below the big clock, plain text. For colours, icons and progress see [Items on the clock](#items-on-the-clock) |
 | Weather entity, Music player entity | text | Which entity of Home Assistant shows below the clock, such as `weather.home`, and which one is this tablet's player, such as `media_player.kitchen_tablet` (for music alarms, the playing title and turning music down). Empty: none |
 | Dashboard URL, Background | text | Background takes an image URL or a colour such as `#102030` |
 | Reload dashboard, Reload background | button | Reload dashboard also helps when the page has frozen; it keeps to the page asked for last |
@@ -273,6 +273,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 | `command/error` | from tablet | What was wrong with a command, see below |
 | `notify` | to tablet | A message, also with pictures and camera streams, see below |
 | `notify/response` | from tablet | What happened to a message |
+| `clock/item` | to tablet | A line on the clock with colour, icon, progress or countdown, see [Items on the clock](#items-on-the-clock) |
 | `announce`, `announce/error` | to / from tablet | Something to speak or play; what went wrong with it |
 | `alarm/set`, `alarm/vacation`, `alarm/command`, `alarm/error` | to / from tablet | Create, change, pause and answer alarms |
 | `alarms`, `alarm/event` | from tablet | All alarms (retained); what an alarm just did |
@@ -282,7 +283,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 
 `command/error` names the topic and the reason when the tablet refuses something, for example
 `set/show: expected dashboard, apps, clock, back or JSON; a path starts with / and stays on the dashboard's server`.
-It covers `set/…`, `notify`, `timer/…`, `alarm/command` and `call/command`; the other topics have an error topic of
+It covers `set/…`, `notify`, `clock/item`, `timer/…`, `alarm/command` and `call/command`; the other topics have an error topic of
 their own. A message that is refused for its [signature](#signed-commands) is reported here whatever its topic. The next command that is carried out clears it with an empty message. It is not retained, so
 listen to it while you try things out. Two things get no answer, neither when refused nor when carried out: `UNLOCK`, and starting or answering a call.
 Whether the tablet allows them is shown at the tablet and on the setup page only.
@@ -980,6 +981,94 @@ automation:
         data:
           value: "Outside {{ states('sensor.outside_temperature') }} °C"
 ```
+
+## Items on the clock
+
+The topic `clock/item` puts things on the clock that have a meaning: a colour, an icon and how far they are. Every clock style draws
+them in its own manner, from the cogwheel of the Black Forest clock to the flaps of the flip clock. One message is one item:
+
+```json
+{"id": "washer", "text": "Washing machine", "category": "household", "tone": "info", "icon": "mdi:washing-machine", "progress": 68}
+{"id": "oven", "text": "Oven", "category": "household", "icon": "mdi:stove", "countdown": "00:25:00"}
+{"id": "vacuum", "text": "Vacuum is cleaning", "icon": "mdi:robot-vacuum", "progress": "spinner"}
+{"id": "window", "text": "Bathroom window is open", "tone": "alarm"}
+{"id": "washer"}
+```
+
+The last one takes the washing machine away again.
+
+![The same items on the Black Forest clock, the radio alarm, the seventies clock and the flip clock](img/clock-items.png)
+
+| Field | Meaning |
+|---|---|
+| `id` | Required. A message with the same `id` replaces the item; one with only the `id`, or with an empty `text`, removes it. Letters without accents, digits, `_`, `.` and `-`, up to 64, so an entity id fits |
+| `text` | What it says, up to 60 characters; a longer one is cut after a whole word. How large it is written follows from the room the clock has, see below |
+| `tone` | `alarm`, `warning`, `info`, `done` or `neutral` (the default). The colour follows from it and is tuned to the clock colour; free colours are not possible |
+| `icon` | Any icon of Home Assistant that starts with `mdi:`, except the logos of brands. Without one, `alarm`, `warning`, `info` and `done` have their own. With an unknown name the item appears all the same, with the icon of its tone, and `command/error` says so |
+| `progress` | 0 to 100 for a bar, or `"spinner"` for something that goes on for an unknown time |
+| `countdown` | Instead of `progress`: a duration as for [timers](#timers), up to 24 hours. It runs on the tablet, shows the time left, **does not ring** and goes a minute after its end. It has nothing to do with the launcher's timers |
+| `category` | Items of the same category share one line and take turns every 8 seconds, marked "1/2". Same characters as `id` |
+| `timeout` | Seconds until the item goes by itself, 1 to 604800 (7 days); 86400 (a day) if left out |
+
+A message with anything else in it, a misspelt field for example, is refused as a whole and reported on `command/error`.
+
+So that the clock does not get crowded:
+
+- At most **three lines** come from Home Assistant, the free lines among them; two while three or more of the launcher's timers run.
+- Alarms come first, then warnings, then the rest in the order in which they came. Of two alarms the newer one comes first. The next alarm
+  of the alarm clock keeps its line; the title playing and the count of notifications give way.
+- Alarms and warnings without a line of their own take turns on the last one, with "+2" beside it for how many are not to be seen. Others wait without a word.
+- While something in a category is an alarm, only that is shown of the category; then only warnings, then the rest.
+- The style **Minimal**, meant for the night, shows alarms and warnings only, at most two and dimmed, and with them the free lines. **Photos** prints as many as its newspaper has room for.
+- The tablet keeps up to 12 items. With one more, the oldest of the least important goes. It takes 60 messages with progress or countdown a minute, and 60 others.
+
+A text that is too long for its place, here and in the free lines, is written a little smaller first, then with its words hyphenated, then smaller
+still and in one line more, down to a good half of the usual size. Only what does not fit even then ends with "…", after a whole word where it has several. Words
+are hyphenated by the rules of the **tablet's language**, so write the texts in that language. Android brings these rules for German, English,
+French and Spanish among others; where it has none, words stay whole and are written smaller.
+
+Items do not wake the display and make no sound; use a [message](#messages-with-answers) for that. They can be read while the
+panel is locked, and come back after a restart of the launcher. What came in the last five seconds before it may be missing. They do not
+need "Home Assistant may change settings". On the start page and on the dashboard they do not appear.
+
+Progress of a washing machine, and away with it when it is done:
+
+```yaml
+automation:
+  - alias: Washing machine on the clock
+    triggers:
+      - trigger: state
+        entity_id: sensor.washer_progress
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/clock/item
+          payload: >
+            {% set done = states('sensor.washer_progress') | float(0) %}
+            {{ {'id': 'washer', 'text': 'Washing machine', 'category': 'household', 'tone': 'info',
+                'icon': 'mdi:washing-machine', 'progress': done} | to_json if 0 < done < 100
+               else {'id': 'washer'} | to_json }}
+```
+
+A window that is open:
+
+```yaml
+automation:
+  - alias: Open window on the clock
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.bathroom_window
+        to: ["on", "off"]
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/clock/item
+          payload: >
+            {{ {'id': 'window', 'text': 'Bathroom window is open', 'tone': 'warning', 'icon': 'mdi:window-open'} | to_json
+               if trigger.to_state.state == 'on' else {'id': 'window'} | to_json }}
+```
+
+With [signed commands](#signed-commands) the payload has to be signed, as for every other topic.
 
 ## Night
 

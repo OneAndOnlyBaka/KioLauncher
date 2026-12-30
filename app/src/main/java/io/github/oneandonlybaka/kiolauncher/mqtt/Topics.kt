@@ -31,6 +31,9 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** Messages from Home Assistant, see NotifyJson. */
     val notify = "$base/notify"
 
+    /** One item for the clock, see ClockItemJson. */
+    val clockItem = "$base/clock/item"
+
     /** Something to speak or play, see Announcement. */
     val announce = "$base/announce"
 
@@ -85,7 +88,7 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** Everything the launcher listens to. */
     val subscriptions = listOf(
         commandFilter, configSet, notify, HA_STATUS, availability,
-        alarmSet, alarmVacation, alarmCommand, timerSet, timerCommand, announce, callCommand,
+        alarmSet, alarmVacation, alarmCommand, timerSet, timerCommand, announce, callCommand, clockItem,
     )
 
     /** Returns the entity key if [topic] is a command topic of this device. */

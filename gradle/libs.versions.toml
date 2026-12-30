@@ -14,6 +14,7 @@ litert = "1.4.2"
 media3 = "1.11.1"
 linphone = "5.5.52"
 coroutines = "1.9.0"
+mdi = "7.4.47"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -35,6 +36,7 @@ media3-exoplayer-rtsp = { module = "androidx.media3:media3-exoplayer-rtsp", vers
 linphone-sdk = { module = "org.linphone:linphone-sdk-android", version.ref = "linphone" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+mdi-svg = { module = "org.webjars.npm:mdi__svg", version.ref = "mdi" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

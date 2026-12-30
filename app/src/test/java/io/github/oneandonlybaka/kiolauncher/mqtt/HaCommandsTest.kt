@@ -11,6 +11,7 @@ import io.github.oneandonlybaka.kiolauncher.alarm.SoundWords
 import io.github.oneandonlybaka.kiolauncher.alarm.Tone
 import io.github.oneandonlybaka.kiolauncher.announce.Announcement
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
+import io.github.oneandonlybaka.kiolauncher.board.ClockItemCommand
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.device.LightCommand
@@ -46,6 +47,7 @@ class HaCommandsTest {
     private var locked = false
     private var assistListens = true
     private var callAnswer: String? = null
+    private var clockAnswer: String? = null
     private var topics: Topics? = t
     private var signatureKey = ""
     private var now = 1_800_000_000_000L
@@ -56,6 +58,7 @@ class HaCommandsTest {
     private val panel = object : Panel {
         override val closed get() = locked
         override fun notify(command: NotifyCommand) { done += "notify" }
+        override fun clockItem(command: ClockItemCommand): String? = clockAnswer.also { done += "$command" }
         override fun announce(announcement: Announcement) { done += "announce" }
         override fun announceRefused(problem: String) { done += "announce refused: $problem" }
         override fun timer(command: TimerCommand) { done += "timer $command" }
@@ -106,6 +109,47 @@ class HaCommandsTest {
 
     /** The last thing said on `command/error`. */
     private val problem get() = sent.lastOrNull { it.first == t.commandError }?.second
+
+    // Items for the clock
+
+    @Test
+    fun `an item for the clock needs no remote settings but a signature where that is asked for`() {
+        val item = """{"id":"window","text":"Window open","tone":"alarm"}"""
+        commands(open.copy(remoteConfig = false)).onMessage(t.clockItem, item, retained = false)
+        assertEquals(1, done.size)
+        done.clear()
+        signatureKey = key
+        val strict = commands(open.copy(signedOnly = true))
+        strict.onMessage(t.clockItem, item, retained = false)
+        assertEquals(emptyList<String>(), done)
+        assertEquals("clock/item: not signed", problem)
+        strict.onMessage(t.clockItem, signed(t.clockItem, item), retained = false)
+        assertEquals(1, done.size)
+    }
+
+    @Test
+    fun `what is wrong with an item for the clock is told`() {
+        val commands = commands()
+        commands.onMessage(t.clockItem, "washing", retained = false)
+        assertEquals("clock/item: not understood", problem)
+        clockAnswer = "no icon 'mdi:nothing', not used"
+        commands.onMessage(t.clockItem, """{"id":"a","text":"A","icon":"mdi:nothing"}""", retained = false)
+        assertEquals("clock/item: no icon 'mdi:nothing', not used", problem)
+    }
+
+    @Test
+    fun `a flood of items for the clock is held up, and rubbish does not count`() {
+        val commands = commands()
+        repeat(100) { commands.onMessage(t.clockItem, "rubbish", retained = false) }
+        repeat(70) { commands.onMessage(t.clockItem, """{"id":"a","text":"A","progress":$it}""", retained = false) }
+        assertEquals(60, done.size)
+        commands.onMessage(t.clockItem, """{"id":"w","text":"Water","tone":"alarm"}""", retained = false)
+        commands.onMessage(t.clockItem, """{"id":"w","text":"Water","tone":"done"}""", retained = false)
+        assertEquals("an alarm and its end still get through", 62, done.size)
+        uptime += 60_000
+        commands.onMessage(t.clockItem, """{"id":"a"}""", retained = false)
+        assertEquals(63, done.size)
+    }
 
     // Which messages count
 
@@ -179,7 +223,8 @@ class HaCommandsTest {
         val messages = mapOf(
             t.notify to """{"message":"x"}""", t.announce to """{"text":"x"}""", t.configSet to """{"clock_style":"flip"}""",
             t.alarmSet to """{"id":"a","time":"06:30"}""", t.alarmVacation to "{}", t.alarmCommand to "dismiss", t.timerSet to """{"duration":60}""",
-            t.timerCommand to """{"command":"cancel_all"}""", t.callCommand to "answer", t.command(Keys.LOCK) to "UNLOCK",
+            t.timerCommand to """{"command":"cancel_all"}""", t.callCommand to "answer", t.clockItem to """{"id":"a","text":"A"}""",
+            t.command(Keys.LOCK) to "UNLOCK",
         )
         // Nothing the tablet listens to is missing here.
         assertEquals((t.subscriptions - Topics.HA_STATUS - t.availability - t.commandFilter + t.command(Keys.LOCK)).toSet(), messages.keys)

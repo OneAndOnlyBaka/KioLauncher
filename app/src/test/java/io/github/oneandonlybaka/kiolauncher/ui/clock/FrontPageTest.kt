@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.ui.clock
 
+import io.github.oneandonlybaka.kiolauncher.board.BoardLine
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -9,8 +10,8 @@ class FrontPageTest {
 
     @Test
     fun aMessageMakesTheHeadline() {
-        val page = FrontPage.of("Laundry", "The machine is done.", troubles, listOf("Alarm 6:30"))
-        assertEquals(FrontPage("Laundry", "The machine is done.", troubles, listOf("Alarm 6:30")), page)
+        val page = FrontPage.of("Laundry", "The machine is done.", troubles, listOf(BoardLine("Alarm 6:30")))
+        assertEquals(FrontPage("Laundry", "The machine is done.", troubles, listOf(BoardLine("Alarm 6:30"))), page)
         assertEquals("The machine is done.", FrontPage.of(" ", "The machine is done.", emptyList(), emptyList()).headline)
     }
 
@@ -29,8 +30,8 @@ class FrontPageTest {
 
     @Test
     fun `a message of blanks is none, and no trouble is reported twice`() {
-        val page = FrontPage.of(" ", "\n", troubles, listOf("Timer 5:00"))
-        assertEquals(FrontPage("No network", null, listOf("Photo unreadable: a.jpg"), listOf("Timer 5:00")), page)
+        val page = FrontPage.of(" ", "\n", troubles, listOf(BoardLine("Timer 5:00")))
+        assertEquals(FrontPage("No network", null, listOf("Photo unreadable: a.jpg"), listOf(BoardLine("Timer 5:00"))), page)
         assertEquals(FrontPage("No network", null, emptyList(), emptyList()), FrontPage.of(null, null, listOf("No network"), emptyList()))
     }
 }

@@ -11,6 +11,7 @@ import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.alarm.NextAlarm
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
+import io.github.oneandonlybaka.kiolauncher.board.PlacedItem
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.device.AppNotifications
 import io.github.oneandonlybaka.kiolauncher.device.DisplayState
@@ -66,6 +67,8 @@ class PanelInfo(
     /** Waiting notifications per package name; empty where the user does not want them shown. */
     val badges: Map<String, Int>,
     val newsLine: String?,
+    /** What Home Assistant wants to be seen on the clock. */
+    val clockItems: List<PlacedItem>,
 ) {
     val ringingTimers = timers.filter { it.ringing }
     val runningTimers = timers.filter { !it.ringing }
@@ -83,6 +86,7 @@ fun panelInfo(vm: HomeViewModel, config: Config, tiles: List<AppEntry>): PanelIn
     val playingLine by vm.nowPlaying.line.collectAsStateWithLifecycle()
     val weather by vm.weather.now.collectAsStateWithLifecycle()
     val weatherLine = weather?.let { weatherLine(it) }
+    val clockItems by vm.clockItems.items.collectAsStateWithLifecycle()
     val status = rememberPanelStatus()
     // Notifications of the apps that have a tile: a number there, one line on the clock.
     val appCounts by AppNotifications.counts.collectAsStateWithLifecycle()
@@ -91,7 +95,7 @@ fun panelInfo(vm: HomeViewModel, config: Config, tiles: List<AppEntry>): PanelIn
         ?.let { stringResource(R.string.app_notifications_line, it) }
     return PanelInfo(
         messages, nextAlarm, nextAlarm?.let { nextAlarmLine(it) }, ringingAlarm, timers, sleepEndsAt,
-        playingLine, weather, weatherLine, status, badges, newsLine,
+        playingLine, weather, weatherLine, status, badges, newsLine, clockItems,
     )
 }
 

@@ -148,6 +148,7 @@ flowchart TB
         lock["LockController"]
         dimmer["Dimmer"]
         notif["NotificationCenter"]
+        items["ClockItemCenter<br/>items on the clock"]
         alarms["AlarmCenter"]
         timers["TimerCenter"]
         sleep["SleepTimer, Silence"]
@@ -208,7 +209,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `ui` (files directly in it) | What the activity shows: the pages, the screens opened from them, the overlays above |
 | `ui/home` | Tile grid, all-apps list, edit mode, head line |
 | `ui/dashboard` | The WebView, its error handling and recovery |
-| `ui/clock` | Clock styles, the Black Forest scene, the table with photos, newspaper and pocket watch, alarm and timer pages, time and date formats |
+| `ui/clock` | Clock styles, how each draws an item from Home Assistant (`ItemSkins`) and fits a text into its place (`Words`), the Black Forest scene, the table with photos, newspaper and pocket watch, alarm and timer pages, time and date formats |
 | `ui/lock` | Rest screen and pattern pad |
 | `ui/media` | Pictures and streams beside each other, with pages (`MediaGrid`, `GridShape`), and the scenes for a message and a call |
 | `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant |
@@ -220,6 +221,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `photos` | The slide show of the clock style "Photos": its three sources (folder, album in Home Assistant, uploads), the order, which prints lie on the table |
 | `sleep` | The sleep timer and how it silences the tablet |
 | `backup` | Settings and alarms as a file, and what may be taken from one |
+| `board` | Items from Home Assistant on the clock, kept across restarts (`ClockItemCenter`), and which lines a clock shows in which order (`ClockBoard`); the outlines of the icons (`IconBook`) |
 | `notify` | Message cards from Home Assistant, kept across restarts; which pictures belong to them, in which order, and which are shown during a call (`Gallery`) |
 | `media` | Fetches pictures and streams: `HaMedia` from Home Assistant, `DoorCamera` from the camera at the door |
 | `lock` | Lock state and the pattern hash |
@@ -264,6 +266,7 @@ The topic scheme is `kiolauncher/<device id>/…`, or `<prefix>/…` if one was 
 | `set/check_signature`, `state/signature` | in, out | Trying the key for signed commands, signed both ways |
 | `config`, `config/set`, `config/error` | out, in, out | All non-secret settings as JSON |
 | `notify`, `notify/response` | in, out | Message cards and the answers |
+| `clock/item` | in | Items on the clock |
 | `announce`, `announce/error` | in, out | Something to speak or play |
 | `alarm/set`, `alarm/vacation`, `alarm/command`, `alarm/event`, `alarms` | in, in, in, out, out | Alarms |
 | `timer/set`, `timer/command`, `timer/event`, `timers` | in, in, out, out | Timers |
@@ -490,7 +493,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 **Input from MQTT**
 - Every payload is parsed into a typed command; unknown keys and invalid values are refused and
   reported on an error topic. Texts are cut to fixed lengths, addresses longer than 2000 characters are refused, lists are limited (four answer
-  buttons, six door buttons), numbers have ranges.
+  buttons, six door buttons, twelve items on the clock), numbers have ranges.
 - Addresses must be `http` or `https`. Downloads are limited to 20 MB; a background must be served
   as an image.
 - The access token is added to a download only for a path on the Home Assistant server itself,
@@ -556,7 +559,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   compares it with the clock by a filter and signs only for the present moment. Message, time and signature of a command that was taken are
   not kept; only the time of the last one is, so that none from before a restart is taken again. Once the key has been found good, a check
   that fails changes nothing, because anybody at the broker can send one.
-- What is wrong with a command is reported on `command/error` with fixed texts, never with what was sent.
+- What is wrong with a command is reported on `command/error` with fixed texts, never with what was sent; only the name of an unknown icon is repeated, if it has the form of a name.
   `UNLOCK`, `dial` and `answer` are not commented on at all, or the answer would give away how their
   switches stand. At most 30 reports a minute.
 - Which page is in front and the path of the open dashboard view are published. The path is given only
