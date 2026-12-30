@@ -51,6 +51,12 @@ class SetupFormTest {
     private val properties = Config::class.java.declaredFields.filter { !java.lang.reflect.Modifier.isStatic(it.modifiers) }.onEach { it.isAccessible = true }
 
     @Test
+    fun theTelephoneIsOfferedOnlyWithItsApp() {
+        assertEquals(SetupSection.entries, SetupSection.shown(phoneInstalled = true))
+        assertEquals(SetupSection.entries - SetupSection.Phone, SetupSection.shown(phoneInstalled = false))
+    }
+
+    @Test
     fun everySettingIsOnThePage() {
         // The tiles are arranged on the home screen; the id never changes; the pipeline has no field on the tablet either;
         // access to a folder is granted by Android at the tablet; whether Home Assistant has signed once is kept by the launcher.

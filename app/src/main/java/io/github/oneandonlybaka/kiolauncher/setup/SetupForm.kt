@@ -37,7 +37,12 @@ internal enum class SetupSection(val path: String, @param:StringRes val title: I
     Lock("/lock", R.string.settings_lock),
     Sound("/sound", R.string.settings_sound),
     Phone("/phone", R.string.phone),
-    Device("/device", R.string.settings_device),
+    Device("/device", R.string.settings_device);
+
+    companion object {
+        /** The areas the page offers: as on the tablet, the telephone only while its app is installed. */
+        fun shown(phoneInstalled: Boolean): List<SetupSection> = entries.filter { it != Phone || phoneInstalled }
+    }
 }
 
 /** What there is to choose from on this tablet. A setting for something it does not have is not offered. */

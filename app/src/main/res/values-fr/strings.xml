@@ -426,7 +426,7 @@
     <string name="news_photo_unreadable">Photo illisible : %1$s</string>
     <string name="phone">Téléphone (SIP)</string>
     <string name="phone_enabled">Utiliser le téléphone</string>
-    <string name="phone_hint">Enregistre la tablette auprès d\'un standard téléphonique (Asterisk, FRITZ!Box) : les appels, provenant par exemple d\'un portier, apparaissent alors dans le lanceur. Son uniquement. Nécessite l\'appli « KioLauncher Phone » installée à côté du lanceur.</string>
+    <string name="phone_hint">Enregistre la tablette auprès d\'un standard téléphonique (Asterisk, FRITZ!Box) : les appels, provenant par exemple d\'un portier, apparaissent alors dans le lanceur. Son uniquement.</string>
     <string name="phone_status_off">Non enregistré.</string>
     <string name="phone_status_connecting">Enregistrement…</string>
     <string name="phone_status_ready">Enregistré.</string>

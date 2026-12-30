@@ -23,6 +23,7 @@ internal class SetupPages(
     private val secrets: Secrets,
     private val mqttStatus: () -> MqttStatus,
     private val phoneStatus: () -> PhoneStatus,
+    private val phoneInstalled: () -> Boolean,
     private val signature: SignatureSetup,
     private val signatureCheck: () -> SignatureCheck?,
 ) {
@@ -240,7 +241,7 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem}nav a{padding:.45rem .8rem;border-radi
 
     private fun menu(current: String?): String {
         if (current == null) return ""
-        val entries = SetupSection.entries.map { it.path to it.title } + (PhotoPage.PATH to R.string.clock_photos) + ("/certificate" to R.string.setup_cert_file)
+        val entries = SetupSection.shown(phoneInstalled()).map { it.path to it.title } + (PhotoPage.PATH to R.string.clock_photos) + ("/certificate" to R.string.setup_cert_file)
         return entries.joinToString("", "<nav>", "</nav>") { (path, title) ->
             "<a href=\"$path\"${if (path == current) " aria-current=\"page\"" else ""}>${text(title)}</a>"
         }

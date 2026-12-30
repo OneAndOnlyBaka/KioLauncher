@@ -86,6 +86,9 @@ internal enum class Section(@param:StringRes val title: Int) {
     Device(R.string.settings_device),
 }
 
+/** The areas the menu offers. The telephone is an app of its own; without it there is nothing to set. */
+internal fun sectionsShown(phoneInstalled: Boolean): List<Section> = Section.entries.filter { it != Section.Phone || phoneInstalled }
+
 /**
  * @param hasMqttPassword whether a broker password is stored (it is never shown).
  * @param onSave new settings, and the new broker password or null to keep the stored one. Called
@@ -117,10 +120,14 @@ fun SettingsScreen(
     val section = rememberSaveable { mutableStateOf(Section.Connection) }
     val scrolls = remember { mutableMapOf<Section, ScrollState>() }
     val backupNotice = remember { BackupNotice() }
+    val phoneInstalled by kioApp().phone.installed.collectAsStateWithLifecycle()
+    val sections = sectionsShown(phoneInstalled)
+    // The telephone app was removed while its area was open.
+    LaunchedEffect(sections) { if (section.value !in sections) section.value = Section.Connection }
     key(generation) {
         SettingsForm(
             config, hasMqttPassword, hasHaToken, mqttStatus, onImportImage, device, onRemoveDeviceOwner, onSave, onBack,
-            lock, tones, sensors, hasFrontCamera, iconPacks, caps, section, backupNotice,
+            lock, tones, sensors, hasFrontCamera, iconPacks, caps, sections, section, backupNotice,
             scroll = scrolls.getOrPut(section.value) { ScrollState(0) },
             // Once for each stored state at most: a value the form cannot show as it is stored
             // would otherwise have it rebuilt over and over.
@@ -151,6 +158,7 @@ private fun SettingsForm(
     hasFrontCamera: Boolean,
     iconPacks: List<IconPack>,
     caps: SensorCaps,
+    sections: List<Section>,
     sectionState: MutableState<Section>,
     backupNotice: BackupNotice,
     scroll: ScrollState,
@@ -180,7 +188,7 @@ private fun SettingsForm(
                 .padding(horizontal = 32.dp),
         ) {
             Header(onBack)
-            MenuAndPane(section, attention, onSelect = { section = it }) { paneModifier ->
+            MenuAndPane(sections, section, attention, onSelect = { section = it }) { paneModifier ->
                 SectionPane(section, scroll, onEditing = { editing = it }, paneModifier) {
                     when (section) {
                         Section.Connection -> ConnectionSection(form, mqttStatus, hasMqttPassword, hasHaToken, config.deviceId)
@@ -274,7 +282,7 @@ internal fun sectionsNeedingAttention(
     if (device.tier == ControlTier.None || !device.canSetBrightness || device.systemLockSecure) add(Section.Device)
     // Some systems switch the accessibility service off after an update: the lock then holds the launcher only.
     if (lockInUse && device.tier == ControlTier.None) add(Section.Lock)
-    val phoneTroubled = phoneNeedsSetup || phoneStatus is PhoneStatus.Failed || phoneStatus == PhoneStatus.Missing
+    val phoneTroubled = phoneNeedsSetup || phoneStatus is PhoneStatus.Failed
     if (phoneEnabled && phoneTroubled) add(Section.Phone)
 }
 
@@ -302,6 +310,7 @@ private fun Header(onBack: () -> Unit) {
 /** @param pane the chosen section, to be laid out with the modifier it is given. */
 @Composable
 private fun MenuAndPane(
+    sections: List<Section>,
     selected: Section,
     attention: Set<Section>,
     onSelect: (Section) -> Unit,
@@ -318,14 +327,14 @@ private fun MenuAndPane(
                         .padding(bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    MenuEntries(selected, attention, Modifier.fillMaxWidth(), onSelect)
+                    MenuEntries(sections, selected, attention, Modifier.fillMaxWidth(), onSelect)
                 }
                 pane(Modifier.weight(1f))
             }
         } else {
             Column {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MenuEntries(selected, attention, Modifier, onSelect)
+                    MenuEntries(sections, selected, attention, Modifier, onSelect)
                 }
                 pane(Modifier.weight(1f))
             }
@@ -334,8 +343,14 @@ private fun MenuAndPane(
 }
 
 @Composable
-private fun MenuEntries(selected: Section, attention: Set<Section>, entryModifier: Modifier, onSelect: (Section) -> Unit) {
-    for (entry in Section.entries) {
+private fun MenuEntries(
+    sections: List<Section>,
+    selected: Section,
+    attention: Set<Section>,
+    entryModifier: Modifier,
+    onSelect: (Section) -> Unit,
+) {
+    for (entry in sections) {
         MenuEntry(stringResource(entry.title), entry == selected, entry in attention, entryModifier) { onSelect(entry) }
     }
 }

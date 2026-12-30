@@ -64,6 +64,7 @@ class SetupServer(
     uploads: PhotoUploads,
     mqttStatus: () -> MqttStatus,
     phoneStatus: () -> PhoneStatus,
+    private val phoneInstalled: () -> Boolean,
     private val signature: SignatureSetup,
     signatureCheck: () -> SignatureCheck?,
     private val offer: () -> SetupOffer,
@@ -104,7 +105,7 @@ class SetupServer(
     /** A backup that was sent and waits for the answer whether it may replace everything, with an id of its own. */
     private var waiting: Pair<String, Backup.Content>? = null
     @Volatile private var lastUse = 0L
-    private val pages = SetupPages(context, secrets, mqttStatus, phoneStatus, signature, signatureCheck)
+    private val pages = SetupPages(context, secrets, mqttStatus, phoneStatus, phoneInstalled, signature, signatureCheck)
     private val photos = PhotoPage(context, settings, album, uploads, ::tellTheTablet)
 
     /** Opens the page. Returns false if there is no certificate or no port to be had. */
@@ -253,7 +254,7 @@ class SetupServer(
     private fun answer(request: HttpRequest): Pair<ByteArray, (() -> Unit)?> {
         val current = state.value ?: return SetupHttp.response(HTTP_NOT_FOUND) to null
         val signedIn = signedIn(request)
-        val section = SetupSection.entries.firstOrNull { it.path == request.path }
+        val section = SetupSection.shown(phoneInstalled()).firstOrNull { it.path == request.path }
         return when {
             request.method == "GET" -> show(request.path, section, signedIn, current) to null
             request.method != "POST" -> SetupHttp.response(HTTP_NOT_FOUND) to null
