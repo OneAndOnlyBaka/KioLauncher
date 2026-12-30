@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Tries dev/release-version.sh and dev/check-push.sh with what they must take and what they must refuse, and ends
-# with status 1 if one of them answers wrongly. Nothing outside a temporary directory is touched: the commits that
-# check-push.sh looks through are made in a repository there.
+# Tries dev/release-version.sh, dev/check-push.sh and dev/tidy.sh with what they must take and what they must refuse, and ends
+# with status 1 if one of them answers wrongly. Nothing outside a temporary directory is touched: the commits and
+# branches they look at are made in repositories there.
 #
 #   dev/test-scripts.sh
 #
@@ -367,6 +367,51 @@ else fail "check-push.sh without arguments did not look at the new commit: $out"
 # A range git cannot make sense of must not pass for "nothing found".
 "$CHECK" no-such-branch..HEAD >/dev/null 2>&1
 if [[ $? -ne 0 ]]; then pass; else fail "check-push.sh took a range that does not exist for clean"; fi
+
+# ---------------------------------------------------------------------------------------------------------------
+# tidy.sh
+
+# <expected, joined by blanks> <version> <tags>...
+takes_the_place_of() {
+    local expected=$1 version=$2 got
+    shift 2
+    got=$(printf '%s\n' "$@" | "$here/tidy.sh" releases "$version" | tr '\n' ' ')
+    if [[ ${got% } == "$expected" ]]; then pass; else fail "tidy.sh releases $version of '$*' gave '$got', expected '$expected'"; fi
+}
+builds=(v0.2.3 v0.2.4-bug.1 v0.2.4-bug.2 v0.3.0-feature.1 v0.3.0-feature.9 v0.3.0-feature.10 v1.0.0-feature.1)
+takes_the_place_of "v0.3.0-feature.1 v0.3.0-feature.9" 0.3.0-feature.10 "${builds[@]}"
+takes_the_place_of "v0.2.4-bug.1" 0.2.4-bug.2 "${builds[@]}"
+takes_the_place_of "v0.2.4-bug.1 v0.2.4-bug.2" 0.2.4 "${builds[@]}"
+takes_the_place_of "v0.2.4-bug.1 v0.2.4-bug.2 v0.3.0-feature.1 v0.3.0-feature.9 v0.3.0-feature.10" 0.3.0 "${builds[@]}"
+takes_the_place_of "" 1.0.0 v0.1.0 v0.2.3 v0.3.0 m1-something ""
+if "$here/tidy.sh" releases nonsense <<<"v0.3.0-feature.1" >/dev/null 2>&1; then fail "tidy.sh took a version that is none"; else pass; fi
+
+git init -q -b develop "$work/tidy"
+cd "$work/tidy" || exit 2
+git config core.hooksPath "$here/hooks"
+# The hook looks for the script in the repository it runs in.
+mkdir dev && cp "$here/tidy.sh" "$here/release-version.sh" dev/ && git add . && git commit -q -m "Start"
+own_commit() { git checkout -q -b "$1" develop && git commit -q --allow-empty -m "Work on $1"; }
+own_commit feature/open
+own_commit release/next
+own_commit bugfix/first
+own_commit feature/second
+git checkout -q develop
+git branch feature/just-begun
+merged() { "$here/tidy.sh" branches develop refs/heads/ | cut -d' ' -f2 | tr '\n' ' '; }
+got=$(merged)
+if [[ -z $got ]]; then pass; else fail "tidy.sh named '$got' before anything was merged"; fi
+git -c core.hooksPath=/dev/null merge -q --no-ff -m "Merge" bugfix/first
+git -c core.hooksPath=/dev/null merge -q --no-ff -m "Merge" release/next
+got=$(merged)
+if [[ $got == "bugfix/first " ]]; then pass; else fail "tidy.sh named '$got' after a merge of bugfix/first"; fi
+git merge -q --no-ff -m "Merge" feature/second >/dev/null 2>&1
+left=$(git for-each-ref --format='%(refname:short)' refs/heads | tr '\n' ' ')
+if [[ $left == "develop feature/just-begun feature/open release/next " ]]; then pass; else fail "the hook post-merge left '$left'"; fi
+# On another branch it keeps its hands off.
+git checkout -q -b main develop~1 && git merge -q --no-ff -m "Merge" feature/open >/dev/null 2>&1
+if git rev-parse -q --verify feature/open >/dev/null; then pass; else fail "the hook post-merge deleted a branch on main"; fi
+if "$here/tidy.sh" branches no-such-branch refs/heads/ >/dev/null 2>&1; then fail "tidy.sh took a branch that does not exist"; else pass; fi
 
 cd "$here" || exit 2
 echo "test-scripts: $passed passed, $failed failed"
