@@ -260,6 +260,7 @@ class KioApp : Application() {
         hasProximity = bridge.sensorCaps.proximity,
         hasCamera = motion.available,
         hasPattern = lock.hasPattern,
+        hasPhone = phone.installed.value,
         brokerCertificate = (bridge.status.value as? MqttStatus.Failed)?.certificate,
         phoneCertificate = phone.certificate.value,
         hasMicrophonePermission = assist.hasMicrophone,

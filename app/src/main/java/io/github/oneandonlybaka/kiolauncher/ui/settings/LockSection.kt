@@ -46,7 +46,7 @@ private const val SCRIM_ALPHA = 0.9f
 
 /** The pattern lock, and what may be done without drawing the pattern. */
 @Composable
-internal fun LockSection(form: SettingsFormState, lock: LockController, tier: ControlTier) {
+internal fun LockSection(form: SettingsFormState, lock: LockController, tier: ControlTier, phoneInstalled: Boolean) {
     // The settings can lie open underneath the lock while the password removes the pattern.
     LaunchedEffect(lock) { lock.patternSet.collect { form.hasPattern = it } }
     LaunchedEffect(lock) { lock.recoverySet.collect { form.hasRecovery = it } }
@@ -70,7 +70,7 @@ internal fun LockSection(form: SettingsFormState, lock: LockController, tier: Co
     if (form.assistEnabled) {
         SwitchRow(stringResource(R.string.assist_when_locked), form.assistWhenLocked) { form.assistWhenLocked = it }
     }
-    if (form.sipEnabled) {
+    if (form.sipEnabled && phoneInstalled) {
         SwitchRow(stringResource(R.string.phone_answer_locked), form.sipAnswerLocked) { form.sipAnswerLocked = it }
     }
     SwitchRow(stringResource(R.string.lock_remote_unlock), form.lockRemoteUnlock) { form.lockRemoteUnlock = it }

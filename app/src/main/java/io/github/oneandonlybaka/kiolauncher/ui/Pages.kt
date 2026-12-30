@@ -82,8 +82,10 @@ fun Pages(
     var choosing by remember { mutableStateOf(false) }
     // A dialog is a window of its own and would lie above the rest screen, usable without the pattern.
     val resting by vm.lock.resting.collectAsStateWithLifecycle()
-    LaunchedEffect(resting) { if (resting) choosing = false }
-    if (choosing && !resting) {
+    val phoneInstalled by app.phone.installed.collectAsStateWithLifecycle()
+    val canCall = canCall(config, phoneInstalled)
+    LaunchedEffect(resting, canCall) { if (resting || !canCall) choosing = false }
+    if (choosing && canCall && !resting) {
         CallChooser(
             doorNumber = config.sipDoorNumber,
             doors = doors,
@@ -114,7 +116,6 @@ fun Pages(
         else if (!(onDashboard && dashboard.goBack())) vm.goHome()
     }
 
-    val canCall = config.sipEnabled && (targets.isNotEmpty() || config.sipDoorNumber.isNotBlank())
     DashboardUnderPager(
         pager = pager,
         dashboard = {
@@ -134,6 +135,10 @@ fun Pages(
         },
     )
 }
+
+/** Whether "Call" is offered: it needs somebody to call, and the telephone app, which may be gone while its settings are kept. */
+internal fun canCall(config: Config, phoneInstalled: Boolean): Boolean =
+    phoneInstalled && config.sipEnabled && (config.sipDoorNumber.isNotBlank() || CallTarget.parse(config.sipTargets).isNotEmpty())
 
 /** Keeps the pager and the view model agreed on which page is showing and which one is wanted. */
 @Composable
