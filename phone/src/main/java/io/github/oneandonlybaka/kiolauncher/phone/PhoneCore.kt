@@ -61,6 +61,9 @@ internal object PhoneCore {
                 "calibration needed ${phone.isEchoCancellerCalibrationRequired}",
         )
         phone.setUseRfc2833ForDtmf(true)
+        // Left to itself the library follows a transfer without asking: the other side of a call could make the tablet
+        // call anybody, at any server, with the microphone open. The library's settings have no function for this one.
+        phone.config.setInt("sip", "auto_accept_refer", 0)
         phone.setUserAgent("KioLauncher", null)
         phone.addListener(listener)
         phone.start()

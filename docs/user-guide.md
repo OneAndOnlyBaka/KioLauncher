@@ -543,7 +543,8 @@ speakers. Corrections are welcome.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
-- There is **no video** from a door camera in the call card, no call transfer, no conference.
+- There is **no video** from a door camera in the call card, no call transfer, no conference. If the person you speak
+  with tells the tablet to call somebody else (a SIP transfer), it does not; you stay with that person until they hang up.
 - **Squeezelite** up to version 0.10.1 only keeps running if it may show its notification; the
   launcher tells you when that permission is missing.
 - **Motion detection** keeps the camera on, so Android shows its camera indicator, and it needs

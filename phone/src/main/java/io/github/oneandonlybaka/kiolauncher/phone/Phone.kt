@@ -63,6 +63,10 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /** A second call: one that knocks while the first runs (phase Ringing), or one put on hold. */
     private var back: Leg? = null
 
+    /** The call begun here last, and whether one is being begun: see [outgoing]. */
+    private var placed: Call? = null
+    private var placing = false
+
     /** Keys waiting to be sent by a call that was made only to send them. */
     private var errand: String? = null
 
@@ -126,6 +130,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         back = null
         errand = null
         errandRunning = false
+        placed = null
         call.value = null
         runCatching { core?.terminateAllCalls() }
     }
@@ -319,6 +324,13 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private fun outgoing(changed: Call): Boolean {
         if (isKnown(changed)) return false
+        // Begun by the library, for a transfer for instance: nobody at the tablet or in Home Assistant asked for it.
+        if (!placing && placed?.nativePointer != changed.nativePointer) {
+            Log.w(TAG, "call: not begun here, ended")
+            // Not from within the report, while the library is still beginning it: the call it came from was lost then too.
+            onMain { changed.terminate() }
+            return false
+        }
         // Dialled during a call: that call waits on hold meanwhile.
         front?.let { first ->
             first.held = true
@@ -431,6 +443,16 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /** The SIP address of a number at the own server; a country prefix set for the account is applied. */
     private fun addressOf(phone: Core, number: String): Address? = phone.interpretUrl(number, true)
 
+    /** Begins a call. The library may report it before it hands it over, or only afterwards. */
+    private fun place(phone: Core, address: Address): Call? {
+        placing = true
+        return try {
+            phone.inviteAddress(address).also { placed = it }
+        } finally {
+            placing = false
+        }
+    }
+
     /** Calls a number. During a call that is a second call, and the first waits on hold. */
     fun dial(number: String) = onMain {
         val phone = core ?: return@onMain
@@ -438,7 +460,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         val first = front
         if (first != null && (first.phase != CallPhase.Active || back != null || errandRunning)) return@onMain
         if (!hasMicrophone || !PhoneRules.dialable(number)) return@onMain
-        addressOf(phone, number)?.let { phone.inviteAddress(it) }
+        addressOf(phone, number)?.let { place(phone, it) }
     }
 
     /** Sends key tones into the running call, e.g. the code that opens a door. */
@@ -464,13 +486,13 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         val address = addressOf(phone, number) ?: return@onMain
         errand = keys
         errandRunning = true
-        val placed = phone.inviteAddress(address)
-        if (placed == null) {
+        val begun = place(phone, address)
+        if (begun == null) {
             errand = null
             errandRunning = false
         } else {
             // Off from the first moment, not only once the intercom has answered.
-            placed.microphoneMuted = true
+            begun.microphoneMuted = true
         }
     }
 
