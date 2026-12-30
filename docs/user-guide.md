@@ -552,7 +552,7 @@ speakers. Corrections are welcome.
 - **Device owner mode** has been tried briefly on one tablet (Android 17: the lock, calls, a timer, an update, a
   restart, an alarm, a message card, the display switched off by Home Assistant, giving the rights back), not in daily use.
 - The **telephone** has been tested against Asterisk only, not with a FRITZ!Box or a real door
-  intercom. TLS with its certificates and encrypted sound have been tried in an emulator only, and not with a publicly trusted certificate.
+  intercom. TLS with encrypted sound has been tried on a tablet with certificates the telephone system made itself; one from an authority installed in Android in an emulator only, and a publicly trusted one not at all.
 - **Encrypted MQTT** has been tested with a broker that has a certificate of its own, accepted at the tablet; not with a publicly trusted certificate.
 - **Signed commands** have been tried in an emulator against one Home Assistant (2026.10 in a container), not yet in daily use.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
