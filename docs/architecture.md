@@ -684,11 +684,12 @@ What is built in against misuse. What is still a problem is in [known problems](
   Gradle's dependency verification.
 - The phone app and the launcher trust each other because they are signed with the same key, so
   that key must stay private.
+- The library now and then reports a call with another Java object than before (seen on a tablet, in 2 of 20 calls). The
+  phone app therefore recognises calls and accounts by the native object behind them (`Phone.isOf`); compared by the Java
+  object, an answered call went on being shown as ringing. Tried on an emulator with other objects forced on it.
 - Every three seconds the phone app compares the call it shows with what the library says it is doing (`Phone.check`),
-  and catches up on a report that was missed, of a call or of signing in. Once, on a tablet, an answered call went on
-  being shown as ringing after it had ended; why is not known. Tried for calls on an emulator with the reports held back
-  on purpose. Both apps log the course of a call under the tag `KioPhone`, without number or name, to find the cause
-  should it happen again.
+  and catches up on a report that was missed, of a call or of signing in. Both apps log the course of a call under the
+  tag `KioPhone`, without number or name.
 - The phone app opens no port for calls where it signs in over TCP or TLS (`Phone.listenOnlyWhereNeeded`), and ends
   the telephone when the launcher's process ends, whoever else is bound to its service. Neither has been tried on a tablet yet.
 - A changed account signs in only once the old one is signed out, or has not been answered for two seconds

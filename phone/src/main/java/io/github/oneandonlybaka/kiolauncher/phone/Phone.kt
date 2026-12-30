@@ -157,7 +157,8 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         triedAgain = true
         scope.launch(Dispatchers.Main) {
             delay(TRY_AGAIN_MS)
-            if (account === broken && broken.state == RegistrationState.Failed) runCatching { broken.refreshRegister() }
+            val inUse = account?.nativePointer == broken.nativePointer
+            if (inUse && broken.state == RegistrationState.Failed) runCatching { broken.refreshRegister() }
         }
     }
 
@@ -238,7 +239,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     private val listener = object : CoreListenerStub() {
         override fun onAccountRegistrationStateChanged(core: Core, account: Account, state: RegistrationState, message: String) {
             // An account given up may still have something to say.
-            if (account !== this@Phone.account) return
+            if (account.nativePointer != this@Phone.account?.nativePointer) return
             if (leaving == null) {
                 status.value = statusOf(state, message, status.value)
                 if (state == RegistrationState.Failed && account.error == Reason.IOError) tryAgain(account)
@@ -258,7 +259,8 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /**
      * Asks the library what the calls are really doing and catches up on what it did not report. It was seen once
      * that a call was answered, spoken in and ended while the launcher went on showing it as ringing. Reports come
-     * on the main thread while the state changes, so nothing is half done when this looks.
+     * on the main thread while the state changes, so nothing is half done when this looks. The cause is known and dealt
+     * with, see [isOf]; this stays for whatever else may go missing.
      */
     fun check() = onMain {
         val phone = core ?: return@onMain
@@ -286,7 +288,13 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         else -> false
     }
 
-    private fun isKnown(call: Call) = front?.call === call || back?.call === call
+    /**
+     * Whether this is the leg of [other]. The library now and then reports a call with another object than before; what
+     * stays the same is the call behind it. Its address cannot go to a new call as long as the leg holds on to it.
+     */
+    private fun Leg?.isOf(other: Call) = this != null && call.nativePointer == other.nativePointer
+
+    private fun isKnown(call: Call) = front.isOf(call) || back.isOf(call)
 
     /** Whether calls can be made and taken: not between two accounts, where they would still go through the old one. */
     private val inService: Boolean
@@ -321,7 +329,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     }
 
     private fun connected(core: Core, changed: Call, state: Call.State): Boolean {
-        val leg = front?.takeIf { it.call === changed } ?: return false
+        val leg = front?.takeIf { it.isOf(changed) } ?: return false
         // A tablet has no earpiece: the call is heard over its loudspeaker.
         core.audioDevices
             .firstOrNull { it.type == AudioDevice.Type.Speaker && it.hasCapability(AudioDevice.Capabilities.CapabilityPlay) }
@@ -336,7 +344,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     }
 
     private fun paused(changed: Call): Boolean {
-        val leg = front?.takeIf { it.call === changed } ?: return false
+        val leg = front?.takeIf { it.isOf(changed) } ?: return false
         leg.held = true
         return true
     }
@@ -344,7 +352,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     private fun ended(changed: Call): Boolean {
         val second = back
         when {
-            front?.call === changed -> {
+            front.isOf(changed) -> {
                 errand = null
                 errandRunning = false
                 front = second
@@ -352,7 +360,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
                 // The call that waited on hold comes back by itself; one that knocked goes on ringing.
                 if (second != null && second.phase == CallPhase.Active) runCatching { second.call.resume() }
             }
-            second?.call === changed -> back = null
+            second.isOf(changed) -> back = null
             else -> return false
         }
         return true
@@ -474,9 +482,9 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
             runCatching {
                 // The intercom answers with a short tone and only then listens for keys.
                 delay(ERRAND_WAIT_MS)
-                if (front?.call === call) call.sendDtmfs(keys)
+                if (front.isOf(call)) call.sendDtmfs(keys)
                 delay(keys.length * KEY_TONE_MS + ERRAND_WAIT_MS)
-                if (front?.call === call) call.terminate()
+                if (front.isOf(call)) call.terminate()
             }
         }
     }
