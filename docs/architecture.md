@@ -309,6 +309,11 @@ flowchart LR
 | Holding the lock | Lock task mode with only the launcher allowed. Android pins only what is in front, so the launcher comes to the front when it locks behind another app (`KioApp.comeToFrontWhenLocking`) and pins itself whenever it is resumed locked (`MainActivity.pinWhileLocked`) | The launcher returns to the front when another app appears and when it locks behind one, and an invisible window (`LockGuard`) takes all touches so the task bar and the notification shade cannot be used |
 | Knowing the app in front | – | Window-state events |
 
+Where the launcher's process ends while the display is dark, for an update above all, Android goes on with the home
+screen that lies beneath, the one the tablet came with. The launcher therefore stores whether it was in front, and opens
+itself as the home screen when it starts again (`HomeReturn`); another app that was in front stays there. Tried on an
+emulator with Android 11 only.
+
 The accessibility service is configured as narrowly as Android allows: it receives only
 window-state changes and cannot read window content (`canRetrieveWindowContent="false"`).
 
