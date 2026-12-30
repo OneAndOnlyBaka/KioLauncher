@@ -580,10 +580,9 @@ speakers. Corrections are welcome.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
-- **Pictures and cameras** in messages and calls have been tried in an emulator (Android 11) with cameras made for the test, not with a real one. WebRTC was tried
-  there against a stand-in, not through Home Assistant, because the emulator cannot play what Home Assistant sends that way; HLS and single pictures
-  were tried through Home Assistant. The camera at the door was tried over RTSP and
-  over HTTP, single pictures and MJPEG, with programs that stand in for a camera.
+- **Pictures and cameras** in messages and calls have been tried with cameras made for the test, not with a real one: on one tablet (Android 17) over WebRTC,
+  four at once for a minute, and in an emulator (Android 11) over HLS and as single pictures, all through Home Assistant. The camera at the door was tried
+  over RTSP on both, and over HTTP, single pictures and MJPEG, in the emulator only, with programs that stand in for a camera.
 - There is **no video in the SIP call** itself, no call transfer, no conference. If the person you speak
   with tells the tablet to call somebody else (a SIP transfer), it does not; you stay with that person until they hang up.
   A telephone system that passes a call on by letting a new one take its place makes the tablet ring for the new one;
