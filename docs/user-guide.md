@@ -581,6 +581,8 @@ speakers. Corrections are welcome.
 - **Signed commands** have been tried in an emulator against one Home Assistant (2026.10 in a container), not yet in daily use.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
+- The **items from Home Assistant on the clock** have been tried in an emulator (Android 11) only, on all eight clocks. With the picture upright they stand over the
+  dial of the Black Forest and the seventies clock.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
 - **Pictures and cameras** in messages and calls have been tried with cameras made for the test, not with a real one: on one tablet (Android 17) over WebRTC,
   four at once for a minute, and in an emulator (Android 11) over HLS and as single pictures, all through Home Assistant. The camera at the door was tried

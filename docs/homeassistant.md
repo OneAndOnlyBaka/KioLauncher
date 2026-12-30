@@ -997,6 +997,8 @@ them in its own manner, from the cogwheel of the Black Forest clock to the flaps
 
 The last one takes the washing machine away again.
 
+![The same items on the Black Forest clock, the radio alarm, the seventies clock and the flip clock](img/clock-items.png)
+
 | Field | Meaning |
 |---|---|
 | `id` | Required. A message with the same `id` replaces the item; one with only the `id`, or with an empty `text`, removes it. Letters without accents, digits, `_`, `.` and `-`, up to 64, so an entity id fits |
