@@ -69,9 +69,15 @@ class PhoneService : Service() {
     }
 
     override fun onDestroy() {
+        super.onDestroy()
+        end()
+    }
+
+    /** Signs out and ends the process: the next start gets one of its own, see [PhoneCore.create]. */
+    private fun end() {
         phone.close()
         scope.cancel()
-        super.onDestroy()
+        Process.killProcess(Process.myPid())
     }
 
     private fun trusted(uid: Int): Boolean = isLauncher(
@@ -98,21 +104,14 @@ class PhoneService : Service() {
     /**
      * Ends the telephone when the launcher's process ends. [onUnbind] alone does not say so: Android calls it
      * only once nobody is bound any more, and any app may bind. It would get nothing, but by holding on it
-     * would keep a telephone signed in and ringing that has nobody left to show or end a call.
+     * would keep a telephone signed in and ringing that has nobody left to show or end a call. For such an app
+     * Android starts the service anew, without an account.
      */
     private fun watch(launcher: Messenger?) {
         val binder = launcher?.binder ?: return
-        runCatching {
-            binder.linkToDeath({
-                scope.launch {
-                    if (client?.binder === binder) {
-                        client = null
-                        told = null
-                        phone.close()
-                    }
-                }
-            }, 0)
-        }
+        runCatching { binder.linkToDeath({ scope.launch { if (client?.binder === binder) end() } }, 0) }
+            // It ended before its greeting was read, so nothing would report that any more.
+            .onFailure { end() }
     }
 
     private fun carryOut(command: Bundle) {

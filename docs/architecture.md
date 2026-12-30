@@ -685,14 +685,20 @@ What is built in against misuse. What is still a problem is in [known problems](
 - The phone app and the launcher trust each other because they are signed with the same key, so
   that key must stay private.
 - Every three seconds the phone app compares the call it shows with what the library says it is doing (`Phone.check`),
-  and catches up on a report that was missed. Once, on a tablet, an answered call went on being shown as ringing after it
-  had ended; why is not known. Tried on an emulator with the reports held back on purpose. Both apps log the course of
-  a call under the tag `KioPhone`, without number or name, to find the cause should it happen again.
+  and catches up on a report that was missed, of a call or of signing in. Once, on a tablet, an answered call went on
+  being shown as ringing after it had ended; why is not known. Tried for calls on an emulator with the reports held back
+  on purpose. Both apps log the course of a call under the tag `KioPhone`, without number or name, to find the cause
+  should it happen again.
 - The phone app opens no port for calls where it signs in over TCP or TLS (`Phone.listenOnlyWhereNeeded`), and ends
   the telephone when the launcher's process ends, whoever else is bound to its service. Neither has been tried on a tablet yet.
-- A changed account gets a new `Core` with a connection of its own, and the old one signs out first (`Phone.apply`). In
-  the same one, a late sign-out of the old account would sign out the new one too: a telephone system may tell devices
-  apart only by the connection.
+- A changed account signs in only once the old one is signed out, or has not been answered for two seconds
+  (`Phone.leave`): both use one connection, by which a telephone system may tell devices apart, so a late sign-out of
+  the old account would sign out the new one too. Until then calls are neither made nor taken. Changes that follow each
+  other within 0.3 seconds count as one.
+- The library's `Core` is started once and kept, also while no account is entered, and the phone app's process ends with
+  its service or with the launcher (`PhoneCore.create`, `PhoneService.end`). Each start leaves a listener with Android
+  that Linphone 5.5.52 never takes back; past about fifty a call rings at the telephone system while the tablet shows
+  nothing.
 - The launcher's activity takes the wish to light the display from the launcher itself (`WakeWish`), not from an intent
   extra, which any app could send.
 - Diagnostic lines in Android's log hold no secrets or message payloads as far as a search for

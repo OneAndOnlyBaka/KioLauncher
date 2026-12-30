@@ -11,6 +11,7 @@ import org.linphone.core.Factory
 /** The Linphone library set up as the tablet's telephone needs it. */
 internal object PhoneCore {
     private const val TAG = "KioPhone"
+    private const val LOOK_EVERY_MS = 100
 
     /** What the library stored while it still kept a call list. */
     private val OLD_DATABASES = listOf("linphone.db", "call-history.db", "friends.db", "zrtp-secrets.db")
@@ -20,7 +21,11 @@ internal object PhoneCore {
         for (name in OLD_DATABASES) for (part in listOf("", "-wal", "-shm", "-journal")) File(context.filesDir, name + part).delete()
     }
 
-    /** A started core that reports to [listener]; call on the main thread. */
+    /**
+     * A started core that reports to [listener]; call on the main thread, and as rarely as can be. Each start leaves a
+     * listener for the mobile network with Android that the library never takes back (Linphone 5.5.52), and Android
+     * grants an app about fifty. Past that a core signs in and rings but reports nothing, or the app crashes.
+     */
     fun create(context: Context, listener: CoreListener): Core {
         val config = Factory.instance().createConfigFromString("")
         // Otherwise the library writes every call with number, name and time into a database.
@@ -30,6 +35,9 @@ internal object PhoneCore {
         }
         val phone = Factory.instance().createCoreWithConfig(config, context)
         phone.setAutoIterateEnabled(true)
+        // An app without a window counts as being in the background, where the library looks for news only every half
+        // second: a call would ring late, and signing in takes several such steps.
+        phone.setAutoIterateBackgroundSchedule(LOOK_EVERY_MS)
         phone.setPushNotificationEnabled(false)
         phone.setKeepAliveEnabled(true)
         phone.setIpv6Enabled(false)
