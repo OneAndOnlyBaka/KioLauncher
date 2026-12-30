@@ -55,7 +55,14 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /** Whether the account in use has had its second attempt at once, see [tryAgain]. */
     private var triedAgain = false
 
-    private class Leg(val call: Call, var phase: CallPhase, var since: Long = 0L, var held: Boolean = false)
+    /** One call. [taken]: a call that came in was answered here, by touch or by a command that may do so. */
+    private class Leg(
+        val call: Call,
+        var phase: CallPhase,
+        var since: Long = 0L,
+        var held: Boolean = false,
+        var taken: Boolean = false,
+    )
 
     /** The call that is spoken in, rings or is being dialled. */
     private var front: Leg? = null
@@ -341,7 +348,15 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     }
 
     private fun connected(core: Core, changed: Call, state: Call.State): Boolean {
-        val leg = front?.takeIf { it.isOf(changed) } ?: return false
+        val leg = listOfNotNull(front, back).firstOrNull { it.isOf(changed) }
+        // One that is not known here was turned away or forgotten: nobody would see that it runs.
+        if (leg == null || takenByItself(leg.phase, leg.taken)) {
+            Log.w(TAG, "call: not taken here, ended")
+            changed.microphoneMuted = true
+            onMain { changed.terminate() }
+            return false
+        }
+        if (leg !== front) return false
         // A tablet has no earpiece: the call is heard over its loudspeaker.
         core.audioDevices
             .firstOrNull { it.type == AudioDevice.Type.Speaker && it.hasCapability(AudioDevice.Capabilities.CapabilityPlay) }
@@ -398,11 +413,13 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         if (!hasMicrophone) return@onMain
         val second = back
         if (first.phase == CallPhase.Ringing) {
+            first.taken = true
             first.call.accept()
         } else if (second != null && second.phase == CallPhase.Ringing) {
             first.held = true
             back = first
             front = second
+            second.taken = true
             // Taking a call puts the one that runs on hold; the library sees to that.
             second.call.accept()
             publish()
@@ -569,6 +586,9 @@ internal fun arrival(front: CallPhase?, hasSecond: Boolean, errandRunning: Boole
     !hasSecond && front == CallPhase.Active && !errandRunning -> Arrival.Knocks
     else -> Arrival.Busy
 }
+
+/** Whether a call that came in, and is now connected, was answered by the library and not by anybody here. */
+internal fun takenByItself(phase: CallPhase, taken: Boolean): Boolean = phase == CallPhase.Ringing && !taken
 
 /** Whether a call that is held to be in [phase] has gone on without that being noticed, now that it is in [state]. */
 internal fun missed(phase: CallPhase, state: Call.State): Boolean = when (state) {

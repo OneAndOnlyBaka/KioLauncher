@@ -164,6 +164,11 @@ connection only.
 This comes from reading the code and the library's description. **Neither the call from another device nor the
 closed port has been tried on a tablet yet.**
 
+Whoever can also read the traffic between the tablet and the telephone system can take over a call that runs: a new
+call that names the same caller and the marks of the running one takes its place, and the panel shows no change.
+Seen on an emulator with a running and with a muted call; whether the microphone stays muted was not measured. A call
+on hold was not taken over. A call that names somebody else rings like any other.
+
 **What to do:** choose "TCP" or "TLS" for the telephone (Settings → Telephone) if your telephone system offers it.
 Do not press a door button in a call you did not expect.
 
