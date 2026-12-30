@@ -11,6 +11,7 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.os.Process
+import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneWire
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,11 +43,13 @@ class PhoneService : Service() {
         PhoneCore.forgetCalls(this)
         phone = Phone(applicationContext, scope)
         scope.launch { combine(phone.status, phone.call) { _, _ -> }.collect { tell() } }
-        // The permissions are given in another window; nothing reports that, so it is looked up.
+        // The permissions are given in another window; nothing reports that, so it is looked up. So is whether the
+        // call shown is still what it is said to be.
         scope.launch {
             var network = phone.hasNetwork
             while (true) {
-                delay(PERMISSION_POLL_MS)
+                delay(POLL_MS)
+                phone.check()
                 // With the home network just opened, the telephone system can be reached now.
                 if (!network && phone.hasNetwork) phone.retry()
                 network = phone.hasNetwork
@@ -134,11 +137,17 @@ class PhoneService : Service() {
         val state = PhoneWire.State(phone.status.value, phone.call.value, phone.hasMicrophone, phone.hasNetwork)
         if (state == told) return
         val sent = runCatching { to.send(Message.obtain(null, PhoneWire.STATE).apply { data = PhoneWire.state(state) }) }.isSuccess
-        if (sent) told = state else client = null
+        if (sent) {
+            told = state
+        } else {
+            Log.w(TAG, "launcher not reached")
+            client = null
+        }
     }
 
     private companion object {
-        const val PERMISSION_POLL_MS = 3_000L
+        const val POLL_MS = 3_000L
+        const val TAG = "KioPhone"
     }
 }
 

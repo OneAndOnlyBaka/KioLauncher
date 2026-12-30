@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -171,6 +172,8 @@ class PhoneLink(
         status.value = state.status
         needsSetup.value = !state.microphone || !state.network
         call.value = now
+        // Only the course of the call, never who it is with: the phone app logs its side, and the two can be compared.
+        if (now?.phase != before?.phase) Log.i(TAG, "call: ${before?.phase} to ${now?.phase}")
         val rings = now?.phase == CallPhase.Ringing && before?.phase != CallPhase.Ringing
         val knocks = now?.other?.phase == CallPhase.Ringing && before?.other?.phase != CallPhase.Ringing
         if (rings || knocks) onRing()
@@ -226,4 +229,8 @@ class PhoneLink(
     fun door(keys: String, number: String) = tell("door", keys, number)
 
     fun setMuted(muted: Boolean) = tell("mute", flag = muted)
+
+    private companion object {
+        const val TAG = "KioPhone"
+    }
 }

@@ -105,7 +105,8 @@ to the apps, passwords, the token and the key for signed commands are encrypted 
 are deleted once answered, closed or timed out.
 
 The phone app keeps neither calls nor the account. Versions before 26 December 2026 kept a list of
-calls; updating deletes it.
+calls; updating deletes it. Both apps note in Android's own log when a call rings, is answered and ends, without number
+or name. Android overwrites that log as it fills; reading it takes a computer connected by ADB, or a bug report.
 
 The launcher does not ask for location, contacts or for access to all files. For the clock style "Photos" you can give it one folder to read
 in Android's file picker. The launcher sends no photos anywhere, and their names only to the browser signed in to the setup page, never over MQTT. A folder that

@@ -177,7 +177,25 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         }
 
         override fun onCallStateChanged(core: Core, changed: Call, state: Call.State, message: String) {
-            if (core === this@Phone.core && callChanged(core, changed, state)) publish()
+            if (core !== this@Phone.core) return
+            // Neither number nor name: only the course of the call, to find out where one got stuck.
+            Log.i(TAG, "call: $state, was ${front?.phase} and ${back?.phase}, known ${isKnown(changed)}")
+            if (callChanged(core, changed, state)) publish()
+        }
+    }
+
+    /**
+     * Asks the library what the calls are really doing and catches up on what it did not report. It was seen once
+     * that a call was answered, spoken in and ended while the launcher went on showing it as ringing. Reports come
+     * on the main thread while the state changes, so nothing is half done when this looks.
+     */
+    fun check() = onMain {
+        val phone = core ?: return@onMain
+        for (leg in listOfNotNull(front, back)) {
+            val state = leg.call.state
+            if (!missed(leg.phase, state)) continue
+            Log.w(TAG, "call: $state was not reported, still ${leg.phase}")
+            if (callChanged(phone, leg.call, state)) publish()
         }
     }
 
@@ -415,6 +433,13 @@ internal fun arrival(front: CallPhase?, hasSecond: Boolean, errandRunning: Boole
     front == null -> Arrival.Rings
     !hasSecond && front == CallPhase.Active && !errandRunning -> Arrival.Knocks
     else -> Arrival.Busy
+}
+
+/** Whether a call that is held to be in [phase] has gone on without that being noticed, now that it is in [state]. */
+internal fun missed(phase: CallPhase, state: Call.State): Boolean = when (state) {
+    Call.State.End, Call.State.Error, Call.State.Released -> true
+    Call.State.Connected, Call.State.StreamsRunning -> phase != CallPhase.Active
+    else -> false
 }
 
 /**
