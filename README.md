@@ -148,8 +148,8 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video in the call itself. On the test tablet, echo is handled by
   letting only one side be heard at a time.
-- **Pictures and cameras** in messages and calls have been tried in an emulator with cameras made for the test, not with real ones, and
-  WebRTC only against a stand-in, not through Home Assistant.
+- **Pictures and cameras** in messages and calls have been tried on one tablet and in an emulator, through Home Assistant,
+  but only with cameras made for the test, not with real ones.
 - **Pausing a film** when its app is left has been tried with small test apps, not with a streaming
   service, and guesses what is a film where the app does not say.
 - **The sleep timer** has been tried in an emulator with one music player. Apps that do not react to being paused

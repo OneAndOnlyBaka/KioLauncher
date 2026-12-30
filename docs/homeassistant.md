@@ -377,7 +377,7 @@ cameras.
 
 **How a stream is shown.** The tablet tries, one after the other, what Home Assistant offers for the camera, and stays for ten minutes with what worked:
 
-1. **WebRTC**, nearly without delay. The tablet has to reach Home Assistant's port 18555 (TCP) for that, and its Android System WebView
+1. **WebRTC**, nearly without delay. The tablet has to reach Home Assistant directly in the network for that, best at its port 18555 (TCP), and its Android System WebView
    has to play the camera's video format.
 2. **HLS**, just as smooth, but a few seconds behind.
 3. **Single pictures**, as many as Home Assistant delivers, at most about five a second where it fetches them one by one. That
