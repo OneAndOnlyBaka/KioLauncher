@@ -168,7 +168,7 @@ connection only.
 
 Both were tried on a tablet: over UDP a call sent straight to it, past the telephone system, rang under the name and
 number it gave itself; over TCP there was no open port, and every such call was refused. Over TLS there was no open port
-either, seen on an emulator.
+either.
 
 Whoever can also read the traffic between the tablet and the telephone system can take over a call that runs: a new
 call that names the same caller and the marks of the running one takes its place, and the panel shows no change.

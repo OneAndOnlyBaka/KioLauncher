@@ -144,7 +144,7 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
   Releases are made by a build on GitHub that works out the version and signs in a step of its own; builds to
   try out have been made with it, **a release has not yet**.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
-  telephone system or a real door intercom. Signing in with TLS and encrypted sound have been tried in an emulator only. No video. On the test tablet, echo is handled by
+  telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video. On the test tablet, echo is handled by
   letting only one side be heard at a time.
 - **Pausing a film** when its app is left has been tried with small test apps, not with a streaming
   service, and guesses what is a film where the app does not say.

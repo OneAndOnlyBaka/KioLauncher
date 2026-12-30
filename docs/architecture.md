@@ -707,7 +707,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   tag `KioPhone`, without number or name.
 - The phone app opens no port for calls where it signs in over TCP or TLS (`Phone.listenOnlyWhereNeeded`), and ends
   the telephone when the launcher's process ends, whoever else is bound to its service. The first was tried on a tablet over
-  TCP and on an emulator over TLS; the second has not been tried on a tablet yet.
+  TCP and TLS; the second has not been tried on a tablet yet.
 - Over TLS the library is told whom to believe (`Phone.protect`, `TlsTrust`): everybody Android trusts, with the name in the
   certificate checked, or, once somebody accepted the certificate a telephone system made itself, only that one and what was issued with its key.
   The name is not checked then, because such a certificate seldom fits the address. The launcher keeps the whole
@@ -719,7 +719,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   certificate that was just forgotten would go on being trusted.
 - With TLS calls made at the tablet offer encrypted sound (SRTP). If the telephone system refuses that, the library calls once
   more without. The refusal comes over the encrypted connection, so nobody between the tablet and the telephone system can forge it. The microphone stays
-  off for a door button in the second attempt too (measured in an emulator).
+  off for a door button in the second attempt too (measured on a tablet).
 - A changed account signs in only once the old one is signed out, or has not been answered for two seconds
   (`Phone.leave`): both use one connection, by which a telephone system may tell devices apart, so a late sign-out of
   the old account would sign out the new one too. Until then calls are neither made nor taken. Changes that follow each
