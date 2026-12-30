@@ -1,3 +1,6 @@
 # Lines dev/check-push.sh may let through, one regular expression per line for the whole reported line
 # ("file: text"). Keep it short: every line here is something nobody looks at again.
 dev/check-push\.sh: PERSONAL=.*
+# Names under which the password is stored and sent by the form, not the password.
+app/src/main/java/.*/data/Secrets\.kt: +const val KEY_DOOR_CAMERA_PASSWORD . "door_camera_password"
+app/src/main/java/.*/setup/SetupForm\.kt: +const val DOOR_CAMERA_PASSWORD . "door_camera_password"
