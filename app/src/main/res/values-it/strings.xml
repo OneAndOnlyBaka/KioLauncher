@@ -432,7 +432,7 @@
     <string name="phone_status_ready">Registrato.</string>
     <string name="phone_status_failed">Registrazione non riuscita: %1$s</string>
     <string name="phone_server">Indirizzo del centralino telefonico</string>
-    <string name="phone_server_hint">Con “:porta” se non è la 5060.</string>
+    <string name="phone_server_hint">Con “:porta” se non è 5060, o 5061 con TLS.</string>
     <string name="phone_targets">Chi chiamare</string>
     <string name="phone_targets_hint">Uno per riga nella forma Nome=Numero, ad esempio Porta d\'ingresso=**610.</string>
     <string name="phone_answer_locked">Accetta le chiamate anche con il tablet bloccato</string>
@@ -524,6 +524,11 @@
     <string name="lock_remote_unlock">Home Assistant può sbloccare</string>
     <string name="lock_remote_unlock_hint">Se disattivato, il blocco si apre solo con la sequenza. Home Assistant può bloccare in ogni caso.</string>
     <string name="mqtt_cert_changed">Il broker mostra un certificato diverso da quello accettato. Se non l\'hai sostituito tu, qualcuno potrebbe essere in ascolto: non accettarlo. Nuova impronta: %1$s</string>
+    <string name="phone_cert_unknown">Il centralino mostra un certificato creato da sé. Confronta questa impronta con quella del tuo centralino prima di accettarlo: %1$s</string>
+    <string name="phone_cert_changed">Il centralino mostra un certificato diverso da quello accettato. Se non l\'hai sostituito tu, qualcuno potrebbe essere in ascolto: non accettarlo. Nuova impronta: %1$s</string>
+    <string name="phone_cert_trusted">Il certificato proprio del centralino è considerato attendibile: %1$s</string>
+    <string name="phone_cert_authority">Il certificato del centralino proviene da un\'autorità che Android non conosce, è stato creato per un altro indirizzo o è scaduto. Installa il certificato dell\'autorità nelle impostazioni di Android, inserisci l\'indirizzo indicato nel certificato, poi spegni e riaccendi il telefono. Impronta: %1$s</string>
+    <string name="phone_cert_expired">Il certificato del centralino è scaduto o non è ancora valido. Rinnovalo e controlla la data del tablet. Impronta: %1$s</string>
     <string name="certificate_unknown">Android non considera attendibile il certificato di %1$s. Se proviene da una tua autorità, installa il certificato di quell\'autorità nelle impostazioni di Android (Sicurezza → Crittografia e credenziali → Installa un certificato → Certificato CA). Accettare il certificato del broker non vale per questo indirizzo.</string>
     <string name="certificate_date">Il certificato di %1$s è scaduto o non è ancora valido. Controlla data e ora di questo dispositivo, altrimenti rinnova il certificato sul server.</string>
     <string name="certificate_name">Il certificato di %1$s è stato emesso per un altro nome. Controlla l\'indirizzo o configura sul server un certificato che contenga questo nome.</string>

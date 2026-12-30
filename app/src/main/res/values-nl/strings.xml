@@ -432,7 +432,7 @@
     <string name="phone_status_ready">Aangemeld.</string>
     <string name="phone_status_failed">Aanmelden mislukt: %1$s</string>
     <string name="phone_server">Adres van de telefooncentrale</string>
-    <string name="phone_server_hint">Met “:poort” als die niet 5060 is.</string>
+    <string name="phone_server_hint">Met “:poort” als het niet 5060 is, of 5061 met TLS.</string>
     <string name="phone_targets">Wie je kunt bellen</string>
     <string name="phone_targets_hint">Eén per regel als Naam=Nummer, bijvoorbeeld Voordeur=**610.</string>
     <string name="phone_answer_locked">Oproepen ook aannemen als de tablet vergrendeld is</string>
@@ -524,6 +524,11 @@
     <string name="lock_remote_unlock">Home Assistant mag ontgrendelen</string>
     <string name="lock_remote_unlock_hint">Staat dit uit, dan opent de vergrendeling alleen met het patroon. Vergrendelen kan Home Assistant altijd.</string>
     <string name="mqtt_cert_changed">De broker toont een ander certificaat dan het geaccepteerde. Als je het niet zelf hebt vervangen, luistert er misschien iemand mee: accepteer het dan niet. Nieuwe vingerafdruk: %1$s</string>
+    <string name="phone_cert_unknown">De telefooncentrale toont een certificaat dat ze zelf heeft gemaakt. Vergelijk deze vingerafdruk met die van je telefooncentrale voordat je het accepteert: %1$s</string>
+    <string name="phone_cert_changed">De telefooncentrale toont een ander certificaat dan het geaccepteerde. Als je het niet zelf hebt vervangen, luistert er misschien iemand mee: accepteer het dan niet. Nieuwe vingerafdruk: %1$s</string>
+    <string name="phone_cert_trusted">Het eigen certificaat van de telefooncentrale wordt vertrouwd: %1$s</string>
+    <string name="phone_cert_authority">Het certificaat van de telefooncentrale komt van een instantie die Android niet kent, is voor een ander adres gemaakt of is verlopen. Installeer het certificaat van de instantie in de instellingen van Android, vul het adres in dat in het certificaat staat en zet de telefoon daarna uit en weer aan. Vingerafdruk: %1$s</string>
+    <string name="phone_cert_expired">Het certificaat van de telefooncentrale is verlopen of nog niet geldig. Vernieuw het daar en controleer de datum van de tablet. Vingerafdruk: %1$s</string>
     <string name="certificate_unknown">Android vertrouwt het certificaat van %1$s niet. Komt het van een eigen autoriteit, installeer dan het certificaat van die autoriteit in de Android-instellingen (Beveiliging → Versleuteling en inloggegevens → Een certificaat installeren → CA-certificaat). Het geaccepteerde certificaat van de broker geldt niet voor dit adres.</string>
     <string name="certificate_date">Het certificaat van %1$s is verlopen of nog niet geldig. Controleer de datum en tijd van dit apparaat en vernieuw anders het certificaat op de server.</string>
     <string name="certificate_name">Het certificaat van %1$s is uitgegeven voor een andere naam. Controleer het adres of stel op de server een certificaat in dat deze naam bevat.</string>

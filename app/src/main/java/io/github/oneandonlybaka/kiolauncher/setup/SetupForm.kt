@@ -14,6 +14,8 @@ import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
 import io.github.oneandonlybaka.kiolauncher.mqtt.CertPin
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCert
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCertificate
 import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
@@ -52,6 +54,8 @@ data class SetupOffer(
     val hasPattern: Boolean = false,
     /** Fingerprint of the certificate the broker shows, if it is one nobody has accepted. */
     val brokerCertificate: String? = null,
+    /** The certificate over which signing in at the telephone system fails. */
+    val phoneCertificate: PhoneCertificate? = null,
     val hasMicrophonePermission: Boolean = true,
     val hasCameraPermission: Boolean = true,
 ) {
@@ -161,6 +165,7 @@ internal object SetupForm {
         val sameBroker = now.mqttTls && now.mqttHost == before.mqttHost && now.mqttPort == before.mqttPort
         return now.copy(
             mqttCertPin = if (sameBroker) now.mqttCertPin else "",
+            sipCert = PhoneCert.kept(before, now),
             haUrl = DashboardUrl.homeAssistant(now.haUrl, now.dashboardUrl, before),
         )
     }
@@ -172,7 +177,7 @@ internal object SetupForm {
         SetupSection.Display -> display(offer)
         SetupSection.Lock -> lock(offer)
         SetupSection.Sound -> sound(config, offer)
-        SetupSection.Phone -> phone()
+        SetupSection.Phone -> phone(config, offer)
         SetupSection.Device -> device(offer)
     }
 
@@ -378,7 +383,24 @@ internal object SetupForm {
         ) { c, text -> c.copy(timerTone = text) },
     )
 
-    private fun phone(): List<SetupRow> = listOf(
+    /** As for the broker: accepted by the fingerprint that was on the page. */
+    private fun phoneCertificate(accepted: String, shown: PhoneCertificate?): List<SetupRow> = buildList {
+        val fingerprint = shown?.let { PhoneCert.fingerprint(it.encoded) }.orEmpty()
+        if (shown != null) add(Note(Caption(PhoneCert.explanation(shown, accepted), listOf(fingerprint))))
+        if (shown != null && PhoneCert.acceptable(shown, accepted)) {
+            val choices = listOf("" to Caption(plain = "–"), fingerprint to Caption(R.string.mqtt_cert_trust))
+            add(
+                SetupField("sip_cert", Caption(R.string.mqtt_cert_trust), FieldKind.Choice, options = choices) { c, text ->
+                    if (text.isEmpty()) c else c.copy(sipCert = shown.encoded)
+                },
+            )
+        } else if (accepted.isNotEmpty()) {
+            add(Note(Caption(R.string.phone_cert_trusted, listOf(CertPin.short(PhoneCert.fingerprint(accepted))))))
+            add(switch("sip_cert_forget", R.string.mqtt_cert_forget, read = { false }) { if (it) copy(sipCert = "") else this })
+        }
+    }
+
+    private fun phone(config: Config, offer: SetupOffer): List<SetupRow> = listOf(
         Heading(R.string.phone),
         switch("sip_enabled", R.string.phone_enabled, read = { it.sipEnabled }) { copy(sipEnabled = it) },
         SetupField("sip_server", Caption(R.string.phone_server), FieldKind.Url, Caption(R.string.phone_server_hint), read = { it.sipServer }) { c, text ->
@@ -395,6 +417,7 @@ internal object SetupForm {
             options = SIP_TRANSPORTS.map { it to Caption(plain = it.uppercase()) },
             read = { it.sipTransport },
         ) { c, text -> c.copy(sipTransport = text) },
+        *(if (config.sipTransport == "tls") phoneCertificate(config.sipCert, PhoneCert.relevant(offer.phoneCertificate, config.sipServer, config.sipCert)) else emptyList()).toTypedArray(),
         SetupField("sip_door_number", Caption(R.string.phone_door_number), FieldKind.Text, Caption(R.string.phone_door_number_hint), read = { it.sipDoorNumber }) { c, text ->
             text.takeIf { it.length <= MAX_DOOR_NUMBER && it.none(Char::isWhitespace) }?.let { c.copy(sipDoorNumber = it) }
         },

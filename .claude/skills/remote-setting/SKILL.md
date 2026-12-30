@@ -19,7 +19,7 @@ So before anything else:
 - **Never remote, neither readable nor settable:** broker credentials, the Home Assistant token,
   the SIP account and password, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that
   allow calls and unlocking over MQTT (`sipRemoteCalls`, `lockRemoteUnlock`), the accepted
-  broker certificate (`mqttCertPin`), the switch for unencrypted connections (`allowPlain`), the key for signed commands and its switch (`Secrets.signatureKey`, `signedOnly`), the setup web page. An address that arrives over MQTT must
+  certificates of the broker (`mqttCertPin`) and the telephone system (`sipCert`), the switch for unencrypted connections (`allowPlain`), the key for signed commands and its switch (`Secrets.signatureKey`, `signedOnly`), the setup web page. An address that arrives over MQTT must
   pass `DashboardUrl.remoteAllowed` (same server as one entered at the tablet or on the setup page). The Home Assistant address and
   the door intercom's number and codes, and whom the panel offers to call, are readable but not settable (`LOCAL_ONLY` in
   `ConfigJson`). Code that sends the token gets it with the address from `HomeAccess`, never from the dashboard address.

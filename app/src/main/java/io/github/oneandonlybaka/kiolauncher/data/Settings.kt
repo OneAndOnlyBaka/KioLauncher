@@ -118,6 +118,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         sipServer = prefs[KEY_SIP_SERVER].orEmpty(),
         sipUser = prefs[KEY_SIP_USER].orEmpty(),
         sipTransport = prefs[KEY_SIP_TRANSPORT] ?: DEFAULTS.sipTransport,
+        sipCert = prefs[KEY_SIP_CERT].orEmpty(),
         sipDoorNumber = prefs[KEY_SIP_DOOR_NUMBER].orEmpty(),
         sipDoorButtons = prefs[KEY_SIP_DOOR_BUTTONS]?.takeIf { it.isNotEmpty() }?.split('\n').orEmpty(),
         sipTargets = prefs[KEY_SIP_TARGETS]?.takeIf { it.isNotEmpty() }?.split('\n').orEmpty(),
@@ -199,6 +200,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         prefs[KEY_SIP_SERVER] = config.sipServer
         prefs[KEY_SIP_USER] = config.sipUser
         prefs[KEY_SIP_TRANSPORT] = config.sipTransport
+        prefs[KEY_SIP_CERT] = config.sipCert
         prefs[KEY_SIP_DOOR_NUMBER] = config.sipDoorNumber
         prefs[KEY_SIP_DOOR_BUTTONS] = config.sipDoorButtons.joinToString("\n")
         prefs[KEY_SIP_TARGETS] = config.sipTargets.joinToString("\n")
@@ -260,6 +262,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         val KEY_SIP_SERVER = stringPreferencesKey("sip_server")
         val KEY_SIP_USER = stringPreferencesKey("sip_user")
         val KEY_SIP_TRANSPORT = stringPreferencesKey("sip_transport")
+        val KEY_SIP_CERT = stringPreferencesKey("sip_cert")
         val KEY_SIP_DOOR_NUMBER = stringPreferencesKey("sip_door_number")
         val KEY_SIP_DOOR_BUTTONS = stringPreferencesKey("sip_door_buttons")
         val KEY_SIP_TARGETS = stringPreferencesKey("sip_targets")

@@ -5,6 +5,9 @@ import io.github.oneandonlybaka.kiolauncher.backup.Backup
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Mode
+import io.github.oneandonlybaka.kiolauncher.sip.CertificateFault
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCert
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCertificate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -24,7 +27,9 @@ class SetupFormTest {
         hasCamera = true,
         hasPattern = true,
         brokerCertificate = fingerprint,
+        phoneCertificate = PhoneCertificate("AAEC", CertificateFault.Unknown, "pbx"),
     )
+    private val phonePrint = PhoneCert.fingerprint("AAEC")
 
     private fun fields(section: SetupSection, config: Config, offer: SetupOffer = this.offer) =
         SetupForm.rows(section, config, offer).filterIsInstance<SetupField>()
@@ -50,7 +55,7 @@ class SetupFormTest {
         // The tiles are arranged on the home screen; the id never changes; the pipeline has no field on the tablet either;
         // access to a folder is granted by Android at the tablet; whether Home Assistant has signed once is kept by the launcher.
         val elsewhere = setOf("tiles", "deviceId", "assistPipeline", "photoFolder", "signatureChecked")
-        val before = Config(deviceId = "id", mqttTls = true, mqttHost = "broker", signedOnly = true)
+        val before = Config(deviceId = "id", mqttTls = true, mqttHost = "broker", signedOnly = true, sipServer = "pbx", sipTransport = "tls")
         val tries = listOf(SetupForm.ON, "", "7", "30", "90", "http://ha.example/x", "weather.home", "media_player.hall", "#102030", "07:15", "name", "Name=1")
         val changed = HashSet<String>()
         for (section in SetupSection.entries) for (field in fields(section, before)) {
@@ -182,6 +187,38 @@ class SetupFormTest {
         assertEquals("", send(SetupSection.Connection, trusting, "mqtt_tls" to null).config.mqttCertPin)
         assertEquals("", send(SetupSection.Connection, trusting, "mqtt_cert_forget" to "on").config.mqttCertPin)
         assertEquals("", send(SetupSection.Connection, before, "mqtt_host" to "elsewhere", "mqtt_cert" to fingerprint).config.mqttCertPin)
+    }
+
+    @Test
+    fun theTelephoneSystemsCertificateIsAcceptedAsItWasShownAndForAnotherOneForgotten() {
+        val before = Config(sipServer = "pbx", sipTransport = "tls")
+        assertEquals(before, send(SetupSection.Phone, before).config)
+        assertEquals("AAEC", send(SetupSection.Phone, before, "sip_cert" to phonePrint).config.sipCert)
+        assertEquals(setOf("sip_cert"), send(SetupSection.Phone, before, "sip_cert" to fingerprint).errors)
+        assertEquals("", send(SetupSection.Phone, before, "sip_server" to "elsewhere", "sip_cert" to phonePrint).config.sipCert)
+        assertEquals("", send(SetupSection.Phone, before, "sip_transport" to "udp", "sip_cert" to phonePrint).config.sipCert)
+        val trusting = before.copy(sipCert = "AAEC")
+        assertEquals(trusting, send(SetupSection.Phone, trusting).config)
+        assertEquals("AAEC", send(SetupSection.Phone, trusting, "sip_user" to "panel").config.sipCert)
+        assertEquals("", send(SetupSection.Phone, trusting, "sip_server" to "elsewhere").config.sipCert)
+        assertEquals("", send(SetupSection.Phone, trusting, "sip_transport" to "tcp").config.sipCert)
+        assertEquals("", send(SetupSection.Phone, trusting, "sip_cert_forget" to "on").config.sipCert)
+        // Shown by the telephone system entered before: not on the page of this one, and not taken for it.
+        val moved = before.copy(sipServer = "elsewhere")
+        assertTrue(fields(SetupSection.Phone, moved).none { it.name.startsWith("sip_cert") })
+        assertEquals("", send(SetupSection.Phone, moved, "sip_cert" to phonePrint).config.sipCert)
+        // Without TLS there is nothing to accept.
+        assertTrue(fields(SetupSection.Phone, before.copy(sipTransport = "tcp")).none { it.name.startsWith("sip_cert") })
+    }
+
+    @Test
+    fun onlyACertificateTheTelephoneSystemMadeItselfCanBeAccepted() {
+        val before = Config(sipServer = "pbx", sipTransport = "tls")
+        for (fault in listOf(CertificateFault.Authority, CertificateFault.Expired)) {
+            val offer = SetupOffer(phoneCertificate = PhoneCertificate("AAEC", fault, "pbx"))
+            assertTrue(fields(SetupSection.Phone, before, offer).none { it.name == "sip_cert" })
+            assertEquals("", SetupForm.apply(SetupSection.Phone, before, mapOf("sip_cert" to phonePrint), offer).config.sipCert)
+        }
     }
 
     @Test

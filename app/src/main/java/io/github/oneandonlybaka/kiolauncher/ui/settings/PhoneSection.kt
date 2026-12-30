@@ -2,14 +2,17 @@
 package io.github.oneandonlybaka.kiolauncher.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -20,6 +23,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
+import io.github.oneandonlybaka.kiolauncher.mqtt.CertPin
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCert
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCertificate
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneLink
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
 
@@ -41,8 +47,26 @@ internal fun PhoneSection(form: SettingsFormState, phone: PhoneLink, secrets: Se
     if (form.sipEnabled) {
         SipAccount(form, secrets)
         Choice(SIP_TRANSPORTS, form.sipTransport, { form.sipTransport = it }) { it.uppercase() }
+        val shown by phone.certificate.collectAsStateWithLifecycle()
+        if (form.sipTransport == "tls") PhoneCertificateRows(form, PhoneCert.relevant(shown, form.sipServer, form.sipCert))
         DoorIntercom(form)
         CallTargets(form)
+    }
+}
+
+/** @param shown the certificate over which signing in fails, if it is that. */
+@Composable
+private fun PhoneCertificateRows(form: SettingsFormState, shown: PhoneCertificate?) {
+    val accepted = form.sipCert
+    if (shown != null) Hint(stringResource(PhoneCert.explanation(shown, accepted), PhoneCert.fingerprint(shown.encoded)))
+    if (shown != null && PhoneCert.acceptable(shown, accepted)) {
+        OutlinedButton(onClick = { form.sipCert = shown.encoded }) { Text(stringResource(R.string.mqtt_cert_trust)) }
+    }
+    if (accepted.isNotEmpty()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { Hint(stringResource(R.string.phone_cert_trusted, CertPin.short(PhoneCert.fingerprint(accepted)))) }
+            TextButton(onClick = { form.sipCert = "" }) { Text(stringResource(R.string.mqtt_cert_forget)) }
+        }
     }
 }
 
@@ -60,7 +84,11 @@ private fun SipAccount(form: SettingsFormState, secrets: Secrets) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedTextField(
             value = form.sipServer,
-            onValueChange = { form.sipServer = it.filterNot(Char::isWhitespace) },
+            onValueChange = {
+                form.sipServer = it.filterNot(Char::isWhitespace)
+                // Accepted for one telephone system: it does not carry over to another address.
+                form.sipCert = ""
+            },
             singleLine = true,
             isError = !form.sipServerValid,
             label = { Text(stringResource(R.string.phone_server)) },

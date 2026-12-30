@@ -133,9 +133,10 @@ readable. The token gives full access to Home Assistant with the rights of its u
 
 The switch does not cover two things:
 
-- **Calls.** The telephone signs in over UDP by default, or TCP, and the sound of a call is not encrypted unless "TLS" is
-  chosen and the telephone system offers it. The password itself is not sent, but whoever records the sign-in can
-  try passwords against it.
+- **Calls.** The telephone signs in over UDP by default, or TCP, and then neither the sign-in nor the sound of a call is
+  encrypted. The password itself is not sent, but whoever records the sign-in can try passwords against it. With "TLS"
+  the sign-in is encrypted, and the sound of a call as well if the telephone system can do that (SRTP). If it cannot, the
+  call goes on without, and the panel does not say so.
 - **Pictures and sounds** that Home Assistant names by an `http` address, for a message, the background or an announcement.
   Neither the password nor the token goes along.
 
@@ -147,7 +148,11 @@ The switch does not cover two things:
   broker's before accepting (`openssl x509 -in server.crt -noout -fingerprint -sha256`).
   Accepting it unseen may mean accepting an attacker's.
 - Create the token for a separate Home Assistant user, not for an administrator.
-- Use "TLS" for the telephone if your telephone system offers it, and a long password.
+- Use "TLS" for the telephone if your telephone system offers it, switch encrypted sound on there (in Asterisk
+  `media_encryption=sdes` for the tablet's account), and use a long password. If the tablet asks whether to trust the
+  telephone system's certificate, compare the fingerprint first, as for the broker. Give the telephone system a
+  certificate of its own, not that of an authority you use for other devices too: whatever was issued with an accepted
+  certificate could pass as the telephone system.
 
 ## Over UDP the telephone takes calls from anybody in the network
 
@@ -162,7 +167,8 @@ With TCP or TLS the telephone opens no port at all: it connects to the telephone
 connection only.
 
 Both were tried on a tablet: over UDP a call sent straight to it, past the telephone system, rang under the name and
-number it gave itself; over TCP there was no open port, and every such call was refused. TLS was not tried.
+number it gave itself; over TCP there was no open port, and every such call was refused. Over TLS there was no open port
+either, seen on an emulator.
 
 Whoever can also read the traffic between the tablet and the telephone system can take over a call that runs: a new
 call that names the same caller and the marks of the running one takes its place, and the panel shows no change.
@@ -183,8 +189,8 @@ Home Assistant unlock and start calls, download the key for signed commands or r
 signed commands" off, or put in another certificate. With the settings they can also **listen to the room**, if the
 launcher may use the microphone: by entering a Home Assistant of their own and choosing the wake word that sends
 the microphone there all the time. They do not get the stored passwords or
-the token: these are deleted as soon as another server is entered, another broker certificate is accepted or unencrypted
-connections are allowed on the page.
+the token: these are deleted as soon as another server is entered, another certificate of the broker
+or the telephone system is accepted, or unencrypted connections are allowed on the page.
 
 Whoever had the page once can also leave a certificate there whose key they keep, and imitate the page later
 under the fingerprint the tablet shows.

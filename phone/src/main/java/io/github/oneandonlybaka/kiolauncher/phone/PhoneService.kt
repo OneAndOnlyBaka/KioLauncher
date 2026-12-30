@@ -42,7 +42,7 @@ class PhoneService : Service() {
         super.onCreate()
         PhoneCore.forgetCalls(this)
         phone = Phone(applicationContext, scope)
-        scope.launch { combine(phone.status, phone.call) { _, _ -> }.collect { tell() } }
+        scope.launch { combine(phone.status, phone.call, phone.certificate) { _, _, _ -> }.collect { tell() } }
         // The permissions are given in another window; nothing reports that, so it is looked up. So is whether the
         // call shown is still what it is said to be.
         scope.launch {
@@ -125,7 +125,9 @@ class PhoneService : Service() {
     /** Sends the whole state to the launcher, if it differs from what it was told last. */
     private fun tell() {
         val to = client ?: return
-        val state = PhoneWire.State(phone.status.value, phone.call.value, phone.hasMicrophone, phone.hasNetwork)
+        val state = PhoneWire.State(
+            phone.status.value, phone.call.value, phone.hasMicrophone, phone.hasNetwork, certificate = phone.certificate.value,
+        )
         if (state == told) return
         val sent = runCatching { to.send(Message.obtain(null, PhoneWire.STATE).apply { data = PhoneWire.state(state) }) }.isSuccess
         if (sent) {

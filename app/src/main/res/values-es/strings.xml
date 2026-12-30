@@ -432,7 +432,7 @@
     <string name="phone_status_ready">Registrado.</string>
     <string name="phone_status_failed">Error al registrarse: %1$s</string>
     <string name="phone_server">Dirección de la centralita telefónica</string>
-    <string name="phone_server_hint">Con «:puerto» si no es el 5060.</string>
+    <string name="phone_server_hint">Con «:puerto» si no es 5060, o 5061 con TLS.</string>
     <string name="phone_targets">A quién llamar</string>
     <string name="phone_targets_hint">Uno por línea como Nombre=Número, por ejemplo Puerta principal=**610.</string>
     <string name="phone_answer_locked">Aceptar llamadas también con la tableta bloqueada</string>
@@ -524,6 +524,11 @@
     <string name="lock_remote_unlock">Home Assistant puede desbloquear</string>
     <string name="lock_remote_unlock_hint">Si está desactivado, el bloqueo solo se abre con el patrón. Home Assistant puede bloquear en cualquier caso.</string>
     <string name="mqtt_cert_changed">El broker muestra un certificado distinto del que aceptaste. Si no lo has cambiado tú, puede que alguien esté escuchando: no lo aceptes. Nueva huella: %1$s</string>
+    <string name="phone_cert_unknown">La centralita muestra un certificado creado por ella misma. Compara esta huella con la de tu centralita antes de aceptarlo: %1$s</string>
+    <string name="phone_cert_changed">La centralita muestra un certificado distinto del que aceptaste. Si no lo has cambiado tú, puede que alguien esté escuchando: no lo aceptes. Nueva huella: %1$s</string>
+    <string name="phone_cert_trusted">Se confía en el certificado propio de la centralita: %1$s</string>
+    <string name="phone_cert_authority">El certificado de la centralita procede de una autoridad que Android no conoce, se hizo para otra dirección o ha caducado. Instala el certificado de la autoridad en los ajustes de Android, introduce la dirección que figura en el certificado y luego apaga y enciende el teléfono. Huella: %1$s</string>
+    <string name="phone_cert_expired">El certificado de la centralita ha caducado o aún no es válido. Renuévalo allí y comprueba la fecha de la tableta. Huella: %1$s</string>
     <string name="certificate_unknown">Android no confía en el certificado de %1$s. Si procede de una autoridad propia, instala el certificado de esa autoridad en los ajustes de Android (Seguridad → Cifrado y credenciales → Instalar un certificado → Certificado de CA). Aceptar el certificado del broker no sirve para esta dirección.</string>
     <string name="certificate_date">El certificado de %1$s ha caducado o aún no es válido. Comprueba la fecha y la hora de este dispositivo y, si son correctas, renueva el certificado en el servidor.</string>
     <string name="certificate_name">El certificado de %1$s se emitió para otro nombre. Comprueba la dirección o configura en el servidor un certificado que contenga este nombre.</string>

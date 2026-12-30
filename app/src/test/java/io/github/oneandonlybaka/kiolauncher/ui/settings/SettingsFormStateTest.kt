@@ -66,6 +66,7 @@ class SettingsFormStateTest {
         sipUser = mutableStateOf(config.sipUser),
         sipPassword = mutableStateOf(""),
         sipTransport = mutableStateOf(config.sipTransport),
+        sipCert = mutableStateOf(config.sipCert),
         sipDoorNumber = mutableStateOf(config.sipDoorNumber),
         sipDoorButtons = mutableStateOf(config.sipDoorButtons.joinToString("\n")),
         sipTargets = mutableStateOf(config.sipTargets.joinToString("\n")),
@@ -167,6 +168,11 @@ class SettingsFormStateTest {
         assertEquals("AA:BB", form.draft(trusting).mqttCertPin)
         form.mqttTls = false
         assertEquals("", form.draft(trusting).mqttCertPin)
+        val phone = Config(sipTransport = "tls", sipCert = "AAAA")
+        val other = form(phone)
+        assertEquals("AAAA", other.draft(phone).sipCert)
+        other.sipTransport = "tcp"
+        assertEquals("", other.draft(phone).sipCert)
     }
 
     @Test

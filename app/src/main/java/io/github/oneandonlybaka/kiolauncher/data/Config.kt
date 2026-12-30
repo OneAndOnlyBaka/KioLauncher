@@ -167,11 +167,16 @@ data class Config(
     val assistEnabled: Boolean = false,
     /** The built-in telephone: signed in at a SIP telephone system. The password is in [Secrets]. */
     val sipEnabled: Boolean = false,
-    /** Host of the telephone system, with ":port" if it is not 5060. */
+    /** Host of the telephone system, with ":port" if it is not 5060, or 5061 with TLS. */
     val sipServer: String = "",
     val sipUser: String = "",
     /** udp, tcp or tls. */
     val sipTransport: String = "udp",
+    /**
+     * The telephone system's own certificate (the whole of it, Base64) that somebody accepted at the tablet or on the
+     * setup page; empty for none. Never set over MQTT: it decides who may be the telephone system.
+     */
+    val sipCert: String = "",
     /** The number of the door intercom at the telephone system; empty if there is none. */
     val sipDoorNumber: String = "",
     /** Buttons that send key tones to the intercom, one `Name=Keys` each, e.g. `Front door=#1`. */

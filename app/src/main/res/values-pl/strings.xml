@@ -432,7 +432,7 @@
     <string name="phone_status_ready">Zarejestrowano.</string>
     <string name="phone_status_failed">Rejestracja nie powiodła się: %1$s</string>
     <string name="phone_server">Adres centrali telefonicznej</string>
-    <string name="phone_server_hint">Z „:port”, jeśli jest inny niż 5060.</string>
+    <string name="phone_server_hint">Z „:port”, jeśli to nie 5060, a przy TLS 5061.</string>
     <string name="phone_targets">Do kogo dzwonić</string>
     <string name="phone_targets_hint">Po jednym w wierszu jako Nazwa=Numer, na przykład Drzwi wejściowe=**610.</string>
     <string name="phone_answer_locked">Odbieraj połączenia także przy zablokowanym tablecie</string>
@@ -524,6 +524,11 @@
     <string name="lock_remote_unlock">Home Assistant może odblokować</string>
     <string name="lock_remote_unlock_hint">Gdy wyłączone, blokadę otwiera tylko wzór. Home Assistant może blokować w każdym przypadku.</string>
     <string name="mqtt_cert_changed">Broker pokazuje inny certyfikat niż zaakceptowany. Jeśli nie został wymieniony przez ciebie, ktoś może podsłuchiwać: nie akceptuj go. Nowy odcisk: %1$s</string>
+    <string name="phone_cert_unknown">Centrala telefoniczna pokazuje certyfikat, który sama wystawiła. Zanim go zaakceptujesz, porównaj ten odcisk z odciskiem w centrali: %1$s</string>
+    <string name="phone_cert_changed">Centrala telefoniczna pokazuje inny certyfikat niż zaakceptowany. Jeśli nie został wymieniony przez ciebie, ktoś może podsłuchiwać: nie akceptuj go. Nowy odcisk: %1$s</string>
+    <string name="phone_cert_trusted">Własny certyfikat centrali telefonicznej jest zaufany: %1$s</string>
+    <string name="phone_cert_authority">Certyfikat centrali telefonicznej pochodzi od urzędu, którego Android nie zna, został wystawiony dla innego adresu albo wygasł. Zainstaluj certyfikat urzędu w ustawieniach Androida, wpisz adres podany w certyfikacie, a potem wyłącz i włącz telefon. Odcisk: %1$s</string>
+    <string name="phone_cert_expired">Certyfikat centrali telefonicznej wygasł albo jeszcze nie jest ważny. Odnów go w centrali i sprawdź datę na tablecie. Odcisk: %1$s</string>
     <string name="certificate_unknown">Android nie ufa certyfikatowi %1$s. Jeśli pochodzi z własnego urzędu, zainstaluj certyfikat tego urzędu w ustawieniach Androida (Zabezpieczenia → Szyfrowanie i dane logowania → Zainstaluj certyfikat → Certyfikat CA). Zaakceptowanie certyfikatu brokera nie obejmuje tego adresu.</string>
     <string name="certificate_date">Certyfikat %1$s wygasł lub nie jest jeszcze ważny. Sprawdź datę i godzinę na tym urządzeniu, a jeśli są poprawne, odnów certyfikat na serwerze.</string>
     <string name="certificate_name">Certyfikat %1$s wystawiono dla innej nazwy. Sprawdź adres albo ustaw na serwerze certyfikat, który zawiera tę nazwę.</string>
