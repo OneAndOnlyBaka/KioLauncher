@@ -4,6 +4,7 @@ package io.github.oneandonlybaka.kiolauncher.backup
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
 import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCert
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmJson
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
@@ -42,7 +43,9 @@ enum class Forgotten {
                 add(HaToken)
             }
             // Another way to the same server is no other server, unless it gives up the encryption.
-            if (before.sipServer != after.sipServer || before.sipTransport == "tls" && after.sipTransport != "tls") add(SipPassword)
+            val lessSafe = before.sipTransport == "tls" && after.sipTransport != "tls"
+            val newSystem = after.sipCert.isNotEmpty() && after.sipCert != before.sipCert
+            if (before.sipServer != after.sipServer || lessSafe || newSystem) add(SipPassword)
         }
 
         /** The same broker, reached no less protected than before. */
@@ -53,7 +56,7 @@ enum class Forgotten {
 
 /**
  * Settings and alarms as one JSON file, to put them back or on another tablet. Passwords, the
- * access token, the pattern and the accepted broker certificate are not in it, nor is
+ * access token, the pattern and the accepted certificates are not in it, nor is
  * where the photos come from: a folder or uploaded photos are only on one tablet. What is written
  * to a file is locked with a password, see [SealedBackup]; files from before that are still read.
  *
@@ -128,8 +131,11 @@ object Backup {
         // Without an address of its own Home Assistant is where the dashboard is, and there the token goes.
         val config = fields.config.let { it.copy(haUrl = DashboardUrl.homeAssistant(it.haUrl, it.dashboardUrl, current)) }
         return Result(
-            // A certificate was accepted for one broker; another one has to show its own.
-            config = if (Forgotten.sameBroker(current, config) && config.mqttTls) config else config.copy(mqttCertPin = ""),
+            // A certificate was accepted for one broker or telephone system; another one has to show its own.
+            config = config.copy(
+                mqttCertPin = if (Forgotten.sameBroker(current, config) && config.mqttTls) config.mqttCertPin else "",
+                sipCert = PhoneCert.kept(current, config),
+            ),
             skipped = (shared.errors.map { it.substringAfter('\'', it).substringBefore('\'').take(MAX_KEY) } + fields.skipped)
                 .distinct().take(MAX_SKIPPED),
             forget = Forgotten.between(current, config),

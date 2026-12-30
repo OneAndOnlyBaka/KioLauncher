@@ -325,9 +325,9 @@ window-state changes and cannot read window content (`canRetrieveWindowContent="
 Giving device owner rights back (`DisplayControl.giveUpDeviceOwner`) switches Android's lock screen on again first: Android
 keeps it off otherwise.
 
-Device owner mode has been tried on one tablet (Android 17) with the lock, calls, a timer, an update in the dark, a restart
-and giving the rights back, with Android's lock screen on again after that. Not tried there: alarms, message cards,
-`lockNow` and safe mode.
+Device owner mode has been tried on one tablet (Android 17) with the lock, calls, a timer, an alarm, a message card, switching the
+display off (`lockNow`), an update in the dark, a restart and giving the rights back, with Android's lock screen on again
+after that. Not tried there: safe mode.
 
 ## Lock and rest screen
 
@@ -494,7 +494,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 - Remote settings are off by default and are switched on, as a whole, at the tablet or on the setup page. Signed commands are on by default,
   and the launcher makes its key at the first start (`KioApp.ensureDeviceIdentity`); an installation of version 0.1.0 goes on without until somebody sets them up (`signedOnlyStored`). The broker credentials, the token,
   the SIP account, the topic prefix, the pattern, the switch for the pattern lock, the switches for unlocking and
-  for calls from Home Assistant and the accepted broker certificate are not remote settings.
+  for calls from Home Assistant and the accepted certificates of the broker and the telephone system are not remote settings.
 - While the tablet waits for the wake word itself, there is no connection for sound at all: it is
   opened after the detection. About ten seconds of sound wait in memory for it, so that a sentence
   spoken without a pause arrives whole; nothing is written to storage. A constant stream
@@ -638,10 +638,10 @@ What is built in against misuse. What is still a problem is in [known problems](
 - A file is encrypted with AES-256-GCM, so one that was changed does not open. The key is made from the password with
   PBKDF2 (HMAC-SHA-256, 600,000 rounds, a random salt per file). Files from before there was a password are still read, with a warning.
 - A file is written and read only from the settings at the tablet or, after signing in, on the setup page; never over MQTT. Passwords (except one written into an address), the token, the
-  pattern, the accepted certificate and the choice of the photos are not in it.
+  pattern, the accepted certificates and the choice of the photos are not in it.
 - Restoring drops a stored password or the token before the new address is stored, if the server it
   belongs to changes: broker (host, port, or encryption switched off), Home Assistant (scheme, host, port) or telephone
-  system (host, or TLS given up). Unknown servers are named before anything is replaced.
+  system (address, or TLS given up). Unknown servers are named before anything is replaced.
 - A file can take permissions away (settings, unlocking and calls by Home Assistant, unencrypted connections) but not give them, and
   cannot switch on the constant microphone stream.
 - Size, depth and every value are checked; what does not fit is left out and named.
@@ -656,8 +656,8 @@ What is built in against misuse. What is still a problem is in [known problems](
   offered on this tablet, is ignored, and a switch that was not on the page yet when it was opened keeps its value. Values follow the rules for Home Assistant (`ConfigJson`, one setting at a time) wherever these cover them. One invalid value
   and nothing of the area is stored. A unit test fails if a setting is missing on the page,
   apart from the few it names, such as the choice of the photos, which has a page of its own (`PhotoPage`).
-- When the broker changes, the accepted broker certificate is dropped, as at the tablet. When the broker, Home Assistant or the
-  telephone system changes or gives up its encryption, another broker certificate is accepted, or unencrypted connections are allowed for a server that was held back until then, the stored password or token is
+- When the broker or the telephone system changes, its accepted certificate is dropped, as at the tablet. When the broker, Home Assistant or the
+  telephone system changes or gives up its encryption, another certificate of the broker or the telephone system is accepted, or unencrypted connections are allowed for a server that was held back until then, the stored password or token is
   dropped before the change is stored, unless a new one came with the same form.
 - Permissions are Android's: the page only says that one is missing, the tablet asks.
 - HTTPS only, TLS 1.2 and 1.3. A call without encryption gets no answer.
@@ -706,7 +706,20 @@ What is built in against misuse. What is still a problem is in [known problems](
   and catches up on a report that was missed, of a call or of signing in. Both apps log the course of a call under the
   tag `KioPhone`, without number or name.
 - The phone app opens no port for calls where it signs in over TCP or TLS (`Phone.listenOnlyWhereNeeded`), and ends
-  the telephone when the launcher's process ends, whoever else is bound to its service. The first was tried on a tablet over TCP; the second has not been tried on one yet.
+  the telephone when the launcher's process ends, whoever else is bound to its service. The first was tried on a tablet over
+  TCP and on an emulator over TLS; the second has not been tried on a tablet yet.
+- Over TLS the library is told whom to believe (`Phone.protect`, `TlsTrust`): everybody Android trusts, with the name in the
+  certificate checked, or, once somebody accepted the certificate a telephone system made itself, only that one and what was issued with its key.
+  The name is not checked then, because such a certificate seldom fits the address. The launcher keeps the whole
+  certificate (`sipCert`), not only its fingerprint, because the library compares certificates, not fingerprints.
+- The library does not say why a connection failed. The phone app therefore opens one of its own that only looks at the
+  certificate and never completes. Only one that is signed with its own key and valid today is offered: the library does
+  not accept any other by itself, only through its authority.
+- Each time an account signs in over TLS the connection there was is closed first. The library would use it on, and a
+  certificate that was just forgotten would go on being trusted.
+- With TLS calls made at the tablet offer encrypted sound (SRTP). If the telephone system refuses that, the library calls once
+  more without. The refusal comes over the encrypted connection, so nobody between the tablet and the telephone system can forge it. The microphone stays
+  off for a door button in the second attempt too (measured in an emulator).
 - A changed account signs in only once the old one is signed out, or has not been answered for two seconds
   (`Phone.leave`): both use one connection, by which a telephone system may tell devices apart, so a late sign-out of
   the old account would sign out the new one too. Until then calls are neither made nor taken. Changes that follow each
@@ -719,7 +732,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   any second call, and a call that is reported as connected without having been taken here is ended (`Phone.connected`).
   One case stays: where the new call names the same caller as the running one, the library moves it under the call it
   has already and reports nothing, whatever the setting says; see [security](security.md).
-- Both were tried on an emulator over UDP, each barrier alone, and the transfer on a tablet over TCP. The two settings are not part of the library's documented
+- Both were tried on an emulator over UDP, each barrier alone, and on a tablet: the transfer over TCP, the replacing call over UDP. The two settings are not part of the library's documented
   functions: try them again after an update of Linphone.
 - The library's `Core` is started once and kept, also while no account is entered, and the phone app's process ends with
   its service or with the launcher (`PhoneCore.create`, `PhoneService.end`). Each start leaves a listener with Android

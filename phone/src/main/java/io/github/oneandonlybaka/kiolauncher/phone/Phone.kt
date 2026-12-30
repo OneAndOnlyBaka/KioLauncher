@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.SystemClock
 import io.github.oneandonlybaka.kiolauncher.sip.CallPhase
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneCall
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCertificate
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneLine
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneRules
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
@@ -25,6 +26,7 @@ import org.linphone.core.Call
 import org.linphone.core.Core
 import org.linphone.core.CoreListenerStub
 import org.linphone.core.Factory
+import org.linphone.core.MediaEncryption
 import org.linphone.core.Reason
 import org.linphone.core.RegistrationState
 import org.linphone.core.TransportType
@@ -42,6 +44,9 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     val status = MutableStateFlow<PhoneStatus>(PhoneStatus.Off)
     val call = MutableStateFlow<PhoneCall?>(null)
 
+    /** The telephone system's certificate, while signing in fails over it. */
+    val certificate = MutableStateFlow<PhoneCertificate?>(null)
+
     private var core: Core? = null
 
     /** The account as the launcher gave it last, and what the library made of the one in use. */
@@ -51,6 +56,9 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /** A change of the account that waits for more to come, and one that waits until the old account is signed out. */
     private var settling: Job? = null
     private var leaving: Job? = null
+
+    /** Looks at the certificate after a failed attempt, see [lookAtCertificate]. */
+    private var looking: Job? = null
 
     /** Whether the account in use has had its second attempt at once, see [tryAgain]. */
     private var triedAgain = false
@@ -123,6 +131,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         // The launcher may say the same again, for instance when it looks for this app anew: a running call goes on.
         if (core != null && next == wanted) return
         wanted = next
+        forgetCertificate()
         status.value = if (next == null) PhoneStatus.Off else PhoneStatus.Connecting
         // Without an account the core that runs goes on without one, for the next: starting another has its price.
         if (core == null) core = if (next == null) return else PhoneCore.create(context, listener)
@@ -174,8 +183,27 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /**
+     * Finds out whether the certificate is why signing in over TLS failed: the library reports only that the
+     * connection failed.
+     */
+    private fun lookAtCertificate() {
+        val line = wanted ?: return
+        if (line.transport != "tls" || looking?.isActive == true) return
+        looking = scope.launch(Dispatchers.Main) {
+            certificate.value = TlsTrust.refused(line.server, line.certificate)
+        }
+    }
+
+    private fun forgetCertificate() {
+        looking?.cancel()
+        looking = null
+        certificate.value = null
+    }
+
     private fun signOut() {
         endCalls()
+        forgetCertificate()
         core?.let {
             // Signs out at the telephone system and waits about a second at most for the answer. The account must still
             // be there for that: taken away before, the tablet would stay in the system's list as reachable.
@@ -206,6 +234,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
             "tls" -> TransportType.Tls
             else -> TransportType.Udp
         }
+        protect(phone, transport, line.certificate)
         listenOnlyWhereNeeded(phone, transport)
         val identity = factory.createAddress("sip:${line.user}@$host") ?: error("bad user or server")
         val server = factory.createAddress("sip:${line.server}") ?: error("bad server")
@@ -224,6 +253,24 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         triedAgain = false
         phone.addAccount(entered)
         phone.setDefaultAccount(entered)
+    }
+
+    /**
+     * Over TLS: whom to believe, and calls with encrypted sound. A telephone system that cannot do that says so, and
+     * the library then calls once more without. Nobody on the way to it can forge that: it comes over the encrypted
+     * connection. With an [accepted] certificate only what has its key behind it will do, so the name does not matter:
+     * one that a telephone system made itself seldom names the address it is reached at.
+     */
+    private fun protect(phone: Core, transport: TransportType, accepted: String) {
+        val encrypted = transport == TransportType.Tls
+        phone.setMediaEncryption(if (encrypted) MediaEncryption.SRTP else MediaEncryption.None)
+        if (!encrypted) return
+        // Closes the connection there is. It would be used on, and the certificate is looked at only when one begins:
+        // a telephone system that is no longer believed would stay signed in at.
+        listenOnlyWhereNeeded(phone, null)
+        phone.setRootCaData(if (accepted.isEmpty()) TlsTrust.android() else TlsTrust.pem(accepted))
+        phone.verifyServerCertificates(true)
+        phone.verifyServerCn(accepted.isEmpty())
     }
 
     /**
@@ -254,7 +301,13 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
             if (account.nativePointer != this@Phone.account?.nativePointer) return
             if (leaving == null) {
                 status.value = statusOf(state, message, status.value)
-                if (state == RegistrationState.Failed && account.error == Reason.IOError) tryAgain(account)
+                if (state == RegistrationState.Failed && account.error == Reason.IOError) {
+                    tryAgain(account)
+                    lookAtCertificate()
+                } else if (state == RegistrationState.Ok || state == RegistrationState.Failed) {
+                    // An answer came, so the connection stood: the certificate is not what is wrong, if anything is.
+                    forgetCertificate()
+                }
             } else if (!holdsOn(state)) {
                 // Not from within the report: the account it is about is taken away.
                 onMain { if (leaving != null) attempt { signIn() } }
@@ -280,6 +333,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         if (signedIn && leaving == null && status.value != PhoneStatus.Ready) {
             Log.w(TAG, "signing in was not reported, still ${status.value.id}")
             status.value = PhoneStatus.Ready
+            forgetCertificate()
         }
         for (leg in listOfNotNull(front, back)) {
             val state = leg.call.state

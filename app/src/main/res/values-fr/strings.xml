@@ -432,7 +432,7 @@
     <string name="phone_status_ready">Enregistré.</string>
     <string name="phone_status_failed">Échec de l\'enregistrement : %1$s</string>
     <string name="phone_server">Adresse du standard téléphonique</string>
-    <string name="phone_server_hint">Avec « :port » s\'il ne s\'agit pas de 5060.</string>
+    <string name="phone_server_hint">Avec « :port » si ce n\'est pas 5060, ou 5061 avec TLS.</string>
     <string name="phone_targets">Destinataires des appels</string>
     <string name="phone_targets_hint">Un par ligne sous la forme Nom=Numéro, par exemple Porte d\'entrée=**610.</string>
     <string name="phone_answer_locked">Prendre les appels même lorsque la tablette est verrouillée</string>
@@ -524,6 +524,11 @@
     <string name="lock_remote_unlock">Home Assistant peut déverrouiller</string>
     <string name="lock_remote_unlock_hint">Sans cette option, le verrou ne s\'ouvre qu\'avec le schéma. Home Assistant peut verrouiller dans tous les cas.</string>
     <string name="mqtt_cert_changed">Le broker présente un autre certificat que celui que vous avez accepté. Si vous ne l\'avez pas remplacé vous-même, quelqu\'un écoute peut-être : ne l\'acceptez pas. Nouvelle empreinte : %1$s</string>
+    <string name="phone_cert_unknown">Le standard téléphonique présente un certificat qu\'il a créé lui-même. Comparez cette empreinte avec celle de votre standard téléphonique avant de l\'accepter : %1$s</string>
+    <string name="phone_cert_changed">Le standard téléphonique présente un autre certificat que celui que vous avez accepté. Si vous ne l\'avez pas remplacé vous-même, quelqu\'un écoute peut-être : ne l\'acceptez pas. Nouvelle empreinte : %1$s</string>
+    <string name="phone_cert_trusted">Le certificat propre au standard téléphonique est accepté : %1$s</string>
+    <string name="phone_cert_authority">Le certificat du standard téléphonique vient d\'une autorité qu\'Android ne connaît pas, a été établi pour une autre adresse ou a expiré. Installez le certificat de l\'autorité dans les paramètres d\'Android, saisissez l\'adresse indiquée dans le certificat, puis désactivez et réactivez le téléphone. Empreinte : %1$s</string>
+    <string name="phone_cert_expired">Le certificat du standard téléphonique a expiré ou n\'est pas encore valable. Renouvelez-le et vérifiez la date de la tablette. Empreinte : %1$s</string>
     <string name="certificate_unknown">Android ne fait pas confiance au certificat de %1$s. S\'il vient de votre propre autorité, installez le certificat de celle-ci dans les paramètres d\'Android (Sécurité → Chiffrement et identifiants → Installer un certificat → Certificat CA). Accepter le certificat du broker ne suffit pas pour cette adresse.</string>
     <string name="certificate_date">Le certificat de %1$s a expiré ou n\'est pas encore valide. Vérifiez la date et l\'heure de cet appareil, sinon renouvelez le certificat sur le serveur.</string>
     <string name="certificate_name">Le certificat de %1$s a été émis pour un autre nom. Vérifiez l\'adresse ou configurez sur le serveur un certificat qui contient ce nom.</string>

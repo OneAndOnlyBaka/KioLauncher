@@ -48,7 +48,7 @@ tablet and look at the result. Say plainly what was checked and what was not.
 
 - **Never readable or settable over MQTT:** broker credentials, the Home Assistant token, the SIP
   account, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking and
-  calls over MQTT, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted broker certificate. Dashboard addresses change server only at
+  calls over MQTT, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted certificates of the broker and the telephone system. Dashboard addresses change server only at
   the tablet or on the setup page (`DashboardUrl.remoteAllowed`).
   The Home Assistant address, the door intercom's number and codes and whom the panel offers to call are readable but set only at
   the tablet or on the setup page, or restored from a backup there; nothing that carries the token may take its address from a remote setting.

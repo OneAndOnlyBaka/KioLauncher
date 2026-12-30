@@ -432,7 +432,7 @@
     <string name="phone_status_ready">Angemeldet.</string>
     <string name="phone_status_failed">Anmeldung fehlgeschlagen: %1$s</string>
     <string name="phone_server">Adresse der Telefonanlage</string>
-    <string name="phone_server_hint">Mit „:Port“, wenn es nicht 5060 ist.</string>
+    <string name="phone_server_hint">Mit „:Port“, wenn es nicht 5060 ist, bei TLS 5061.</string>
     <string name="phone_targets">Anrufziele</string>
     <string name="phone_targets_hint">Eines pro Zeile als Name=Nummer, zum Beispiel Haustür=**610.</string>
     <string name="phone_answer_locked">Anrufe auch bei gesperrtem Tablet annehmen</string>
@@ -524,6 +524,11 @@
     <string name="lock_remote_unlock">Home Assistant darf entsperren</string>
     <string name="lock_remote_unlock_hint">Ohne diesen Schalter öffnet sich die Sperre nur mit dem Muster. Sperren kann Home Assistant immer.</string>
     <string name="mqtt_cert_changed">Der Broker zeigt ein anderes Zertifikat als das angenommene. Wenn du es nicht selbst getauscht hast, hört vielleicht jemand mit: dann nicht annehmen. Neuer Fingerabdruck: %1$s</string>
+    <string name="phone_cert_unknown">Die Telefonanlage zeigt ein selbst ausgestelltes Zertifikat. Vergleiche diesen Fingerabdruck mit dem an deiner Telefonanlage, bevor du es annimmst: %1$s</string>
+    <string name="phone_cert_changed">Die Telefonanlage zeigt ein anderes Zertifikat als das angenommene. Wenn du es nicht selbst getauscht hast, hört vielleicht jemand mit: dann nicht annehmen. Neuer Fingerabdruck: %1$s</string>
+    <string name="phone_cert_trusted">Dem eigenen Zertifikat der Telefonanlage wird vertraut: %1$s</string>
+    <string name="phone_cert_authority">Das Zertifikat der Telefonanlage stammt von einer Stelle, die Android nicht kennt, gilt für eine andere Adresse oder ist abgelaufen. Installiere das Zertifikat der Stelle in den Android-Einstellungen, trage die Adresse ein, die im Zertifikat steht, und schalte dann das Telefon aus und wieder ein. Fingerabdruck: %1$s</string>
+    <string name="phone_cert_expired">Das Zertifikat der Telefonanlage ist abgelaufen oder noch nicht gültig. Erneuere es dort und prüfe das Datum des Tablets. Fingerabdruck: %1$s</string>
     <string name="certificate_unknown">Android vertraut dem Zertifikat von %1$s nicht. Stammt es von einer eigenen Zertifizierungsstelle, installiere deren Zertifikat in den Android-Einstellungen (Sicherheit → Verschlüsselung &amp; Anmeldedaten → Zertifikat installieren → CA-Zertifikat). Das angenommene Zertifikat des Brokers gilt hier nicht.</string>
     <string name="certificate_date">Das Zertifikat von %1$s ist abgelaufen oder noch nicht gültig. Prüfe Datum und Uhrzeit dieses Geräts und erneuere sonst das Zertifikat auf dem Server.</string>
     <string name="certificate_name">Das Zertifikat von %1$s wurde für einen anderen Namen ausgestellt. Prüfe die Adresse oder richte auf dem Server ein Zertifikat ein, das diesen Namen enthält.</string>

@@ -390,6 +390,18 @@ Choose **TCP** or **TLS** as the way to sign in if your telephone system offers 
 unless you choose, calls arrive at a port of the tablet that every device in your network can send to as well,
 under any name; see [security](security.md#over-udp-the-telephone-takes-calls-from-anybody-in-the-network).
 
+**TLS** also encrypts the sound of a call if the telephone system can do that; in Asterisk that is
+`media_encryption=sdes` for the tablet's account. If it cannot, the call goes on without encryption. Without a port in the address, 5061 is
+used. The telephone system has to show a certificate:
+
+- One from an authority Android trusts is accepted by itself, if it names the address you entered. So is one from an
+  authority of your own, once the authority's certificate is installed in Android's settings; switch the telephone off and
+  on after installing or removing one.
+- One the telephone system made itself is refused at first. The settings then show its SHA-256 fingerprint with a button to
+  trust it. Compare it with the one at the telephone system before you touch it (`openssl x509 -in server.crt -noout
+  -fingerprint -sha256`). The tablet then accepts only that certificate and those issued with its key, whatever name is in them, until you change the address, choose
+  TCP or UDP, or touch **Forget**. If the telephone system shows another one later, the telephone does not sign in and the settings warn you.
+
 - A call shows as a card with **Answer** and **Decline**, also over the lock and other apps, and
   switches the display on.
 - **Door intercom:** enter the intercom's number and up to six buttons as `Name=Keys`, such as
@@ -434,7 +446,7 @@ keeps its stored value until it is.
 | **Display** | Brightness by the light in the room; wake at approach or movement; dimming when idle; display timeout; night mode with its own brightness, clock style and colour |
 | **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls; whether Home Assistant may unlock (off by default) |
 | **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers |
-| **Telephone (SIP)** | Account and transport; door intercom and its buttons; numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
+| **Telephone (SIP)** | Account and transport; with TLS, trusting a certificate the telephone system made itself; door intercom and its buttons; numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
 | **Device** | Which level of rights is active and what is missing, with links to the Android pages; other apps' notifications; pausing videos when leaving their app (on by default); which sensors are reported to Home Assistant; motion detection by camera; [backup](#backup-and-moving-to-another-tablet); version and licences |
 
 Nearly all of these can also be set from Home Assistant, as single entities or as JSON for several
@@ -499,7 +511,7 @@ Only at the tablet: setting, changing and removing the pattern and the password 
 accessibility service. If something you switch on needs the microphone or the camera and Android has not
 allowed it yet, the page says so; the tablet asks when its settings are open. Stored passwords and the token are
 never shown; the page can replace them. If you enter another broker, Home Assistant or telephone server there, or switch the
-encryption to it off, or accept another broker certificate, or allow unencrypted connections while a broker without TLS or an `http` address of Home Assistant is entered, the password or token stored for it is deleted; type it in the same step.
+encryption to it off, or accept another certificate of the broker or the telephone system, or allow unencrypted connections while a broker without TLS or an `http` address of Home Assistant is entered, the password or token stored for it is deleted; type it in the same step.
 
 The page is off unless you switch it on at the tablet. It switches itself off with "Save and
 switch the page off", after 10 minutes without use, after five wrong codes and whenever the
@@ -538,10 +550,9 @@ speakers. Corrections are welcome.
   with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried. Portrait and Android 12 to 16
   have not been tested.
 - **Device owner mode** has been tried briefly on one tablet (Android 17: the lock, calls, a timer, an update, a
-  restart, giving the rights back), not in daily use, and there not with alarms, message cards or the display switched
-  off by Home Assistant.
+  restart, an alarm, a message card, the display switched off by Home Assistant, giving the rights back), not in daily use.
 - The **telephone** has been tested against Asterisk only, not with a FRITZ!Box or a real door
-  intercom.
+  intercom. TLS with its certificates and encrypted sound have been tried in an emulator only, and not with a publicly trusted certificate.
 - **Encrypted MQTT** has been tested with a broker that has a certificate of its own, accepted at the tablet; not with a publicly trusted certificate.
 - **Signed commands** have been tried in an emulator against one Home Assistant (2026.10 in a container), not yet in daily use.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
@@ -591,7 +602,7 @@ speakers. Corrections are welcome.
 | The assistant does not hear | Microphone permission; address, token and pipeline under Voice assistant. The address must be the one Home Assistant answers at: the assistant does not follow a redirect (from `http` to `https`, or to another port), though the dashboard does. While an alarm rings or the panel speaks, the wake word is not listened for |
 | The assistant shows its answer but does not speak it | Does the pipeline have a voice? If it has: the sound is fetched from Home Assistant or from an `https` address it names. An `http` address is fetched only while Home Assistant itself is entered with `http` and unencrypted connections are allowed |
 | The wake word does nothing | Does the **Assistant** button work? If so: speak the word the English way and from closer by, try another one, and switch echo cancellation the other way round. With **In Home Assistant** the pipeline needs a wake word engine. While locked, the assistant must be allowed in the lock settings |
-| The telephone says "not installed" or does not sign in | Is KioLauncher Phone installed from the same build? Has it been given microphone and network? |
+| The telephone says "not installed" or does not sign in | Is KioLauncher Phone installed from the same build? Has it been given microphone and network? With TLS, "io error" often means the certificate: the settings then usually say below the transport what is wrong with it |
 | The wrong language | The launcher follows the system language, or the per-app language on Android 13 and later |
 
 ### Reporting a problem

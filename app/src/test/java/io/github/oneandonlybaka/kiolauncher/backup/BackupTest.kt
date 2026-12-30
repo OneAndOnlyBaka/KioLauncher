@@ -30,7 +30,7 @@ class BackupTest {
         idleDimBrightness = 7, screenTimeoutSeconds = 90, nightSchedule = true, nightStart = "21:00", nightEnd = "07:00",
         nightBrightness = 9, nightClockStyle = null, nightClockColor = null, timerTone = "content://1", timersOnLock = false,
         homeAfterLock = true, appNotifications = false, pauseVideoOnLeave = false, playerAutostart = true, assistEnabled = true,
-        sipEnabled = true, sipServer = "pbx.example", sipUser = "12", sipTransport = "tls", sipDoorNumber = "30",
+        sipEnabled = true, sipServer = "pbx.example", sipUser = "12", sipTransport = "tls", sipCert = "AAAA", sipDoorNumber = "30",
         sipDoorButtons = listOf("Door=#1"), sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true,
         lockRemoteUnlock = true, mqttCertPin = "AA:BB", haUrl = "https://ha.example", assistPipeline = "p1", assistWakeWord = true,
         assistWakeWordModel = WakeWord.entries.last { it.onDevice && it != Config().assistWakeWordModel }, assistWhenLocked = true, assistEchoCancel = true,
@@ -54,7 +54,7 @@ class BackupTest {
         val restored = values(result.config)
         val changed = values(full).filter { (name, value) -> restored[name] != value }.keys
         assertEquals(
-            setOf("lockEnabled", "mqttCertPin", "allowPlain", "signedOnly", "signatureChecked", "remoteConfig", "sipRemoteCalls", "lockRemoteUnlock", "photoFolder"),
+            setOf("lockEnabled", "mqttCertPin", "sipCert", "allowPlain", "signedOnly", "signatureChecked", "remoteConfig", "sipRemoteCalls", "lockRemoteUnlock", "photoFolder"),
             changed,
         )
         // Nothing about signatures is in the file, and putting one back leaves them as they are on the tablet.
@@ -207,13 +207,14 @@ class BackupTest {
 
     @Test
     fun whatIsSetAtTheTabletOnlyIsTakenFromNoPartOfAFile() {
-        val on = """{"lock_enabled":true,"signed_only":true,"signature_checked":true,"photo_folder":"uploads","mqtt_cert_pin":"AA:BB",
+        val on = """{"lock_enabled":true,"signed_only":true,"signature_checked":true,"photo_folder":"uploads","mqtt_cert_pin":"AA:BB","sip_cert":"AAAA","sipCert":"AAAA",
             "pattern":"1234","recovery_password":"x","mqtt_password":"x","ha_token":"x","sip_password":"x","signature_key":"x","setup_identity":"x"}"""
         for (content in listOf(written(tablet = on), written(settings = on), written(on, on))) {
             assertEquals(Config(), Backup.apply(Config(), content, replaces = true).config)
         }
-        val strict = Config(lockEnabled = true, signedOnly = true, signatureChecked = true, photoFolder = "uploads", mqttTls = true, mqttCertPin = "AA:BB")
-        val off = """{"lock_enabled":false,"signed_only":false,"signature_checked":false,"photo_folder":"","mqtt_cert_pin":""}"""
+        val strict = Config(lockEnabled = true, signedOnly = true, signatureChecked = true, photoFolder = "uploads", mqttTls = true, mqttCertPin = "AA:BB",
+            sipTransport = "tls", sipCert = "AAAA")
+        val off = """{"lock_enabled":false,"signed_only":false,"signature_checked":false,"photo_folder":"","mqtt_cert_pin":"","sip_cert":""}"""
         assertEquals(strict, Backup.apply(strict, written(off, off), replaces = true).config)
     }
 
@@ -317,5 +318,18 @@ class BackupTest {
         assertEquals("", pin(trusting.copy(mqttHost = "elsewhere.example")))
         assertEquals("", pin(trusting.copy(mqttPort = 8884)))
         assertEquals("", pin(trusting.copy(mqttTls = false)))
+    }
+
+    @Test
+    fun anAcceptedCertificateStaysWithItsTelephoneSystemOnly() {
+        val trusting = Config(sipServer = "pbx.example:5061", sipTransport = "tls", sipCert = "AAAA")
+        fun cert(file: Config) = Backup.apply(trusting, content(file), replaces = true).config.sipCert
+        assertEquals("AAAA", cert(trusting.copy(sipCert = "", deviceName = "Other")))
+        // Nor is one taken from a file.
+        assertEquals("AAAA", cert(trusting.copy(sipCert = "BBBB")))
+        assertEquals("", cert(trusting.copy(sipServer = "elsewhere.example:5061")))
+        assertEquals("", cert(trusting.copy(sipServer = "pbx.example:5062")))
+        assertEquals("", cert(trusting.copy(sipTransport = "tcp")))
+        assertFalse(Backup.encode(trusting, alarms).contains("AAAA"))
     }
 }

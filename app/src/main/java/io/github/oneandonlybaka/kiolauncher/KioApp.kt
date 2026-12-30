@@ -246,6 +246,7 @@ class KioApp : Application() {
         hasCamera = motion.available,
         hasPattern = lock.hasPattern,
         brokerCertificate = (bridge.status.value as? MqttStatus.Failed)?.certificate,
+        phoneCertificate = phone.certificate.value,
         hasMicrophonePermission = assist.hasMicrophone,
         hasCameraPermission = motion.hasPermission,
     )

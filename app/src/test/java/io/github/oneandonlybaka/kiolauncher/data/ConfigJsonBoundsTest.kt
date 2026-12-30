@@ -16,7 +16,7 @@ class ConfigJsonBoundsTest {
     private fun Config.local() = listOf(
         deviceId, mqttHost, mqttPort, mqttTls, allowPlain, signedOnly, signatureChecked, mqttUser, mqttTopic, remoteConfig, lockEnabled, photoFolder,
         sipEnabled, sipServer, sipUser, sipTransport, sipDoorNumber, sipDoorButtons, sipTargets, sipAnswerLocked, sipRemoteCalls, lockRemoteUnlock,
-        mqttCertPin, haUrl,
+        mqttCertPin, sipCert, haUrl,
     )
 
     private fun fields(json: String) = Json.parseToJsonElement(json) as JsonObject
@@ -46,14 +46,14 @@ class ConfigJsonBoundsTest {
         // Flipping every switch that is the tablet's own changes nothing of what is published.
         val flipped = full.copy(
             mqttTls = true, allowPlain = false, signedOnly = true, signatureChecked = false, remoteConfig = false, lockEnabled = false, sipEnabled = false,
-            sipAnswerLocked = true, sipRemoteCalls = false, lockRemoteUnlock = false, mqttPort = 8883, photoFolder = "", mqttCertPin = "",
+            sipAnswerLocked = true, sipRemoteCalls = false, lockRemoteUnlock = false, mqttPort = 8883, photoFolder = "", mqttCertPin = "", sipCert = "",
         )
         assertEquals(json, ConfigJson.encode(flipped))
     }
 
     private val localNames = listOf(
         "device_id", "mqtt_host", "mqtt_port", "mqtt_tls", "allow_plain", "signed_only", "signature_checked", "signature_key", "mqtt_user", "mqtt_password",
-        "mqtt_topic", "mqtt_cert_pin", "remote_config", "lock_enabled", "lock_remote_unlock", "pattern", "pattern_hash", "pattern_recovery", "recovery_password",
+        "mqtt_topic", "mqtt_cert_pin", "sip_cert", "remote_config", "lock_enabled", "lock_remote_unlock", "pattern", "pattern_hash", "pattern_recovery", "recovery_password",
         "ha_token", "token", "photo_folder", "sip_enabled", "sip_server", "sip_user", "sip_password", "sip_transport", "sip_answer_locked", "sip_remote_calls",
         "setup_enabled", "setup_identity", "ha_url_pinned",
     )

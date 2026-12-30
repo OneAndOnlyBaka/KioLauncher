@@ -92,6 +92,7 @@ internal class SettingsFormState(
     sipUser: MutableState<String>,
     sipPassword: MutableState<String>,
     sipTransport: MutableState<String>,
+    sipCert: MutableState<String>,
     sipDoorNumber: MutableState<String>,
     sipDoorButtons: MutableState<String>,
     sipTargets: MutableState<String>,
@@ -189,6 +190,7 @@ internal class SettingsFormState(
     /** What was typed as the new password of the SIP account; empty leaves the stored one. */
     var sipPassword by sipPassword
     var sipTransport by sipTransport
+    var sipCert by sipCert
     var sipDoorNumber by sipDoorNumber
 
     /** One door button on each line. */
@@ -375,6 +377,7 @@ internal class SettingsFormState(
             sipServer = if (sipServerValid) sipServer.trim() else stored.sipServer,
             sipUser = if (sipUserValid) sipUser.trim() else stored.sipUser,
             sipTransport = sipTransport,
+            sipCert = if (sipTransport == "tls") sipCert else "",
             sipDoorNumber = sipDoorNumber.trim().take(SetupForm.MAX_DOOR_NUMBER),
             sipDoorButtons = if (sipDoorButtonsValid) filledLines(sipDoorButtons) else stored.sipDoorButtons,
             sipTargets = if (sipTargetsValid) filledLines(sipTargets) else stored.sipTargets,
@@ -465,6 +468,7 @@ internal fun rememberSettingsFormState(config: Config, lock: LockController): Se
         sipUser = rememberSaveable { mutableStateOf(config.sipUser) },
         sipPassword = rememberSaveable { mutableStateOf("") },
         sipTransport = rememberSaveable { mutableStateOf(config.sipTransport) },
+        sipCert = rememberSaveable { mutableStateOf(config.sipCert) },
         sipDoorNumber = rememberSaveable { mutableStateOf(config.sipDoorNumber) },
         sipDoorButtons = rememberSaveable { mutableStateOf(config.sipDoorButtons.joinToString("\n")) },
         sipTargets = rememberSaveable { mutableStateOf(config.sipTargets.joinToString("\n")) },

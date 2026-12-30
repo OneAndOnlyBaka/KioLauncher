@@ -40,6 +40,7 @@ object PhoneWire {
         putString("user", line.user)
         putString("transport", line.transport)
         putString("password", line.password)
+        putString("certificate", line.certificate)
     }
 
     fun line(bundle: Bundle) = PhoneLine(
@@ -48,15 +49,20 @@ object PhoneWire {
         user = bundle.getString("user").orEmpty(),
         transport = bundle.getString("transport").orEmpty(),
         password = bundle.getString("password").orEmpty(),
+        certificate = bundle.getString("certificate").orEmpty(),
     )
 
-    /** [microphone] and [network]: whether the telephone app holds the permissions it needs. */
+    /**
+     * [microphone] and [network]: whether the telephone app holds the permissions it needs. [certificate]: the one
+     * over which signing in failed.
+     */
     data class State(
         val status: PhoneStatus,
         val call: PhoneCall?,
         val microphone: Boolean,
         val network: Boolean,
         val version: Int = VERSION,
+        val certificate: PhoneCertificate? = null,
     )
 
     fun state(state: State) = Bundle().apply {
@@ -66,6 +72,11 @@ object PhoneWire {
         putBoolean("network", state.network)
         putInt("version", state.version)
         state.call?.let { putBundle("call", call(it)) }
+        state.certificate?.let {
+            putString("certificate", it.encoded)
+            putString("certificate_fault", it.fault.id)
+            putString("certificate_server", it.server)
+        }
     }
 
     fun state(bundle: Bundle) = State(
@@ -79,7 +90,15 @@ object PhoneWire {
         microphone = bundle.getBoolean("microphone", true),
         network = bundle.getBoolean("network", true),
         version = bundle.getInt("version"),
+        certificate = certificate(
+            bundle.getString("certificate"), bundle.getString("certificate_fault"), bundle.getString("certificate_server"),
+        ),
     )
+
+    internal fun certificate(encoded: String?, fault: String?, server: String?): PhoneCertificate? {
+        if (encoded.isNullOrEmpty() || encoded.length > PhoneCertificate.MAX_LENGTH) return null
+        return CertificateFault.entries.firstOrNull { it.id == fault }?.let { PhoneCertificate(encoded, it, server.orEmpty()) }
+    }
 
     private fun call(call: PhoneCall): Bundle = Bundle().apply {
         putString("phase", call.phase.id)

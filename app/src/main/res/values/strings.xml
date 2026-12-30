@@ -433,7 +433,7 @@
     <string name="phone_status_ready">Signed in.</string>
     <string name="phone_status_failed">Signing in failed: %1$s</string>
     <string name="phone_server">Address of the telephone system</string>
-    <string name="phone_server_hint">With “:port” if it is not 5060.</string>
+    <string name="phone_server_hint">With “:port” unless it is 5060, or 5061 with TLS.</string>
     <string name="phone_targets">Whom to call</string>
     <string name="phone_targets_hint">One per line as Name=Number, for example Front door=**610.</string>
     <string name="phone_answer_locked">Take calls while the tablet is locked as well</string>
@@ -525,6 +525,11 @@
     <string name="lock_remote_unlock">Home Assistant may unlock</string>
     <string name="lock_remote_unlock_hint">When this is off, the lock opens with the pattern only. Home Assistant can lock either way.</string>
     <string name="mqtt_cert_changed">The broker shows a different certificate than the one you accepted. If you did not replace it yourself, somebody may be listening in: do not accept it. New fingerprint: %1$s</string>
+    <string name="phone_cert_unknown">The telephone system shows a certificate it made itself. Compare this fingerprint with the one at your telephone system before you accept it: %1$s</string>
+    <string name="phone_cert_changed">The telephone system shows a different certificate than the one you accepted. If you did not replace it yourself, somebody may be listening in: do not accept it. New fingerprint: %1$s</string>
+    <string name="phone_cert_trusted">Trusting the telephone system\'s own certificate %1$s</string>
+    <string name="phone_cert_authority">The telephone system\'s certificate was issued by an authority Android does not know, was made for another address, or has expired. Install the certificate of the authority in Android\'s settings, enter the address that the certificate names, then switch the telephone off and on. Fingerprint: %1$s</string>
+    <string name="phone_cert_expired">The telephone system\'s certificate has expired or is not valid yet. Renew it there, and check the tablet\'s date. Fingerprint: %1$s</string>
     <string name="certificate_unknown">Android does not trust the certificate of %1$s. If it comes from an authority of your own, install that authority\'s certificate in Android\'s settings (Security → Encryption &amp; credentials → Install a certificate → CA certificate). Accepting the broker\'s certificate does not cover this address.</string>
     <string name="certificate_date">The certificate of %1$s has expired or is not valid yet. Check the date and time of this device, and otherwise renew the certificate on the server.</string>
     <string name="certificate_name">The certificate of %1$s was issued for a different name. Check the address, or have the server use a certificate that contains this name.</string>

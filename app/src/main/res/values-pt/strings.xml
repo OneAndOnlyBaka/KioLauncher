@@ -432,7 +432,7 @@
     <string name="phone_status_ready">Registado.</string>
     <string name="phone_status_failed">O registo falhou: %1$s</string>
     <string name="phone_server">Endereço da central telefónica</string>
-    <string name="phone_server_hint">Com “:porta” se não for 5060.</string>
+    <string name="phone_server_hint">Com “:porta” se não for 5060, ou 5061 com TLS.</string>
     <string name="phone_targets">Para quem ligar</string>
     <string name="phone_targets_hint">Um por linha, como Nome=Número, por exemplo Porta da frente=**610.</string>
     <string name="phone_answer_locked">Atender chamadas também com o tablet bloqueado</string>
@@ -524,6 +524,11 @@
     <string name="lock_remote_unlock">Home Assistant pode desbloquear</string>
     <string name="lock_remote_unlock_hint">Se estiver desligado, o bloqueio só abre com o padrão. O Home Assistant pode bloquear em qualquer caso.</string>
     <string name="mqtt_cert_changed">O broker mostra um certificado diferente do que aceitou. Se não o substituiu, alguém pode estar a escutar: não o aceite. Nova impressão digital: %1$s</string>
+    <string name="phone_cert_unknown">A central telefónica mostra um certificado criado por ela própria. Compare esta impressão digital com a da sua central telefónica antes de o aceitar: %1$s</string>
+    <string name="phone_cert_changed">A central telefónica mostra um certificado diferente do que aceitou. Se não o substituiu, alguém pode estar a escutar: não o aceite. Nova impressão digital: %1$s</string>
+    <string name="phone_cert_trusted">O certificado próprio da central telefónica é de confiança: %1$s</string>
+    <string name="phone_cert_authority">O certificado da central telefónica vem de uma autoridade que o Android não conhece, foi feito para outro endereço ou expirou. Instale o certificado da autoridade nas definições do Android, introduza o endereço indicado no certificado e depois desligue e volte a ligar o telefone. Impressão digital: %1$s</string>
+    <string name="phone_cert_expired">O certificado da central telefónica expirou ou ainda não é válido. Renove-o e verifique a data do tablet. Impressão digital: %1$s</string>
     <string name="certificate_unknown">O Android não confia no certificado de %1$s. Se vier de uma autoridade própria, instala o certificado dessa autoridade nas definições do Android (Segurança → Encriptação e credenciais → Instalar um certificado → Certificado da AC). Aceitar o certificado do broker não abrange este endereço.</string>
     <string name="certificate_date">O certificado de %1$s expirou ou ainda não é válido. Verifica a data e a hora deste dispositivo; se estiverem certas, renova o certificado no servidor.</string>
     <string name="certificate_name">O certificado de %1$s foi emitido para outro nome. Verifica o endereço ou configura no servidor um certificado que contenha este nome.</string>
