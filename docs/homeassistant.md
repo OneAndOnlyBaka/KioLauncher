@@ -796,8 +796,8 @@ This example has not been run against a Home Assistant installation; adapt the s
 
 ## Telephone
 
-With the telephone switched on (Settings → Telephone (SIP), or the setup page in the browser) and the
-app "KioLauncher Phone" installed beside the launcher, the tablet signs in at a SIP telephone system such as Asterisk or a FRITZ!Box. A call shows as a
+With the app "KioLauncher Phone" installed beside the launcher and the telephone switched on (Settings → Telephone (SIP),
+or the setup page in the browser; both offer it only while the app is installed), the tablet signs in at a SIP telephone system such as Asterisk or a FRITZ!Box. A call shows as a
 card with large buttons, also above the lock and above other apps; the display comes on and stays
 on while it lasts. Sound only.
 
@@ -805,7 +805,7 @@ on while it lasts. Sound only.
 |---|---|---|
 | Call | sensor | `idle`, `ringing`, `dialing` or `active` |
 | Caller | sensor | Name or number of the other side; empty without a call |
-| Telephone line | sensor | `ready`, `connecting`, `failed`, `off`, or `missing` while the phone app is not installed |
+| Telephone line | sensor | `ready`, `connecting`, `failed`, `off`, or `missing` while the telephone is switched on but the phone app is not installed |
 | Answer call, Hang up | button | |
 
 More goes over `kiolauncher/<id>/call/command`.

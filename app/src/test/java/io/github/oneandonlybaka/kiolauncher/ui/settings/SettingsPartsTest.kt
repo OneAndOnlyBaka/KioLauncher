@@ -52,16 +52,21 @@ class SettingsPartsTest {
 
     @Test
     fun phoneTroubleCountsOnlyWhileThePhoneIsOn() {
-        for (status in listOf(PhoneStatus.Failed("no route"), PhoneStatus.Missing)) {
-            val on = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = true, status, phoneNeedsSetup = false)
-            val off = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = false, status, phoneNeedsSetup = true)
-            assertEquals(setOf(Section.Phone), on)
-            assertEquals(emptySet<Section>(), off)
-        }
+        val failed = PhoneStatus.Failed("no route")
+        val on = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = true, failed, phoneNeedsSetup = false)
+        val off = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = false, failed, phoneNeedsSetup = true)
+        assertEquals(setOf(Section.Phone), on)
+        assertEquals(emptySet<Section>(), off)
         val needsSetup = sectionsNeedingAttention(
             MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = true, PhoneStatus.Ready, phoneNeedsSetup = true,
         )
         assertEquals(setOf(Section.Phone), needsSetup)
+    }
+
+    @Test
+    fun theTelephoneIsOfferedOnlyWithItsApp() {
+        assertEquals(Section.entries, sectionsShown(phoneInstalled = true))
+        assertEquals(Section.entries - Section.Phone, sectionsShown(phoneInstalled = false))
     }
 
     @Test

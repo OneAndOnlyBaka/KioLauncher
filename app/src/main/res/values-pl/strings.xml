@@ -426,7 +426,7 @@
     <string name="news_photo_unreadable">Nie można odczytać zdjęcia: %1$s</string>
     <string name="phone">Telefon (SIP)</string>
     <string name="phone_enabled">Używaj telefonu</string>
-    <string name="phone_hint">Rejestruje tablet w centrali telefonicznej (Asterisk, FRITZ!Box): połączenia, na przykład z bramofonu, pojawiają się wtedy w launcherze. Tylko dźwięk. Wymaga aplikacji „KioLauncher Phone” zainstalowanej obok launchera.</string>
+    <string name="phone_hint">Rejestruje tablet w centrali telefonicznej (Asterisk, FRITZ!Box): połączenia, na przykład z bramofonu, pojawiają się wtedy w launcherze. Tylko dźwięk.</string>
     <string name="phone_status_off">Nie zarejestrowano.</string>
     <string name="phone_status_connecting">Rejestrowanie …</string>
     <string name="phone_status_ready">Zarejestrowano.</string>

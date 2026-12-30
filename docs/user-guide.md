@@ -383,8 +383,9 @@ streaming service.
 
 The telephone is a second, optional app, **KioLauncher Phone**. Install it beside the launcher,
 then enter one account at your telephone system (Asterisk, a FRITZ!Box, …) under
-Settings → Telephone (SIP) and touch the button that grants the phone app its microphone and
-network permissions. Both apps must come from the same build or release. Changing the account later ends a running call.
+Settings → Telephone (SIP), an area that is there only while the phone app is installed, and touch the button that grants the phone app its microphone and
+network permissions. Both apps must come from the same build or release; a phone app signed with another key counts as not installed. If you
+remove the phone app, the account stays stored and is used again once the app is back. Changing the account later ends a running call.
 
 Choose **TCP** or **TLS** as the way to sign in if your telephone system offers it. Over UDP, which is what is set
 unless you choose, calls arrive at a port of the tablet that every device in your network can send to as well,
@@ -446,7 +447,7 @@ keeps its stored value until it is.
 | **Display** | Brightness by the light in the room; wake at approach or movement; dimming when idle; display timeout; night mode with its own brightness, clock style and colour |
 | **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls; whether Home Assistant may unlock (off by default) |
 | **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers |
-| **Telephone (SIP)** | Account and transport; with TLS, trusting a certificate the telephone system made itself; door intercom and its buttons; numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
+| **Telephone (SIP)** | Only while KioLauncher Phone is installed. Account and transport; with TLS, trusting a certificate the telephone system made itself; door intercom and its buttons; numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
 | **Device** | Which level of rights is active and what is missing, with links to the Android pages; other apps' notifications; pausing videos when leaving their app (on by default); which sensors are reported to Home Assistant; motion detection by camera; [backup](#backup-and-moving-to-another-tablet); version and licences |
 
 Nearly all of these can also be set from Home Assistant, as single entities or as JSON for several
@@ -492,7 +493,7 @@ Afterwards:
 
 Under Settings → Connection → Setup by browser the tablet offers a small web page in your network and shows
 its address and a six-digit code. Open the address on a computer or phone, exactly as shown and with
-`https://`, and enter the code. The page has the same eight areas as the settings on the tablet, one for the photos and one for its certificate.
+`https://`, and enter the code. The page has the same areas as the settings on the tablet (the telephone only while its app is installed), one for the photos and one for its certificate.
 Each area is saved by itself with its own button; what you do not save is lost when you open another one. If
 something in an area is not accepted, nothing of it is stored, the fields concerned are marked, and passwords have
 to be typed once more.
@@ -602,7 +603,8 @@ speakers. Corrections are welcome.
 | The assistant does not hear | Microphone permission; address, token and pipeline under Voice assistant. The address must be the one Home Assistant answers at: the assistant does not follow a redirect (from `http` to `https`, or to another port), though the dashboard does. While an alarm rings or the panel speaks, the wake word is not listened for |
 | The assistant shows its answer but does not speak it | Does the pipeline have a voice? If it has: the sound is fetched from Home Assistant or from an `https` address it names. An `http` address is fetched only while Home Assistant itself is entered with `http` and unencrypted connections are allowed |
 | The wake word does nothing | Does the **Assistant** button work? If so: speak the word the English way and from closer by, try another one, and switch echo cancellation the other way round. With **In Home Assistant** the pipeline needs a wake word engine. While locked, the assistant must be allowed in the lock settings |
-| The telephone says "not installed" or does not sign in | Is KioLauncher Phone installed from the same build? Has it been given microphone and network? With TLS, "io error" often means the certificate: the settings then usually say below the transport what is wrong with it |
+| "Telephone (SIP)" is missing in the settings | Is KioLauncher Phone installed, and from the same build or release as the launcher? |
+| The telephone does not sign in | Has KioLauncher Phone been given microphone and network? With TLS, "io error" often means the certificate: the settings then usually say below the transport what is wrong with it |
 | The wrong language | The launcher follows the system language, or the per-app language on Android 13 and later |
 
 ### Reporting a problem

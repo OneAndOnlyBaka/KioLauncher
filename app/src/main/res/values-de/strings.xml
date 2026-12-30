@@ -426,7 +426,7 @@
     <string name="news_photo_unreadable">Foto nicht lesbar: %1$s</string>
     <string name="phone">Telefon (SIP)</string>
     <string name="phone_enabled">Telefon verwenden</string>
-    <string name="phone_hint">Meldet das Tablet an einer Telefonanlage an (Asterisk, FRITZ!Box): Anrufe, etwa von der Türsprechstelle, erscheinen dann im Launcher. Nur Ton. Braucht die App „KioLauncher Telefon“ neben dem Launcher.</string>
+    <string name="phone_hint">Meldet das Tablet an einer Telefonanlage an (Asterisk, FRITZ!Box): Anrufe, etwa von der Türsprechstelle, erscheinen dann im Launcher. Nur Ton.</string>
     <string name="phone_status_off">Nicht angemeldet.</string>
     <string name="phone_status_connecting">Anmeldung läuft …</string>
     <string name="phone_status_ready">Angemeldet.</string>

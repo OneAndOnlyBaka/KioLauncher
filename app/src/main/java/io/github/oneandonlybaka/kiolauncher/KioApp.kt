@@ -233,7 +233,7 @@ class KioApp : Application() {
     val setupServer by lazy {
         SetupServer(
             this, settings, secrets, backup, background, photoAlbum, photoUploads, { bridge.status.value }, { phone.status.value },
-            signature, { bridge.signatureCheck.value }, ::setupOffer,
+            { phone.installed.value }, signature, { bridge.signatureCheck.value }, ::setupOffer,
         )
     }
 

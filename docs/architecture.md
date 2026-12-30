@@ -423,6 +423,8 @@ that play on the tablet, and stops the tablet's own player through Home Assistan
 
 The launcher shows the call cards and holds the settings; the phone app only speaks SIP. It keeps
 neither calls nor the account: on every connection the launcher sends the account and password again.
+Without the phone app, or with one signed with another key, the settings and the setup page leave the telephone's area out
+(`sectionsShown`, `SetupSection.shown`); what is stored stays.
 
 ```mermaid
 sequenceDiagram

@@ -426,7 +426,7 @@
     <string name="news_photo_unreadable">Foto ilegível: %1$s</string>
     <string name="phone">Telefone (SIP)</string>
     <string name="phone_enabled">Usar o telefone</string>
-    <string name="phone_hint">Regista o tablet numa central telefónica (Asterisk, FRITZ!Box): as chamadas, por exemplo de um posto de porta, aparecem então no launcher. Apenas som. Requer a app “KioLauncher Phone” instalada ao lado do launcher.</string>
+    <string name="phone_hint">Regista o tablet numa central telefónica (Asterisk, FRITZ!Box): as chamadas, por exemplo de um posto de porta, aparecem então no launcher. Apenas som.</string>
     <string name="phone_status_off">Não registado.</string>
     <string name="phone_status_connecting">A registar…</string>
     <string name="phone_status_ready">Registado.</string>

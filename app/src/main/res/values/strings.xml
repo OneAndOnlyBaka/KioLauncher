@@ -427,7 +427,7 @@
     <string name="news_photo_unreadable">Photo unreadable: %1$s</string>
     <string name="phone">Telephone (SIP)</string>
     <string name="phone_enabled">Use the telephone</string>
-    <string name="phone_hint">Signs the tablet in at a telephone system (Asterisk, FRITZ!Box): calls, from a door station for instance, then appear in the launcher. Sound only. Needs the app “KioLauncher Phone” installed beside the launcher.</string>
+    <string name="phone_hint">Signs the tablet in at a telephone system (Asterisk, FRITZ!Box): calls, from a door station for instance, then appear in the launcher. Sound only.</string>
     <string name="phone_status_off">Not signed in.</string>
     <string name="phone_status_connecting">Signing in …</string>
     <string name="phone_status_ready">Signed in.</string>

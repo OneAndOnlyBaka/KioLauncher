@@ -426,7 +426,7 @@
     <string name="news_photo_unreadable">Foto onleesbaar: %1$s</string>
     <string name="phone">Telefoon (SIP)</string>
     <string name="phone_enabled">Telefoon gebruiken</string>
-    <string name="phone_hint">Meldt de tablet aan bij een telefooncentrale (Asterisk, FRITZ!Box): oproepen, bijvoorbeeld van een deurpost, verschijnen dan in de launcher. Alleen geluid. Hiervoor moet de app “KioLauncher Phone” naast de launcher geïnstalleerd zijn.</string>
+    <string name="phone_hint">Meldt de tablet aan bij een telefooncentrale (Asterisk, FRITZ!Box): oproepen, bijvoorbeeld van een deurpost, verschijnen dan in de launcher. Alleen geluid.</string>
     <string name="phone_status_off">Niet aangemeld.</string>
     <string name="phone_status_connecting">Aanmelden …</string>
     <string name="phone_status_ready">Aangemeld.</string>
