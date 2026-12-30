@@ -293,7 +293,7 @@ class KioApp : Application() {
             KioAccessibilityService.onForeground = ::onForegroundApp
             guardAndroidWhileLocked()
             comeToFrontWhenLocking()
-            launch(Dispatchers.Main) { homeReturn.comeBack(launcherInFront.value) }
+            launch(Dispatchers.Main) { homeReturn.comeBack() }
             background.start()
             watchOverlay()
             motion.start()
@@ -673,6 +673,13 @@ class KioApp : Application() {
         if (pkg in TRANSIENT_PACKAGES) return
         bridge.setState(Keys.FOREGROUND_APP, pkg)
         videoPause.cameToFront(pkg)
+        // An app may open over the launcher in the dark, for instance with the camera key. The launcher hears nothing of
+        // it then, as it has left the front already. A keyboard is no such app: the launcher stays in front beneath it.
+        val awake = getSystemService(PowerManager::class.java).isInteractive
+        if (awake && pkg != packageName && !launcherInFront.value) {
+            behindAnotherApp = true
+            homeReturn.note(false)
+        }
         // Without device owner rights this is what keeps the lock in place:
         // whatever else comes to the front while locked, the launcher goes back on top.
         if (lock.locked.value && pkg != packageName) bringLauncherToFront()

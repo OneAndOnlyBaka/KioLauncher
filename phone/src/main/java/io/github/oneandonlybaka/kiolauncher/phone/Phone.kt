@@ -55,13 +55,24 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /** Whether the account in use has had its second attempt at once, see [tryAgain]. */
     private var triedAgain = false
 
-    private class Leg(val call: Call, var phase: CallPhase, var since: Long = 0L, var held: Boolean = false)
+    /** One call. [taken]: a call that came in was answered here, by touch or by a command that may do so. */
+    private class Leg(
+        val call: Call,
+        var phase: CallPhase,
+        var since: Long = 0L,
+        var held: Boolean = false,
+        var taken: Boolean = false,
+    )
 
     /** The call that is spoken in, rings or is being dialled. */
     private var front: Leg? = null
 
     /** A second call: one that knocks while the first runs (phase Ringing), or one put on hold. */
     private var back: Leg? = null
+
+    /** The call begun here last, and whether one is being begun: see [outgoing]. */
+    private var placed: Call? = null
+    private var placing = false
 
     /** Keys waiting to be sent by a call that was made only to send them. */
     private var errand: String? = null
@@ -126,6 +137,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         back = null
         errand = null
         errandRunning = false
+        placed = null
         call.value = null
         runCatching { core?.terminateAllCalls() }
     }
@@ -319,6 +331,13 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
 
     private fun outgoing(changed: Call): Boolean {
         if (isKnown(changed)) return false
+        // Begun by the library, for a transfer for instance: nobody at the tablet or in Home Assistant asked for it.
+        if (!placing && placed?.nativePointer != changed.nativePointer) {
+            Log.w(TAG, "call: not begun here, ended")
+            // Not from within the report, while the library is still beginning it: the call it came from was lost then too.
+            onMain { changed.terminate() }
+            return false
+        }
         // Dialled during a call: that call waits on hold meanwhile.
         front?.let { first ->
             first.held = true
@@ -329,7 +348,15 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     }
 
     private fun connected(core: Core, changed: Call, state: Call.State): Boolean {
-        val leg = front?.takeIf { it.isOf(changed) } ?: return false
+        val leg = listOfNotNull(front, back).firstOrNull { it.isOf(changed) }
+        // One that is not known here was turned away or forgotten: nobody would see that it runs.
+        if (leg == null || takenByItself(leg.phase, leg.taken)) {
+            Log.w(TAG, "call: not taken here, ended")
+            changed.microphoneMuted = true
+            onMain { changed.terminate() }
+            return false
+        }
+        if (leg !== front) return false
         // A tablet has no earpiece: the call is heard over its loudspeaker.
         core.audioDevices
             .firstOrNull { it.type == AudioDevice.Type.Speaker && it.hasCapability(AudioDevice.Capabilities.CapabilityPlay) }
@@ -386,11 +413,13 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         if (!hasMicrophone) return@onMain
         val second = back
         if (first.phase == CallPhase.Ringing) {
+            first.taken = true
             first.call.accept()
         } else if (second != null && second.phase == CallPhase.Ringing) {
             first.held = true
             back = first
             front = second
+            second.taken = true
             // Taking a call puts the one that runs on hold; the library sees to that.
             second.call.accept()
             publish()
@@ -431,6 +460,16 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /** The SIP address of a number at the own server; a country prefix set for the account is applied. */
     private fun addressOf(phone: Core, number: String): Address? = phone.interpretUrl(number, true)
 
+    /** Begins a call. The library may report it before it hands it over, or only afterwards. */
+    private fun place(phone: Core, address: Address): Call? {
+        placing = true
+        return try {
+            phone.inviteAddress(address).also { placed = it }
+        } finally {
+            placing = false
+        }
+    }
+
     /** Calls a number. During a call that is a second call, and the first waits on hold. */
     fun dial(number: String) = onMain {
         val phone = core ?: return@onMain
@@ -438,7 +477,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         val first = front
         if (first != null && (first.phase != CallPhase.Active || back != null || errandRunning)) return@onMain
         if (!hasMicrophone || !PhoneRules.dialable(number)) return@onMain
-        addressOf(phone, number)?.let { phone.inviteAddress(it) }
+        addressOf(phone, number)?.let { place(phone, it) }
     }
 
     /** Sends key tones into the running call, e.g. the code that opens a door. */
@@ -464,13 +503,13 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         val address = addressOf(phone, number) ?: return@onMain
         errand = keys
         errandRunning = true
-        val placed = phone.inviteAddress(address)
-        if (placed == null) {
+        val begun = place(phone, address)
+        if (begun == null) {
             errand = null
             errandRunning = false
         } else {
             // Off from the first moment, not only once the intercom has answered.
-            placed.microphoneMuted = true
+            begun.microphoneMuted = true
         }
     }
 
@@ -547,6 +586,9 @@ internal fun arrival(front: CallPhase?, hasSecond: Boolean, errandRunning: Boole
     !hasSecond && front == CallPhase.Active && !errandRunning -> Arrival.Knocks
     else -> Arrival.Busy
 }
+
+/** Whether a call that came in, and is now connected, was answered by the library and not by anybody here. */
+internal fun takenByItself(phase: CallPhase, taken: Boolean): Boolean = phase == CallPhase.Ringing && !taken
 
 /** Whether a call that is held to be in [phase] has gone on without that being noticed, now that it is in [state]. */
 internal fun missed(phase: CallPhase, state: Call.State): Boolean = when (state) {

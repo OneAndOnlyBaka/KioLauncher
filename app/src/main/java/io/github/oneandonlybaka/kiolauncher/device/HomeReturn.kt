@@ -16,12 +16,18 @@ class HomeReturn(private val context: Context) {
     /** Whether the launcher was in front when the process before this one ended; read before anything is noted anew. */
     private val wasInFront = store.getBoolean(IN_FRONT, false)
 
-    /** Notes whether the launcher is what the tablet shows, or would show if the display were on. */
-    fun note(inFront: Boolean) = store.edit().putBoolean(IN_FRONT, inFront).apply()
+    /** The launcher has been in front since this process began: whatever is in front now was opened after that. */
+    private var wasSeen = false
 
-    /** Opens the launcher as the home screen if it was in front before and is not now. */
-    fun comeBack(inFront: Boolean) {
-        if (!returns(wasInFront, inFront, isHome())) return
+    /** Notes whether the launcher is what the tablet shows, or would show if the display were on. */
+    fun note(inFront: Boolean) {
+        if (inFront) wasSeen = true
+        store.edit().putBoolean(IN_FRONT, inFront).apply()
+    }
+
+    /** Opens the launcher as the home screen if it was in front before and has not been since. */
+    fun comeBack() {
+        if (!returns(wasInFront, wasSeen, isHome())) return
         // Android lets the home app do this from the background. The display stays as it is.
         runCatching { context.startActivity(home().setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
@@ -35,6 +41,6 @@ class HomeReturn(private val context: Context) {
         private const val IN_FRONT = "in_front"
 
         /** Another app that was in front stays there, and so does another home app if that is the one chosen. */
-        internal fun returns(wasInFront: Boolean, inFront: Boolean, isHome: Boolean) = wasInFront && !inFront && isHome
+        internal fun returns(wasInFront: Boolean, wasSeen: Boolean, isHome: Boolean) = wasInFront && !wasSeen && isHome
     }
 }

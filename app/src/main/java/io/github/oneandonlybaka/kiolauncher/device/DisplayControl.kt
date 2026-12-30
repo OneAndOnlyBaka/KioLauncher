@@ -121,6 +121,16 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) : Dimm
         }
     }
 
+    /**
+     * Gives up device owner rights; the display can then only be switched off via the accessibility service. Android
+     * keeps its lock screen switched off after that and shows no setting for it, so it is switched on again before.
+     */
+    fun giveUpDeviceOwner() {
+        runCatching { policy.setKeyguardDisabled(admin, false) }
+        @Suppress("DEPRECATION")
+        runCatching { policy.clearDeviceOwnerApp(context.packageName) }
+    }
+
     /** Applies a command from Home Assistant or the launcher. Returns false if nothing could be done. */
     fun apply(command: LightCommand): Boolean {
         var done = false

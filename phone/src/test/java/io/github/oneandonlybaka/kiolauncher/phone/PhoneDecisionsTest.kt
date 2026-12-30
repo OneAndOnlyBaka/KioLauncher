@@ -124,6 +124,15 @@ class PhoneDecisionsTest {
     }
 
     @Test
+    fun aCallNobodyTookIsNotLetThrough() {
+        assertTrue(takenByItself(CallPhase.Ringing, taken = false))
+        assertFalse(takenByItself(CallPhase.Ringing, taken = true))
+        // Dialled here, or running already and taken back from hold.
+        assertFalse(takenByItself(CallPhase.Dialing, taken = false))
+        assertFalse(takenByItself(CallPhase.Active, taken = false))
+    }
+
+    @Test
     fun aCallThatIsWhatItIsSaidToBeIsLeftAlone() {
         assertFalse(missed(CallPhase.Ringing, Call.State.IncomingReceived))
         assertFalse(missed(CallPhase.Dialing, Call.State.OutgoingRinging))

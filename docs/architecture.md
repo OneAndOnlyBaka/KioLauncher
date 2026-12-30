@@ -311,13 +311,18 @@ flowchart LR
 
 Where the launcher's process ends while the display is dark, for an update above all, Android goes on with the home
 screen that lies beneath, the one the tablet came with. The launcher therefore stores whether it was in front, and opens
-itself as the home screen when it starts again (`HomeReturn`); another app that was in front stays there. Tried on an
-emulator with Android 11 only.
+itself as the home screen when it starts again (`HomeReturn`); another app that was in front stays there, and so does one
+opened from the launcher since. An app that opens over it in the dark is noticed only with the accessibility service.
 
 The accessibility service is configured as narrowly as Android allows: it receives only
 window-state changes and cannot read window content (`canRetrieveWindowContent="false"`).
 
-Device owner mode has been tried in emulators only (Android 16 and 17), not on a real tablet.
+Giving device owner rights back (`DisplayControl.giveUpDeviceOwner`) switches Android's lock screen on again first: Android
+keeps it off otherwise.
+
+Device owner mode has been tried on one tablet (Android 17) with the lock, calls, a timer, an update in the dark, a restart
+and giving the rights back. Not tried there: alarms, message cards, `lockNow`, safe mode, and that the lock screen is on
+again after giving the rights back.
 
 ## Lock and rest screen
 
@@ -701,6 +706,16 @@ What is built in against misuse. What is still a problem is in [known problems](
   (`Phone.leave`): both use one connection, by which a telephone system may tell devices apart, so a late sign-out of
   the old account would sign out the new one too. Until then calls are neither made nor taken. Changes that follow each
   other within 0.3 seconds count as one.
+- The other side of a call cannot send the tablet on to somebody else. Left to itself the library follows such a transfer
+  (SIP REFER) without asking, to any number and any server, with the microphone open and also while locked; that is
+  switched off (`PhoneCore.create`), and a call the app did not begin is ended (`Phone.outgoing`).
+- Nor can a new call take the place of the running one by itself (SIP `Replaces`). The library would answer it, with the
+  microphone open even if the running call is muted or on hold. That is switched off in the same place, so it rings like
+  any second call, and a call that is reported as connected without having been taken here is ended (`Phone.connected`).
+  One case stays: where the new call names the same caller as the running one, the library moves it under the call it
+  has already and reports nothing, whatever the setting says; see [security](security.md).
+- Both were tried on an emulator over UDP, each barrier alone. The two settings are not part of the library's documented
+  functions: try them again after an update of Linphone.
 - The library's `Core` is started once and kept, also while no account is entered, and the phone app's process ends with
   its service or with the launcher (`PhoneCore.create`, `PhoneService.end`). Each start leaves a listener with Android
   that Linphone 5.5.52 never takes back; past about fifty a call rings at the telephone system while the tablet shows

@@ -164,6 +164,11 @@ connection only.
 This comes from reading the code and the library's description. **Neither the call from another device nor the
 closed port has been tried on a tablet yet.**
 
+Whoever can also read the traffic between the tablet and the telephone system can take over a call that runs: a new
+call that names the same caller and the marks of the running one takes its place, and the panel shows no change.
+Seen on an emulator with a running and with a muted call; whether the microphone stays muted was not measured. A call
+on hold was not taken over. A call that names somebody else rings like any other.
+
 **What to do:** choose "TCP" or "TLS" for the telephone (Settings → Telephone) if your telephone system offers it.
 Do not press a door button in a call you did not expect.
 
@@ -242,8 +247,8 @@ The lock keeps out guests and children, not somebody with time or a computer:
 
 As [device owner](user-guide.md#a-firmer-lock-device-owner) the launcher pins itself while it is locked: Home, the
 overview, the notification shade and the power menu do nothing, no other app can be started, and it comes back
-locked after a restart. This has been tried **in emulators only** (Android 16 and 17), never on a real tablet, and
-not with the telephone app. The traces on the glass and ADB stay, and so does Android's safe mode: on many tablets
+locked after a restart. This has been tried briefly on one tablet, not in daily use. After a restart about a
+quarter of a minute passes there until the launcher is in front and pinned. The traces on the glass and ADB stay, and so does Android's safe mode: on many tablets
 holding a key while it starts brings it up without any added app, and so without the launcher and its lock.
 
 **What to do:** do not rely on the pattern where a stranger is alone with the tablet, and leave USB

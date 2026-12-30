@@ -3,7 +3,6 @@ package io.github.oneandonlybaka.kiolauncher.ui.home
 
 import android.app.Application
 import android.app.KeyguardManager
-import android.app.admin.DevicePolicyManager
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -194,12 +193,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         getApplication<Application>().getSystemService(KeyguardManager::class.java).isKeyguardSecure,
     )
 
-    /** Gives up device owner rights; the display can then only be switched off via the accessibility service. */
-    fun removeDeviceOwner() {
-        val policy = getApplication<Application>().getSystemService(DevicePolicyManager::class.java)
-        @Suppress("DEPRECATION")
-        runCatching { policy.clearDeviceOwnerApp(getApplication<Application>().packageName) }
-    }
+    fun removeDeviceOwner() = display.giveUpDeviceOwner()
 
     /** Copies a picked gallery image into the app; [done] gets false if it is not a usable image. */
     fun importBackground(uri: Uri, done: (Boolean) -> Unit) = viewModelScope.launch {

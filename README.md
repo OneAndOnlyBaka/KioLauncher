@@ -155,7 +155,8 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **The wake word** knows three English phrases and has been tried with a computer voice, not yet
   measured with people, distance and noise.
 - **Encrypted MQTT** has been tested only with a broker certificate of its own, accepted at the
-  tablet. **Device owner mode**, which holds the pattern lock more firmly, has been tried in emulators only.
+  tablet. **Device owner mode**, which holds the pattern lock more firmly, has been tried briefly on one tablet,
+  not in daily use.
 - **Security depends on your broker where signed commands are off.** The launcher accepts only commands Home Assistant has signed, which takes
   a file in Home Assistant before anything can be controlled; where that is switched off, it takes what anybody sends who may publish to the
   tablet's topics: commands, door buttons and, if you allow it, unlocking. [Signed commands](docs/homeassistant.md#signed-commands)

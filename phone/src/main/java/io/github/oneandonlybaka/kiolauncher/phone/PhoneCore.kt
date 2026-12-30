@@ -61,6 +61,12 @@ internal object PhoneCore {
                 "calibration needed ${phone.isEchoCancellerCalibrationRequired}",
         )
         phone.setUseRfc2833ForDtmf(true)
+        // Left to itself the library follows a transfer without asking: the other side of a call could make the tablet
+        // call anybody, at any server, with the microphone open. The library's settings have no function for this one.
+        phone.config.setInt("sip", "auto_accept_refer", 0)
+        // Nor may a new call take the place of the running one by itself ("Replaces"): that one may be on hold or muted,
+        // and the new one would begin with the microphone open. It rings like any other instead.
+        phone.config.setInt("sip", "auto_answer_replacing_calls", 0)
         phone.setUserAgent("KioLauncher", null)
         phone.addListener(listener)
         phone.start()

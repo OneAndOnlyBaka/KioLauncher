@@ -221,7 +221,10 @@ adb shell dpm set-device-owner io.github.oneandonlybaka.kiolauncher/.device.KioA
 Settings → Device then shows "Device owner", and has the button that gives the rights back. Android does not let
 the launcher be uninstalled while it is device owner: give the rights back first.
 
-This has been tried in emulators only (Android 16 and 17), never on a real tablet. Make a backup of the settings
+As device owner the launcher switches Android's own lock screen off, unless that asks for a PIN, pattern or password.
+Giving the rights back switches it on again, also if you had it off before: choose "None" in Android's settings then.
+
+This has been tried briefly on one tablet (Android 17), not in daily use. Make a backup of the settings
 before you try it.
 
 The lock keeps guests and children from using the tablet. It does not protect against somebody
@@ -534,8 +537,9 @@ speakers. Corrections are welcome.
 - Developed and tested on **two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display
   with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried. Portrait and Android 12 to 16
   have not been tested.
-- **Device owner mode** has been tried in emulators only (Android 16 and 17), not on a real tablet and not together
-  with the telephone app.
+- **Device owner mode** has been tried briefly on one tablet (Android 17: the lock, calls, a timer, an update, a
+  restart, giving the rights back), not in daily use, and there not with alarms, message cards or the display switched
+  off by Home Assistant.
 - The **telephone** has been tested against Asterisk only, not with a FRITZ!Box or a real door
   intercom.
 - **Encrypted MQTT** has been tested with a broker that has a certificate of its own, accepted at the tablet; not with a publicly trusted certificate.
@@ -543,7 +547,10 @@ speakers. Corrections are welcome.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
-- There is **no video** from a door camera in the call card, no call transfer, no conference.
+- There is **no video** from a door camera in the call card, no call transfer, no conference. If the person you speak
+  with tells the tablet to call somebody else (a SIP transfer), it does not; you stay with that person until they hang up.
+  A telephone system that passes a call on by letting a new one take its place makes the tablet ring for the new one;
+  while a second call is there already, the new one is told that the line is busy.
 - **Squeezelite** up to version 0.10.1 only keeps running if it may show its notification; the
   launcher tells you when that permission is missing.
 - **Motion detection** keeps the camera on, so Android shows its camera indicator, and it needs
