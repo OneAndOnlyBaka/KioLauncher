@@ -88,9 +88,11 @@ internal fun ForestBoard(
     if (lines.isEmpty() && timers.isEmpty() || room <= 0.dp) return
     val sorted = timers.sortedBy { it.left(nowMillis) }
     val high = height * WRITING * min(1f, room / (height * WRITING * boardHeight(lines, timers.size)))
-    // As wide as its longest line, so that the strokes and the figures end where the words do.
+    // As wide as its longest line, so that the strokes and the figures end where the words do. Where lines take turns or count,
+    // it is as wide as it can be, or it would jump with each of them.
+    val steady = timers.isNotEmpty() || lines.any { it.turn != null || it.waiting > 0 || it.reading != null }
     Box(modifier, contentAlignment = Alignment.Center) {
-        Column(Modifier.width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(high * 0.3f)) {
+        Column(if (steady) Modifier.fillMaxWidth() else Modifier.width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(high * 0.3f)) {
             sorted.take(TIMERS_SHOWN).forEachIndexed { index, timer ->
                 // The one that runs out first stands larger than the others.
                 BoardTimer(color, timer, nowMillis, high, first = index == 0)
