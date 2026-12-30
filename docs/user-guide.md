@@ -41,7 +41,7 @@ date on the left and, on the right, what is going on and where you can go:
 | "Sleep" and a time counting down | The [sleep timer](#sleep-timer) |
 | "No network", "MQTT offline", battery | Shown only when something needs attention (the battery level always, if switched on) |
 | **Assistant** | Starts the voice assistant (only if set up) |
-| **Call** | Opens the list of numbers and door buttons (only with the telephone set up) |
+| **Call** | Opens the list of numbers and door buttons (only with the telephone set up and its app installed) |
 | **Dashboard**, **Clock**, **Alarm**, **Settings** | Go to that page |
 | **Edit** | Change the tiles |
 
