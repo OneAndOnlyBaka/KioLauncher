@@ -166,8 +166,8 @@ number it gave itself; over TCP there was no open port, and every such call was 
 
 Whoever can also read the traffic between the tablet and the telephone system can take over a call that runs: a new
 call that names the same caller and the marks of the running one takes its place, and the panel shows no change.
-Seen on an emulator with a running and with a muted call; whether the microphone stays muted was not measured. A call
-on hold was not taken over. A call that names somebody else rings like any other.
+Seen on an emulator and on a tablet, over UDP. A muted microphone stayed muted. A call on hold was not taken over, but
+the panel went on showing it until somebody hung up there. A call that names somebody else rings like any other.
 
 **What to do:** choose "TCP" or "TLS" for the telephone (Settings → Telephone) if your telephone system offers it.
 Do not press a door button in a call you did not expect.

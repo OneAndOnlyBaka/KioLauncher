@@ -538,8 +538,7 @@ speakers. Corrections are welcome.
   with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried. Portrait and Android 12 to 16
   have not been tested.
 - **Device owner mode** has been tried briefly on one tablet (Android 17: the lock, calls, a timer, an update, a
-  restart, giving the rights back), not in daily use, and there not with alarms, message cards or the display switched
-  off by Home Assistant.
+  restart, an alarm, a message card, the display switched off by Home Assistant, giving the rights back), not in daily use.
 - The **telephone** has been tested against Asterisk only, not with a FRITZ!Box or a real door
   intercom.
 - **Encrypted MQTT** has been tested with a broker that has a certificate of its own, accepted at the tablet; not with a publicly trusted certificate.
