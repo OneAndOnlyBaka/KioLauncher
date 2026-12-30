@@ -161,8 +161,8 @@ a microphone in the room.
 With TCP or TLS the telephone opens no port at all: it connects to the telephone system, and calls come over that
 connection only.
 
-This comes from reading the code and the library's description. **Neither the call from another device nor the
-closed port has been tried on a tablet yet.**
+Both were tried on a tablet: over UDP a call sent straight to it, past the telephone system, rang under the name and
+number it gave itself; over TCP there was no open port, and every such call was refused. TLS was not tried.
 
 Whoever can also read the traffic between the tablet and the telephone system can take over a call that runs: a new
 call that names the same caller and the marks of the running one takes its place, and the panel shows no change.

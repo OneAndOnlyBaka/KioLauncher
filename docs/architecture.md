@@ -701,7 +701,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   and catches up on a report that was missed, of a call or of signing in. Both apps log the course of a call under the
   tag `KioPhone`, without number or name.
 - The phone app opens no port for calls where it signs in over TCP or TLS (`Phone.listenOnlyWhereNeeded`), and ends
-  the telephone when the launcher's process ends, whoever else is bound to its service. Neither has been tried on a tablet yet.
+  the telephone when the launcher's process ends, whoever else is bound to its service. The first was tried on a tablet over TCP; the second has not been tried on one yet.
 - A changed account signs in only once the old one is signed out, or has not been answered for two seconds
   (`Phone.leave`): both use one connection, by which a telephone system may tell devices apart, so a late sign-out of
   the old account would sign out the new one too. Until then calls are neither made nor taken. Changes that follow each
