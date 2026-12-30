@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.linphone.core.Call
 
 /** Whom the telephone app serves, which callers it lets through, and what it dials. */
 class PhoneDecisionsTest {
@@ -107,5 +108,26 @@ class PhoneDecisionsTest {
         val states = listOf(PhoneStatus.Off, PhoneStatus.Connecting, PhoneStatus.Ready, PhoneStatus.Failed("why"), PhoneStatus.Missing)
         assertEquals(states.size, states.map { it.id }.toSet().size)
         assertEquals(CallPhase.entries.size, CallPhase.entries.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun aCallThatWentOnUnreportedIsNoticed() {
+        for (phase in CallPhase.entries) {
+            for (over in listOf(Call.State.End, Call.State.Error, Call.State.Released)) assertTrue(missed(phase, over))
+        }
+        for (running in listOf(Call.State.Connected, Call.State.StreamsRunning)) {
+            assertTrue(missed(CallPhase.Ringing, running))
+            assertTrue(missed(CallPhase.Dialing, running))
+            assertFalse(missed(CallPhase.Active, running))
+        }
+    }
+
+    @Test
+    fun aCallThatIsWhatItIsSaidToBeIsLeftAlone() {
+        assertFalse(missed(CallPhase.Ringing, Call.State.IncomingReceived))
+        assertFalse(missed(CallPhase.Dialing, Call.State.OutgoingRinging))
+        for (held in listOf(Call.State.Pausing, Call.State.Paused, Call.State.PausedByRemote, Call.State.Resuming, Call.State.Updating)) {
+            assertFalse(missed(CallPhase.Active, held))
+        }
     }
 }
