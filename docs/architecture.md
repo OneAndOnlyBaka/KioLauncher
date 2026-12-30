@@ -321,8 +321,8 @@ Giving device owner rights back (`DisplayControl.giveUpDeviceOwner`) switches An
 keeps it off otherwise.
 
 Device owner mode has been tried on one tablet (Android 17) with the lock, calls, a timer, an update in the dark, a restart
-and giving the rights back. Not tried there: alarms, message cards, `lockNow`, safe mode, and that the lock screen is on
-again after giving the rights back.
+and giving the rights back, with Android's lock screen on again after that. Not tried there: alarms, message cards,
+`lockNow` and safe mode.
 
 ## Lock and rest screen
 
@@ -714,7 +714,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   any second call, and a call that is reported as connected without having been taken here is ended (`Phone.connected`).
   One case stays: where the new call names the same caller as the running one, the library moves it under the call it
   has already and reports nothing, whatever the setting says; see [security](security.md).
-- Both were tried on an emulator over UDP, each barrier alone. The two settings are not part of the library's documented
+- Both were tried on an emulator over UDP, each barrier alone, and the transfer on a tablet over TCP. The two settings are not part of the library's documented
   functions: try them again after an update of Linphone.
 - The library's `Core` is started once and kept, also while no account is entered, and the phone app's process ends with
   its service or with the launcher (`PhoneCore.create`, `PhoneService.end`). Each start leaves a listener with Android
