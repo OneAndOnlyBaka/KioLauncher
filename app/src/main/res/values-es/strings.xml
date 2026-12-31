@@ -444,8 +444,9 @@
     <string name="call_decline">Rechazar</string>
     <string name="call_hang_up">Colgar</string>
     <string name="call_door">Abrir puerta</string>
-    <string name="call_mute">Micrófono apagado</string>
-    <string name="call_unmute">Micrófono encendido</string>
+    <string name="call_mute">Apagar micrófono</string>
+    <string name="call_unmute">Encender micrófono</string>
+    <string name="call_muted">Tu micrófono está apagado</string>
     <string name="call_locked">Desbloquea la tableta para responder.</string>
     <string name="unlock">Desbloquear</string>
     <string name="setup_web_transport">Transporte</string>

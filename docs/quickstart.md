@@ -162,15 +162,20 @@ In Home Assistant, open the tablet's device page.
 
 - Switch the **Display** light off and on, and change its brightness.
 - Send a message with answer buttons. Under **Developer tools → Actions** choose `mqtt.publish`
-  and enter (replace `abcd1234` with the tablet's id, which is part of every topic of the device):
+  and enter (replace `abcd1234`, both times, with the tablet's id, which is part of every topic of the device):
 
   ```yaml
   topic: kiolauncher/abcd1234/notify
   payload: >-
-    {"id": "door", "title": "Front door", "message": "Somebody rang the bell.",
-     "actions": [{"id": "open", "label": "Open"}, {"id": "ignore", "label": "Ignore"}],
-     "wake": true}
+    {% from 'kiolauncher.jinja' import kio_sign %}
+    {{ kio_sign('kiolauncher/abcd1234/notify',
+                {"id": "door", "title": "Front door", "message": "Somebody rang the bell.",
+                 "actions": [{"id": "open", "label": "Open"}, {"id": "ignore", "label": "Ignore"}],
+                 "wake": true}) }}
   ```
+
+  `kio_sign` comes from the file of step 3 and signs the message; without it the tablet refuses. Only if you switched
+  "Only accept signed commands" off, the part in braces from `{"id"` to `true}` is enough as the payload.
 
   ![Message card with two answers](img/message.png)
 

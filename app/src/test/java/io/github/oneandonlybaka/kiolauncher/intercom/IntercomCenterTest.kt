@@ -418,6 +418,20 @@ class IntercomCenterTest {
     }
 
     @Test
+    fun `muting while the sound is being connected holds once it is there`() = runTest {
+        val center = center()
+        center.handle(door)
+        center.answer()
+        runCurrent()
+        assertEquals(TalkSound.Connecting, center.call.value!!.sound)
+        center.mute(true)
+        line.heard(TalkSound.Both)
+        runCurrent()
+        assertEquals(TalkSound.Both, center.call.value!!.sound)
+        assertTrue(line.listening.isEmpty() && center.call.value!!.muted)
+    }
+
+    @Test
     fun `whom to call is still known after a restart`() = runTest {
         center().handle(IntercomCommand.Targets(listOf(kitchen)))
         assertEquals(listOf(kitchen), center().targets.value)

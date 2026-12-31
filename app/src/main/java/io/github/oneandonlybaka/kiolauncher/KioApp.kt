@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -108,6 +106,8 @@ import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
 import io.github.oneandonlybaka.kiolauncher.ui.media.CallScene
 import io.github.oneandonlybaka.kiolauncher.ui.media.MediaMessage
 import io.github.oneandonlybaka.kiolauncher.ui.media.Question
+import io.github.oneandonlybaka.kiolauncher.ui.FittingColumn
+import io.github.oneandonlybaka.kiolauncher.ui.cardMargin
 import io.github.oneandonlybaka.kiolauncher.ui.notify.NotifyCards
 import io.github.oneandonlybaka.kiolauncher.ui.notify.OverlayHost
 import io.github.oneandonlybaka.kiolauncher.ui.ring.RingCards
@@ -716,8 +716,9 @@ class KioApp : Application() {
 
     /** Shows waiting messages and whatever rings above other apps whenever the launcher is not in front. */
     private fun watchOverlay() = scope.launch(Dispatchers.Main) {
-        combine(notifications.messages, ringingNow, launcherInFront, assist.state, combine(phone.call, intercom.call, ::Pair)) { messages, ringing, inFront, assistant, calling ->
-            Triple(Gallery.outsideCall(messages).isNotEmpty() || assistant.visible || calling.first != null || calling.second != null, ringing, inFront)
+        combine(notifications.messages, ringingNow, launcherInFront, assist.state, combine(phone.call, intercom.call, KioAccessibilityService.connected, ::Triple)) { messages, ringing, inFront, assistant, (telephone, talk, service) ->
+            // [service] is not read below, but the cards have to be opened anew when it comes or goes.
+            listOf(Gallery.outsideCall(messages).isNotEmpty() || assistant.visible || telephone != null || talk != null, ringing, inFront, service)
         }.distinctUntilChanged().collect { (hasMessages, ringing, inFront) ->
             if (inFront || !(hasMessages || ringing)) {
                 overlay.hide()
@@ -778,7 +779,7 @@ class KioApp : Application() {
             Box(if (whole) Modifier.fillMaxSize() else Modifier, contentAlignment = Alignment.TopEnd) {
                 // The window that is only as large as its cards has no height of its own, without which nothing can scroll.
                 val height = LocalConfiguration.current.screenHeightDp.dp
-                Column(Modifier.heightIn(max = height).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                FittingColumn(Modifier.heightIn(max = height).padding(cardMargin()), 16.dp, Alignment.Start) {
                     if (tiles.isEmpty()) {
                         WiredCallCard(this@KioApp, look, calling, canAnswer, canCall = !closed, onUnlock)
                         WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed, onUnlock.takeIf { calling == null })
@@ -786,8 +787,9 @@ class KioApp : Application() {
                     }
                     AssistCard(assistant, onCancel = assist::cancel)
                     if (tiles.isEmpty()) alarmCards()
-                    NotifyCards(
-                        messages = Gallery.cards(messages, inCall = calling != null),
+                    // During a call they wait, as they do in the launcher: they would take the room of its buttons.
+                    if (calling == null && door == null) NotifyCards(
+                        messages = Gallery.cards(messages, inCall = false),
                         onAnswer = notifications::answer,
                         onDismiss = notifications::dismiss,
                     )

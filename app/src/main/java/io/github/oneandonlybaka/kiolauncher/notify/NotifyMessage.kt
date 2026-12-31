@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.notify
 
+import io.github.oneandonlybaka.kiolauncher.board.Gauge
+import io.github.oneandonlybaka.kiolauncher.board.GaugeJson
+import io.github.oneandonlybaka.kiolauncher.board.GaugeJson.store
 import io.github.oneandonlybaka.kiolauncher.data.text
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -35,6 +38,10 @@ data class NotifyMessage(
     val wake: Boolean,
     val media: List<Media> = emptyList(),
     val call: CallUse = CallUse.Never,
+    /** How far something is, below the text. */
+    val gauge: Gauge? = null,
+    /** When a countdown began, as a time of day: that is what still holds after a restart. 0 without one. */
+    val since: Long = 0,
 ) {
     /** Nothing to read and nothing to see. */
     val isEmpty get() = title.isEmpty() && message.isEmpty() && media.isEmpty()
@@ -57,8 +64,8 @@ data class StoredMessage(val message: NotifyMessage, val expiresAt: Long) {
 sealed interface NotifyCommand {
     data class Show(val message: NotifyMessage) : NotifyCommand
 
-    /** Other pictures, or another order, for a message that is still waiting; everything else about it stays. */
-    data class Update(val id: String, val media: List<Media>, val wake: Boolean) : NotifyCommand
+    /** Other pictures, another order or another gauge for a message that is still waiting. What is null stays, as everything else does. */
+    data class Update(val id: String, val media: List<Media>?, val wake: Boolean, val gauge: Gauge? = null) : NotifyCommand
 
     /** Neither text nor pictures: take the message with this id away again. */
     data class Remove(val id: String) : NotifyCommand
@@ -88,9 +95,11 @@ object NotifyJson {
         val title = root.text("title")?.trim().orEmpty().take(MAX_TEXT)
         val message = root.text("message")?.trim().orEmpty().take(MAX_TEXT)
         val media = Media.parse(root["media"]) ?: return null
+        val gauge = GaugeJson.parse(root) { return null }
         val wake = (root["wake"] as? JsonPrimitive)?.booleanOrNull ?: false
         if ((root["update"] as? JsonPrimitive)?.booleanOrNull == true) {
-            return if (root["media"] is JsonArray) NotifyCommand.Update(id, media, wake) else null
+            val pictures = media.takeIf { root["media"] is JsonArray }
+            return if (pictures != null || gauge != null) NotifyCommand.Update(id, pictures, wake, gauge) else null
         }
         if (title.isEmpty() && message.isEmpty() && media.isEmpty()) return NotifyCommand.Remove(id)
 
@@ -102,7 +111,7 @@ object NotifyJson {
         }
         val call = parseCall(root["call"]) ?: return null
         val wait = if (call == CallUse.Only && timeout == 0) CALL_WAIT_SECONDS else timeout
-        return NotifyCommand.Show(NotifyMessage(id, title, message, actions, wait, wake, media, call))
+        return NotifyCommand.Show(NotifyMessage(id, title, message, actions, wait, wake, media, call, gauge))
     }
 
     private fun parseCall(raw: JsonElement?): CallUse? {
@@ -146,6 +155,8 @@ object NotifyJson {
                     put("wake", message.wake)
                     put("expires_at", expiresAt)
                     put("media", media)
+                    store(message.gauge)
+                    if (message.since > 0) put("since", message.since)
                     if (message.call == CallUse.Only) put("call", ONLY) else put("call", message.call == CallUse.Also)
                     putJsonArray("actions") {
                         for (action in message.actions) {
@@ -164,7 +175,8 @@ object NotifyJson {
             if (item !is JsonObject) return@mapNotNull null
             val show = parse(item.toString()) as? NotifyCommand.Show ?: return@mapNotNull null
             val expiresAt = (item["expires_at"] as? JsonPrimitive)?.longOrNull ?: 0
-            StoredMessage(show.message, expiresAt.coerceAtLeast(0))
+            val since = (item["since"] as? JsonPrimitive)?.longOrNull ?: 0
+            StoredMessage(show.message.copy(since = since.coerceAtLeast(0)), expiresAt.coerceAtLeast(0))
         }
     }
 }

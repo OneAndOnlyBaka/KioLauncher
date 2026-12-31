@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.notify
 
+import io.github.oneandonlybaka.kiolauncher.board.Gauge
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -219,6 +220,46 @@ class NotificationCenterTest {
         center.answer(shown, NotifyAction("open", "Open"))
         assertEquals(listOf(Triple("action", "door", "open")), results)
         assertEquals(listOf("b"), center.ids())
+    }
+
+    @Test
+    fun `progress goes on in its place, and a touch meanwhile counts`() {
+        val center = center()
+        val stop = NotifyAction("stop", "Stop")
+        center.show(message("wash", timeout = 60, actions = listOf(stop)).copy(gauge = Gauge.Percent(5)))
+        center.show(message("b"))
+        val shown = center.messages.value.first()
+        center.handle(NotifyCommand.Update("wash", null, wake = false, Gauge.Percent(6)))
+        assertEquals(listOf(shown.copy(gauge = Gauge.Percent(6)), message("b")), center.messages.value)
+        center.answer(shown, stop)
+        assertEquals(listOf(Triple("action", "wash", "stop")), results)
+        center.handle(NotifyCommand.Update("wash", null, wake = false, Gauge.Percent(7)))
+        assertEquals(listOf("b"), center.ids())
+    }
+
+    @Test
+    fun `new pictures leave a countdown running, and a new countdown begins anew`() {
+        val center = center()
+        center.show(message("a").copy(gauge = Gauge.Countdown(60_000)))
+        val began = time
+        assertEquals(began, center.messages.value.single().since)
+        time += 10_000
+        center.handle(NotifyCommand.Update("a", listOf(Media(Media.Kind.Camera, "camera.a")), wake = false))
+        assertEquals(began, center.messages.value.single().since)
+        center.handle(NotifyCommand.Update("a", null, wake = false, Gauge.Countdown(30_000)))
+        assertEquals(time, center.messages.value.single().since)
+        assertEquals(1, center.messages.value.single().media.size)
+        center.handle(NotifyCommand.Update("a", null, wake = false, Gauge.Spinner))
+        assertEquals(0, center.messages.value.single().since)
+    }
+
+    @Test
+    fun `a countdown goes on after a restart`() {
+        val file = File(folder.root, "messages.json")
+        center(file).show(message("a").copy(gauge = Gauge.Countdown(60_000)))
+        val began = time
+        time += 20_000
+        assertEquals(began, center(file).messages.value.single().since)
     }
 
     @Test

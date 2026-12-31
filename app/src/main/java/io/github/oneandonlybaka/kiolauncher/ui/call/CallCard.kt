@@ -4,23 +4,17 @@ package io.github.oneandonlybaka.kiolauncher.ui.call
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,11 +33,22 @@ import io.github.oneandonlybaka.kiolauncher.sip.CallPhase
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneCall
+import io.github.oneandonlybaka.kiolauncher.ui.CardAction
+import io.github.oneandonlybaka.kiolauncher.ui.CardButtons
+import io.github.oneandonlybaka.kiolauncher.ui.CardText
+import io.github.oneandonlybaka.kiolauncher.ui.cardPadding
+import io.github.oneandonlybaka.kiolauncher.ui.cardSpacing
+import io.github.oneandonlybaka.kiolauncher.ui.lowDisplay
+import io.github.oneandonlybaka.kiolauncher.ui.END_GAP
+import io.github.oneandonlybaka.kiolauncher.ui.oppositeGap
+import io.github.oneandonlybaka.kiolauncher.ui.TileLook
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-private val AnswerGreen = Color(0xFF2E9E5B)
-internal val HangUpRed = Color(0xFFC6392F)
+internal val CALL_CARD_WIDTH = 620.dp
+
+/** Of a longer list the rest is scrolled to. */
+private val LIST_HEIGHT = 320.dp
 
 /** How many people to ask and how many door buttons the card has room for. */
 private const val MAX_TARGETS = 8
@@ -88,12 +92,12 @@ fun CallCard(
     var asking by remember { mutableStateOf(false) }
     if (call.phase != CallPhase.Active || other != null || !canCall) asking = false
     Surface(
-        modifier = modifier.widthIn(max = 620.dp),
+        modifier = modifier.widthIn(max = CALL_CARD_WIDTH).fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 6.dp,
     ) {
-        Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.padding(cardPadding()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(cardSpacing())) {
             CallHeadline(call, shownName(call, doorNumber, doorName))
             if (asking) {
                 ConsultList(
@@ -106,13 +110,21 @@ fun CallCard(
                 )
                 return@Column
             }
-            if (canAnswer && call.phase == CallPhase.Active && !call.held && fromDoor && doors.isNotEmpty()) DoorButtons(doors, onDoor)
-            CallButtons(call = call, canAnswer = canAnswer, onAnswer = onAnswer, onMute = onMute, onHold = onHold, onHangUp = onHangUp)
-            if (canCall && call.phase == CallPhase.Active && other == null && !call.held && (targets.isNotEmpty() || doorNumber.isNotBlank())) {
-                TextButton(onClick = { asking = true }) { Text(stringResource(R.string.call_consult), style = MaterialTheme.typography.titleMedium) }
-            }
+            if (call.phase == CallPhase.Active) MutedNote(call.muted)
+            if (canAnswer && call.phase == CallPhase.Active && !call.held && fromDoor && doors.isNotEmpty()) DoorButtons(call.since, doors, onDoor)
+            CallButtons(
+                call = call,
+                canAnswer = canAnswer,
+                canAsk = canCall && call.phase == CallPhase.Active && other == null && !call.held && (targets.isNotEmpty() || doorNumber.isNotBlank()),
+                onAnswer = onAnswer,
+                onMute = onMute,
+                onHold = onHold,
+                onAsk = { asking = true },
+                onHangUp = onHangUp,
+            )
             if (other != null) {
                 SecondCall(
+                    of = other.number to other.since,
                     name = shownName(other, doorNumber, doorName),
                     knocking = other.phase == CallPhase.Ringing,
                     canAnswer = canAnswer,
@@ -142,88 +154,153 @@ private fun consultTargets(call: PhoneCall, doorNumber: String, doorName: String
 /** What the call is doing, who it is and, where that says more, the number. */
 @Composable
 private fun CallHeadline(call: PhoneCall, name: String) {
-    Text(
+    StateLine(
         when (call.phase) {
             CallPhase.Ringing -> stringResource(R.string.call_incoming)
             CallPhase.Dialing -> stringResource(R.string.call_dialing)
             CallPhase.Active -> stringResource(if (call.held) R.string.call_on_hold else R.string.call_active, elapsed(call.since))
         },
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        muted = call.phase == CallPhase.Active && call.muted && !call.held,
     )
     Text(
         name.ifBlank { stringResource(R.string.call_unknown) },
-        style = MaterialTheme.typography.displaySmall,
+        style = CardText.name,
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
     if (call.number.isNotBlank() && call.number != call.name) {
-        Text(call.number, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Text(call.number, style = CardText.state, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 
 /** The people a second call can go to, in place of the card's buttons. */
 @Composable
-private fun ConsultList(targets: List<CallTarget>, onDial: (String) -> Unit, onCancel: () -> Unit) {
-    Column(
-        Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        for (target in targets) {
-            FilledTonalButton(onClick = { onDial(target.number) }, modifier = Modifier.fillMaxWidth().height(60.dp)) {
-                NameLabel(target.name)
-            }
-        }
-    }
-    TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium) }
+private fun ConsultList(targets: List<CallTarget>, onDial: (String) -> Unit, onCancel: () -> Unit) =
+    AskList(targets.map { target -> CardAction("${target.name}=${target.number}", target.name, wide = true) { onDial(target.number) } }, onCancel)
+
+/** Whom to ask, one below the other, and the way back. */
+@Composable
+internal fun AskList(people: List<CardAction>, onCancel: () -> Unit) {
+    Column(Modifier.heightIn(max = LIST_HEIGHT).verticalScroll(rememberScrollState())) { CardButtons(people, of = null) }
+    CardButtons(listOf(CardAction("cancel", stringResource(R.string.cancel), "mdi:close", wide = true, onClick = onCancel)), of = null, Modifier.padding(top = END_GAP))
 }
 
 /** The buttons that send key tones to the door intercom. */
 @Composable
-private fun DoorButtons(doors: List<DoorButton>, onDoor: (DoorButton) -> Unit) {
-    // Two to a row, so that long names stay readable.
-    for (pair in doors.take(MAX_DOORS).chunked(2)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            for (door in pair) {
-                Button(onClick = { onDoor(door) }, modifier = Modifier.height(72.dp)) { NameLabel(door.name) }
-            }
-        }
-    }
-}
+private fun DoorButtons(of: Any, doors: List<DoorButton>, onDoor: (DoorButton) -> Unit) = CardButtons(
+    doors.take(MAX_DOORS).map { door -> CardAction(door.name, door.name, look = TileLook.Prominent) { onDoor(door) } },
+    of = of,
+)
 
-/** Answer, mute, hold and hang up, as far as the call's state allows each. */
+/** Answer, mute, hold, ask somebody and hang up, as far as the call's state allows each. */
 @Composable
 private fun CallButtons(
     call: PhoneCall,
     canAnswer: Boolean,
+    canAsk: Boolean,
     onAnswer: () -> Unit,
     onMute: (Boolean) -> Unit,
     onHold: (Boolean) -> Unit,
+    onAsk: () -> Unit,
     onHangUp: () -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        val tall = Modifier.height(72.dp)
-        if (call.phase == CallPhase.Ringing && canAnswer) AnswerButton(onAnswer, tall)
-        if (call.phase == CallPhase.Active && (canAnswer || !call.muted)) {
-            FilledTonalButton(onClick = { onMute(!call.muted) }, modifier = tall) {
-                ButtonLabel(stringResource(if (call.muted) R.string.call_unmute else R.string.call_mute))
-            }
-        }
-        if (call.phase == CallPhase.Active && call.other == null && (canAnswer || !call.held)) {
-            FilledTonalButton(onClick = { onHold(!call.held) }, modifier = tall) {
-                ButtonLabel(stringResource(if (call.held) R.string.call_resume else R.string.call_hold))
-            }
-        }
-        Button(onClick = onHangUp, modifier = tall, colors = ButtonDefaults.buttonColors(containerColor = HangUpRed, contentColor = Color.White)) {
-            ButtonLabel(stringResource(if (call.phase == CallPhase.Ringing) R.string.call_decline else R.string.call_hang_up))
-        }
+    val about = call.number to call.phase
+    if (call.phase == CallPhase.Ringing) {
+        CardButtons(listOfNotNull(if (canAnswer) answerAction(onAnswer) else null, declineAction(onHangUp)), of = about, gap = oppositeGap())
+        return
     }
+    val active = call.phase == CallPhase.Active
+    TalkButtons(
+        mute = if (active && (canAnswer || !call.muted)) muteAction(call.muted, onMute) else null,
+        hold = if (active && call.other == null && (canAnswer || !call.held)) holdAction(call.held, onHold) else null,
+        onAsk = onAsk.takeIf { canAsk },
+        onHangUp = onHangUp,
+        of = about,
+    )
+}
+
+/**
+ * What can be done during a conversation. Hanging up comes last, away from the others. On a low display there is no
+ * room for that many rows: it stands beside the microphone there, where it is seen without scrolling.
+ */
+@Composable
+internal fun TalkButtons(mute: CardAction?, hold: CardAction?, onAsk: (() -> Unit)?, onHangUp: () -> Unit, of: Any?) {
+    val low = lowDisplay()
+    val ask = onAsk?.let { askAction(wide = !low, it) }
+    if (low) {
+        CardButtons(listOfNotNull(mute, hangUpAction(wide = false, onHangUp)), of = of, gap = oppositeGap())
+        CardButtons(listOfNotNull(hold, ask), of = of)
+    } else {
+        CardButtons(listOfNotNull(mute, hold, ask), of = of)
+        CardButtons(listOf(hangUpAction(wide = true, onHangUp)), of = of, Modifier.padding(top = END_GAP))
+    }
+}
+
+@Composable
+internal fun answerAction(onClick: () -> Unit) = CardAction("answer", stringResource(R.string.call_answer), "mdi:phone", TileLook.Answer, onClick = onClick)
+
+@Composable
+internal fun declineAction(onClick: () -> Unit) = CardAction("decline", stringResource(R.string.call_decline), "mdi:phone-hangup", TileLook.End, onClick = onClick)
+
+@Composable
+private fun hangUpAction(wide: Boolean, onClick: () -> Unit) =
+    CardAction("hang up", stringResource(R.string.call_hang_up), "mdi:phone-hangup", TileLook.End, wide = wide, onClick = onClick)
+
+/** While the microphone is off, the button is lit: that must not be forgotten. */
+@Composable
+internal fun muteAction(muted: Boolean, onMute: (Boolean) -> Unit) = CardAction(
+    "mute",
+    stringResource(if (muted) R.string.call_unmute else R.string.call_mute),
+    if (muted) "mdi:microphone-off" else "mdi:microphone",
+    if (muted) TileLook.Lit else TileLook.Plain,
+) { onMute(!muted) }
+
+@Composable
+internal fun holdAction(held: Boolean, onHold: (Boolean) -> Unit) = CardAction(
+    "hold",
+    stringResource(if (held) R.string.call_resume else R.string.call_hold),
+    if (held) "mdi:play" else "mdi:pause",
+) { onHold(!held) }
+
+@Composable
+private fun askAction(wide: Boolean, onClick: () -> Unit) = CardAction("ask", stringResource(R.string.call_consult), "mdi:account-voice", wide = wide, onClick = onClick)
+
+@Composable
+internal fun swapAction(onClick: () -> Unit) = CardAction("swap", stringResource(R.string.call_swap), "mdi:swap-horizontal", TileLook.Prominent, onClick = onClick)
+
+/** What a call is doing. On a low display that the microphone is off is said here, see [MutedNote]. */
+@Composable
+internal fun StateLine(text: String, muted: Boolean) {
+    val instead = muted && lowDisplay()
+    Text(
+        if (instead) stringResource(R.string.call_muted) else text,
+        style = CardText.state,
+        color = if (instead) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/**
+ * Keeps its place while the microphone is on: the buttons below must not move when one of them is touched. A low
+ * display has no line to spare for that.
+ */
+@Composable
+internal fun MutedNote(muted: Boolean) {
+    if (lowDisplay()) return
+    Text(
+        if (muted) stringResource(R.string.call_muted) else "",
+        style = CardText.state,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /** The second call: who knocks or waits on hold, and what to do about them. */
 @Composable
 private fun SecondCall(
+    of: Any,
     name: String,
     knocking: Boolean,
     canAnswer: Boolean,
@@ -235,19 +312,15 @@ private fun SecondCall(
     HorizontalDivider()
     Text(
         stringResource(if (knocking) R.string.call_knocking else R.string.call_holding, name.ifBlank { stringResource(R.string.call_unknown) }),
-        style = MaterialTheme.typography.titleLarge,
+        style = CardText.state,
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        val small = Modifier.height(64.dp)
-        if (knocking) {
-            if (canAnswer) AnswerButton(onAnswer, small)
-            FilledTonalButton(onClick = onDecline, modifier = small) { ButtonLabel(stringResource(R.string.call_decline)) }
-        } else if (canSwap && canAnswer) {
-            Button(onClick = onSwap, modifier = small) { ButtonLabel(stringResource(R.string.call_swap)) }
-        }
+    if (knocking) {
+        CardButtons(listOfNotNull(if (canAnswer) answerAction(onAnswer) else null, declineAction(onDecline)), of = of, gap = oppositeGap())
+    } else if (canSwap && canAnswer) {
+        CardButtons(listOf(swapAction(onSwap)), of = of)
     }
 }
 
@@ -257,31 +330,12 @@ internal fun LockedNote(ringing: Boolean, onUnlock: (() -> Unit)?) {
     if (ringing) {
         Text(
             stringResource(R.string.call_locked),
-            style = MaterialTheme.typography.bodyLarge,
+            style = CardText.note,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
-    if (onUnlock != null) FilledTonalButton(onClick = onUnlock, modifier = Modifier.heightIn(min = 64.dp)) { ButtonLabel(stringResource(R.string.unlock)) }
-}
-
-@Composable
-internal fun AnswerButton(onClick: () -> Unit, modifier: Modifier) {
-    Button(onClick = onClick, modifier = modifier, colors = ButtonDefaults.buttonColors(containerColor = AnswerGreen, contentColor = Color.White)) {
-        ButtonLabel(stringResource(R.string.call_answer))
-    }
-}
-
-/** The writing on one of the card's large buttons. */
-@Composable
-internal fun ButtonLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.titleLarge)
-}
-
-/** A name on a button, which may be longer than the button: it is cut short. */
-@Composable
-internal fun NameLabel(name: String) {
-    Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    if (onUnlock != null) CardButtons(listOf(CardAction("unlock", stringResource(R.string.unlock), "mdi:lock-open-variant", wide = true, onClick = onUnlock)), of = null)
 }
 
 /** How long the call has lasted, counting on by itself. */

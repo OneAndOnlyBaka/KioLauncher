@@ -85,12 +85,18 @@ class CertificateUploadTest {
             assertEquals(1, keys.size)
             assertEquals(listOf("CN=a", "CN=root"), certificates.map { it.subjectX500Principal.name })
             assertNotNull(CertificateUpload.key("RSA", keys.single()))
-            assertThrows(Exception::class.java) { Pkcs12.read(file("a.p12"), "wrong".toCharArray()) }
+            assertNoKey(file("a.p12"), "wrong")
         }
         val whole = file("a.p12")
         for (length in 0 until whole.size step 37) {
-            assertThrows(Exception::class.java) { Pkcs12.read(whole.copyOf(length).copyOf(whole.size), "x".toCharArray()) }
+            assertNoKey(whole.copyOf(length).copyOf(whole.size), "x")
         }
+    }
+
+    /** One wrong password in 256 leaves something that looks decrypted. It is no key, and that is what counts. */
+    private fun assertNoKey(file: ByteArray, password: String) {
+        val key = runCatching { CertificateUpload.key("RSA", Pkcs12.read(file, password.toCharArray()).first.single()) }.getOrNull()
+        assertNull(key)
     }
 
     @Test

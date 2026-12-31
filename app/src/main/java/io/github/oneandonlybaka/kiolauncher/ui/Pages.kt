@@ -6,18 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,7 +26,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -247,40 +242,24 @@ private fun CallChooser(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 64.dp)) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleLarge) }
+        },
         title = { Text(stringResource(R.string.phone_call)) },
         text = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
                 val both = rooms.isNotEmpty() && (doorNumber.isNotBlank() || targets.isNotEmpty())
                 if (both) Text(stringResource(R.string.intercom), style = MaterialTheme.typography.titleMedium)
-                for (room in rooms) {
-                    FilledTonalButton(
-                        onClick = { onRoom(room) },
-                        modifier = Modifier.fillMaxWidth().height(64.dp),
-                    ) { Text(room.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                }
+                CardButtons(rooms.map { room -> CardAction(room.id, room.name, wide = true) { onRoom(room) } }, of = null)
                 if (both) Text(stringResource(R.string.phone), style = MaterialTheme.typography.titleMedium)
                 if (doorNumber.isNotBlank()) {
-                    Button(
-                        onClick = { onDial(doorNumber) },
-                        modifier = Modifier.fillMaxWidth().height(64.dp),
-                    ) { Text(stringResource(R.string.call_door_station), style = MaterialTheme.typography.titleLarge) }
-                    for (door in doors.take(MAX_DOOR_BUTTONS)) {
-                        OutlinedButton(
-                            onClick = { onDoor(door) },
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                        ) { Text(door.name, style = MaterialTheme.typography.titleMedium) }
-                    }
+                    val station = CardAction("station", stringResource(R.string.call_door_station), "mdi:phone", TileLook.Prominent, wide = true) { onDial(doorNumber) }
+                    CardButtons(listOf(station) + doors.take(MAX_DOOR_BUTTONS).map { door -> CardAction(door.name, door.name) { onDoor(door) } }, of = null)
                 }
-                for (target in targets.take(MAX_CALL_TARGETS)) {
-                    FilledTonalButton(
-                        onClick = { onDial(target.number) },
-                        modifier = Modifier.fillMaxWidth().height(64.dp),
-                    ) { Text(target.name, style = MaterialTheme.typography.titleLarge) }
-                }
+                CardButtons(targets.take(MAX_CALL_TARGETS).map { target -> CardAction("${target.name}=${target.number}", target.name, wide = true) { onDial(target.number) } }, of = null)
             }
         },
     )

@@ -14,7 +14,9 @@ judge it. For using the launcher see the [user guide](user-guide.md); for the MQ
 - [Alarms and timers](#alarms-and-timers)
 - [Telephone](#telephone)
 - [Intercom](#intercom)
+- [Data streams](#data-streams)
 - [Data on the tablet](#data-on-the-tablet)
+- [Protections](#protections)
 - [Design decisions](#design-decisions)
 - [Tests](#tests)
 
@@ -59,7 +61,8 @@ flowchart LR
 | IPC to the phone app | Calls | Only with the phone app installed |
 | Intents to Squeezelite | Starting and stopping the player service | Only with Squeezelite installed |
 
-Alarms, timers, the clock and the tiles work without any of these links.
+Alarms, timers, the clock and the tiles work without any of these links. What exactly flows over each of them is in
+[Data streams](#data-streams).
 
 ## Build structure
 
@@ -75,10 +78,11 @@ flowchart TB
     api -->|"compiled into"| app
     api -->|"compiled into"| phone
     phone --> linphone["Linphone SDK"]
-    app --> libs["Compose, DataStore, HiveMQ MQTT client,<br/>OkHttp, kotlinx.serialization"]
+    app --> libs["Compose, DataStore, HiveMQ MQTT client, OkHttp,<br/>kotlinx.serialization, Media3 (video),<br/>LiteRT (wake word), WebRTC (intercom)"]
 ```
 
-- `:app` is the launcher. Kotlin, Jetpack Compose with Material 3, `minSdk` 30, no native code.
+- `:app` is the launcher. Kotlin, Jetpack Compose with Material 3, `minSdk` 30. Native code comes only with two libraries: LiteRT, which recognises the wake
+  word, and WebRTC, which carries the sound of the intercom.
 - `:phone` is the telephone. It exists as an app of its own because the SIP library is several
   times the size of the launcher and most tablets do not need it.
 - `phone-api/src` holds the data model and the wire format both apps share. It is not a module:
@@ -128,9 +132,6 @@ flowchart LR
   the local ones right after the merge; a branch without a commit of its own, or one pushed to in the meantime, stays.
   The branch of a pull request is deleted by GitHub. A new build to try out takes the place of the earlier ones of its
   series, a release that of all builds before it: those pre-releases are deleted, their tags and all releases stay.
-
-Builds to try out have been made this way on GitHub. A release by a merge into `main`, and the deleting on GitHub, have
-**not run there yet**.
 
 ## Inside the launcher
 
@@ -217,7 +218,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `ui/clock` | Clock styles, how each draws an item from Home Assistant (`ItemSkins`) and fits a text into its place (`Words`), the Black Forest scene, the table with photos, newspaper and pocket watch, alarm and timer pages, time and date formats |
 | `ui/lock` | Rest screen and pattern pad |
 | `ui/media` | Pictures and streams beside each other, with pages (`MediaGrid`, `GridShape`), and the scenes for a message and a call |
-| `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant |
+| `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant. Their buttons and sizes are in `ui/CardButtons.kt`; `ui/FittingColumn.kt` makes cards smaller as a whole until they fit the display; `ui/TapGuard.kt` decides which touches do not count because the buttons have only just appeared |
 | `ui/settings`, `ui/about`, `ui/theme`, `ui/dim` | Settings, licences, colour schemes, quick panel with the media row |
 | `apps` | Installed apps, tiles and their order, icon packs |
 | `mqtt` | Connection, topics, discovery payloads, `HaCommands`, which decides what a message may do, `HaEntities`, which reports to Home Assistant, and `HaBridge`, which ties both to the tablet |
@@ -277,6 +278,7 @@ The topic scheme is `kiolauncher/<device id>/…`, or `<prefix>/…` if one was 
 | `alarm/set`, `alarm/vacation`, `alarm/command`, `alarm/event`, `alarms` | in, in, in, out, out | Alarms |
 | `timer/set`, `timer/command`, `timer/event`, `timers` | in, in, out, out | Timers |
 | `call/command` | in | Telephone |
+| `intercom/command`, `intercom/event`, `intercom/signal` | in, out, out | Intercom; signed both ways |
 
 On every connect the launcher publishes its discovery messages, so the tablet appears in Home
 Assistant as one device with its entities. Entities exist only for sensors the tablet really has.
@@ -502,14 +504,237 @@ Home Assistant (`camera/webrtc/offer`), with the microphone if `two_way_audio` i
   when it leaves, the first of those left connects anew with its microphone.
 - The blueprint remembers nothing: the id of a ring is `<call>.<who calls>.<who was called>`, so every message carries its way.
 
+## Data streams
+
+What flows where, over what, protected how, and what of it stays. The launcher has no server of its own anywhere: every
+stream begins or ends at something you entered, and none of them is needed for the clock, the alarms, the timers and the tiles.
+
+```mermaid
+flowchart LR
+    subgraph tablet["Tablet"]
+        L["Launcher"]
+        W["Web views<br/>dashboard, live cameras"]
+        P["Phone app"]
+        S["Squeezelite"]
+    end
+    subgraph house["Your servers"]
+        B[("MQTT broker")]
+        H["Home Assistant"]
+        M["Music Assistant"]
+        X["Telephone system"]
+    end
+    C["Camera at the door"]
+    K["Cameras in Home Assistant"]
+    O["Other panels"]
+    R["Browser on a phone or computer"]
+
+    L <-->|"1 commands, states, intercom signals<br/>MQTT, TLS"| B
+    B <--> H
+    L <-->|"2 questions and answers, speech<br/>WebSocket, HTTPS"| H
+    H -->|"3 pictures, HLS video"| L
+    W <-->|"4 the dashboard<br/>HTTPS, WebSocket"| H
+    K -->|"5 live picture, WebRTC"| W
+    L <-->|"6 conversation with a door, WebRTC"| K
+    L <-->|"6 conversation between panels, WebRTC"| O
+    C -->|"7 RTSP or HTTP"| L
+    L <-.->|"8 Messenger"| P
+    P <-->|"8 SIP and RTP"| X
+    M -->|"9 music, Slimproto and HTTP"| S
+    R <-->|"10 setup page, HTTPS"| L
+```
+
+### At a glance
+
+| | Stream | Who opens it | Protection on the way | When | What stays on the tablet |
+|---|---|---|---|---|---|
+| 1 | [Commands and states](#1-commands-and-states-mqtt) | Launcher to broker, port as entered (8883 with TLS is the default) | TLS, plain only if allowed; commands signed unless switched off | Always, once a broker is entered | Settings, alarms, timers, open messages, items on the clock |
+| 2 | [Assistant, announcements, weather, titles, music for alarms](#2-questions-to-home-assistant-websocket-and-rest) | Launcher to Home Assistant | TLS with `https`; plain `http` gets the token only if allowed | While the function is in use | The names of radio stations and playlists |
+| 3 | [Pictures and cameras of a message](#3-and-5-pictures-and-cameras-of-a-message) | Launcher to Home Assistant, or to the address of a picture | As 2; an address elsewhere as it is written | While the card is in sight | Nothing |
+| 4 | [Dashboard](#4-dashboard) | Web view to Home Assistant or the address entered | TLS with `https`; plain only if allowed | While its page is in use | Its login and cache |
+| 5 | [Live camera](#3-and-5-pictures-and-cameras-of-a-message) | Web view, WebRTC, agreed through Home Assistant | DTLS-SRTP | While the card is in sight | Nothing |
+| 6 | [Sound of the intercom](#6-conversations-of-the-intercom) | WebRTC, agreed over MQTT (panel) or Home Assistant (door) | DTLS-SRTP | From a touch until the call ends | Nothing |
+| 7 | [Camera at the door](#7-the-camera-at-the-door) | Launcher to the camera | None with `rtsp` and `http`, TLS with `https` | During a call with the door, and for the check in the settings | Nothing |
+| 8 | [Telephone](#8-telephone) | Phone app to the telephone system | None over UDP and TCP; TLS, and SRTP if the telephone system can | Signed in always, sound during a call | Nothing in the phone app |
+| 9 | [Music](#9-music) | Squeezelite to Music Assistant | That app's own, none by itself | While Squeezelite runs | Outside the launcher |
+| 10 | [Setup page](#10-setup-page) | Browser to the launcher, port 8765 to 8769 | TLS with the tablet's certificate, a code | Only while it is switched on at the tablet | What is entered there |
+| 11 | [Photos and background](#11-photos-and-background) | Launcher to Home Assistant; the background to any address | As 2, without the token | While the clock "Photos" is in sight; the background when it changes | Scaled-down copies |
+| 12 | [Backup and key file](#12-files) | Nobody: a file, where somebody saves it | The backup with a password; the key file none | When somebody saves it | – |
+
+The only ports the tablet itself **listens** on are that of the setup page while it is on, one of the telephone while it signs in
+over UDP, and those of a conversation while it lasts. The launcher does **not** look for updates; Obtainium does, if you use it.
+
+### 1 Commands and states (MQTT)
+
+One connection for everything, kept by the foreground service `MqttService`: MQTT 5, or 3.1.1 for a broker that knows no other. It is a clean
+session with a keep-alive of 30 seconds, everything goes at least once (QoS 1), and after a break it is tried again after a growing pause of up to 30 seconds.
+Messages over 64 KB are not accepted.
+
+```mermaid
+flowchart LR
+    A["Automation"] -->|"signed with kio_sign"| B[("Broker")]
+    B --> R{"kept by the<br/>broker?"}
+    R -->|"yes"| X["ignored"]
+    R -->|"no"| S{"signature, time,<br/>not seen before"}
+    S -->|"wrong"| E["command/error"]
+    S -->|"good"| P["parsed into a<br/>typed command"]
+    P -->|"not understood"| E
+    P --> G{"allowed at the tablet?<br/>not too many?"}
+    G -->|"no"| E
+    G -->|"yes"| C["NotificationCenter, AlarmCenter,<br/>TimerCenter, LockController, …"]
+    C --> T["HaEntities"]
+    T -->|"state/…, signed/…, retained"| B
+```
+
+| Direction | What | How often |
+|---|---|---|
+| in | Settings and commands (`set/…`, `config/set`), messages, alarms, timers, announcements, items on the clock, telephone, intercom | When Home Assistant sends them. In a minute at most 30 messages and as many updates of them, 30 timers, 12 announcements, 60 steps of progress on the clock and 60 other items; what is over that is dropped |
+| out, retained | Discovery of the entities (`homeassistant/…`), `state/…`, `signed/…`, `config`, `alarms`, `timers`, `availability` | On connecting, and when a value changes. Brightness of the room at most every 5 seconds, the other slow sensors and the diagnostics every minute |
+| out, not retained | Answers to messages, events of alarms, timers and the intercom, errors | When it happens |
+
+- What a sensor that is switched off would say is not sent, and what the broker still held of it is removed.
+- The signals of the intercom (stream 6) take this way too: they name the tablet's addresses in the home network and the keys of the connection.
+- **Never on this way:** passwords, the token, the pattern, the key for signed commands, photos and their names, sound, pictures of the front camera, sender or text of other apps' notifications.
+- Whoever may read the tablet's topics at the broker can read all of this, so also who rang and when an alarm goes off. The broker's access rules decide who that is.
+
+### 2 Questions to Home Assistant (WebSocket and REST)
+
+All of it goes to the one address entered at the tablet or on the setup page, with the long-lived token. `HomeAccess` hands out both
+together, and no token for an `http` address that is not allowed. Each function opens a WebSocket (`/api/websocket`) of its own and closes it afterwards; there is
+no connection when none of them is in use.
+
+| Function | Asks | Sends | Gets | Connected |
+|---|---|---|---|---|
+| Voice assistant | `assist_pipeline/run` | Microphone, 16 kHz mono, 16 bit, uncompressed, in small pieces; the wake word that was heard | What was understood, the answer, the address of the spoken answer | From the touch, the command or the wake word until the answer. With the wake word "In Home Assistant" all the time, the microphone with it |
+| Announcement | `assist_pipeline/pipeline/get`, `POST /api/tts_get_url` | The sentence | The address of the sound, then the sound, at most 20 MB. A sound can also be named by an address elsewhere, which is fetched without the token | While it is prepared and played |
+| Weather on the clock | `render_template` | The name of the weather entity | State, temperature, unit, again at every change | While the rest screen is up |
+| Title on the clock, quick panel | `render_template`, `media_player.*` | The name of the player; previous, pause, next | State, artist, title | While the rest screen is up or the quick panel is open |
+| Music for an alarm | `music_assistant.play_media`, `media_player.*` | Station or playlist, volume | Whether it plays | From the alarm until it is off |
+| Stations and playlists | `config_entries/get`, `music_assistant.get_library` | – | At most 500 names of each kind | At the start and every six hours, while Home Assistant may change settings |
+| Sleep timer | `media_player.media_stop` | The name of the player | – | When the timer ends |
+
+```mermaid
+sequenceDiagram
+    actor P as Person
+    participant W as Wake word (on the tablet)
+    participant A as AssistController
+    participant H as Home Assistant
+
+    Note over W: microphone open, the last ten seconds<br/>in memory only, no connection
+    P->>W: "Okay Nabu, …"
+    W->>A: heard
+    A->>H: WebSocket, token, assist_pipeline/run
+    A->>H: the waiting seconds, then the microphone
+    H-->>A: end of speech: microphone closed
+    H-->>A: text, answer, address of the speech
+    A->>H: fetch the speech
+    A->>P: speaks, and turns the music down meanwhile
+```
+
+Where Home Assistant sends speech on for recognising or speaking it is decided there. The sound of an announcement is put into the cache for playing and deleted afterwards.
+
+### 3 and 5 Pictures and cameras of a message
+
+`HaMedia` fetches them. A **camera** is shown the best way that works, and one that failed is not tried again for ten minutes:
+
+```mermaid
+flowchart TB
+    S["single picture at once<br/>/api/camera_proxy"] --> W
+    W{"WebRTC offered?"} -->|"yes"| W1["LiveView, a web view<br/>straight from the camera's server"]
+    W -->|"no, or nothing in 15 s"| H{"HLS offered?"}
+    H -->|"yes"| H1["ExoPlayer, /api/hls/…<br/>a few seconds behind"]
+    H -->|"no, or nothing in 15 s"| J{"camera_proxy_stream"}
+    J -->|"answers"| J1["sequence of pictures"]
+    J -->|"does not"| E["single pictures,<br/>up to five in a second"]
+```
+
+- **WebRTC:** Home Assistant only passes on what both sides say about the connection (`camera/webrtc/offer`, `candidate`). The picture then comes from the server
+  that handles the camera (go2rtc, usually in Home Assistant itself), encrypted. STUN servers, which stand in the internet, are taken out of what Home Assistant names (`IceServers`);
+  a relay (TURN) stays, since somebody set it up on purpose.
+- **HLS** has a key in its address and goes without the token. Single pictures and sequences carry the token, but only below `/local/`, `/media/`, `/api/image_proxy/` and `/api/camera_proxy/`, and no redirect is followed with it.
+- A **picture** may also come from a full address elsewhere: then without the token, and its server learns the address of your network.
+- It runs only while the card is in sight and the display is on. Nothing is stored.
+
+### 4 Dashboard
+
+The web view loads the address entered, with the login of Home Assistant's own web page, not with the launcher's token. What the page loads beyond that (maps, pictures from
+the internet) it loads as in any browser. It cannot use the microphone or the camera, and a certificate Android does not trust is refused. The view shown is reported as "Dashboard view" over MQTT.
+
+### 6 Conversations of the intercom
+
+| | With another panel | With a door |
+|---|---|---|
+| How they agree | Offer and answer, signed, over MQTT; the blueprint in Home Assistant passes them on | `camera/webrtc/offer` over the WebSocket, with the token |
+| The way of the sound | Straight from tablet to tablet. No STUN and no relay: both have to reach each other in the network | To the server that handles the camera, or through a relay if one is set up in Home Assistant |
+| What flows | Sound both ways, no picture | Sound both ways, if the camera can; its picture to the tablet |
+| Several at once | One connection to each of the others, at most three; no mixer in the middle | One panel speaks, the others listen, each over a connection of its own |
+
+The microphone opens with a touch on "Answer" or on a name, never by a command; muted or on hold, silence is sent. Home Assistant learns who speaks with whom and
+for how long, but hears nothing between panels. Nothing is recorded.
+
+### 7 The camera at the door
+
+`DoorCamera` asks the camera itself, past Home Assistant, so that the picture is there even when Home Assistant is not. Over `rtsp` the video comes inside the RTSP connection (TCP, no ports of its own);
+over `http` or `https` it is a sequence of pictures, or a single one fetched up to five times in a second. User and password go only to this address, hashed if the camera asks for that ("Digest"), and no redirect is
+followed. Sound is not played: it belongs to the call.
+
+### 8 Telephone
+
+```mermaid
+flowchart LR
+    U["Card, settings"] <--> L["PhoneLink<br/>launcher"]
+    L <-->|"account, commands /<br/>state of the call<br/>on the tablet only"| P["PhoneService<br/>phone app"]
+    P <-->|"SIP: signing in, ringing,<br/>UDP, TCP or TLS"| X["Telephone system"]
+    P <-->|"RTP or SRTP: sound,<br/>door codes as key tones"| X
+    L -->|"state, caller"| B[("MQTT")]
+```
+
+The launcher holds the account and sends it to the phone app at every connection; only an app signed with the same key gets it. The microphone belongs to the phone app and
+is open during a call only, so the launcher never touches the sound of a call. With TLS the sound is encrypted if the telephone system can do that; if it cannot, the call goes on without.
+What the call costs in privacy goes over MQTT: that it rings, who calls, that it ended.
+
+### 9 Music
+
+The launcher plays no music from the network itself. It starts and stops the app Squeezelite, which Music Assistant sees as a player; station, title and volume go through Home Assistant
+(stream 2). For the quick panel it also reads title and state of whatever plays on the tablet from Android's media sessions, and passes them on to nobody.
+Whether sound really comes out is measured on the tablet (`AudioMeter`) and never recorded.
+
+### 10 Setup page
+
+`SetupServer` runs only after somebody switched it on at the tablet, and ends after ten minutes without use. A browser signs in with the code on the tablet's display. The page sends the settings to the browser, never a
+stored secret, only whether there is one; it takes settings, secrets, photos, a background, a certificate and a backup. The
+key for signed commands is shown there, because it has to get into Home Assistant somehow.
+
+### 11 Photos and background
+
+- **Folder on the tablet:** read through Android's file picker, nothing goes over the network.
+- **Album in Home Assistant:** `media_source/browse_media` and `resolve_media` over the WebSocket, then each photo from the signed address Home Assistant gives, without the token. The last 500 stay, scaled down, with the day and the place to about a kilometre.
+- **Uploaded:** over stream 10, scaled down at once.
+- The name of the place comes from a list in the launcher. No server is asked.
+- A **background** given as an address is fetched once and kept, and again when Home Assistant asks for it; without the token, so its server need not be Home Assistant.
+
+### 12 Files
+
+The backup is written where somebody chooses in Android's file picker, or downloaded from the setup page: settings, tiles and alarms, encrypted with the password chosen, without secrets. The file
+`kiolauncher.jinja` holds the key for signed commands readable and belongs into Home Assistant only.
+
+### Inside the tablet only
+
+| From | To | What it is for |
+|---|---|---|
+| Front camera | `MotionWatch` | Compared as a coarse grid of 16 × 12 fields, two or three times in a second, in memory. Out goes only "motion" or "no motion" |
+| Microphone | Wake word | About ten seconds in memory. Nothing goes out before the word was heard |
+| Loudspeaker | `AudioMeter` | Whether it is quiet: for the alarm that has to ring, and for the sensor "Audio playing" |
+| Accessibility service | `KioApp` | Which app is in front. Not what it shows |
+| Notification access | Tiles, quick panel | How many wait, and what plays |
+
 ## Data on the tablet
 
 | What | Where | Protection |
 |---|---|---|
 | Settings | Jetpack DataStore (preferences) | App-private storage |
 | MQTT password, Home Assistant token, SIP password, pattern hash, hash of the password for a forgotten pattern | SharedPreferences `secrets` | AES-GCM with a key in the Android Keystore; the pattern and its password additionally as salted PBKDF2 hashes |
-| Alarms, timers, open messages, whom the intercom can call | JSON files in app-private storage | App-private storage |
-| Background image | Scaled copy in app-private storage | App-private storage |
+| Alarms, timers, open messages, items on the clock, whom the intercom can call, radio stations and playlists | JSON files in app-private storage | App-private storage |
+| Background image, uploaded photos, up to 500 photos of an album | Copies in app-private storage | App-private storage |
 | Dashboard login | WebView storage | App-private storage |
 
 Backups are switched off (`allowBackup="false"`). Secrets never leave the tablet over MQTT.
@@ -700,7 +925,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 - What is read is bounded: 8 MB for a picture, 4 MB for one of a sequence. Stills are decoded one after the other, those of the camera at the door apart from the others, and one in a message
   that is too large or no picture is not fetched again while it is in sight. What the video player throws over a camera's answer is caught on its own thread (`VideoPlayer`), so nothing that goes wrong with a picture ends the launcher (`Pictures.keepShowing`). Pictures are decoded no larger than they are shown, and neither stored nor logged.
 - Streams run only while their page is in sight, the display is on and the launcher or its window over another app is in front.
-- Messages that only change pictures (`update`) have a limit of their own, so that they do not use up the room of real ones.
+- Messages that only change pictures or progress (`update`) have a limit of their own, so that they do not use up the room of real ones.
 - A stream whose picture stands still for five to ten seconds is ended: an old picture must not pass for what happens now (`VideoPlayer`).
 
 **Backup**
@@ -844,11 +1069,13 @@ What is built in against misuse. What is still a problem is in [known problems](
 | Intercom through blueprints, without a server of its own | Nothing runs beside Home Assistant; who may call whom is seen and changed there | Every panel connects with every other one, so four is the most; Home Assistant has to be up to set up a call |
 | Squeezelite not bundled | No GPL code to build and ship; updates come from F-Droid | One more app to install |
 | No dependency-injection framework, one activity | Few moving parts for a small code base | `KioApp` knows everything |
+| Cards shrink as a whole until they fit (`FittingColumn`) instead of scrolling | A button nobody sees is not pressed, "Hang up" above all | On a very low display with a call and a timer at once, writing and buttons are at 60 percent |
+| Messages lie beneath calls and ringing alarms, and only as many are shown as stay readable (`CardPile`) | A card that arrives while it rings must not lie under the finger that declines or stops | A message without `call` cannot be answered during a call |
 | Clock scenes drawn in code (Compose canvas) | No image assets to license, scales to any panel | Drawing code is long |
 
 ## Tests
 
-Unit tests (`app/src/test`, 45 test classes) cover what can be tested without a device: discovery
+Unit tests (about 120 test classes in `app/src/test` and `phone/src/test`) cover what can be tested without a device: discovery
 payloads, parsers for every MQTT command, settings as JSON, the pattern hash, alarm and timer
 arithmetic, tile order, time formats. Run them with `./gradlew test`.
 

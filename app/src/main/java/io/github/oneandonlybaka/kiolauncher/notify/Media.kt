@@ -88,9 +88,15 @@ object Gallery {
     /** What there is to see without a call. */
     fun outsideCall(messages: List<NotifyMessage>) = messages.filter { it.call != CallUse.Only }
 
-    /** The small cards. During a call, what belongs to it is shown beside it instead. */
-    fun cards(messages: List<NotifyMessage>, inCall: Boolean) =
-        outsideCall(messages).filter { it.media.isEmpty() && !(inCall && it.call == CallUse.Also) }
+    /**
+     * The small cards. During a call, what belongs to it is shown beside it instead. Those older than the pictures in
+     * front wait beneath them, or they would cover the pictures and their buttons.
+     */
+    fun cards(messages: List<NotifyMessage>, inCall: Boolean): List<NotifyMessage> {
+        val shown = outsideCall(messages)
+        val covered = front(messages, inCall)?.let(shown::indexOf) ?: -1
+        return shown.drop(covered + 1).filter { it.media.isEmpty() && !(inCall && it.call == CallUse.Also) }
+    }
 
     /** The message with pictures that lies in front, the newest. */
     fun front(messages: List<NotifyMessage>, inCall: Boolean): NotifyMessage? =
@@ -101,7 +107,7 @@ object Gallery {
 
     /** What Home Assistant says or asks during a call: only the newest, or the card would not fit beside the pictures. */
     fun question(messages: List<NotifyMessage>): NotifyMessage? =
-        atCall(messages).firstOrNull { it.title.isNotEmpty() || it.message.isNotEmpty() || it.actions.isNotEmpty() }
+        atCall(messages).firstOrNull { it.title.isNotEmpty() || it.message.isNotEmpty() || it.actions.isNotEmpty() || it.gauge != null }
 
     /** The pictures of [messages] by priority; equal ones as they were sent. The same one is shown once. */
     fun inOrder(messages: List<NotifyMessage>): List<Media> = sorted(messages.flatMap { it.media })

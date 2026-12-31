@@ -246,12 +246,28 @@ appears over whatever is on the screen, also over other apps and over the lock, 
 display on. Your answer goes back to Home Assistant, where an automation acts on it. A card
 without an answer disappears after its time; cards that are still waiting survive a restart.
 
+![Three cameras in one message, with a countdown and two answers](img/cameras.png)
+
 A message can bring **pictures and live cameras** along. It then takes nearly the whole display: up to four pictures at once, the
 question and its buttons below. If there are more, touch the arrows at the sides or swipe. Home Assistant decides what is shown and in which order, and can
-bring a camera to the front that has just seen something move. Several such messages lie on top of each other, the newest in front; × closes one.
+bring a camera to the front that has just seen something move. Several such messages lie on top of each other, the newest in front, and cards that were there before wait beneath; × closes one.
 All cameras are silent. How to send them: [Pictures and cameras in a message](homeassistant.md#pictures-and-cameras-in-a-message).
 
 These pictures are shown over the lock as well: whoever stands in front of the panel sees them.
+
+A card can also show **how far something is**: a bar with a percentage, a time that runs down, or a spinner for something that takes as long as it takes. See
+[Progress and countdown in a message](homeassistant.md#progress-and-countdown-in-a-message). A countdown on a card makes no sound; for that there are
+[timers](homeassistant.md#timers).
+
+### The buttons on cards
+
+Messages, calls, alarms and timers have the same large buttons, all of one height. On a low or small upright display they are a little lower, the pictures of a
+message stand beside its text if the display is wider than high, and **Hang up** stands beside the microphone.
+
+You need not scroll to reach a button: what does not fit becomes smaller as a whole, writing and buttons alike, until it does. Only if that would make it smaller than
+60 percent of its size, as with a very long text, the card can be scrolled instead. Up to three messages are shown at once, fewer where they would become too small and one on a low display; a number such as **+2** beside the × of the first says how many wait behind. During a call and while an alarm or timer rings, messages wait beneath it, so that they cannot cover its buttons. On a very low one the message also covers the head line until it is answered or closed.
+
+A touch in the first moment (0.4 seconds) after a card appears, or after its buttons change or move, does nothing: it was meant for what was there before.
 
 ## Alarms
 
@@ -368,6 +384,8 @@ is really playing, and can show the title below the clock. Music is turned down 
 assistant listens, while a timer rings and during calls. Home Assistant can set the tablet's
 volumes for media, alarms and notifications.
 
+![Quick panel with brightness, night mode and the music that plays](img/quick-panel.png)
+
 The quick panel (swipe down from the top edge) shows what plays or is paused, with buttons for
 previous, play or pause, and next. A button is grey when the player does not offer it. If several things play, one of them is shown.
 
@@ -427,7 +445,7 @@ used. The telephone system has to show a certificate:
   number, a ninth line, a door button without keys, or `@` and `:` where they do not belong mark the field red, and
   it keeps what was stored until it is right.
 - During a call: **Microphone off**, **Hold**, **Hang up**, and **Ask somebody …** to call a second
-  party while the first waits. A second caller knocks and can be taken; **Switch** changes between
+  party while the first waits. While your microphone is off, its button is white and the card says so. A second caller knocks and can be taken; **Switch** changes between
   the two.
 - The call itself is sound only. A picture of who is at the door comes from a camera, see below.
 
@@ -460,7 +478,8 @@ Assistant" under Settings → Voice and sound and allow the microphone. It works
 
 - **It rings:** the display comes on, also over the lock and other apps, with the name, the picture of the door and the buttons
   Home Assistant sent, such as "Open". The buttons work without answering. **Decline** stops the ringing at this panel.
-- A conversation begins only when somebody touches **Answer** or calls; Home Assistant can do neither. **Microphone off**, **Hold** and **Hang up** do what they say. A conversation ends
+- A conversation begins only when somebody touches **Answer** or calls; Home Assistant can do neither. **Microphone off**, **Hold** and **Hang up** do what they say; the microphone
+  can be switched off while the sound is still being connected. A conversation ends
   after an hour at the latest.
 - **Calling:** **Call** in the head line lists the other panels, "Everybody" among them. That works only while the panel is unlocked.
 - **A second call** knocks and can be taken, the first waits. **Ask somebody …** calls another panel while the first waits. When one of the two ends, the one that waited goes on by itself, unless you had put it on hold yourself
@@ -602,14 +621,14 @@ speakers. Corrections are welcome.
 ## Limits you should know
 
 - Developed and tested on **two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display
-  with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried. Portrait and Android 12 to 16
-  have not been tested.
+  with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried; how cards fit such a low display
+  has been tried in an emulator. Android 12 to 16 have not been tested, and of portrait only the cards and the items on the clocks, in an emulator.
 - **Device owner mode** has been tried briefly on one tablet (Android 17: the lock, calls, a timer, an update, a
   restart, an alarm, a message card, the display switched off by Home Assistant, giving the rights back), not in daily use.
 - The **telephone** has been tested against Asterisk only, not with a FRITZ!Box or a real door
   intercom. TLS with encrypted sound has been tried on a tablet with certificates the telephone system made itself; one from an authority installed in Android in an emulator only, and a publicly trusted one not at all.
 - **Encrypted MQTT** has been tested with a broker that has a certificate of its own, accepted at the tablet; not with a publicly trusted certificate.
-- **Signed commands** have been tried in an emulator against one Home Assistant (2026.10 in a container), not yet in daily use.
+- **Signed commands** have been tried on one tablet and in an emulator, against Home Assistant in a container, not yet in daily use.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
 - The **items from Home Assistant on the clock** have been tried on all eight clocks: lying on one tablet (Android 17), upright in an emulator (Android 11) only.
