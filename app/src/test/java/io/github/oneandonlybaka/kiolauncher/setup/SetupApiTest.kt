@@ -23,21 +23,22 @@ class SetupApiTest {
     private var entered = emptyMap<String, String>()
     private var restored: Boolean? = null
     private var pairings = 0
+    private var now = 0L
     private val offer = SetupOffer(sensors = listOf("battery" to "Battery"), hasPhone = true, hasPattern = true, brokerCertificate = certificate)
 
     private val api = SetupApi(object : SetupApi.Tablet {
-        override fun paired() { pairings++ }
+        override fun paired(code: String) { pairings++ }
         override fun about() = buildJsonObject {}
         override fun status() = buildJsonObject {}
         override fun homeAssistant() = "ok"
         override fun config() = this@SetupApiTest.config
         override fun offer() = this@SetupApiTest.offer
         override fun storedSecrets() = setOf(SetupForm.HA_TOKEN)
-        override fun change(change: (Config) -> SetupForm.Result): Set<String> {
+        override fun change(change: (Config) -> SetupForm.Result): SetupApi.Stored {
             val result = change(this@SetupApiTest.config)
             this@SetupApiTest.config = result.config
             entered = result.secrets
-            return setOf("mqtt_password")
+            return SetupApi.Stored(result.errors, if (result.errors.isEmpty()) setOf("mqtt_password") else emptySet())
         }
         override fun signature(renew: Boolean) = "kiolauncher/k3m8p2q7" to if (renew) "new" else "old"
         override fun photos(source: String, stillPaired: () -> Boolean) = if (source.isEmpty()) null else "not_found"
@@ -45,7 +46,7 @@ class SetupApiTest {
             restored = replaces
             return listOf("odd")
         }
-    })
+    }, { now })
     private val pairing = Pairing({ config.deviceId }).also(api::open)
 
     private fun request(method: String, path: String, body: String = "", token: String? = null, vararg headers: Pair<String, String>) = HttpRequest(
@@ -89,7 +90,12 @@ class SetupApiTest {
         assertEquals(1, pairings)
         assertEquals(200, ask("GET", "settings", token = token).status)
         assertEquals(404, ask("GET", "nothing", token = token).status)
+        now += 29L * 60 * 1_000_000_000
         assertTrue(ask("POST", "off", "{}", token).off)
+        now += 2L * 60 * 1_000_000_000
+        assertEquals(401, ask("GET", "settings", token = token).status)
+        now = 0
+        assertEquals(200, ask("GET", "settings", token = token).status)
         api.open(Pairing({ config.deviceId }))
         assertEquals(401, ask("GET", "settings", token = token).status)
         api.close()

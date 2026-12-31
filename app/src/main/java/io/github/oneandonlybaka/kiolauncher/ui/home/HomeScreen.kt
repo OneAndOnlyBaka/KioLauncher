@@ -56,6 +56,8 @@ fun HomeScreen(
     tiles: List<AppEntry>,
     editing: Boolean,
     mqttStatus: MqttStatus,
+    /** Whether to offer that Home Assistant sets the tablet up. */
+    offerConnect: Boolean,
     background: Background,
     backgroundDim: Int,
     backgroundBlur: Int,
@@ -102,8 +104,7 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-                // A tablet that knows no broker yet is most likely here for the first time.
-                if (mqttStatus == MqttStatus.Off) ConnectPart(Modifier.padding(bottom = 16.dp))
+                if (offerConnect) ConnectPart(Modifier.padding(bottom = 16.dp))
             }
 
             TileGrid(

@@ -24,11 +24,11 @@ import kotlinx.serialization.json.putJsonObject
  * ([Pairing]) and then shows a token with every request. It can do what the page can, by the same rules
  * ([SetupForm]), and as little: passwords and the pattern cannot be read.
  */
-internal class SetupApi(private val tablet: Tablet) {
+internal class SetupApi(private val tablet: Tablet, private val clock: () -> Long = System::nanoTime) {
     /** What the interface asks of the launcher. */
     interface Tablet {
-        /** Somebody was let in. */
-        fun paired()
+        /** Somebody was let in with this code. */
+        fun paired(code: String)
 
         /** What this tablet is and has. */
         fun about(): JsonObject
@@ -45,8 +45,8 @@ internal class SetupApi(private val tablet: Tablet) {
         /** Names of the passwords and tokens that are stored. */
         fun storedSecrets(): Set<String>
 
-        /** Stores what [change] makes of the settings; the names of the secrets that had to go because their server changed. */
-        fun change(change: (Config) -> SetupForm.Result): Set<String>
+        /** Stores what [change] makes of the settings, unless that has errors. */
+        fun change(change: (Config) -> SetupForm.Result): Stored
 
         /** Topic and key for signing, after making a new one if [renew]; null without a key. */
         fun signature(renew: Boolean): Pair<String, String>?
@@ -58,12 +58,16 @@ internal class SetupApi(private val tablet: Tablet) {
         fun restore(content: Backup.Content, replaces: Boolean): List<String>
     }
 
+    /** @param dropped the names of the secrets that had to go because their server changed. */
+    class Stored(val errors: Set<String>, val dropped: Set<String>)
+
     /** @param off whether the page goes off once this was sent. */
     class Reply(val status: Int, val body: JsonObject, val off: Boolean = false)
 
     /** Null while the page is off. */
     private var pairing: Pairing? = null
     private var token: String? = null
+    private var since = 0L
 
     /** Lets somebody pair with the code of [fresh], and nobody else in any more. */
     @Synchronized
@@ -83,11 +87,20 @@ internal class SetupApi(private val tablet: Tablet) {
 
     /** False if the page was switched off, or off and on again, while [of] was being answered. */
     @Synchronized
-    private fun letIn(of: Pairing, with: String): Boolean = (pairing === of).also { if (it) token = with }
+    private fun letIn(of: Pairing, with: String): Boolean = (pairing === of).also {
+        if (it) {
+            token = with
+            since = clock()
+        }
+    }
+
+    /** Good for half an hour: a program that asks again and again must not keep the page on for ever. */
+    @Synchronized
+    private fun token() = token?.takeIf { clock() - since < MAX_PAIRED_NANOS }
 
     fun isPaired(request: HttpRequest): Boolean {
         val shown = request.headers["authorization"]?.takeIf { it.startsWith(BEARER) }?.substring(BEARER.length) ?: return false
-        return synchronized(this) { token }?.let { MessageDigest.isEqual(it.toByteArray(), shown.toByteArray()) } == true
+        return token()?.let { MessageDigest.isEqual(it.toByteArray(), shown.toByteArray()) } == true
     }
 
     /**
@@ -113,7 +126,7 @@ internal class SetupApi(private val tablet: Tablet) {
             "POST" to "$BASE/settings" -> change(body)
             "POST" to "$BASE/signature" -> signature(body)
             "POST" to "$BASE/photos" -> photos(body) { isPaired(request) }
-            "POST" to RESTORE -> restore(body)
+            "POST" to RESTORE -> restore(body) { isPaired(request) }
             "POST" to "$BASE/off" -> Reply(OK, JsonObject(emptyMap()), off = true)
             else -> problem(NOT_FOUND, "path")
         }
@@ -135,16 +148,14 @@ internal class SetupApi(private val tablet: Tablet) {
         // notices by the tablet's proof and never gets here.
         val token = pairing.finish(body.text("tablet_nonce").orEmpty(), body.text("proof").orEmpty())
         if (token == null || !letIn(pairing, token)) return problem(FORBIDDEN, "proof")
-        tablet.paired()
+        tablet.paired(pairing.code)
         return ok {}
     }
 
     private fun change(body: JsonObject): Reply {
         val offer = tablet.offer()
-        val tried = apply(tablet.config(), body, offer)
-        if (tried.errors.isNotEmpty()) return problem(BAD_REQUEST, "settings", tried.errors)
-        val dropped = tablet.change { now -> apply(now, body, offer) }
-        return ok { put("dropped", names(dropped)) }
+        val stored = tablet.change { now -> apply(now, body, offer) }
+        return if (stored.errors.isEmpty()) ok { put("dropped", names(stored.dropped)) } else problem(BAD_REQUEST, "settings", stored.errors)
     }
 
     private fun signature(body: JsonObject): Reply {
@@ -158,10 +169,12 @@ internal class SetupApi(private val tablet: Tablet) {
         return tablet.photos(source, stillPaired)?.let { problem(BAD_REQUEST, it) } ?: ok {}
     }
 
-    private fun restore(body: JsonObject): Reply {
+    private fun restore(body: JsonObject, stillPaired: () -> Boolean): Reply {
         val replaces = flag(body, "replaces") ?: return problem(BAD_REQUEST, "replaces")
         val content = (body["backup"] as? JsonObject)?.toString()?.takeIf { it.length <= Backup.MAX_LENGTH }?.let(Backup::parse)
             ?: return problem(BAD_REQUEST, "backup")
+        // It may have been long, and the page may be off by now.
+        if (!stillPaired()) return problem(UNAUTHORIZED, "not_paired")
         return ok { put("skipped", names(tablet.restore(content, replaces))) }
     }
 
@@ -172,6 +185,7 @@ internal class SetupApi(private val tablet: Tablet) {
         const val PAIR_START = "$BASE/pair/start"
         const val PAIR_FINISH = "$BASE/pair/finish"
         const val RESTORE = "$BASE/restore"
+        private const val MAX_PAIRED_NANOS = 30L * 60 * 1_000_000_000
         private const val BEARER = "Bearer "
         private const val OK = 200
         private const val BAD_REQUEST = 400

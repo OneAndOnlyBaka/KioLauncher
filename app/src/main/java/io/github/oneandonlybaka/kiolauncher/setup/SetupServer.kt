@@ -101,8 +101,8 @@ class SetupServer(
 
     private val api = SetupApi(ApiTablet())
 
-    /** When a program was let in. */
-    @Volatile private var pairedAt = 0L
+    /** Held while settings are stored together with the passwords that belong to them. */
+    private val storing = Any()
     private val beacon = SetupBeacon(context)
 
     /** Counts how often the page was switched off, so that one being switched on notices it. */
@@ -271,8 +271,7 @@ class SetupServer(
         synchronized(lock) { session }?.let { same(it, SetupHttp.cookie(request, COOKIE).orEmpty()) } == true
 
     private fun api(request: HttpRequest, identity: Identity): Pair<ByteArray, (() -> Unit)?> {
-        // A program that asks again and again must not keep the page on for ever.
-        if (api.isPaired(request) && System.nanoTime() - pairedAt < MAX_PAIRED_NANOS) lastUse = System.nanoTime()
+        if (api.isPaired(request)) lastUse = System.nanoTime()
         val reply = api.answer(request, identity.fingerprint, identity.own)
         return SetupHttp.response(reply.status, reply.body.toString(), type = "application/json") to (if (reply.off) ::stop else null)
     }
@@ -379,7 +378,7 @@ class SetupServer(
 
     private fun toStart(): ByteArray = SetupHttp.response(HTTP_SEE_OTHER, headers = listOf("Location: /"))
 
-    /** The file that lets Home Assistant sign: the only way the key leaves the tablet. */
+    /** The file that lets Home Assistant sign: the way the key leaves the tablet by a browser. */
     private fun signatureFile(): ByteArray {
         lastUse = System.nanoTime()
         val text = signature.file(runBlocking { settings.config.first() }) ?: return toStart()
@@ -462,14 +461,14 @@ class SetupServer(
         val sent = SetupHttp.form(request)
         val offer = offer()
         val config = runBlocking { settings.config.first() }
-        val result = SetupForm.apply(section, config, sent, offer)
-        if (result.errors.isNotEmpty()) {
+        // On what is stored by then: Home Assistant may be changing something at the same moment.
+        val stored = store { now -> SetupForm.apply(section, now, sent, offer) }
+        if (stored.errors.isNotEmpty()) {
             val secrets = SetupForm.SECRETS
             val dropped = secrets.filterTo(HashSet()) { !sent[it].isNullOrEmpty() }
-            return SetupHttp.response(HTTP_OK, pages.form(section, config, offer, sent - secrets, result.errors, dropped)) to null
+            return SetupHttp.response(HTTP_OK, pages.form(section, config, offer, sent - secrets, stored.errors, dropped)) to null
         }
-        // Once more on what is stored by now: Home Assistant may have changed something meanwhile.
-        val lost = store { now -> SetupForm.apply(section, now, sent, offer) }.isNotEmpty()
+        val lost = stored.dropped.isNotEmpty()
         // With something still to enter the page stays on, whatever the button said.
         return if (sent["then"] == "off" && !lost) {
             SetupHttp.response(HTTP_OK, pages.message(R.string.setup_web_saved_off)) to ::stop
@@ -478,12 +477,16 @@ class SetupServer(
         }
     }
 
-    /** Stores what [change] makes of the settings. Returns the secrets that had to go with their server and were not entered anew. */
-    private fun store(change: (Config) -> SetupForm.Result): Set<Forgotten> = runBlocking {
+    /** Stores what [change] makes of the settings, or nothing if it has errors; tells the secrets that had to go with their server and were not entered anew. */
+    private fun store(change: (Config) -> SetupForm.Result): SetupApi.Stored = synchronized(storing) { runBlocking { storeNow(change) } }
+
+    private suspend fun storeNow(change: (Config) -> SetupForm.Result): SetupApi.Stored {
         var forgotten = emptySet<Forgotten>()
         var entered = emptyMap<String, String>()
+        var errors = emptySet<String>()
         settings.update { now ->
             val result = change(now)
+            errors = result.errors
             // Before the new addresses are stored: what was kept for one server must not reach another for a moment.
             forgotten = Forgotten.between(now, result.config).filterTo(HashSet()) { kept(it).value.isNotEmpty() }
             secrets.forget(forgotten)
@@ -495,21 +498,21 @@ class SetupServer(
         entered[SetupForm.HA_TOKEN]?.let(secrets::setHaToken)
         entered[SetupForm.SIP_PASSWORD]?.let(secrets::setSipPassword)
         entered[SetupForm.DOOR_CAMERA_PASSWORD]?.let(secrets::setDoorCameraPassword)
-        tellTheTablet()
-        forgotten.filterTo(HashSet()) { kept(it).value.isEmpty() }
+        if (errors.isEmpty()) tellTheTablet()
+        return SetupApi.Stored(errors, forgotten.filter { kept(it).value.isEmpty() }.mapTo(HashSet(), SetupApi::name))
     }
 
     /** The launcher as the interface for programs sees it. */
     private inner class ApiTablet : SetupApi.Tablet {
-        override fun paired() = synchronized(lock) {
-            pairedAt = System.nanoTime()
-            lastUse = pairedAt
-            state.value = state.value?.copy(paired = true)
+        override fun paired(code: String) = synchronized(lock) {
+            lastUse = System.nanoTime()
+            // The page may be on again already, with another code.
+            state.value = state.value?.let { if (it.pairingCode == code) it.copy(paired = true) else it }
         }
         override fun config() = runBlocking { settings.config.first() }
         override fun offer() = this@SetupServer.offer()
         override fun storedSecrets() = Forgotten.entries.filter { kept(it).value.isNotEmpty() }.mapTo(HashSet(), SetupApi::name)
-        override fun change(change: (Config) -> SetupForm.Result) = store(change).mapTo(HashSet(), SetupApi::name)
+        override fun change(change: (Config) -> SetupForm.Result) = store(change)
         override fun signature(renew: Boolean): Pair<String, String>? {
             if (renew) runBlocking { signature.newKey() }
             return signature.shared(config())
@@ -562,9 +565,6 @@ class SetupServer(
         private const val COOKIE = "kio_setup"
         private const val MAX_FAILURES = 5
         private const val IDLE_NANOS = 10L * 60 * 1_000_000_000
-
-        /** For so long the requests of a program count as use. */
-        private const val MAX_PAIRED_NANOS = 30L * 60 * 1_000_000_000
 
         /** For a whole connection, from the first byte to the last. */
         private const val CONNECTION_NANOS = 40L * 1_000_000_000

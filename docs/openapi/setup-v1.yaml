@@ -7,7 +7,7 @@ info:
     Sets a tablet up from a program; made for the KioLauncher integration of Home Assistant.
 
     The interface is there only while somebody has switched the setup page on at the tablet, and goes off with it:
-    after ten minutes without use, forty minutes after pairing at the latest, at every restart, or by `/off`. While it is on the tablet
+    after ten minutes without use, at every restart, or by `/off`. A token is good for half an hour. While it is on the tablet
     announces it as `_kiolauncher._tcp` with the attributes `id` and `api`.
 
     **Certificate.** The tablet made its certificate itself. The client notes the SHA-256 fingerprint of the

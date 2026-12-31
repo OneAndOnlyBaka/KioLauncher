@@ -207,6 +207,9 @@ private fun TilePage(
         tiles = tiles,
         editing = vm.editing,
         mqttStatus = mqttStatus,
+        // A tablet that knows no broker is most likely new. Who pairs can change all settings, so where those
+        // are behind the pattern, this is as well.
+        offerConnect = mqttStatus == MqttStatus.Off && !(config.lockEnabled && vm.lock.hasPattern),
         background = background,
         backgroundDim = config.backgroundDim,
         backgroundBlur = config.backgroundBlur,
