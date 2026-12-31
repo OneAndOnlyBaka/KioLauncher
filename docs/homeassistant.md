@@ -287,7 +287,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 `set/show: expected dashboard, apps, clock, back or JSON; a path starts with / and stays on the dashboard's server`.
 It covers `set/…`, `notify`, `clock/item`, `timer/…`, `alarm/command`, `call/command` and `intercom/command`; the other topics have an error topic of
 their own. A message that is refused for its [signature](#signed-commands) is reported here whatever its topic. The next command that is carried out clears it with an empty message. It is not retained, so
-listen to it while you try things out. Three things get no answer, neither when refused nor when carried out: `UNLOCK`, starting or answering a call, and a command to the intercom that is unsigned or comes while the intercom is off.
+listen to it while you try things out. Three things get no answer, neither when refused nor when carried out: `UNLOCK`, starting or answering a call, and a command to the intercom while the intercom is off or signed commands are not required.
 Whether the tablet allows them is shown at the tablet and on the setup page only.
 
 ## Messages with answers
@@ -973,11 +973,12 @@ runs it, with two blueprints that come with the launcher.
   anybody at the broker could ring as "Kitchen" and listen in after a touch.
 - **Home Assistant 2026.11 or newer.** For speaking with a door also "Two-way audio" under Settings → System → Labs, and a camera
   that Home Assistant can send sound to. Without either you see and hear the door but cannot speak, and the card says so.
+  A camera for which Home Assistant offers no WebRTC has a picture here but no sound at all.
 - **Between panels:** the tablets have to reach each other in the network. A guest network or a Wi-Fi that keeps its devices apart
   does not let them.
 
-**The microphone opens by a touch at the panel only.** Home Assistant can ring, end a call and send the list of whom to call. It can
-neither answer nor start a call, and there is no setting for it.
+**A conversation begins only by a touch at the panel.** Home Assistant can ring, end a call and send the list of whom to call. It can
+neither answer nor start a call, and there is no setting for it. Of two calls the one that waits goes on by itself when the other ends.
 
 ### Setting up a doorbell
 
@@ -1067,11 +1068,11 @@ and a half minutes, so that nobody can repeat it.
 
 What happens at the panel comes on `intercom/event`, signed like the
 [answers to messages](#signed-commands), with `event_type` and `id`: `action` names the button in `action`, `call` the one called in
-`target`, `ended` a `reason` (`hung_up`, `failed`, `limit` or that of `end`). `kio_valid(topic, payload, 15)` accepts an answer that is at most 15 seconds old.
+`target`, `ended` a `reason` (`hung_up`, `failed`, `limit` or `unanswered`). An `end` from Home Assistant is not confirmed. `kio_valid(topic, payload, 15)` accepts an answer that is at most 15 seconds old.
 What panels need to connect goes over `intercom/signal`.
 
-**Limits:** two calls at a time, a third caller gets `busy`; a conversation ends after an hour; thirty calls from panels, thirty rings of doors
-and thirty `end` a minute. While the telephone is in use, a ring gets `busy`; a telephone call that is answered ends the intercom's.
+**Limits:** two calls at a time, a third caller gets `busy`; a conversation ends after an hour; thirty commands a minute for calls between panels (one call
+needs several), thirty rings of doors and thirty `end`. While the telephone is in use, a ring gets `busy`; a telephone call that is answered ends the intercom's.
 Alarms go on ringing beside the call. The wake word is not listened for, and an announcement waits up to a minute and is then dropped
 (`announce/error` says so).
 

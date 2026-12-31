@@ -54,13 +54,15 @@ private const val MAX_DOORS = 6
  * The call there is: who it is, and large buttons for what can be done about it. Below it, if
  * there is one, the second call that knocks or waits on hold. [canAnswer] is
  * false where the panel is locked and calls may not be taken without the pattern; hanging up and
- * turning a caller away is always possible, so that the ringing can be stopped. [onUnlock] asks for the
+ * turning a caller away is always possible, so that the ringing can be stopped. What opens a door or the
+ * microphone again waits for the pattern as well. [canCall]: somebody else can be called from here now. [onUnlock] asks for the
  * pattern, which the card would otherwise cover; null where that cannot be done.
  */
 @Composable
 fun CallCard(
     call: PhoneCall?,
     canAnswer: Boolean,
+    canCall: Boolean,
     /** Buttons that send key tones to the door intercom, and its number: shown while speaking with it. */
     doors: List<DoorButton>,
     doorNumber: String,
@@ -84,7 +86,7 @@ fun CallCard(
     val doorName = stringResource(R.string.call_door_station)
     // Choosing whom to ask while this call waits: the card shows the list in place of its buttons.
     var asking by remember { mutableStateOf(false) }
-    if (call.phase != CallPhase.Active || other != null) asking = false
+    if (call.phase != CallPhase.Active || other != null || !canCall) asking = false
     Surface(
         modifier = modifier.widthIn(max = 620.dp),
         shape = RoundedCornerShape(28.dp),
@@ -104,9 +106,9 @@ fun CallCard(
                 )
                 return@Column
             }
-            if (call.phase == CallPhase.Active && !call.held && fromDoor && doors.isNotEmpty()) DoorButtons(doors, onDoor)
+            if (canAnswer && call.phase == CallPhase.Active && !call.held && fromDoor && doors.isNotEmpty()) DoorButtons(doors, onDoor)
             CallButtons(call = call, canAnswer = canAnswer, onAnswer = onAnswer, onMute = onMute, onHold = onHold, onHangUp = onHangUp)
-            if (call.phase == CallPhase.Active && other == null && !call.held && (targets.isNotEmpty() || doorNumber.isNotBlank())) {
+            if (canCall && call.phase == CallPhase.Active && other == null && !call.held && (targets.isNotEmpty() || doorNumber.isNotBlank())) {
                 TextButton(onClick = { asking = true }) { Text(stringResource(R.string.call_consult), style = MaterialTheme.typography.titleMedium) }
             }
             if (other != null) {
@@ -203,12 +205,12 @@ private fun CallButtons(
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         val tall = Modifier.height(72.dp)
         if (call.phase == CallPhase.Ringing && canAnswer) AnswerButton(onAnswer, tall)
-        if (call.phase == CallPhase.Active) {
+        if (call.phase == CallPhase.Active && (canAnswer || !call.muted)) {
             FilledTonalButton(onClick = { onMute(!call.muted) }, modifier = tall) {
                 ButtonLabel(stringResource(if (call.muted) R.string.call_unmute else R.string.call_mute))
             }
         }
-        if (call.phase == CallPhase.Active && call.other == null) {
+        if (call.phase == CallPhase.Active && call.other == null && (canAnswer || !call.held)) {
             FilledTonalButton(onClick = { onHold(!call.held) }, modifier = tall) {
                 ButtonLabel(stringResource(if (call.held) R.string.call_resume else R.string.call_hold))
             }
@@ -243,7 +245,7 @@ private fun SecondCall(
         if (knocking) {
             if (canAnswer) AnswerButton(onAnswer, small)
             FilledTonalButton(onClick = onDecline, modifier = small) { ButtonLabel(stringResource(R.string.call_decline)) }
-        } else if (canSwap) {
+        } else if (canSwap && canAnswer) {
             Button(onClick = onSwap, modifier = small) { ButtonLabel(stringResource(R.string.call_swap)) }
         }
     }

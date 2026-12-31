@@ -34,12 +34,13 @@ fun callTiles(app: KioApp, config: Config?, call: PhoneCall?, messages: List<Not
 
 /** The card of [call] with everything on it wired to the telephone. */
 @Composable
-fun WiredCallCard(app: KioApp, config: Config?, call: PhoneCall?, canAnswer: Boolean, onUnlock: (() -> Unit)? = null) {
+fun WiredCallCard(app: KioApp, config: Config?, call: PhoneCall?, canAnswer: Boolean, canCall: Boolean, onUnlock: (() -> Unit)? = null) {
     val doors = config?.sipDoorButtons.orEmpty()
     val targets = config?.sipTargets.orEmpty()
     CallCard(
         call = call,
         canAnswer = canAnswer,
+        canCall = canCall,
         doors = remember(doors) { DoorButton.parse(doors) },
         doorNumber = config?.sipDoorNumber.orEmpty(),
         targets = remember(targets) { CallTarget.parse(targets) },

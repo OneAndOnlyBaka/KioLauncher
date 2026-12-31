@@ -751,9 +751,11 @@ What is built in against misuse. What is still a problem is in [known problems](
   to the backup that was shown, and one that waits is dropped when the page goes off.
 
 **Intercom**
-- **The microphone opens by a touch only.** `IntercomCenter.answer` and `call` are reached from the card and the list, never from a command, and there is no
+- **A conversation begins by a touch only.** `IntercomCenter.answer` and `call` are reached from the card and the list, never from a command, and there is no
   command for either. A touch counts for the call that was on the screen for half a second at least, not for one that has just taken its place. Taking a held call back, switching the microphone
   on again, changing and joining ask as well whether calls may be taken now (`mayAnswer`), and calling somebody needs an unlocked panel.
+  Without a touch the microphone opens again in two cases, both within a conversation somebody began here: a call that waited goes on when the one in front ends (`drop`), unless it was put on hold by hand
+  or the panel is locked and calls may not be taken; and a panel that listened to a door takes over from the one that spoke with it (`takeOver`).
 - It does nothing unless signed commands are required (`HaCommands.onIntercom`), whatever the switch says. The switch is a setting of the tablet: not over MQTT, and a
   backup cannot switch it on.
 - What panels say to each other is taken only if it describes one encrypted line for sound: no picture, no data, at most 16 KB and 40 addresses (`IntercomJson.isSoundOnly`). The addresses themselves are
@@ -761,8 +763,8 @@ What is built in against misuse. What is still a problem is in [known problems](
 - The one that was called names whom it takes the call to be for, and the panel that called compares it (`target`), so a call to the kitchen cannot be answered by the hall. An id that is over is
   refused for 150 seconds, longer than a signature counts.
 - A call that is ringing is not connected: the picture of a door is fetched without its sound, and between panels nothing flows before a touch.
-- Limits: an hour for a conversation, joined ones counted from the older; 20 seconds to connect; rings, ends and lists have limits of their own, so that a flood of one does not keep the others away.
-- On a locked panel where calls may not be taken, the card offers to decline and to unlock (`LockedNote`), and hides the buttons. The pattern is asked for above the card, with the same count of wrong tries.
+- Limits: an hour for a conversation, joined ones counted from the older; 20 seconds to connect; rings of doors, ends and lists each have a limit of their own beside that for calls between panels, so that a flood of one does not keep the others away.
+- On a locked panel where calls may not be taken, the card offers to decline and to unlock (`LockedNote`), and hides the buttons; the telephone's card does the same. Above another app "Unlock" brings the launcher to the front. The pattern is asked for above the card, with the same count of wrong tries.
 - The library writes the addresses it finds into Android's log; that is switched off (`WebRtcLine`).
 - The doorbell blueprint takes each answer once, for its own ring only, and a button for 15 seconds.
 

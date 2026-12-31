@@ -38,7 +38,7 @@ and dim the display and ask you questions.
 - Messages bring pictures and camera streams along, several at once, in the order Home Assistant gives; during a call only those
   meant for it.
 - **An intercom without a telephone system:** a doorbell in Home Assistant rings with picture, conversation and buttons of your own, and panels
-  call each other, also several at once. Two blueprints set it up. The microphone opens by a touch only.
+  call each other, also several at once. Two blueprints set it up. A conversation begins by a touch only.
 - Sensors without the companion app: light, proximity, battery, Wi-Fi, and motion by the front camera,
   whose pictures are compared on the tablet and never stored or sent.
 
@@ -154,7 +154,7 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
   letting only one side be heard at a time.
 - **The intercom through Home Assistant** has been tried on one tablet and in an emulator with programs that stand in for a doorbell and other panels,
   not with a real doorbell and not between two tablets. A door speaks with one panel at a time, up to four can speak together, and between panels there
-  is sound only. It needs Home Assistant 2026.11 and signed commands.
+  is sound only. It needs Home Assistant 2026.11, signed commands and a tablet with an ARM processor.
 - **Pictures and cameras** in messages and calls have been tried on one tablet and in an emulator, through Home Assistant,
   but only with cameras made for the test, not with real ones.
 - **Pausing a film** when its app is left has been tried with small test apps, not with a streaming
@@ -172,7 +172,7 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
   a file in Home Assistant before anything can be controlled; where that is switched off, it takes what anybody sends who may publish to the
   tablet's topics: commands, door buttons and, if you allow it, unlocking. [Signed commands](docs/homeassistant.md#signed-commands)
   close that for everybody who can only publish to the tablet's topics (who may also write Home Assistant's discovery topics can still have a command signed, see [security](docs/security.md)); they have been tried in an emulator against one Home Assistant only. Secrets, the Home
-  Assistant address, the door intercom's number and codes, starting or answering calls, and the intercom are
+  Assistant address, the door intercom's number and codes, starting or answering calls, and the switch of the intercom are
   kept out of its reach. Read the
   [known security problems](docs/security.md) and what to do about them.
 - **The translations** other than English and German are machine-made and unreviewed.

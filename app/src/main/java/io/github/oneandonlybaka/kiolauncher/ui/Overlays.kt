@@ -124,7 +124,7 @@ fun BoxScope.Overlays(
     // The card lies above the lock, so the way to the pattern starts on it. An alarm goes first, as it does on the lock.
     var unlocking by remember { mutableStateOf(false) }
     if (!mode.locked || info.ringing || (phone == null && beside == null)) unlocking = false
-    val onUnlock = { unlocking = true }.takeIf { mode.locked }
+    val onUnlock = { unlocking = true }.takeIf { mode.locked && !info.ringing }
     if (phone != null) CallLayer(app, config, mode, phone, info.messages, beside, onUnlock, alarms) else beside?.let { IntercomLayer(app, config, mode, it, onUnlock, alarms) }
     if (info.ringing && phone == null && beside == null) RingLayer(vm, info)
     MessageCards(
@@ -142,6 +142,8 @@ fun BoxScope.Overlays(
             onPattern = vm.lock::tryUnlock,
             onCancel = { unlocking = false },
             onForgotten = (vm.lock::recover).takeIf { vm.lock.hasRecovery },
+            // The button that hangs up lies beneath it.
+            staysWhilePaused = false,
         )
     }
 }
@@ -232,7 +234,7 @@ private fun CallLayer(app: KioApp, config: Config, mode: PanelMode, call: PhoneC
     Scrim(CALL_SCRIM_ALPHA) {
         CallScene(app, callTiles(app, config, call, messages), Gallery.question(messages), active = mode.display.on) {
             val canAnswer = config.sipAnswerLocked || !mode.locked
-            WiredCallCard(app, config, call, canAnswer, onUnlock)
+            WiredCallCard(app, config, call, canAnswer, canCall = !mode.locked, onUnlock)
             // One button for both cards is enough.
             WiredIntercomCard(app, beside, canAnswer, canCall = false)
             alarms()

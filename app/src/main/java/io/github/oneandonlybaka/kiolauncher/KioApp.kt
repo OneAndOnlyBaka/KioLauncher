@@ -742,6 +742,8 @@ class KioApp : Application() {
             // Not while it is still open whether the launcher is locked: [LockController.closed].
             val closed by lock.closed.collectAsState()
             val canAnswer = look?.sipAnswerLocked == true || !closed
+            // The pattern is drawn in the launcher itself.
+            val onUnlock = ::bringLauncherToFront.takeIf { closed }
             val active = display.state.collectAsState().value.on
             val speaking by intercom.call.collectAsState()
             val door = besideTelephone(speaking, telephone = calling != null)
@@ -763,8 +765,8 @@ class KioApp : Application() {
             if (tiles.isNotEmpty()) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = CALL_SCRIM_ALPHA)).pointerInput(Unit) {}) {
                     CallScene(this@KioApp, tiles, question, active) {
-                        WiredCallCard(this@KioApp, look, calling, canAnswer)
-                        WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed)
+                        WiredCallCard(this@KioApp, look, calling, canAnswer, canCall = !closed, onUnlock)
+                        WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed, onUnlock.takeIf { calling == null })
                         // In the same column, so that it cannot cover the button that hangs up.
                         alarmCards()
                     }
@@ -778,8 +780,8 @@ class KioApp : Application() {
                 val height = LocalConfiguration.current.screenHeightDp.dp
                 Column(Modifier.heightIn(max = height).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (tiles.isEmpty()) {
-                        WiredCallCard(this@KioApp, look, calling, canAnswer)
-                        WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed)
+                        WiredCallCard(this@KioApp, look, calling, canAnswer, canCall = !closed, onUnlock)
+                        WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed, onUnlock.takeIf { calling == null })
                         question?.let { Question(this@KioApp, it) }
                     }
                     AssistCard(assistant, onCancel = assist::cancel)

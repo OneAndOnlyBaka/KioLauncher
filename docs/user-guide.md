@@ -460,15 +460,17 @@ Assistant" under Settings → Voice and sound and allow the microphone. It works
 
 - **It rings:** the display comes on, also over the lock and other apps, with the name, the picture of the door and the buttons
   Home Assistant sent, such as "Open". The buttons work without answering. **Decline** stops the ringing at this panel.
-- **Answer** opens the microphone; nothing else does, least of all Home Assistant. **Microphone off**, **Hold** and **Hang up** do what they say. A conversation ends
+- A conversation begins only when somebody touches **Answer** or calls; Home Assistant can do neither. **Microphone off**, **Hold** and **Hang up** do what they say. A conversation ends
   after an hour at the latest.
 - **Calling:** **Call** in the head line lists the other panels, "Everybody" among them. That works only while the panel is unlocked.
-- **A second call** knocks and can be taken, the first waits. **Ask somebody …** calls another panel while the first waits. **Switch** changes between the
+- **A second call** knocks and can be taken, the first waits. **Ask somebody …** calls another panel while the first waits. When one of the two ends, the one that waited goes on by itself, unless you had put it on hold yourself
+  or the panel is locked and calls may not be taken there. **Switch** changes between the
   two, **Join together** lets all of them speak with each other, up to four with this panel.
 - **A door listens to one panel only.** In a joint conversation the panel that brought it in speaks with it, the others see and hear it. The card says so.
+- **"No sound from here."** Home Assistant offers no direct stream (WebRTC) for this camera: there is the picture and the buttons, but no conversation.
 - **"You can hear, but not speak."** The camera or Home Assistant cannot take sound for the door, or the launcher may not use the microphone.
 - **On a locked panel** calls can be answered and buttons pressed, unless "Take calls while the tablet is locked as well" is off under Settings → Lock. Then the card has the button
-  **Unlock**, which asks for the pattern.
+  **Unlock**, which asks for the pattern. The same goes for the telephone: without the pattern it can then only be put on hold, muted and hung up.
 
 If a telephone call comes in during a conversation, it rings as well; answering it ends the conversation of the intercom.
 

@@ -129,11 +129,13 @@ that tablet.
   conversation by a touch at another panel, under the name of the panel the key belongs to. The key is in Home Assistant's file and on the tablet.
   Take a lost tablet out of the file and out of the automation.
 - **A broker login can disturb the intercom.** It can hold messages back or make a panel look offline, so that a call does not come about, a ring stops late, or
-  somebody is shown as being on hold who is not. It cannot open a microphone, ring under a false name or press a button. It does read who calls whom,
+  somebody is shown as being on hold who is not. It cannot open a microphone, ring under a false name or press a button, unless it may write discovery topics (see above): then it can have a ring signed under any name,
+  and whoever answers is listened to. It does read who calls whom,
   when, and the addresses of the tablets in your network.
 - **Whoever is in a conversation can bring others in.** A panel that joins two calls connects those who take part, and lets another panel see and hear a door
   listed in the automation. The others see each name on their card, hear a tone, and may hang up. When the panel that speaks with a door leaves, another one
   that is in the conversation takes its place without a further touch.
+- **What is said to a door is encrypted from the tablet to Home Assistant or the camera's own WebRTC.** Where Home Assistant passes it on to a camera, that depends on the camera; many take it unencrypted.
 - **Messages are not hidden by the signature.** Only TLS keeps them from being read.
 - **Before the first check that fits**, a broker login can make the tablet say that the key is wrong or that the
   check arrived without a signature, by sending such a check itself. That is no reason to switch signatures off: a

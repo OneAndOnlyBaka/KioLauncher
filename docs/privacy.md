@@ -48,7 +48,7 @@ settings off.
 ### The intercom tells who speaks with whom
 
 With the [intercom](homeassistant.md#intercom) on, the broker and Home Assistant learn which panel called which, when somebody answered and how long it
-took, and Home Assistant keeps that in its history. The sound between panels goes from tablet to tablet, encrypted; Home Assistant does not hear it. The sound of
+took, at which door it rang, and which button was pressed at which panel, for instance that the door was opened there; Home Assistant keeps all that in its history. The sound between panels goes from tablet to tablet, encrypted; Home Assistant does not hear it. The sound of
 a door goes through Home Assistant or straight to its camera, as Home Assistant sets it up. Neither is recorded by the launcher. Somebody in a joint conversation can listen without saying so,
 but everybody who takes part is named on the card.
 
