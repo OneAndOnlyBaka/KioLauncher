@@ -31,7 +31,7 @@ internal class Pairing(
     private val deviceId: () -> String,
     val code: String = newCode(),
     private val random: SecureRandom = SecureRandom(),
-    private val clock: () -> Long = System::nanoTime,
+    private val clock: () -> Long,
 ) {
     /** What the tablet answers to the first message. */
     class Hello(val deviceId: String, val salt: String, val tabletNonce: String, val proof: String)

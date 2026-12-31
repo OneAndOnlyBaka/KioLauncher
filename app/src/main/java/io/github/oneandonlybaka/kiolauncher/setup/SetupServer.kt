@@ -4,6 +4,7 @@ package io.github.oneandonlybaka.kiolauncher.setup
 import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.backup.kept
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.backup.Backup
@@ -44,6 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -101,10 +103,8 @@ class SetupServer(
     private var session: String? = null
     private val tries = CodeTries(MAX_FAILURES)
 
-    private val api = SetupApi(ApiTablet())
+    private val api = SetupApi(ApiTablet(), ::now)
 
-    /** Held while settings are stored together with the passwords that belong to them. */
-    private val storing = Any()
     private val beacon = SetupBeacon(context)
 
     /** Counts how often the page was switched off, so that one being switched on notices it. */
@@ -166,10 +166,10 @@ class SetupServer(
         identity = own
         session = null
         waiting = null
-        val pairing = Pairing({ runBlocking { settings.config.first() }.deviceId })
+        val pairing = Pairing({ runBlocking { settings.config.first() }.deviceId }, clock = ::now)
         api.open(pairing)
         tries.reset()
-        lastUse = System.nanoTime()
+        lastUse = now()
         val waiting = ArrayBlockingQueue<Runnable>(WAITING_REQUESTS)
         val pool = ThreadPoolExecutor(WORKERS, WORKERS, 30, TimeUnit.SECONDS, waiting, ThreadPoolExecutor.AbortPolicy())
         workers = pool
@@ -209,6 +209,12 @@ class SetupServer(
     private fun accept(server: ServerSocket, pool: ThreadPoolExecutor) {
         while (!server.isClosed) {
             val client = runCatching { server.accept() }.getOrNull() ?: continue
+            // The tablet may have slept since, and the one who watches with it.
+            if (idle()) {
+                runCatching { client.close() }
+                synchronized(lock) { if (socket === server) stop() }
+                continue
+            }
             // The page is for the addresses the tablet shows. Whoever arrives another way (another app on the tablet
             // over localhost, an address reachable from outside) gets no answer, and so no tries at the code either.
             // An app on the tablet can also come by the tablet's address in the network: then it is the sender too.
@@ -221,20 +227,25 @@ class SetupServer(
         }
     }
 
+    /** Goes on while the tablet sleeps, or a page left on in the evening would still be there in the morning. */
+    private fun now() = SystemClock.elapsedRealtimeNanos()
+
+    private fun idle() = now() - lastUse > IDLE_NANOS
+
     /** Switches the page off once nobody has used it for a while. */
     private fun watch(server: ServerSocket) {
         while (!server.isClosed) {
             Thread.sleep(IDLE_CHECK_MS)
             // One that dawdles, be it with the encryption or the answer, would keep others from the page.
-            for ((client, until) in connections) if (System.nanoTime() - until > 0) runCatching { client.close() }
-            if (System.nanoTime() - lastUse > IDLE_NANOS) synchronized(lock) { if (socket === server) stop() }
+            for ((client, until) in connections) if (now() - until > 0) runCatching { client.close() }
+            if (idle()) synchronized(lock) { if (socket === server) stop() }
         }
     }
 
     private fun serve(client: Socket) {
         var after: (() -> Unit)? = null
         runCatching {
-            connections[client] = System.nanoTime() + CONNECTION_NANOS
+            connections[client] = now() + CONNECTION_NANOS
             client.soTimeout = REQUEST_TIMEOUT_MS
             if (!Tls.begins(client, REQUEST_TIMEOUT_MS)) return@runCatching
             val (shown, factory) = identity ?: return@runCatching
@@ -258,14 +269,14 @@ class SetupServer(
     /** Only somebody who has entered the code may send whole files. */
     private fun longest(head: HttpRequest, client: Socket): Int {
         val most = if (head.path == SetupApi.RESTORE && api.isPaired(head)) SealedBackup.MAX_FILE else UPLOADS[head.path]?.takeIf { signedIn(head) } ?: return 0
-        connections[client] = System.nanoTime() + SetupHttp.MAX_FILE_NANOS + CONNECTION_NANOS
+        connections[client] = now() + SetupHttp.MAX_FILE_NANOS + CONNECTION_NANOS
         return most
     }
 
     /** Many photos at once are too much for the memory, so they are taken over while they arrive. */
     private fun streamed(head: HttpRequest, client: Socket): Long {
         if (head.method != "POST" || head.path != PhotoPage.UPLOAD || !signedIn(head)) return 0
-        connections[client] = System.nanoTime() + PhotoPage.MAX_UPLOAD_NANOS
+        connections[client] = now() + PhotoPage.MAX_UPLOAD_NANOS
         return PhotoPage.MAX_UPLOAD_BYTES
     }
 
@@ -273,7 +284,7 @@ class SetupServer(
         synchronized(lock) { session }?.let { same(it, SetupHttp.cookie(request, COOKIE).orEmpty()) } == true
 
     private fun api(request: HttpRequest, identity: Identity): Pair<ByteArray, (() -> Unit)?> {
-        if (api.isPaired(request)) lastUse = System.nanoTime()
+        if (api.isPaired(request)) lastUse = now()
         val reply = api.answer(request, identity.fingerprint, identity.own)
         return SetupHttp.response(reply.status, reply.body.toString(), type = "application/json") to (if (reply.off) ::stop else null)
     }
@@ -305,7 +316,7 @@ class SetupServer(
 
     private fun show(path: String, section: SetupSection?, signedIn: Boolean, current: State): ByteArray {
         if (!signedIn) return if (path == "/") SetupHttp.response(HTTP_OK, pages.login(wrong = false)) else toStart()
-        lastUse = System.nanoTime()
+        lastUse = now()
         return when {
             path == "/" -> page(SetupSection.Connection)
             section != null -> page(section)
@@ -327,7 +338,7 @@ class SetupServer(
     }
 
     private fun takePicture(request: HttpRequest): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         val picture = SetupHttp.file(request, SetupPages.PICTURE_FILE)?.takeIf { it.isNotEmpty() }
         val taken = picture != null && runBlocking {
             background.importLocal(picture).also { ok ->
@@ -342,7 +353,7 @@ class SetupServer(
     }
 
     private fun photos(request: HttpRequest): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         val body = when (request.path) {
             "/photos/album" -> photos.album(request) { signedIn(request) }
             "/photos/source" -> photos.source(request)
@@ -353,7 +364,7 @@ class SetupServer(
     }
 
     private fun takeCertificate(request: HttpRequest): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         // Browsers send a file that was not chosen as an empty one.
         val files = listOf(SetupPages.CERTIFICATE_FILE, SetupPages.KEY_FILE).mapNotNull { SetupHttp.file(request, it) }.filter { it.isNotEmpty() }
         val password = SetupHttp.file(request, SetupPages.CERTIFICATE_PASSWORD)?.let { String(it, Charsets.UTF_8) }.orEmpty()
@@ -367,7 +378,7 @@ class SetupServer(
     }
 
     private fun resetCertificate(): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         useCertificate(null)
         return certificatePage(R.string.setup_cert_changed)
     }
@@ -382,21 +393,21 @@ class SetupServer(
 
     /** The file that lets Home Assistant sign: the way the key leaves the tablet by a browser. */
     private fun signatureFile(): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         val text = signature.file(runBlocking { settings.config.first() }) ?: return toStart()
         val headers = listOf("Content-Disposition: attachment; filename=\"${SignatureFile.NAME}\"")
         return SetupHttp.response(HTTP_OK, text, headers, type = "application/octet-stream")
     }
 
     private fun newSignatureKey(): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         runBlocking { signature.newKey() }
         return page(SetupSection.Connection, notice = pages.text(R.string.setup_web_saved))
     }
 
     /** A backup, locked with the password that was typed on the page. */
     private fun download(request: HttpRequest): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         val password = SetupHttp.form(request)[SetupPages.BACKUP_PASSWORD].orEmpty()
         if (!SealedBackup.isPassword(password)) return page(SetupSection.Device, problem = pages.text(R.string.backup_password_hint, SealedBackup.MIN_PASSWORD))
         val name = "kiolauncher-${LocalDate.now()}.json"
@@ -406,7 +417,7 @@ class SetupServer(
 
     /** Keeps the backup that was sent and shows what it would do. Nothing is changed yet. */
     private fun askToRestore(request: HttpRequest): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         val found = SetupHttp.file(request, SetupPages.BACKUP_FILE)?.let { backup.look(String(it, Charsets.UTF_8)) }
             ?: return page(SetupSection.Device, problem = pages.text(R.string.backup_unreadable))
         val password = SetupHttp.file(request, SetupPages.BACKUP_PASSWORD)?.let { String(it, Charsets.UTF_8) }.orEmpty()
@@ -421,14 +432,14 @@ class SetupServer(
     }
 
     private fun restore(request: HttpRequest): ByteArray {
-        lastUse = System.nanoTime()
+        lastUse = now()
         val fields = SetupHttp.form(request)
         // Each is used once, and only the one whose question was answered.
         val content = synchronized(lock) {
             waiting?.takeIf { (id, _) -> same(id, fields["id"].orEmpty()) }?.second?.also { waiting = null }
         } ?: return toStart()
         val skipped = runBlocking {
-            backup.restore(content, replaces = "replaces" in fields).also { tellTheTablet() }
+            backup.restore(content, replaces = "replaces" in fields).orEmpty().also { tellTheTablet() }
         }
         val notice = if (skipped.isEmpty()) pages.text(R.string.backup_restored)
         else pages.text(R.string.backup_restored_partly, skipped.joinToString())
@@ -449,7 +460,7 @@ class SetupServer(
             val token = token()
             synchronized(lock) { session = token }
             tries.reset()
-            lastUse = System.nanoTime()
+            lastUse = now()
             val headers = listOf("Location: /", "Set-Cookie: $COOKIE=$token; Secure; HttpOnly; SameSite=Strict; Path=/")
             return SetupHttp.response(HTTP_SEE_OTHER, headers = headers) to null
         }
@@ -459,7 +470,7 @@ class SetupServer(
     }
 
     private fun save(section: SetupSection, request: HttpRequest): Pair<ByteArray, (() -> Unit)?> {
-        lastUse = System.nanoTime()
+        lastUse = now()
         val sent = SetupHttp.form(request)
         val offer = offer()
         val config = runBlocking { settings.config.first() }
@@ -480,7 +491,7 @@ class SetupServer(
     }
 
     /** Stores what [change] makes of the settings, or nothing if it has errors; tells the secrets that had to go with their server and were not entered anew. */
-    private fun store(change: (Config) -> SetupForm.Result): SetupApi.Stored = synchronized(storing) { runBlocking { storeNow(change) } }
+    private fun store(change: (Config) -> SetupForm.Result): SetupApi.Stored = runBlocking { secrets.together.withLock { storeNow(change) } }
 
     private suspend fun storeNow(change: (Config) -> SetupForm.Result): SetupApi.Stored {
         var forgotten = emptySet<Forgotten>()
@@ -507,7 +518,7 @@ class SetupServer(
     /** The launcher as the interface for programs sees it. */
     private inner class ApiTablet : SetupApi.Tablet {
         override fun paired(code: String) = synchronized(lock) {
-            lastUse = System.nanoTime()
+            lastUse = now()
             // The page may be on again already, with another code.
             state.value = state.value?.let { if (it.pairingCode == code) it.copy(paired = true) else it }
         }
@@ -520,7 +531,7 @@ class SetupServer(
             return signature.shared(config())
         }
         override fun photos(source: String, stillPaired: () -> Boolean) = photos.take(source, stillPaired)
-        override fun restore(content: Backup.Content, replaces: Boolean) = runBlocking { backup.restore(content, replaces).also { tellTheTablet() } }
+        override fun restore(content: Backup.Content, replaces: Boolean, stillPaired: () -> Boolean) = runBlocking { backup.restore(content, replaces, stillPaired).also { tellTheTablet() } }
         override fun homeAssistant() = runBlocking { album.open("") }.let { opened -> opened.failure?.let(SetupStatus::name) ?: "ok" }
         override fun status() = SetupStatus.json(System.currentTimeMillis(), mqttStatus(), phoneStatus(), signature.hasKey, config(), signatureCheck(), offer())
         override fun about() = SetupStatus.about(config(), offer(), signature.topic(config()), context)

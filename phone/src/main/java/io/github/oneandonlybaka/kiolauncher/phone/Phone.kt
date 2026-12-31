@@ -558,15 +558,19 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     /** Joins the call in front with the one on hold; the tablet leaves both. */
     fun connectBoth() = onMain {
         val first = front?.takeIf { it.phase == CallPhase.Active && it.transfer != Transfer.Running } ?: return@onMain
-        val second = back?.takeIf { it.phase == CallPhase.Active } ?: return@onMain
+        val second = back?.takeIf { it.phase == CallPhase.Active && it.transfer != Transfer.Running } ?: return@onMain
         begin(listOf(first, second)) { second.call.transferToAnother(first.call) }
     }
+
+    private var transferWait: Job? = null
 
     private fun begin(legs: List<Leg>, transfer: () -> Int) {
         for (leg in legs) leg.transfer = Transfer.Running
         if (transfer() != 0) for (leg in legs) leg.transfer = Transfer.Failed
         publish()
-        scope.launch(Dispatchers.Main) {
+        // The time of an attempt before must not end this one.
+        transferWait?.cancel()
+        transferWait = scope.launch(Dispatchers.Main) {
             delay(TRANSFER_MS)
             // No word from the telephone system: the call is still here, and nobody shall wait for ever.
             val waiting = listOfNotNull(front, back).filter { it in legs && it.transfer == Transfer.Running }
@@ -601,12 +605,15 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
      * Presses a door button. During a call the keys go into that call. Without one the intercom
      * at [number] is called, the keys are sent once it has answered and had time for its tone, and
      * the call ends by itself; the microphone stays off for it.
+     *
+     * @param meant whether the keys are for the call with this number. The launcher may have been a moment behind, and
+     * whoever is on the line now must not hear the code of a door that is not theirs.
      */
-    fun door(keys: String, number: String) = onMain {
+    fun door(keys: String, number: String, meant: (String) -> Boolean) = onMain {
         if (keys.isEmpty() || !keys.all(PhoneRules::isKey)) return@onMain
         val first = front
         if (first != null) {
-            if (first.phase == CallPhase.Active) first.call.sendDtmfs(keys)
+            if (first.phase == CallPhase.Active && meant(describe(first).number)) first.call.sendDtmfs(keys)
             return@onMain
         }
         val phone = core ?: return@onMain
@@ -720,3 +727,6 @@ internal fun caller(username: String?, displayName: String?): Pair<String, Strin
     val name = displayName?.takeIf { it.isNotBlank() && !it.equals("anonymous", ignoreCase = true) }
     return (name ?: number) to number
 }
+
+/** Whether keys pressed in the call with the number [during], null for none, are for the call with [front]. */
+internal fun meant(front: String, during: String?): Boolean = front == during

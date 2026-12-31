@@ -84,7 +84,10 @@ fun Pages(
     val byPhone = canCall(config, phoneInstalled)
     val byIntercom = canRing(config, rooms)
     val canCall = byPhone || byIntercom
-    LaunchedEffect(resting, canCall) { if (resting || !canCall) choosing = false }
+    // What is chosen here is meant for a line that is free; the call that came has a card of its own.
+    val calling by app.phone.call.collectAsStateWithLifecycle()
+    val busy = calling != null
+    LaunchedEffect(resting, canCall, busy) { if (resting || !canCall || busy) choosing = false }
     if (choosing && canCall && !resting) {
         CallChooser(
             doors = if (byPhone) doors else emptyList(),
@@ -100,7 +103,7 @@ fun Pages(
             },
             onDoor = { door, button ->
                 choosing = false
-                app.phone.door(button.keys, door.dial)
+                app.phone.door(DoorStation.Press(button.keys, door.dial, during = null))
             },
             onDismiss = { choosing = false },
         )

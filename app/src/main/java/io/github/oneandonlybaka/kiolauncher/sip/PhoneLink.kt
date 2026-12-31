@@ -194,7 +194,7 @@ class PhoneLink(
 
     private fun sendLine(line: PhoneLine) = send(Message.obtain(null, PhoneWire.LINE).apply { data = PhoneWire.line(line) })
 
-    private fun tell(what: String, text: String = "", more: String = "", flag: Boolean = false) {
+    private fun tell(what: String, text: String = "", more: String = "", flag: Boolean = false, extra: Bundle.() -> Unit = {}) {
         send(
             Message.obtain(null, PhoneWire.COMMAND).apply {
                 data = Bundle().apply {
@@ -202,6 +202,7 @@ class PhoneLink(
                     putString(PhoneWire.TEXT, text)
                     putString(PhoneWire.MORE, more)
                     putBoolean(PhoneWire.FLAG, flag)
+                    extra()
                 }
             },
         )
@@ -240,8 +241,11 @@ class PhoneLink(
     /** Sends key tones into the running call. */
     fun keys(keys: String) = tell("keys", keys)
 
-    /** Presses a door button: [keys] go into the running call, or into a short call to [number] made for them. */
-    fun door(keys: String, number: String) = tell("door", keys, number)
+    /**
+     * Presses a door button: the keys go into the call they are meant for, or into a short call made for them. If
+     * somebody else is on the line by then, the telephone app sends nothing: they would learn the code.
+     */
+    fun door(press: DoorStation.Press) = tell("door", press.keys, press.number) { putString(PhoneWire.DURING, press.during) }
 
     fun setMuted(muted: Boolean) = tell("mute", flag = muted)
 

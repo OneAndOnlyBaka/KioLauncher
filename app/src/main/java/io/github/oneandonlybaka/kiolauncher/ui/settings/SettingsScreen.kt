@@ -104,7 +104,7 @@ fun SettingsScreen(
     onImportImage: (Uri, done: (Boolean) -> Unit) -> Unit,
     device: DeviceStatus,
     onRemoveDeviceOwner: () -> Unit,
-    onSave: (Config, TypedSecrets) -> Unit,
+    onSave: (Config, TypedSecrets, before: Config) -> Unit,
     onBack: () -> Unit,
     lock: LockController,
     tones: List<Tone>,
@@ -151,7 +151,7 @@ private fun SettingsForm(
     onImportImage: (Uri, done: (Boolean) -> Unit) -> Unit,
     device: DeviceStatus,
     onRemoveDeviceOwner: () -> Unit,
-    onSave: (Config, TypedSecrets) -> Unit,
+    onSave: (Config, TypedSecrets, before: Config) -> Unit,
     onBack: () -> Unit,
     lock: LockController,
     tones: List<Tone>,
@@ -222,7 +222,7 @@ private fun AutoSave(
     form: SettingsFormState,
     config: Config,
     editing: Boolean,
-    onSave: (Config, TypedSecrets) -> Unit,
+    onSave: (Config, TypedSecrets, before: Config) -> Unit,
     onStale: () -> Unit,
 ) {
     // Measured against the stored settings this form knows, not against the latest: what a restored
@@ -252,8 +252,9 @@ private fun AutoSave(
             sentCameraPasswords = sentCameraPasswords + newCameraPasswords
             if (newPassword != null) sentPassword = newPassword
             if (newToken != null) sentToken = newToken
+            val before = sent
             sent = draft
-            onSave(form.draft(config), typed)
+            onSave(form.draft(config), typed, before)
         }
     }
     LaunchedEffect(draft, form.mqttPassword, form.haToken, form.sipPassword, form.doorPasswords, editing, form.mqttTopicTyping) {

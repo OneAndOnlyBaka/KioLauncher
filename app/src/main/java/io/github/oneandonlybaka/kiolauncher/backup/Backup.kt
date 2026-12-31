@@ -56,6 +56,13 @@ enum class Forgotten(
             for (secret in DOORS) if (!DoorCameraAddress.sameServer(before.door(secret.door).camera, after.door(secret.door).camera)) add(secret)
         }
 
+        /**
+         * What has to go when the form at the tablet, which took [before] to be stored, writes [form] over [stored]. A
+         * server changed in the form keeps its password: whoever is there sees both. The camera at a door does not.
+         */
+        fun byForm(before: Config, stored: Config, form: Config): Set<Forgotten> =
+            between(stored, form) - between(before, form).filterNot { it in DOORS }.toSet()
+
         /** The same broker, reached no less protected than before. */
         fun sameBroker(before: Config, after: Config): Boolean =
             after.mqttHost == before.mqttHost && after.mqttPort == before.mqttPort && (after.mqttTls || !before.mqttTls)

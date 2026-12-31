@@ -91,7 +91,7 @@ class PairingTest {
     fun aNumberThatIsNoneGetsNoProof() {
         for (text in listOf("", "0c", "0C".repeat(32), "0c".repeat(33), "0c".repeat(31) + "\n0", "zz".repeat(32))) assertNull(text, pairing.hello(text, certificate))
         assertNull(pairing.hello(nonce, ""))
-        assertNull(Pairing({ "a\nb" }).hello(nonce, certificate))
+        assertNull(Pairing({ "a\nb" }, clock = { 0 }).hello(nonce, certificate))
         assertNotNull(pairing.hello(nonce, certificate))
     }
 

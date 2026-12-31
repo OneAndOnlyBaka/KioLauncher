@@ -283,7 +283,7 @@ class KioApp : Application() {
     }
 
     private fun openDoor(wanted: CallCommand.Door) = scope.launch {
-        DoorStation.press(settings.config.first().doors, phone.call.value, wanted.door, wanted.button)?.let { phone.door(it.keys, it.number) }
+        DoorStation.press(settings.config.first().doors, phone.call.value, wanted.door, wanted.button)?.let(phone::door)
     }
 
     val numbers by lazy { NumberProposals(settings, scope, bridge::publishNumbersResult) }

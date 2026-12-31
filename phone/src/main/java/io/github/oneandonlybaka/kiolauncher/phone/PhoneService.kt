@@ -119,7 +119,9 @@ class PhoneService : Service() {
             "transfer" -> phone.transfer(text)
             "connect" -> phone.connectBoth()
             "keys" -> phone.keys(text)
-            "door" -> phone.door(text, command.getString(PhoneWire.MORE).orEmpty())
+            "door" -> phone.door(text, command.getString(PhoneWire.MORE).orEmpty()) { front ->
+                !command.containsKey(PhoneWire.DURING) || meant(front, command.getString(PhoneWire.DURING))
+            }
             "mute" -> phone.setMuted(flag)
         }
     }

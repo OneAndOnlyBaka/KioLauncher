@@ -19,9 +19,10 @@ import io.github.oneandonlybaka.kiolauncher.apps.AppRepository
 import io.github.oneandonlybaka.kiolauncher.apps.IconPacks
 import io.github.oneandonlybaka.kiolauncher.apps.TileOrder
 import io.github.oneandonlybaka.kiolauncher.data.Background
+import io.github.oneandonlybaka.kiolauncher.backup.Forgotten
+import io.github.oneandonlybaka.kiolauncher.backup.forget
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.device.ControlTier
-import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
@@ -35,7 +36,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
@@ -166,26 +166,24 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         updateTiles { TileOrder.move(it, visible, packageName, delta) }
     }
 
-    /** One after the other: address and password of a server belong together. */
-    private val saving = Mutex()
-
     /**
      * Saves the settings form; a secret that is null stays as it is. Tiles are edited elsewhere and are left as they are.
      *
      * What was typed is stored only after the addresses, and what it replaces goes before them: neither may
      * reach the other's server for a moment. Not to be broken off in between, or the secret would be gone.
+     *
+     * @param before what the form took to be stored. If another server was entered elsewhere in the meantime, the form
+     * puts its own back, and what was stored for the other one goes.
      */
-    fun saveSettings(form: Config, typed: TypedSecrets) = viewModelScope.launch {
-        withContext(NonCancellable) { saving.withLock {
+    fun saveSettings(form: Config, typed: TypedSecrets, before: Config) = viewModelScope.launch {
+        withContext(NonCancellable) { graph.secrets.together.withLock {
             val secrets = graph.secrets
             if (typed.mqttPassword != null) secrets.setMqttPassword("")
             if (typed.haToken != null) secrets.setHaToken("")
             if (typed.sipPassword != null) secrets.setSipPassword("")
             for (slot in typed.doorCameraPasswords.keys) secrets.setDoorCameraPassword(slot, "")
             settings.update {
-                for (slot in 1..DoorStation.MAX) {
-                    if (!DoorCameraAddress.sameServer(it.door(slot).camera, form.door(slot).camera)) secrets.setDoorCameraPassword(slot, "")
-                }
+                secrets.forget(Forgotten.byForm(before, it, form))
                 // What the form does not decide stays, and it cannot ask for signatures before Home Assistant has shown one.
                 form.copy(
                     tiles = it.tiles,

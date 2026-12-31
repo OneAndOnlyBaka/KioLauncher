@@ -36,11 +36,11 @@ class DoorStationTest {
     @Test
     fun withoutACallAButtonCallsItsDoor() {
         fun press(door: String?, button: String?) = DoorStation.press(both, null, door, button)
-        assertEquals(DoorStation.Press("#1", "20"), press(null, null))
-        assertEquals(DoorStation.Press("#1", "20"), press(null, "open"))
-        assertEquals(DoorStation.Press("#8", "31"), press(null, "Gate"))
-        assertEquals(DoorStation.Press("#7", "31"), press("garden", "Open"))
-        assertEquals(DoorStation.Press("#7", "31"), press("Garden", null))
+        assertEquals(DoorStation.Press("#1", "20", null), press(null, null))
+        assertEquals(DoorStation.Press("#1", "20", null), press(null, "open"))
+        assertEquals(DoorStation.Press("#8", "31", null), press(null, "Gate"))
+        assertEquals(DoorStation.Press("#7", "31", null), press("garden", "Open"))
+        assertEquals(DoorStation.Press("#7", "31", null), press("Garden", null))
         assertNull(press("Garden", "Light"))
         assertNull(press("Cellar", null))
     }
@@ -49,12 +49,15 @@ class DoorStationTest {
     fun duringACallOnlyTheDoorOnTheLineGetsKeys() {
         assertEquals("#7", DoorStation.press(both, call("21"), null, "Open")?.keys)
         assertEquals("#1", DoorStation.press(both, call("20"), null, "Open")?.keys)
+        // The telephone app compares it with who is on the line when the keys arrive there.
+        assertEquals("21", DoorStation.press(both, call("21"), null, "Open")?.during)
         // The garden's code would open something else at the street door.
         assertNull(DoorStation.press(both, call("20"), "Garden", "Open"))
         assertNull(DoorStation.press(both, call("20"), null, "Gate"))
         assertNull(DoorStation.press(both, call("40"), null, "Open"))
-        // With one door there is nothing to mix up.
-        assertEquals("#1", DoorStation.press(listOf(street), call("40"), null, null)?.keys)
+        // Neither does somebody else learn the code of the only door, unless it has no number to be known by.
+        assertNull(DoorStation.press(listOf(street), call("40"), null, null))
+        assertEquals("#1", DoorStation.press(listOf(street.copy(number = "", call = "")), call("40"), null, null)?.keys)
     }
 
     @Test

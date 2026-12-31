@@ -6,6 +6,8 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 
 /**
  * Puts away Android's own lock screen when the display comes on while another app is in front.
@@ -19,6 +21,9 @@ class UnlockActivity : Activity() {
         setShowWhenLocked(true)
         val keyguard = getSystemService(KeyguardManager::class.java)
         if (!keyguard.isKeyguardLocked || keyguard.isKeyguardSecure) return finish()
+        // Android does not always answer, for instance if another activity did the same first. What nobody sees must not
+        // stay in front and take the touches.
+        Handler(Looper.getMainLooper()).postDelayed({ if (!isFinishing) finish() }, LONGEST_MS)
         keyguard.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
             override fun onDismissSucceeded() = finish()
             override fun onDismissCancelled() = finish()
@@ -33,6 +38,8 @@ class UnlockActivity : Activity() {
     }
 
     companion object {
+        private const val LONGEST_MS = 2_000L
+
         /** Whether there is a lock screen in the way that can be put away without asking anybody. */
         fun needed(context: Context): Boolean {
             val keyguard = context.getSystemService(KeyguardManager::class.java)

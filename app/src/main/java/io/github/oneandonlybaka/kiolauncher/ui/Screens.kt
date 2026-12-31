@@ -186,11 +186,11 @@ private fun SettingsPage(
                 vm.removeDeviceOwner()
                 host.deviceStatusChanged()
             },
-            onSave = { form, typed ->
+            onSave = { form, typed, known ->
                 // The settings save by themselves and stay open; a permission is
                 // asked for at the moment the function that needs it is switched on.
                 val before = config
-                vm.saveSettings(form, typed)
+                vm.saveSettings(form, typed, known)
                 askForNewPermission(vm, host, before, form)
             },
             onBack = onBack,

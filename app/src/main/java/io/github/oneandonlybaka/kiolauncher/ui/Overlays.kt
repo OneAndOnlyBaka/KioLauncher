@@ -270,16 +270,22 @@ private fun NumbersLayer(vm: HomeViewModel, app: KioApp, config: Config, proposa
     var put by remember(proposal) { mutableStateOf(false) }
     var asking by remember(proposal) { mutableStateOf(false) }
     if (put) return
+    val changes = remember(proposal, config) { proposal.changes(config) }
+    // What was on the card when it was accepted, while the pattern is asked for.
+    var accepted by remember(proposal) { mutableStateOf(changes) }
     if (asking) {
-        SettingsPatternPrompt(vm.lock, onUnlocked = { app.numbers.accept(proposal) }, onCancel = { asking = false })
+        SettingsPatternPrompt(vm.lock, onUnlocked = { app.numbers.accept(proposal, accepted) }, onCancel = { asking = false })
         return
     }
     Scrim(CALL_SCRIM_ALPHA) {
         FittingColumn(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(cardMargin()), 0.dp) {
             NumbersCard(
                 proposal,
-                remember(proposal, config) { proposal.changes(config) },
-                onAccept = { if (config.lockEnabled && vm.lock.hasPattern) asking = true else app.numbers.accept(proposal) },
+                changes,
+                onAccept = {
+                    accepted = changes
+                    if (config.lockEnabled && vm.lock.hasPattern) asking = true else app.numbers.accept(proposal, changes)
+                },
                 onRefuse = { app.numbers.refuse(proposal) },
                 onLater = { put = true },
             )

@@ -340,4 +340,19 @@ class BackupTest {
         assertEquals("", cert(trusting.copy(sipTransport = "tcp")))
         assertFalse(Backup.encode(trusting, alarms).contains("AAAA"))
     }
+
+    @Test
+    fun aFormThatKnewAnotherServerDoesNotGetItsPassword() {
+        val known = Config(mqttHost = "old.example", haUrl = "https://old.example", sipServer = "old.example")
+        val stored = known.copy(mqttHost = "new.example", haUrl = "https://new.example", sipServer = "new.example")
+        val lost = setOf(Forgotten.MqttPassword, Forgotten.HaToken, Forgotten.SipPassword)
+        // Somebody typed a name at the tablet while the setup page stored another server.
+        assertEquals(lost, Forgotten.byForm(known, stored, known.copy(deviceName = "Hall")))
+        // Changed in the form itself, or not at all, they stay.
+        assertEquals(emptySet<Forgotten>(), Forgotten.byForm(known, known, stored))
+        assertEquals(emptySet<Forgotten>(), Forgotten.byForm(known, known, known.copy(deviceName = "Hall")))
+        // The camera's goes with its address, whoever changes it.
+        val camera = known.copy(doorCamera = "rtsp://a.example/1")
+        assertEquals(setOf(Forgotten.DoorCameraPassword), Forgotten.byForm(camera, camera, camera.copy(doorCamera = "rtsp://b.example/1")))
+    }
 }

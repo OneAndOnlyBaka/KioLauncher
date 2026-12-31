@@ -54,7 +54,7 @@ fun WiredCallCard(app: KioApp, config: Config?, call: PhoneCall?, canAnswer: Boo
         onDial = app.phone::dial,
         onTransfer = (app.phone::transfer).takeIf { canTransfer },
         onConnect = (app.phone::connectBoth).takeIf { canTransfer },
-        onDoor = { door, button -> app.phone.door(button.keys, door.dial) },
+        onDoor = { door, button -> app.phone.door(DoorStation.Press(button.keys, door.dial, call?.number)) },
         onMute = app.phone::setMuted,
         onUnlock = onUnlock,
     )

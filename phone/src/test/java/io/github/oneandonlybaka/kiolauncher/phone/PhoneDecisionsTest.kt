@@ -157,4 +157,14 @@ class PhoneDecisionsTest {
         assertEquals(PhoneStatus.Off, statusOf(RegistrationState.Cleared, "", before))
         assertEquals(PhoneStatus.Off, statusOf(RegistrationState.None, "", before))
     }
+
+    @Test
+    fun keysGoOnlyIntoTheCallTheyWerePressedIn() {
+        assertTrue(meant("20", "20"))
+        assertTrue(meant("", ""))
+        assertFalse(meant("21", "20"))
+        // Pressed while nobody was on the line: whoever came since does not hear them.
+        assertFalse(meant("20", null))
+        assertFalse(meant("", null))
+    }
 }

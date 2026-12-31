@@ -4,6 +4,7 @@ package io.github.oneandonlybaka.kiolauncher.setup
 import io.github.oneandonlybaka.kiolauncher.backup.Backup
 import io.github.oneandonlybaka.kiolauncher.backup.Forgotten
 import io.github.oneandonlybaka.kiolauncher.data.Config
+import io.github.oneandonlybaka.kiolauncher.data.textOrNull
 import io.github.oneandonlybaka.kiolauncher.data.text
 import java.security.MessageDigest
 import kotlinx.serialization.json.Json
@@ -24,7 +25,7 @@ import kotlinx.serialization.json.putJsonObject
  * ([Pairing]) and then shows a token with every request. It can do what the page can, by the same rules
  * ([SetupForm]), and as little: passwords and the pattern cannot be read.
  */
-internal class SetupApi(private val tablet: Tablet, private val clock: () -> Long = System::nanoTime) {
+internal class SetupApi(private val tablet: Tablet, private val clock: () -> Long) {
     /** What the interface asks of the launcher. */
     interface Tablet {
         /** Somebody was let in with this code. */
@@ -54,8 +55,8 @@ internal class SetupApi(private val tablet: Tablet, private val clock: () -> Lon
         /** Null if [source] was taken, or why not. */
         fun photos(source: String, stillPaired: () -> Boolean): String?
 
-        /** The names of settings that could not be used. */
-        fun restore(content: Backup.Content, replaces: Boolean): List<String>
+        /** The names of settings that could not be used; null if the page went off before it began. */
+        fun restore(content: Backup.Content, replaces: Boolean, stillPaired: () -> Boolean): List<String>?
     }
 
     /** @param dropped the names of the secrets that had to go because their server changed. */
@@ -123,8 +124,8 @@ internal class SetupApi(private val tablet: Tablet, private val clock: () -> Lon
             "GET" to "$BASE/status" -> Reply(OK, tablet.status())
             "GET" to "$BASE/home-assistant" -> ok { put("state", tablet.homeAssistant()) }
             "GET" to "$BASE/settings" -> Reply(OK, fields(tablet.config(), tablet.offer(), tablet.storedSecrets()))
-            "POST" to "$BASE/settings" -> change(body)
-            "POST" to "$BASE/signature" -> signature(body)
+            "POST" to "$BASE/settings" -> change(body) { isPaired(request) }
+            "POST" to "$BASE/signature" -> signature(body) { isPaired(request) }
             "POST" to "$BASE/photos" -> photos(body) { isPaired(request) }
             "POST" to RESTORE -> restore(body) { isPaired(request) }
             "POST" to "$BASE/off" -> Reply(OK, JsonObject(emptyMap()), off = true)
@@ -152,15 +153,22 @@ internal class SetupApi(private val tablet: Tablet, private val clock: () -> Lon
         return ok {}
     }
 
-    private fun change(body: JsonObject): Reply {
+    private fun change(body: JsonObject, stillPaired: () -> Boolean): Reply {
         val offer = tablet.offer()
-        val stored = tablet.change { now -> apply(now, body, offer) }
+        var late = false
+        val stored = tablet.change { now ->
+            // It may have waited for others that store something, and the page may be off by now.
+            late = !stillPaired()
+            if (late) SetupForm.Result(now, emptyMap(), setOf("not_paired")) else apply(now, body, offer)
+        }
+        if (late) return problem(UNAUTHORIZED, "not_paired")
         return if (stored.errors.isEmpty()) ok { put("dropped", names(stored.dropped)) } else problem(BAD_REQUEST, "settings", stored.errors)
     }
 
-    private fun signature(body: JsonObject): Reply {
+    private fun signature(body: JsonObject, stillPaired: () -> Boolean): Reply {
         val renew = flag(body, "renew") ?: return problem(BAD_REQUEST, "renew")
         val (topic, key) = tablet.signature(renew) ?: return problem(NOT_FOUND, "no_key")
+        if (!stillPaired()) return problem(UNAUTHORIZED, "not_paired")
         return ok { put("topic", topic); put("key", key) }
     }
 
@@ -173,9 +181,9 @@ internal class SetupApi(private val tablet: Tablet, private val clock: () -> Lon
         val replaces = flag(body, "replaces") ?: return problem(BAD_REQUEST, "replaces")
         val content = (body["backup"] as? JsonObject)?.toString()?.takeIf { it.length <= Backup.MAX_LENGTH }?.let(Backup::parse)
             ?: return problem(BAD_REQUEST, "backup")
-        // It may have been long, and the page may be off by now.
-        if (!stillPaired()) return problem(UNAUTHORIZED, "not_paired")
-        return ok { put("skipped", names(tablet.restore(content, replaces))) }
+        // It may have been long, or others were storing something, and the page may be off by now.
+        val skipped = tablet.restore(content, replaces, stillPaired) ?: return problem(UNAUTHORIZED, "not_paired")
+        return ok { put("skipped", names(skipped)) }
     }
 
     companion object {
@@ -233,8 +241,16 @@ internal class SetupApi(private val tablet: Tablet, private val clock: () -> Lon
                 errors += result.errors
             }
             errors += left
+            // The form leaves both out without a word: there is somebody in front of it who sees what is there.
+            errors += secretsLeftEmpty(sent)
+            if (chosen(sent, "mqtt_cert") && config.mqttCertPin.isEmpty()) errors += "mqtt_cert"
+            if (chosen(sent, "sip_cert") && config.sipCert.isEmpty()) errors += "sip_cert"
             return if (errors.isEmpty()) SetupForm.Result(config, secrets, errors) else SetupForm.Result(current, emptyMap(), errors)
         }
+
+        private fun secretsLeftEmpty(sent: JsonObject) = SetupForm.SECRETS.filter { it in sent && sent[it].textOrNull().isNullOrBlank() }
+
+        private fun chosen(sent: JsonObject, name: String) = !sent[name].textOrNull().isNullOrEmpty()
 
         /** [value] as a browser would send it for a field of this [kind]; null if it is of another. */
         private fun entered(kind: FieldKind, value: JsonElement): String? = when (kind) {

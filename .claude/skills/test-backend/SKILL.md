@@ -73,6 +73,9 @@ Accounts `tablet` and `door`. Numbers in context `kio`:
 | 602 | Records ten seconds to `dev/.data/asterisk/recordings/tablet.wav` |
 | 603 | Reads key tones back |
 | 20 | Stand-in door intercom: logs `answered`, `#X`, `hung up` to `dev/.data/asterisk/recordings/gateway.txt` |
+| 21 | A second one, which logs to `gateway2.txt`; it rings with `Local/doorcall2@kio-incoming extension s@kio-gateway2` |
+| 604 | Rings and is never answered |
+| 605 | Answered after three seconds by a real second party: for handing calls on (600 and 601 never report that they were reached) |
 
 ```bash
 ast() { podman exec kio-test-asterisk asterisk -rx "$1"; }

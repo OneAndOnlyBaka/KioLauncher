@@ -4,8 +4,10 @@ package io.github.oneandonlybaka.kiolauncher.sip
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.sip.NumberProposal.Change
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NumberProposalTest {
@@ -45,12 +47,27 @@ class NumberProposalTest {
     }
 
     @Test
+    fun theFirstDoorCannotBecomeEveryCaller() {
+        fun opens(config: Config, number: String = "", call: String = "", slot: Int = 1) =
+            parse("""{"id":"a","doors":[{"slot":$slot,"name":"Street","number":"$number","call":"$call"}]}""")!!.opensToAll(config)
+        assertTrue(opens(config))
+        assertTrue(opens(config.copy(sipDoorButtons = emptyList())))
+        assertTrue(opens(config.copy(doorCamera = "")))
+        assertFalse(opens(config, number = "22"))
+        assertFalse(opens(config, call = "22"))
+        // Nothing hangs on it, it is another door, or somebody at the tablet wanted it so.
+        assertFalse(opens(config.copy(sipDoorButtons = emptyList(), doorCamera = "")))
+        assertFalse(opens(config, slot = 3))
+        assertFalse(opens(config.copy(sipDoorNumber = "")))
+    }
+
+    @Test
     fun nothingButNamesAndNumbersGetsThrough() {
         assertNotNull(parse("""{"id":"a"}"""))
         val door = """"name":"D","number":"1","call":"""""
         for (bad in listOf(
             "", "[]", "{}", """{"id":""}""", """{"id":1}""", """{"id":"a","other":1}""", """{"id":"a","targets":"A=1"}""", """{"id":"a","targets":["A"]}""",
-            """{"id":"a","targets":["A=1 2"]}""", """{"id":"a","targets":["A=1@evil.example"]}""", """{"id":"a","targets":[1]}""", """{"id":"a","targets":null}""",
+            """{"id":"a","targets":["A=1 2"]}""", """{"id":"a","targets":["A=1@evil.example"]}""", """{"id":"a","targets":["A=1","A=1"]}""", """{"id":"a","targets":[1]}""", """{"id":"a","targets":null}""",
             """{"id":"a","targets":["\u202eA=1"]}""", """{"id":"a","targets":["A\nB=1"]}""", """{"id":"a","targets":["${"A".repeat(100)}=1"]}""",
             """{"id":"a","targets":[${(1..9).joinToString { "\"A$it=1\"" }}]}""", """{"id":"a","doors":[{"slot":0,$door}]}""", """{"id":"a","doors":[{"slot":7,$door}]}""",
             """{"id":"a","doors":[{"slot":1,$door,"buttons":["Open=#1"]}]}""", """{"id":"a","doors":[{"slot":1,$door,"camera":"rtsp://evil.example/"}]}""",

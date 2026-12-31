@@ -34,6 +34,9 @@ object PhoneWire {
     const val MORE = "more"
     const val FLAG = "flag"
 
+    /** With a door button: the number of the call it was pressed in, null if there was none. Older launchers leave it out. */
+    const val DURING = "during"
+
     /** The longest name or number of a caller that is taken from the telephone app. */
     private const val MAX_TEXT = 200
 

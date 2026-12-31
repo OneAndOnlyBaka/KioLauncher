@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Writes a [Backup] to a file somebody chose at the tablet, reads one, and puts it into effect. */
@@ -64,20 +65,24 @@ class BackupFiles(context: Context, private val settings: Settings, private val 
 
     /** Goes on whatever becomes of the page it was started from. [onDone] gets the keys that could not be used. */
     fun restoreInBackground(content: Backup.Content, replaces: Boolean, onDone: (skipped: List<String>) -> Unit) {
-        scope.launch(Dispatchers.Main) { onDone(restore(content, replaces)) }
+        scope.launch(Dispatchers.Main) { onDone(restore(content, replaces).orEmpty()) }
     }
 
-    /** Returns the keys that could not be used. */
-    suspend fun restore(content: Backup.Content, replaces: Boolean): List<String> = withContext(Dispatchers.IO) {
-        var skipped = emptyList<String>()
-        settings.update { current ->
+    /**
+     * Returns the keys that could not be used, or null if nothing was restored because it was not [allowed] any more
+     * by the time others were done storing.
+     */
+    suspend fun restore(content: Backup.Content, replaces: Boolean, allowed: () -> Boolean = { true }): List<String>? = withContext(Dispatchers.IO) {
+        var skipped: List<String>? = null
+        secrets.together.withLock { settings.update { current ->
+            if (!allowed()) return@update current
             val result = Backup.apply(current, content, replaces)
             // Before the new addresses are stored: a password must not reach the new server for a moment.
             secrets.forget(result.forget)
             skipped = result.skipped
             result.config
-        }
-        alarms.replaceAll(content.alarms)
+        } }
+        if (skipped != null) alarms.replaceAll(content.alarms)
         skipped
     }
 }

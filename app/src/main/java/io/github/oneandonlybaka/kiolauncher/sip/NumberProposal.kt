@@ -37,6 +37,15 @@ data class NumberProposal(val id: String, val targets: List<String>?, val doors:
         now.withDoor(now.door(door.slot).copy(name = door.name, number = door.number, call = door.call))
     }
 
+    /**
+     * Without a number the first door stands for every caller nobody else is known by. Whoever took its number away
+     * would have all of them shown as the door, with its camera and the buttons that send its codes.
+     */
+    fun opensToAll(config: Config): Boolean {
+        val door = appliedTo(config).door(1)
+        return door.dial.isEmpty() && config.door(1).dial.isNotEmpty() && (door.buttons.isNotEmpty() || door.camera.isNotEmpty())
+    }
+
     /** Everything that accepting this would change in [config], so that nothing is accepted unseen. */
     fun changes(config: Config): List<Change> {
         val after = appliedTo(config)
@@ -79,7 +88,7 @@ data class NumberProposal(val id: String, val targets: List<String>?, val doors:
         }
 
         private fun targetsValid(lines: List<String>) = lines.size <= ConfigJson.MAX_CALL_TARGETS &&
-            lines.all { it.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } && CallTarget.parse(lines).size == lines.size
+            lines.all { it.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } && CallTarget.parse(lines).let { it.size == lines.size && it.distinct().size == it.size }
 
         private fun door(value: JsonElement): Door? {
             val fields = (value as? JsonObject)?.takeIf { it.keys == DOOR_FIELDS } ?: return null
@@ -111,6 +120,9 @@ enum class ProposalResult(val id: String) {
 
     /** The tablet has these numbers already. */
     Unchanged("unchanged"),
+
+    /** It would make every caller the door, see [NumberProposal.opensToAll]. Nobody was asked. */
+    Impossible("impossible"),
 }
 
 /** Holds the proposal that waits for somebody at the tablet; the last one counts. Not kept over a restart: Home Assistant proposes again. */
@@ -118,20 +130,43 @@ class NumberProposals(private val settings: Settings, private val scope: Corouti
     private val _pending = MutableStateFlow<NumberProposal?>(null)
     val pending: StateFlow<NumberProposal?> = _pending
 
-    fun propose(proposal: NumberProposal) {
+    /** Counts the proposals, so that of two in quick succession the later one stays. */
+    private var last = 0
+
+    fun propose(proposal: NumberProposal) = look(proposal, synchronized(this) { ++last })
+
+    private fun look(proposal: NumberProposal, mine: Int) {
         scope.launch {
-            val nothingNew = proposal.changes(settings.config.first()).isEmpty()
-            _pending.value = proposal.takeIf { !nothingNew }
-            if (nothingNew) report(proposal, ProposalResult.Unchanged)
+            val config = settings.config.first()
+            val answer = when {
+                proposal.opensToAll(config) -> ProposalResult.Impossible
+                proposal.changes(config).isEmpty() -> ProposalResult.Unchanged
+                else -> null
+            }
+            synchronized(this@NumberProposals) {
+                if (mine != last) return@launch
+                _pending.value = proposal.takeIf { answer == null }
+            }
+            answer?.let { report(proposal, it) }
         }
     }
 
-    /** Somebody at the tablet accepted [seen]; if another one has come in the meantime, nothing happens. */
-    fun accept(seen: NumberProposal) {
-        if (!_pending.compareAndSet(seen, null)) return
+    /**
+     * Somebody at the tablet accepted [seen] and what it would change, [shown]. If another one has come in the
+     * meantime, nothing happens; if the numbers here are others by now, it is proposed again as it would be now.
+     */
+    fun accept(seen: NumberProposal, shown: List<NumberProposal.Change>) {
+        val mine = synchronized(this) {
+            if (!_pending.compareAndSet(seen, null)) return
+            last
+        }
         scope.launch {
-            settings.update(seen::appliedTo)
-            report(seen, ProposalResult.Accepted)
+            var asShown = false
+            settings.update { now ->
+                asShown = seen.changes(now) == shown && !seen.opensToAll(now)
+                if (asShown) seen.appliedTo(now) else now
+            }
+            if (asShown) report(seen, ProposalResult.Accepted) else look(seen, mine)
         }
     }
 

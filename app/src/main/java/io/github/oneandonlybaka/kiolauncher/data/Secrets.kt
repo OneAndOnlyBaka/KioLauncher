@@ -8,6 +8,7 @@ import android.util.Base64
 import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -20,6 +21,9 @@ import javax.crypto.spec.GCMParameterSpec
  */
 class Secrets(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("secrets", Context.MODE_PRIVATE)
+
+    /** Held while addresses are stored together with the passwords that belong to them, wherever they come from. */
+    val together = Mutex()
 
     private val _mqttPassword = MutableStateFlow(read(KEY_MQTT_PASSWORD))
     val mqttPassword: StateFlow<String> = _mqttPassword

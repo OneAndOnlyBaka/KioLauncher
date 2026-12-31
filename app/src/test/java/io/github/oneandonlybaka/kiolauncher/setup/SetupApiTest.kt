@@ -24,6 +24,9 @@ class SetupApiTest {
     private var restored: Boolean? = null
     private var pairings = 0
     private var now = 0L
+
+    /** What happens while a change waits for its turn. */
+    private var whileWaiting: () -> Unit = {}
     private val offer = SetupOffer(sensors = listOf("battery" to "Battery"), hasPhone = true, hasPattern = true, brokerCertificate = certificate)
 
     private val api = SetupApi(object : SetupApi.Tablet {
@@ -35,6 +38,7 @@ class SetupApiTest {
         override fun offer() = this@SetupApiTest.offer
         override fun storedSecrets() = setOf(SetupForm.HA_TOKEN)
         override fun change(change: (Config) -> SetupForm.Result): SetupApi.Stored {
+            whileWaiting()
             val result = change(this@SetupApiTest.config)
             this@SetupApiTest.config = result.config
             entered = result.secrets
@@ -42,12 +46,14 @@ class SetupApiTest {
         }
         override fun signature(renew: Boolean) = "kiolauncher/k3m8p2q7" to if (renew) "new" else "old"
         override fun photos(source: String, stillPaired: () -> Boolean) = if (source.isEmpty()) null else "not_found"
-        override fun restore(content: Backup.Content, replaces: Boolean): List<String> {
+        override fun restore(content: Backup.Content, replaces: Boolean, stillPaired: () -> Boolean): List<String>? {
+            whileWaiting()
+            if (!stillPaired()) return null
             restored = replaces
             return listOf("odd")
         }
     }, { now })
-    private val pairing = Pairing({ config.deviceId }).also(api::open)
+    private val pairing = Pairing({ config.deviceId }, clock = { now }).also(api::open)
 
     private fun request(method: String, path: String, body: String = "", token: String? = null, vararg headers: Pair<String, String>) = HttpRequest(
         method, "/api/v1/$path",
@@ -96,7 +102,7 @@ class SetupApiTest {
         assertEquals(401, ask("GET", "settings", token = token).status)
         now = 0
         assertEquals(200, ask("GET", "settings", token = token).status)
-        api.open(Pairing({ config.deviceId }))
+        api.open(Pairing({ config.deviceId }, clock = { now }))
         assertEquals(401, ask("GET", "settings", token = token).status)
         api.close()
         assertEquals(404, ask("GET", "info").status)
@@ -153,7 +159,7 @@ class SetupApiTest {
     }
 
     private fun pairAgain(): String {
-        val fresh = Pairing({ config.deviceId })
+        val fresh = Pairing({ config.deviceId }, clock = { now })
         api.open(fresh)
         val hello = ask("POST", "pair/start", """{"client_nonce":"$nonce"}""").body
         val key = Pairing.derive(fresh.code, hello.string("salt"))
@@ -177,6 +183,7 @@ class SetupApiTest {
         assertEquals(listOf("mqtt_port"), wrong("""{"mqtt_port":"1883"}"""))
         assertEquals(listOf("mode"), wrong("""{"mode":"other","device_name":"Hall"}"""))
         assertEquals(listOf("sip_targets"), wrong("""{"sip_targets":["Kitchen=12\nHall=13"]}"""))
+        for (secret in SetupForm.SECRETS) assertEquals(listOf(secret), wrong("""{"device_name":"Hall","$secret":""}"""))
         for (name in listOf("pattern", "photoFolder", "photo_folder", "device_id", "mqtt_cert_pin", "remote_config-shown", "signature_key", "lock_recovery")) {
             assertEquals(listOf(name), wrong("""{"$name":"x"}"""))
         }
@@ -189,6 +196,24 @@ class SetupApiTest {
         assertEquals(400, ask("POST", "settings", """{"mqtt_cert":"$other"}""", token).status)
         assertEquals(200, ask("POST", "settings", """{"mqtt_cert":"$certificate"}""", token).status)
         assertEquals(certificate, config.mqttCertPin)
+        // Another broker has to show its own first: said, not left out without a word.
+        val moved = ask("POST", "settings", """{"mqtt_host":"other.example","mqtt_cert":"$certificate"}""", token)
+        assertEquals(400, moved.status)
+        assertEquals("""["mqtt_cert"]""", moved.body.getValue("fields").toString())
+        assertEquals("broker.example", config.mqttHost)
+    }
+
+    @Test
+    fun aChangeThatHadToWaitIsNotMadeOncePageOrTokenAreGone() {
+        val token = pair()
+        val before = config
+        whileWaiting = { api.close() }
+        val backup = Json.parseToJsonElement(Backup.encode(config, emptyList()))
+        assertEquals(401, ask("POST", "restore", """{"backup":$backup}""", token).status)
+        assertNull(restored)
+        val other = pairAgain()
+        assertEquals(401, ask("POST", "settings", """{"device_name":"Hall"}""", other).status)
+        assertEquals(before, config)
     }
 
     @Test

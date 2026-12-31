@@ -41,8 +41,11 @@ data class DoorStation(
 
     private fun has(other: String) = other.isNotEmpty() && (other == number || other == call)
 
-    /** What a button sends, and the number to call for it if there is no call. */
-    data class Press(val keys: String, val number: String)
+    /**
+     * What a button sends, and the number to call for it if there is no call.
+     * @param during the number of the call the keys are meant for; null if there was none.
+     */
+    data class Press(val keys: String, val number: String, val during: String?)
 
     companion object {
         const val MAX = 6
@@ -69,16 +72,16 @@ data class DoorStation(
         /**
          * The button Home Assistant asks for: called [button], or the first there is, at the door called [door] or at any.
          * The door that is spoken with goes first. While somebody is on the line only their own door can be opened:
-         * the keys go into that call, and at another door they may mean something else. With one door there is
-         * nothing to mix up, and it may call from a number nobody entered.
+         * the keys go into that call, and at another door they may mean something else.
+         * and to somebody else they would give the code away.
          */
         fun press(doors: List<DoorStation>, call: PhoneCall?, door: String?, button: String?): Press? {
             val speaking = call?.let { of(it, doors) }
             val station = (listOfNotNull(speaking) + doors)
                 .filter { door == null || it.name.equals(door, ignoreCase = true) }
                 .firstOrNull { it.find(button) != null } ?: return null
-            if (call != null && doors.size > 1 && station != speaking) return null
-            return station.find(button)?.let { Press(it.keys, station.dial) }
+            if (call != null && station != speaking) return null
+            return station.find(button)?.let { Press(it.keys, station.dial, call?.number) }
         }
 
         private fun DoorStation.find(button: String?) =
