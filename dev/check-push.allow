@@ -4,3 +4,6 @@ dev/check-push\.sh: PERSONAL=.*
 # Names under which the password is stored and sent by the form, not the password.
 app/src/main/java/.*/data/Secrets\.kt: +const val KEY_DOOR_CAMERA_PASSWORD . "door_camera_password"
 app/src/main/java/.*/setup/SetupForm\.kt: +const val DOOR_CAMERA_PASSWORD . "door_camera_password"
+# Made up for tests: a password in a request, and a pairing worked out in full for both sides to compare with.
+app/src/test/java/.*/setup/SetupApiTest\.kt: +val reply = ask\(.*"mqtt_host":"other\.example".*
+app/src/test/resources/shared/pairing\.json: +.token.: .[0-9a-f]+.
