@@ -47,6 +47,8 @@ Also by eye, on what is new:
 ## A release
 
 1. `develop` is pushed and its `build` is green. Tell the user which problems `docs/security.md` lists.
+   `CHANGELOG.md` has a section for the version. Hold every point of it against `git log --no-merges v<last>..develop`: nothing missing that
+   somebody notices, nothing claimed that is not there, limits said. `dev/release-notes.sh X.Y.Z` prints the text as it will be published.
 2. Open a pull request from `develop` (or `release/*`, `hotfix/*`) to `main` and merge it **as a merge commit**.
 3. The build on `main` works out the version (from `develop` or `release/*` the second number goes up, from
    `hotfix/*` the third; `release/1.0.0` names it itself), builds, signs, tags the merge commit and publishes.
@@ -57,7 +59,8 @@ Also by eye, on what is new:
 
 ## A build to try out
 
-Only from the owner, by a tag on a pushed commit whose `build` is green:
+Only from the owner, by a tag on a pushed commit whose `build` is green and whose `CHANGELOG.md` has a section `## X.Y.Z-feature.N`: what is
+new since the last build and what to try. It is taken out again when the release comes:
 
 ```bash
 git tag v0.3.0-feature.1 && git push origin v0.3.0-feature.1     # on develop, feature/* or release/*

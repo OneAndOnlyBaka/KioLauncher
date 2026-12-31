@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Tries dev/release-version.sh, dev/check-push.sh and dev/tidy.sh with what they must take and what they must refuse, and ends
+# Tries dev/release-version.sh, dev/release-notes.sh, dev/check-push.sh and dev/tidy.sh with what they must take and what they must refuse, and ends
 # with status 1 if one of them answers wrongly. Nothing outside a temporary directory is touched: the commits and
 # branches they look at are made in repositories there.
 #
@@ -19,6 +19,20 @@ failed=0
 passed=0
 fail() { failed=$((failed + 1)); echo "FAILED: $*" >&2; }
 pass() { passed=$((passed + 1)); }
+
+# ---------------------------------------------------------------------------------------------------------------
+# release-notes.sh
+
+notes_file=$(mktemp)
+printf '# Changelog\n\n## 0.4.0\n\nNew [thing](docs/a.md).\n\n## 0.4.0-feature.1\n\nTry it.\n\n## 0.3.0\n\n' > "$notes_file"
+notes() { CHANGELOG=$notes_file "$here/release-notes.sh" "$@" 2>/dev/null; }
+[[ $(notes 0.4.0) == "New [thing](https://github.com/OneAndOnlyBaka/KioLauncher/blob/v0.4.0/docs/a.md)." ]] && pass || fail "release-notes.sh 0.4.0 gave '$(notes 0.4.0)'"
+[[ $(notes 0.4.0-feature.1 0.3.0) == "Try it."*"compare/v0.3.0...v0.4.0-feature.1)" ]] && pass || fail "release-notes.sh gave no link to the changes"
+# A section that is missing or empty, and what is no version.
+for bad in 0.5.0 0.4.0-feature.2 0.3.0 "" v0.4.0 0.4; do
+    if out=$(notes "$bad"); then fail "release-notes.sh '$bad' was not refused: '$out'"; else pass; fi
+done
+rm -f "$notes_file"
 
 # ---------------------------------------------------------------------------------------------------------------
 # release-version.sh

@@ -132,6 +132,8 @@ flowchart LR
   the local ones right after the merge; a branch without a commit of its own, or one pushed to in the meantime, stays.
   The branch of a pull request is deleted by GitHub. A new build to try out takes the place of the earlier ones of its
   series, a release that of all builds before it: those pre-releases are deleted, their tags and all releases stay.
+- The text of a release is the section of `CHANGELOG.md` for its version, with the checksums of the files (`dev/release-notes.sh`). Without such a
+  section the build stops before anything is signed.
 
 ## Inside the launcher
 
@@ -267,17 +269,18 @@ The topic scheme is `kiolauncher/<device id>/…`, or `<prefix>/…` if one was 
 |---|---|---|
 | `availability` | out, in | `online` / `offline` (last will; published before the launcher leaves a broker on purpose). `offline` from somebody else is contradicted |
 | `state/<key>` | out | Retained value of one entity |
-| `signed/<key>` | out | The states in `Keys.SIGNED_STATES` once more, signed |
+| `signed/<key>` | out | The states in `Keys.SIGNED_STATES` and the lists `alarms` and `timers` once more, signed |
 | `set/<key>` | in | Command for one entity |
 | `command/error` | out | What was wrong with a command |
 | `set/check_signature`, `state/signature` | in, out | Trying the key for signed commands, signed both ways |
 | `config`, `config/set`, `config/error` | out, in, out | All non-secret settings as JSON |
 | `notify`, `notify/response` | in, out | Message cards and the answers |
 | `clock/item` | in | Items on the clock |
-| `announce`, `announce/error` | in, out | Something to speak or play |
+| `announce`, `announce/error`, `announce/result` | in, out, out | Something to speak or play; signed, whether it was heard |
 | `alarm/set`, `alarm/vacation`, `alarm/command`, `alarm/event`, `alarms` | in, in, in, out, out | Alarms |
 | `timer/set`, `timer/command`, `timer/event`, `timers` | in, in, out, out | Timers |
 | `call/command` | in | Telephone |
+| `numbers/propose`, `numbers/result` | in, out | Numbers somebody at the tablet is asked to accept, and the answer; signed both ways |
 | `intercom/command`, `intercom/event`, `intercom/signal` | in, out, out | Intercom; signed both ways |
 
 On every connect the launcher publishes its discovery messages, so the tablet appears in Home
@@ -463,7 +466,14 @@ sequenceDiagram
 ```
 
 `Phone` keeps at most two calls: one in front and one behind it (knocking or on hold). A third
-caller gets "busy". The transport between the apps is Android's `Messenger`, with the whole state
+caller gets "busy". A call is handed on by SIP `REFER`, at once or by joining the call in front with the one on hold; the telephone system reports
+back, and the tablet leaves once the others are connected. Such a system may say so as soon as the other telephone rings (Asterisk does),
+and then what happens to a caller nobody answers is its business. After forty seconds without a word the attempt counts as failed.
+
+Up to six doors (`DoorStation`) have a name, a number, a number to call back, buttons and a camera each. The keys of a button travel with the number of
+the call they were pressed in, and the phone app compares it with who is on the line when they arrive: the launcher may be a moment behind.
+
+The transport between the apps is Android's `Messenger`, with the whole state
 sent on every change instead of deltas, so a reconnect needs no resynchronisation.
 
 ## Intercom
@@ -556,11 +566,11 @@ flowchart LR
 | 7 | [Camera at the door](#7-the-camera-at-the-door) | Launcher to the camera | None with `rtsp` and `http`, TLS with `https` | During a call with the door, and for the check in the settings | Nothing |
 | 8 | [Telephone](#8-telephone) | Phone app to the telephone system | None over UDP and TCP; TLS, and SRTP if the telephone system can | Signed in always, sound during a call | Nothing in the phone app |
 | 9 | [Music](#9-music) | Squeezelite to Music Assistant | That app's own, none by itself | While Squeezelite runs | Outside the launcher |
-| 10 | [Setup page](#10-setup-page) | Browser to the launcher, port 8765 to 8769 | TLS with the tablet's certificate, a code | Only while it is switched on at the tablet | What is entered there |
+| 10 | [Setup page](#10-setup-page) | Browser or Home Assistant to the launcher, port 8765 | TLS with the tablet's certificate, a code | Only while it is switched on at the tablet | What is entered there |
 | 11 | [Photos and background](#11-photos-and-background) | Launcher to Home Assistant; the background to any address | As 2, without the token | While the clock "Photos" is in sight; the background when it changes | Scaled-down copies |
 | 12 | [Backup and key file](#12-files) | Nobody: a file, where somebody saves it | The backup with a password; the key file none | When somebody saves it | – |
 
-The only ports the tablet itself **listens** on are that of the setup page while it is on, one of the telephone while it signs in
+The only ports the tablet itself **listens** on are those of the setup page and of its announcement (mDNS, UDP 5353) while it is on, one of the telephone while it signs in
 over UDP, and those of a conversation while it lasts. The launcher does **not** look for updates; Obtainium does, if you use it.
 
 ### 1 Commands and states (MQTT)
@@ -704,6 +714,11 @@ Whether sound really comes out is measured on the tablet (`AudioMeter`) and neve
 stored secret, only whether there is one; it takes settings, secrets, photos, a background, a certificate and a backup. The
 key for signed commands is shown there, because it has to get into Home Assistant somehow.
 
+Programs use the same server under `/api/v1` (`SetupApi`), described in [`openapi/setup-v1.yaml`](openapi/setup-v1.yaml); a unit test compares the
+description with the code. It offers what the page offers, through the same `SetupForm`, and tells the state of the connections. While the page is on
+the tablet announces `_kiolauncher._tcp` with its id, port and version of the interface (`SetupBeacon`). Mostly such announcements do not leave the
+network; from another one the address is typed in. The port is always the same, so that a firewall can let it through.
+
 ### 11 Photos and background
 
 - **Folder on the tablet:** read through Android's file picker, nothing goes over the network.
@@ -782,13 +797,17 @@ What is built in against misuse. What is still a problem is in [known problems](
   the settings and the setup page show that server and ask to have it entered (`DashboardUrl.homeAssistant`).
   A backup without a Home Assistant address can bring one from its dashboard; its servers are named before, and a stored token is dropped then.
 - `UNLOCK` works only with "Home Assistant may unlock", which is off by default and neither readable nor settable over MQTT.
-- The number of the door intercom and the key tones of its buttons are set at the tablet or on the setup
-  page, or come with a backup restored there, never over MQTT, so `door` over MQTT can only call that intercom and send those codes. For that call the microphone
-  is switched off from the start.
+- The numbers of the door intercoms and the key tones of their buttons are set at the tablet or on the setup
+  page, or come with a backup restored there, never over MQTT, so `door` over MQTT can only call those intercoms and send those codes. For that call the microphone
+  is switched off from the start. While somebody is on the line only the codes of their own door are sent, to anybody else none.
+- A call is handed on by a touch at the panel only; no command over MQTT does it.
 - The address and user of the camera at the door are neither readable nor settable over MQTT, as some cameras want a key in the address; the password is in the Keystore-encrypted store. An address with
   `user:password@` is refused. Another server entered at the tablet, or the same one with less protection, on the setup page or by a backup, drops the password (`DoorCameraAddress.sameServer`). Redirects are not followed.
 - Whom the panel offers to call (`sip_targets`) is readable but set at the tablet or on the setup page only, like the
   door intercom: a touch on a familiar name must not lead to a number that came over MQTT.
+  Home Assistant may *propose* names and numbers (`NumberProposal`): only signed, only while signed commands are required, never codes or cameras. The panel shows
+  each change with the number it replaces, and nothing counts before somebody accepts, with the pattern where the lock is on. If the numbers
+  changed meanwhile, it asks again. A proposal that would leave the first door without a number, and so make every caller the door, is refused.
 - A sound for an alarm or a timer that arrives over MQTT must be a sound in the tablet's media store (`RemoteTone`), so a
   message cannot have the tablet fetch and play an address or open another app's file. A file chosen at the tablet stays possible.
 - The broker is told in the MQTT 5 connection that the tablet takes 64 KB (`MqttLink`), and delivers nothing longer; a broker
@@ -962,6 +981,12 @@ What is built in against misuse. What is still a problem is in [known problems](
 - An uploaded certificate is checked before it is used: key and certificate belong together, not expired, for
   servers, RSA from 2048 bits or P-256/P-384. It is stored encrypted like the passwords, is never replaced by
   itself, is not in the backup, and can be dropped on the page and at the tablet.
+- **Pairing** (`Pairing`, for `/api/v1`): a second code, twelve random characters (60 bits). Both sides prove that they know it with an HMAC over a random number of
+  each, the certificate and the device id, under a key derived with 200 000 rounds of PBKDF2; the tablet goes first. The code is never sent, and with
+  somebody in between the certificates differ. One pairing per code. The token that follows is computed on both sides and never sent back, is good for half an hour, and ends with the page. With an
+  uploaded certificate pairing is refused, as others may have its key. Requests a browser sends for a site (`Origin`) are refused. What waited for others to finish
+  storing is checked once more before it is stored.
+- Addresses and the passwords that belong to them are stored under one lock (`Secrets.together`), whether they come from the page, a program, a backup or the form at the tablet.
 - Switching off closes open connections; a certificate still on its way is not taken any more.
 - Needs a random six-digit code shown on the tablet. Five wrong codes switch it off. It also
   switches itself off after 10 minutes without use, on "Save and switch off" and on every restart.
@@ -972,7 +997,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   are cleaned, at most 500 photos are kept, and about 300 MB of storage stay free.
 - It answers only at the addresses the tablet shows: a connection that arrives another way, from another app over
   localhost or at an address reachable from outside the network, is closed without an answer and without a try at the code.
-- A backup sent there changes nothing before a second page has been confirmed. An id used once ties the answer
+- A backup sent by a browser changes nothing before a second page has been confirmed; a program says in one request that it replaces everything. An id used once ties the answer
   to the backup that was shown, and one that waits is dropped when the page goes off.
 
 **Intercom**

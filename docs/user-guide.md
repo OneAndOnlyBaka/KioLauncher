@@ -438,15 +438,22 @@ used. The telephone system has to show a certificate:
 - A call shows as a card with **Answer** and **Decline**, also over the lock and other apps, and
   switches the display on.
 - **Door intercom:** enter the intercom's number and up to six buttons as `Name=Keys`, such as
-  `Front door=#1`. During a call with the intercom the buttons send those key tones. From **Call**
-  in the head line they call the intercom just to send them and hang up.
+  `Front door=#1`; which keys open a door is in the intercom's own settings. During a call with the intercom the buttons send those key tones. From **Call**
+  in the head line they call the intercom just to send them and hang up. **Add a door intercom** adds up to five more, each with a name, buttons and a camera of
+  its own. If a door is called at another number than the one it shows, enter that as well. Update both apps together: a phone app from before
+  0.4.0 does not check who is on the line when a code is sent.
 - **Numbers to call:** a list of up to eight `Name=Number`, shown under **Call**. A number, or a name the telephone system knows,
   is made of the letters a to z, the digits 0 to 9 and `+ * # - _ .`, up to 64 of them; the name before the `=` can be anything. A line that is no name and
   number, a ninth line, a door button without keys, or `@` and `:` where they do not belong mark the field red, and
   it keeps what was stored until it is right.
 - During a call: **Microphone off**, **Hold**, **Hang up**, and **Ask somebody …** to call a second
   party while the first waits. While your microphone is off, its button is white and the card says so. A second caller knocks and can be taken; **Switch** changes between
-  the two.
+  the two, and **Connect both** joins them and leaves.
+- **Hand on …** gives the call to somebody from the list without asking there first. The telephone system does the rest: if nobody answers
+  there, it decides what becomes of the caller, who may not come back to the tablet. Ask somebody first where that matters. Only a touch at
+  the panel hands a call on. Tried with Asterisk; other telephone systems may not allow it, and the card then says that it did not work.
+- **New numbers from Home Assistant:** a card shows which numbers would change. Accept them only if you or somebody in the house changed them there: they decide whom
+  the tablet calls and who counts as the door.
 - The call itself is sound only. A picture of who is at the door comes from a camera, see below.
 
 ### The camera at the door
@@ -458,7 +465,7 @@ call. The tablet asks it directly, without Home Assistant.
   up to five times a second. The address is in the camera's manual, often under "RTSP" or "snapshot".
 - User name and password go into their own fields. An address with `user:password@` in it is refused.
 - **Check the picture** shows at once whether it works.
-- If a number is entered for the door intercom, the camera is shown only for calls with it; without one, for every call.
+- If a number is entered for the first door, its camera is shown only for calls with it; without one, for every call that comes from no other door. The other doors need a number.
 
 What Home Assistant [sends for the call](homeassistant.md#pictures-during-a-call) stands after it. Without a camera and
 without such a message the call card looks as above.
@@ -586,6 +593,10 @@ accessibility service. If something you switch on needs the microphone or the ca
 allowed it yet, the page says so; the tablet asks when its settings are open. Stored passwords and the token are
 never shown; the page can replace them. If you enter another broker, Home Assistant or telephone server there, or switch the
 encryption to it off, or accept another certificate of the broker or the telephone system, or allow unencrypted connections while a broker without TLS or an `http` address of Home Assistant is entered, the password or token stored for it is deleted; type it in the same step.
+
+**Connect with Home Assistant**, on an empty home screen and under Settings → Connection, switches the same page on and shows the
+address and a **pairing code** of twelve characters. Enter both in Home Assistant's KioLauncher integration; it fills everything in, checks it and switches the page off. A code is good for one pairing, and
+only while the page is on. With a certificate of your own on the page, go back to the tablet's certificate first. If the tablet says that port 8765 is taken, another app uses it.
 
 The page is off unless you switch it on at the tablet. It switches itself off with "Save and
 switch the page off", after 10 minutes without use, after five wrong codes and whenever the

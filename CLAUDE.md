@@ -11,7 +11,7 @@ Read before larger work: `docs/architecture.md` (how it is built and why), `docs
 
 ```sh
 ./gradlew -q testDebugUnitTest assembleDebug
-dev/test-scripts.sh          # after a change to dev/release-version.sh, dev/check-push.sh, dev/tidy.sh or dev/hooks
+dev/test-scripts.sh          # after a change to dev/release-version.sh, dev/release-notes.sh, dev/check-push.sh, dev/tidy.sh or dev/hooks
 ```
 
 APKs: `app/build/outputs/apk/debug/app-debug.apk`, `phone/build/outputs/apk/debug/phone-debug.apk`.
@@ -50,12 +50,12 @@ tablet and look at the result. Say plainly what was checked and what was not.
   account, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking and
   calls over MQTT, the switch of the intercom, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted certificates of the broker and the telephone system. Dashboard addresses change server only at
   the tablet or on the setup page (`DashboardUrl.remoteAllowed`).
-  The address and user of the camera at the door are not even readable there, and its password is a secret like the others.
-  The Home Assistant address, the door intercom's number and codes and whom the panel offers to call are readable but set only at
-  the tablet or on the setup page, or restored from a backup there; nothing that carries the token may take its address from a remote setting.
-  `dial` and `answer` over MQTT need that switch. The intercom has no command that answers or calls: its microphone opens by a touch at the panel only, and it takes
+  The address and user of a camera at a door are not even readable there, and its password is a secret like the others.
+  The Home Assistant address, the door intercoms' names, numbers and codes and whom the panel offers to call are readable but set only at
+  the tablet or on the setup page, or restored from a backup there. Home Assistant may propose names and numbers, signed (`NumberProposal`): never codes or cameras, and nothing counts before somebody accepts at the tablet; nothing that carries the token may take its address from a remote setting.
+  `dial` and `answer` over MQTT need that switch. A call is handed on by a touch only, and a door code goes only into a call with its own door. The intercom has no command that answers or calls: its microphone opens by a touch at the panel only (a call that waited goes on by itself when the one in front ends), and it takes
   signed commands only. The setup web page can be switched on only at the tablet; it may
-  set everything except the pattern, its password and a photo folder on the tablet (`SetupForm`, `PhotoPage`), and a new setting gets a field there.
+  set everything except the pattern (as may a program that paired with the code shown there, `SetupApi`, by the same rules), its password and a photo folder on the tablet (`SetupForm`, `PhotoPage`), and a new setting gets a field there.
 - Where the photos come from (`photoFolder`: a folder on the tablet, an album in Home Assistant or the uploaded ones) is chosen at
   the tablet or on the setup page only: never on MQTT, not in the backup. Photos are fetched from `config.haUrl` only, without the token.
   Photos are never sent or logged; their names appear on the panel and on the setup page only. Where a photo was taken is
@@ -84,6 +84,7 @@ tablet and look at the result. Say plainly what was checked and what was not.
 | File | Covers |
 |---|---|
 | `README.md` | What it is, honestly: includes "What it cannot do yet" |
+| `CHANGELOG.md` | What is new for the people who use it, per version; becomes the text of the release |
 | `docs/quickstart.md`, `docs/user-guide.md` | Using it; settings reference; limits; troubleshooting |
 | `docs/homeassistant.md` | Entities, topics, remote settings, example automations |
 | `docs/architecture.md` | Structure, protections and decisions, Mermaid diagrams |

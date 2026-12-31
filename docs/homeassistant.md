@@ -268,19 +268,20 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 |---|---|---|
 | `availability` | both | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off). The tablet reads it too, and contradicts an `offline` from somebody else. Nothing else has to write to it |
 | `state/<key>`, `set/<key>` | both | State and command of each entity. A number of seconds is figures with or without a decimal point (`120`, `120.0`), nothing else |
-| `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller`, `call_other` and `intercom` with the tablet's signature, where [signed commands](#signed-commands) are in use |
+| `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller`, `call_other` and `intercom` with the tablet's signature, and `alarms` and `timers` as `{"alarms":[…]}` and `{"timers":[…]}`, where [signed commands](#signed-commands) are in use and the key has been checked once |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
 | `notify` | to tablet | A message, also with pictures, camera streams, progress or a countdown, see below |
 | `notify/response` | from tablet | What happened to a message |
 | `clock/item` | to tablet | A line on the clock with colour, icon, progress or countdown, see [Items on the clock](#items-on-the-clock) |
-| `announce`, `announce/error` | to / from tablet | Something to speak or play; what went wrong with it |
+| `announce`, `announce/error`, `announce/result` | to / from tablet | Something to speak or play; what went wrong with it; whether one with an `id` was heard |
 | `alarm/set`, `alarm/vacation`, `alarm/command`, `alarm/error` | to / from tablet | Create, change, pause and answer alarms |
 | `alarms`, `alarm/event` | from tablet | All alarms (retained); what an alarm just did |
 | `timer/set`, `timer/command` | to tablet | Start and change timers |
 | `timers`, `timer/event` | from tablet | Running timers (retained); what a timer just did |
 | `intercom/command` | to tablet | Rings, ends a call, sends whom to call, see [Intercom](#intercom). Signed only |
 | `intercom/event`, `intercom/signal` | from tablet | What happened with a call; what panels need to connect |
+| `numbers/propose`, `numbers/result` | to / from tablet | Numbers somebody at the tablet is asked to accept, see [Proposing numbers](#proposing-numbers). Signed only |
 | `config`, `config/set`, `config/error` | from / to tablet | All settings that are not secret |
 
 `command/error` names the topic and the reason when the tablet refuses something, for example
@@ -518,6 +519,7 @@ actions:
 | `language`, `engine` | Another language or speech engine (e.g. `tts.piper`) than the voice assistant's |
 | `wake` | `true` also switches the display on |
 | `stop` | `true` stops what is playing and drops what waits |
+| `id` | Up to 64 characters. With it the tablet reports on `announce/result` how it went: `{"id":"…","heard":true}`, or `false` with a `problem`. With the tablet's signature, if it has a key |
 
 Announcements play one after the other. `kiolauncher/<id>/announce/error` says what went wrong
 with the last one, and is empty if it was heard. While somebody talks with the voice assistant an announcement
@@ -973,12 +975,18 @@ switch cannot be set over MQTT. Hanging up, declining, holding and the door butt
   data:
     topic: kiolauncher/<id>/call/command
     payload: '{"command":"door","button":"Garage"}'
+# With several doors: at the one with this name
+- service: mqtt.publish
+  data:
+    topic: kiolauncher/<id>/call/command
+    payload: '{"command":"door","door":"Garden","button":"Gate"}'
 ```
 
 A `number` is made of the letters a to z, the digits 0 to 9 and `+ * # - _ .`, up to 64 of them. Anything else, a blank,
 an `@` or a letter such as `ü` for example, is refused, and `command/error` says so.
 
-A door button sends its key tones into the call that is running. Without a call the panel calls
+A door button sends its key tones into the call that is running, if that is a call with its door; to anybody else
+nothing is sent, as they would hear the code. Only a single first door without a number counts as every caller. Without a call the panel calls
 the intercom by itself, waits for it to answer and for its tone, sends the keys with the
 microphone off and hangs up; that takes as long as the intercom needs to answer.
 
@@ -993,10 +1001,24 @@ Besides, `{"command":"keys","keys":"12#"}` sends any key
 tones. The panel turns down its own music while a call rings or runs; an automation on the Call
 sensor can do the same for other loudspeakers in the room.
 
-Whom the panel offers to call ("Call" in its head line: `sip_targets`) and the number of the door intercom and its buttons
-(`sip_door_number`, `sip_door_buttons`) can be read in `config` but are set at the tablet or on the setup page only (or come with a restored backup),
+Whom the panel offers to call ("Call" in its head line: `sip_targets`) and the door intercoms
+(`sip_door_name`, `sip_door_number`, `sip_door_call`, `sip_door_buttons` for the first, `sip_more_doors` for the others) can be read in `config` but are set at the tablet or on the setup page only (or come with a restored backup),
 like server, user and password of the account: they decide whom the panel calls by itself, where a touch on a
 familiar name leads, and what opens the door. Up to version 0.2.3 `sip_targets` could be set with `config/set`; that is refused now.
+
+### Proposing numbers
+
+Home Assistant can propose names and numbers. The panel then shows a card with every change and the number it replaces, and nothing counts before somebody
+there touches **Accept**, with the pattern where the lock is on. `numbers/propose` takes, signed and only while signed commands are required:
+
+```json
+{"id": "directory-7", "targets": ["Office=30"], "doors": [{"slot": 1, "name": "Street", "number": "20", "call": ""}]}
+```
+
+`targets` is the whole list of whom to call; without it the list stays. `doors` names places from 1 to 6, each with all four fields; the others stay.
+Codes and cameras cannot be proposed. The last proposal counts, and one with neither list takes it back. It does not survive a restart of the launcher. The answer comes signed on `numbers/result`:
+`{"id":"directory-7","result":"accepted"}`, or `refused`, `unchanged` (the tablet has these numbers already) or `impossible`: it would have left
+the first door without a number, and so taken every caller for the door.
 
 ## Intercom
 
@@ -1260,7 +1282,8 @@ Security). Whatever pipeline is the preferred one is used, including one with Ho
 
 With "Listen for the wake word" the tablet listens by itself and starts the pipeline at speech
 recognition once the word was spoken, so Home Assistant needs no wake word engine. In `config` the
-word is `assist_wake_word_model`: `okay_nabu` (default), `hey_jarvis` or `hey_mycroft`.
+word is `assist_wake_word_model`: `okay_nabu` (default), `hey_jarvis` or `hey_mycroft`. `assist_device` is the id Home Assistant gives the
+tablet as a device: with it "turn on the light" means the room the tablet is in. The integration sets it; empty is the default.
 With `home_assistant` the microphone is streamed to Home Assistant all the time and the pipeline's
 own engine, such as openWakeWord, does the detecting; that can be chosen at the tablet or on the setup page only. If the player entity is entered, the tablet's music
 is turned down while the assistant listens and answers.

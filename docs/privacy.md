@@ -96,6 +96,8 @@ computer or phone that opened the page of "Setup by browser".
 | The place you choose for a backup | Settings, tiles and alarms, locked with a password; without passwords (except one written into an address), token, pattern, pictures and the choice of the photos | When you save a backup |
 | The place you choose for the file `kiolauncher.jinja`, and Home Assistant once it is there | The key for [signed commands](homeassistant.md#signed-commands) and the beginning of the tablet's topics | When you save the file at the tablet or download it from the setup page |
 | The browser signed in to the setup page | All settings, numbers to call and door codes included, never stored passwords; the key for signed commands, as one line on the page and in the file if it is downloaded; the names of uploaded photos and of the folders among the media of Home Assistant; the backup if it is downloaded | While the page is on |
+| A program that has paired with the setup page, such as the integration in Home Assistant | The same as the browser, except the names of photos and folders; and model, Android version, language and the state of the connections | While the page is on, for half an hour at most |
+| Every device in your network | That a tablet with KioLauncher is there, and its id (mDNS) | While the setup page is on |
 | Any address named in a message, background or announcement | A request that reveals the network's address | When Home Assistant sends such an address |
 
 **Beyond your network** data goes where these servers send it. If the assistant in Home Assistant

@@ -34,6 +34,7 @@ one line each:
 | What is shown, stored or sent about people | `docs/privacy.md` |
 | A default that matters for security, how updates arrive, what is recorded, how problems are reported, anything earned with the project | `docs/cra.md`: the tables there |
 | What the launcher can or cannot do, what was tested | `README.md` |
+| Anything somebody who uses it notices | `CHANGELOG.md`, the section of the version that comes next: one point in plain words, with a link into the guide |
 | The look of a screen that has a picture | `docs/img`, skill `doc-screenshots` |
 | How to build, test or drive the tablet | `CLAUDE.md` and the skills in `.claude/skills` |
 

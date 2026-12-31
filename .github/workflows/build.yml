@@ -76,6 +76,7 @@ jobs:
       name: ${{ steps.version.outputs.name }}
       code: ${{ steps.version.outputs.code }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+      before: ${{ steps.version.outputs.before }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,6 +103,11 @@ jobs:
             test -n "$branch" || { echo "::error::This commit came to main without a pull request: no release is made from it"; exit 1; }
             dev/release-version.sh main "$last" "$branch" | tee -a "$GITHUB_OUTPUT"
           fi
+          echo "before=$last" >> "$GITHUB_OUTPUT"
+      - name: There is a text for this version
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+        run: dev/release-notes.sh "$NAME"
 
   package:
     needs: version
@@ -123,8 +129,10 @@ jobs:
       - name: Collect the files of the release
         env:
           NAME: ${{ needs.version.outputs.name }}
+          BEFORE: ${{ needs.version.outputs.before }}
         run: |
           mkdir dist
+          dev/release-notes.sh "$NAME" "$BEFORE" > dist/release-notes.md
           cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/KioLauncher-v$NAME.apk"
           cp phone/build/outputs/apk/release/phone-release-unsigned.apk "dist/KioLauncher-Phone-v$NAME.apk"
           git archive --format=tar.gz --prefix="KioLauncher-v$NAME/" -o "dist/KioLauncher-v$NAME-source.tar.gz" "$GITHUB_SHA"
@@ -177,10 +185,12 @@ jobs:
           (cd dist && sha256sum -- *.apk)
       - name: Publish
         run: |
+          mv dist/release-notes.md "$RUNNER_TEMP/notes.md"
+          { printf '\n### Checksums (SHA-256)\n\n```\n'; (cd dist && sha256sum -- *); printf '```\n'; } >> "$RUNNER_TEMP/notes.md"
           if [ "$GITHUB_REF_TYPE" = tag ]; then
-            gh release create "v$NAME" dist/* --verify-tag --title "KioLauncher v$NAME" --generate-notes --prerelease
+            gh release create "v$NAME" dist/* --verify-tag --title "KioLauncher v$NAME" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
           else
-            gh release create "v$NAME" dist/* --target "$GITHUB_SHA" --title "KioLauncher v$NAME" --generate-notes
+            gh release create "v$NAME" dist/* --target "$GITHUB_SHA" --title "KioLauncher v$NAME" --notes-file "$RUNNER_TEMP/notes.md"
           fi
 
   tidy-branches:

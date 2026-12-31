@@ -24,7 +24,7 @@ on the tablet. Out of scope: somebody with ADB or the tablet in hand, a compromi
    unauthenticated part: broker credentials, the Home Assistant token, the SIP account and
    password, the address, user and password of the camera at the door, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking
    and calls over MQTT, the switch of the intercom, the accepted certificates of the broker and the telephone system. The Home Assistant address and the door
-   intercom's number and codes and whom the panel offers to call may be read but not set. A sound
+   intercoms' names, numbers and codes and whom the panel offers to call may be read but not set. A sound
    for an alarm or timer that comes over MQTT is one of the tablet's own (`alarm/RemoteTone.kt`). The setup web page may be switched on
    only at the tablet.
 2. **Where secrets go.** Can the change make the tablet send the token, a password or the

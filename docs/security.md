@@ -220,11 +220,17 @@ or the telephone system is accepted, or unencrypted connections are allowed on t
 Whoever had the page once can also leave a certificate there whose key they keep, and imitate the page later
 under the fingerprint the tablet shows.
 
+**A program can pair with the page as well**, which is how Home Assistant's integration sets a tablet up: with a code of twelve
+characters that the tablet shows beside the six digits. Nobody in between can take part in that, as the code covers the certificate. But whoever
+sees it on the display while the page is on, and is quicker than you, has the same power as whoever is signed in to the page. It is good
+for one pairing, and the tablet then says that something has paired.
+
 The tablet does not answer at all without encryption. A page that does open with `http://` is somebody
 else's, and there the browser does not warn.
 
 Whoever reaches the page can also keep you from it without knowing the code: five wrong codes switch it off, from
-whomever they come, and two connections held open leave no room for a third. Nothing is learned that way. The page
+whomever they come, and two connections held open leave no room for a third. The same goes for a pairing. Nothing is learned that way but the tablet's id, which it also
+announces in the network (mDNS) while the page is on. An app on the tablet that occupies port 8765 keeps the page from being switched on; the tablet says so. The page
 answers only at the addresses the tablet shows and only to other devices: not to what comes from an address of the tablet itself and not at
 an address that can be reached from outside your network. After the tablet got another address, switch the page off and on.
 
@@ -235,7 +241,8 @@ the tablet, and switches itself off after 10 minutes without use.
 continue past the warning, compare the SHA-256 fingerprint of the certificate in
 the browser with the one on the tablet. Or upload a certificate your devices trust, then there is no warning
 to click away. If the tablet says that a certificate of your own is in use and you uploaded none, press "Use
-the tablet's certificate again" there. Press "Save and switch the page off" when done, and leave the page off after that.
+the tablet's certificate again" there. Press "Save and switch the page off" when done, and leave the page off after that; the integration does so by itself.
+If the tablet says that something has paired and it was not you, switch the page off and look through the settings.
 If somebody else may have been on the page, make a new key for signed commands at the tablet.
 
 ## A backup file from somebody else is trusted

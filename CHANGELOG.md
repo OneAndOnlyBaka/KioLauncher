@@ -1,0 +1,82 @@
+# Changelog
+
+What is new for somebody who uses the launcher, newest first. The text of a release is its section here
+(`dev/release-notes.sh`); without one nothing is published. A build to try out has a section of its own, such as
+`## 0.4.0-feature.1`, which says what is new since the last one and what to try.
+
+## 0.4.0
+
+Tablets can be set up and managed together from Home Assistant, with the new
+[KioLauncher integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher). The telephone knows several doors and hands calls on.
+Everything still works without the integration, over MQTT as before.
+
+### New
+
+- **Connect with Home Assistant.** A button on the empty home screen and under Settings → Connection shows an address and a pairing code. The integration
+  enters broker, addresses, access and signatures by itself and switches the setup page off again. See the [user guide](docs/user-guide.md#setup-by-browser).
+- **Up to six door intercoms**, each with its own name, numbers, buttons and camera. See [Telephone and door intercom](docs/user-guide.md#telephone-and-door-intercom).
+- **Hand a call on**, at once or after asking there first, by a touch at the panel.
+- **Numbers proposed by Home Assistant.** Whom the panel calls can be kept in one place for the whole house; each tablet asks before it takes new numbers.
+- **Whether an announcement was heard** is reported back, for announcements with an `id`.
+- **The voice assistant knows which room it is in:** Home Assistant is told which device was spoken to.
+- **An interface for programs** to set a tablet up, described with [OpenAPI](docs/openapi/setup-v1.yaml).
+
+### Changed
+
+- The setup page is always at port 8765, so that a firewall rule can name it. If another app occupies that port, the tablet says so.
+- Alarm and timer events, and the lists of alarms and timers, also come with the tablet's signature.
+- A door code is sent only into a call with its own door. With one door whose number is entered, Home Assistant can no longer send
+  the code while somebody else is on the line.
+
+### Fixed
+
+- An invisible window could stay in front after the display came on and take every touch.
+- A password entered on the setup page could end up beside the address of the server before it, if somebody typed in the tablet's settings at the same moment.
+
+### Before you update
+
+- Update **KioLauncher and KioLauncher Phone together**. An older phone app cannot hand calls on, and does not check who is on the line when a code is sent.
+- If a firewall lets the setup page through at the ports 8766 to 8769, only 8765 is needed now.
+
+### Works with
+
+| KioLauncher | KioLauncher integration | Home Assistant |
+|---|---|---|
+| 0.4.0 | 1.0.0 | 2026.11 or later with the integration |
+
+### Known limits
+
+- Tried on one tablet (Fire HD 10) against an Asterisk telephone system in a container. No other telephone system and no real door intercom has been tried.
+- When a call is handed on without asking first, the telephone system decides what happens if nobody answers.
+- The texts in languages other than English and German are machine translations.
+
+## 0.3.0
+
+Messages with pictures and live cameras, an intercom without a telephone system, and a clock Home Assistant can write on.
+
+### New
+
+- **Pictures and live cameras** in messages and beside calls, several at once.
+- **An intercom through Home Assistant:** a doorbell rings with picture, conversation and buttons of your own, and panels call each other. Two blueprints set it up.
+- **Items on the clock:** a washing machine with its progress, a countdown or an open window, drawn in the manner of each clock.
+- **Progress, a spinner or a countdown** in messages.
+- **A camera at the door** beside a telephone call, asked by the tablet itself.
+- **Encrypted telephone calls** over TLS, also with a certificate the telephone system made itself.
+- **Signed states:** the lock, motion and calls are signed, so that nobody else at the broker can claim them.
+
+### Changed
+
+- All cards have large buttons of one size and larger text, and shrink on a small display until all of them is seen.
+- The telephone's settings and "Call" are there only while the phone app is installed.
+- A locked panel asks for the pattern before a call opens the door or the microphone.
+
+### Fixed
+
+- The telephone stays signed in after its account is entered, changed, or let go of by another app.
+- Cards show over other apps again after Android restarted the accessibility service.
+- An answered call is shown as answered every time.
+- Alarms ring at the right moment on the nights the clocks change.
+
+### Known limits
+
+- Tried on two tablets and one small smart display, against Asterisk in a container, and not with a real door intercom.
