@@ -98,6 +98,7 @@ dependencies {
     implementation(libs.webrtc)
 
     testImplementation(libs.junit)
+    testImplementation(libs.snakeyaml)
     testImplementation(libs.kotlinx.coroutines.test)
 }
 

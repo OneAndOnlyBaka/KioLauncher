@@ -5,7 +5,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -17,7 +16,7 @@ class PairingTest {
     private val other = List(32) { "CD" }.joinToString(":")
     private val nonce = "0c".repeat(32)
     private var now = 0L
-    private val pairing = Pairing("k3m8p2q7", "0K10T4VNCH3R", clock = { now })
+    private val pairing = Pairing({ "k3m8p2q7" }, "0K10T4VNCH3R", clock = { now })
 
     private fun answer(hello: Pairing.Hello, code: String = pairing.code, seen: String = certificate, side: Pairing.Side = Pairing.Side.HomeAssistant, id: String = "k3m8p2q7") =
         Pairing.proof(Pairing.derive(code, hello.salt), side, nonce, hello.tabletNonce, seen, id)
@@ -32,21 +31,25 @@ class PairingTest {
             Pairing.proof(key, side, data.getValue("client_nonce"), data.getValue("tablet_nonce"), data.getValue("fingerprint"), data.getValue("device_id"))
         assertEquals(data["tablet_proof"], proof(Pairing.Side.Tablet))
         assertEquals(data["home_assistant_proof"], proof(Pairing.Side.HomeAssistant))
+        assertEquals(data["token"], proof(Pairing.Side.Session))
     }
 
     @Test
     fun whoKnowsTheCodeIsLetInOnce() {
         val hello = pairing.hello(nonce, certificate)!!
         assertEquals(answer(hello, side = Pairing.Side.Tablet), hello.proof)
-        assertTrue(pairing.accepts(hello.tabletNonce, answer(hello)))
-        assertFalse(pairing.accepts(hello.tabletNonce, answer(hello)))
+        val another = pairing.hello(nonce, certificate)!!
+        assertEquals(answer(hello, side = Pairing.Side.Session), pairing.finish(hello.tabletNonce, answer(hello)))
+        assertNull(pairing.finish(hello.tabletNonce, answer(hello)))
+        // The code is used up as well.
+        assertNull(pairing.finish(another.tabletNonce, answer(another)))
     }
 
     @Test
     fun anythingElseIsRefused() {
         fun refused(proof: (Pairing.Hello) -> String) {
             val hello = pairing.hello(nonce, certificate)!!
-            assertFalse(pairing.accepts(hello.tabletNonce, proof(hello)))
+            assertNull(pairing.finish(hello.tabletNonce, proof(hello)))
         }
         refused { answer(it, code = "0K10T4VNCH3S") }
         // A device in between shows a certificate of its own.
@@ -56,37 +59,39 @@ class PairingTest {
         refused { answer(it, id = "another1") }
         refused { "" }
         val hello = pairing.hello(nonce, certificate)!!
-        assertFalse(pairing.accepts("7e".repeat(32), answer(hello)))
+        assertNull(pairing.finish("7e".repeat(32), answer(hello)))
     }
 
     @Test
     fun aWrongAnswerUsesTheNumberUp() {
         val hello = pairing.hello(nonce, certificate)!!
-        assertFalse(pairing.accepts(hello.tabletNonce, "00"))
-        assertFalse(pairing.accepts(hello.tabletNonce, answer(hello)))
+        assertNull(pairing.finish(hello.tabletNonce, "00"))
+        assertNull(pairing.finish(hello.tabletNonce, answer(hello)))
     }
 
     @Test
     fun anAnswerComesWithinAMinute() {
         val late = pairing.hello(nonce, certificate)!!
         now += 61L * 1_000_000_000
-        assertFalse(pairing.accepts(late.tabletNonce, answer(late)))
+        assertNull(pairing.finish(late.tabletNonce, answer(late)))
         val inTime = pairing.hello(nonce, certificate)!!
         now += 59L * 1_000_000_000
-        assertTrue(pairing.accepts(inTime.tabletNonce, answer(inTime)))
+        assertNotNull(pairing.finish(inTime.tabletNonce, answer(inTime)))
     }
 
     @Test
     fun onlySoManyAreKept() {
         val first = pairing.hello(nonce, certificate)!!
-        val rest = List(16) { pairing.hello(nonce, certificate)!! }
-        assertFalse(pairing.accepts(first.tabletNonce, answer(first)))
-        assertTrue(pairing.accepts(rest.first().tabletNonce, answer(rest.first())))
+        val rest = List(256) { pairing.hello(nonce, certificate)!! }
+        assertNull(pairing.finish(first.tabletNonce, answer(first)))
+        assertNotNull(pairing.finish(rest.first().tabletNonce, answer(rest.first())))
     }
 
     @Test
     fun aNumberThatIsNoneGetsNoProof() {
         for (text in listOf("", "0c", "0C".repeat(32), "0c".repeat(33), "0c".repeat(31) + "\n0", "zz".repeat(32))) assertNull(text, pairing.hello(text, certificate))
+        assertNull(pairing.hello(nonce, ""))
+        assertNull(Pairing({ "a\nb" }).hello(nonce, certificate))
         assertNotNull(pairing.hello(nonce, certificate))
     }
 

@@ -89,6 +89,20 @@ internal class PhotoPage(
         return show(good = context.getString(R.string.setup_web_saved))
     }
 
+    /** The same for a program. Null if [source] was taken, or why not. */
+    fun take(source: String, stillSignedIn: () -> Boolean): String? {
+        if (AlbumJson.isAlbum(source)) {
+            val opened = runBlocking { album.open(source) }
+            val page = opened.page ?: return opened.failure?.let(SetupStatus::name) ?: "not_found"
+            if (!stillSignedIn()) return "not_paired"
+            album.remember(source, page.title)
+        } else if (source.isNotEmpty() && source != PhotoKind.UPLOADS) {
+            return "source"
+        }
+        choose(source)
+        return null
+    }
+
     fun delete(request: HttpRequest): String {
         val sent = SetupHttp.form(request)
         when (sent["which"]) {

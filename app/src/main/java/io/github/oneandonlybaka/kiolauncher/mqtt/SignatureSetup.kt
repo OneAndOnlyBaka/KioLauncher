@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Setting signatures up, for the settings at the tablet and for the setup page: making the key and
- * handing out the file Home Assistant needs. The key leaves the tablet in that file only.
+ * handing out what Home Assistant needs. The key leaves the tablet in the file and over the setup page's interface only.
  */
 class SignatureSetup(private val context: Context, private val settings: Settings, private val secrets: Secrets) {
     val hasKey get() = secrets.signatureKey.value.isNotEmpty()
@@ -52,6 +52,12 @@ class SignatureSetup(private val context: Context, private val settings: Setting
         SignatureCheck.Unsigned -> context.getString(R.string.signature_check_unsigned)
         null -> context.getString(if (config.signatureChecked) R.string.signature_check_before else R.string.signature_check_never)
     }
+
+    /** Topic and key for a program that signs itself, or null without a key. */
+    fun shared(config: Config): Pair<String, String>? = secrets.signatureKey.value.takeIf { it.isNotEmpty() }?.let { base(config) to it }
+
+    /** Where the tablet's messages lie. */
+    fun topic(config: Config): String = base(config)
 
     private fun base(config: Config) = Topics(config.deviceId, config.mqttTopic).base
 

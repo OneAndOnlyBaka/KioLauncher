@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.setup
 
+import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
@@ -19,47 +20,65 @@ import javax.crypto.spec.SecretKeySpec
  * tablet learns nothing at all. Anybody may ask the tablet for its proof and try codes on it at home; hence
  * a code of 60 random bits, and a key that is slow to derive from it.
  *
- * One object belongs to one code, and lives as long as the setup page is on.
+ * Afterwards both compute the token that Home Assistant shows with every request; it is not sent back, so that
+ * whoever got hold of a proof on its way would still not have it. For the same reason Home Assistant has to insist on
+ * the same certificate from the first connection on, not only once it has the token.
+ *
+ * One object belongs to one code. That is good for one pairing, and no longer than the setup page is on.
  */
 internal class Pairing(
-    private val deviceId: String,
+    /** Asked for each time: a restored backup can bring another one. */
+    private val deviceId: () -> String,
     val code: String = newCode(),
     private val random: SecureRandom = SecureRandom(),
     private val clock: () -> Long = System::nanoTime,
 ) {
     /** What the tablet answers to the first message. */
-    class Hello(val salt: String, val tabletNonce: String, val proof: String)
+    class Hello(val deviceId: String, val salt: String, val tabletNonce: String, val proof: String)
 
-    private class Open(val clientNonce: String, val fingerprint: String, val since: Long)
+    private class Open(val deviceId: String, val clientNonce: String, val fingerprint: String, val since: Long)
 
     private val salt = nonce()
 
-    /** Takes a moment, so not before somebody asks. */
+    /** Takes a moment. */
     private val key by lazy { derive(code, salt) }
 
     private val open = LinkedHashMap<String, Open>()
+    private var used = false
+
+    /** Does the slow part ahead, so that nobody has to wait for it. */
+    fun prepare() {
+        key
+    }
 
     /** The tablet's half. Null if [clientNonce] is none. [fingerprint] is that of the certificate now in use. */
     fun hello(clientNonce: String, fingerprint: String): Hello? {
-        if (!isNonce(clientNonce)) return null
+        val id = deviceId()
+        if (!isNonce(clientNonce) || !FINGERPRINT.matches(fingerprint) || !Topics.isValidDeviceId(id)) return null
         val tabletNonce = nonce()
-        val proof = proof(key, Side.Tablet, clientNonce, tabletNonce, fingerprint, deviceId)
+        val proof = proof(key, Side.Tablet, clientNonce, tabletNonce, fingerprint, id)
         synchronized(open) {
             dropOld()
             while (open.size >= MAX_OPEN) open.remove(open.keys.first())
-            open[tabletNonce] = Open(clientNonce, fingerprint, clock())
+            open[tabletNonce] = Open(id, clientNonce, fingerprint, clock())
         }
-        return Hello(salt, tabletNonce, proof)
+        return Hello(id, salt, tabletNonce, proof)
     }
 
-    /** Whether [proof] is Home Assistant's half to the [hello] that gave out [tabletNonce]. Each may be answered once. */
-    fun accepts(tabletNonce: String, proof: String): Boolean {
+    /**
+     * The token, if [proof] is Home Assistant's half to the [hello] that gave out [tabletNonce]. Each may be answered
+     * once, and after the first that fits there is no other.
+     */
+    fun finish(tabletNonce: String, proof: String): String? {
         val asked = synchronized(open) {
             dropOld()
             open.remove(tabletNonce)
-        } ?: return false
-        val expected = proof(key, Side.HomeAssistant, asked.clientNonce, tabletNonce, asked.fingerprint, deviceId)
-        return MessageDigest.isEqual(expected.toByteArray(), proof.toByteArray())
+        } ?: return null
+        fun made(side: Side) = proof(key, side, asked.clientNonce, tabletNonce, asked.fingerprint, asked.deviceId)
+        if (!MessageDigest.isEqual(made(Side.HomeAssistant).toByteArray(), proof.toByteArray())) return null
+        // Two may have been right at the same moment.
+        if (synchronized(open) { used.also { used = true } }) return null
+        return made(Side.Session)
     }
 
     private fun dropOld() {
@@ -69,8 +88,8 @@ internal class Pairing(
 
     private fun nonce() = hex(ByteArray(NONCE_BYTES).also(random::nextBytes))
 
-    /** Who proves something. Named in the proof, so that nobody can send one back as their own. */
-    enum class Side(val id: String) { Tablet("tablet"), HomeAssistant("home-assistant") }
+    /** Who proves something. Named in the proof, so that nobody can send one back as their own. The token is made alike. */
+    enum class Side(val id: String) { Tablet("tablet"), HomeAssistant("home-assistant"), Session("session") }
 
     companion object {
         /** Digits and letters without I, L, O and U, which are taken for others or make words. */
@@ -80,9 +99,10 @@ internal class Pairing(
         private const val NONCE_BYTES = 32
         private const val ROUNDS = 200_000
         private const val KEY_BITS = 256
-        private const val MAX_OPEN = 16
+        private const val MAX_OPEN = 256
         private const val MAX_AGE_NANOS = 60L * 1_000_000_000
         private const val PURPOSE = "kiolauncher-pairing-1"
+        private val FINGERPRINT = Regex("[0-9A-F]{2}(:[0-9A-F]{2}){31}")
         private val NONCE = Regex("[0-9a-f]{${2 * NONCE_BYTES}}")
 
         fun newCode(random: SecureRandom = SecureRandom()): String =

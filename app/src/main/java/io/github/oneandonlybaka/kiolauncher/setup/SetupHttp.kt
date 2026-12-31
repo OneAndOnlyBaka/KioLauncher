@@ -132,6 +132,7 @@ object SetupHttp {
             200 -> "OK"
             303 -> "See Other"
             400 -> "Bad Request"
+            401 -> "Unauthorized"
             403 -> "Forbidden"
             404 -> "Not Found"
             else -> "Error"

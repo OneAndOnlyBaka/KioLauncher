@@ -35,6 +35,7 @@ import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
 import io.github.oneandonlybaka.kiolauncher.data.Background
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
+import io.github.oneandonlybaka.kiolauncher.ui.settings.ConnectPart
 import io.github.oneandonlybaka.kiolauncher.ui.theme.LocalBackdrop
 
 /** How long tiles take to glide to their new places. */
@@ -101,6 +102,8 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
+                // A tablet that knows no broker yet is most likely here for the first time.
+                if (mqttStatus == MqttStatus.Off) ConnectPart(Modifier.padding(bottom = 16.dp))
             }
 
             TileGrid(

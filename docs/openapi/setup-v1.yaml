@@ -1,0 +1,389 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+openapi: 3.1.0
+info:
+  title: KioLauncher setup
+  version: "1"
+  description: |
+    Sets a tablet up from a program; made for the KioLauncher integration of Home Assistant.
+
+    The interface is there only while somebody has switched the setup page on at the tablet, and goes off with it:
+    after ten minutes without use, forty minutes after pairing at the latest, at every restart, or by `/off`. While it is on the tablet
+    announces it as `_kiolauncher._tcp` with the attributes `id` and `api`.
+
+    **Certificate.** The tablet made its certificate itself. The client notes the SHA-256 fingerprint of the
+    certificate at the first connection and accepts no other one from then on, checked before it sends anything. It
+    follows no redirects. Every connection carries one request.
+
+    **Pairing.** Somebody reads twelve characters at the tablet and types them into the client, which never sends them:
+
+    1. The client makes 32 random bytes and sends them as `client_nonce`.
+    2. The tablet answers with its id, a salt, a random number of its own and a proof.
+    3. Both derive `key = PBKDF2-HMAC-SHA256(code, salt as text, 200000 rounds, 32 bytes)`. A proof is
+       `HMAC-SHA256(key, text)` in lower-case hex, and the text is these lines, divided by `\n`:
+       `kiolauncher-pairing-1`, the side, `client_nonce`, `tablet_nonce`, the fingerprint (`AB:CD:…` in capitals), the device id.
+       The side is `tablet` for the tablet's proof.
+    4. The client computes the tablet's proof with the fingerprint it was really shown. If the two differ, the
+       code is wrong or another device sits in between; the client cannot tell which, and stops.
+    5. The client sends its own proof, with `home-assistant` as the side.
+    6. Both compute the token the same way, with `session` as the side. It is never sent back.
+
+    The code has the characters `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. Before use the client makes capitals of small letters, drops
+    spaces and hyphens, and reads O as 0, I and L as 1. A code is good for one pairing. An example with all
+    values is in `app/src/test/resources/shared/pairing.json`.
+
+    Requests with an `Origin` header are refused: this is not for browsers.
+servers:
+  - url: https://{address}:8765/api/v1
+    variables:
+      address: { default: 192.0.2.10 }
+security:
+  - token: []
+paths:
+  /info:
+    get:
+      summary: Which interface this is
+      security: []
+      responses:
+        "200":
+          description: Not proven by anything before the pairing.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [api, device_id]
+                properties: { api: { type: integer, const: 1 }, device_id: { $ref: "#/components/schemas/DeviceId" } }
+  /pair/start:
+    post:
+      summary: The first half of the pairing
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [client_nonce], properties: { client_nonce: { $ref: "#/components/schemas/Hex64" } } }
+      responses:
+        "200":
+          description: The tablet's half, good for a minute.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [api, device_id, salt, tablet_nonce, proof]
+                properties:
+                  api: { type: integer }
+                  device_id: { $ref: "#/components/schemas/DeviceId" }
+                  salt: { $ref: "#/components/schemas/Hex64" }
+                  tablet_nonce: { $ref: "#/components/schemas/Hex64" }
+                  proof: { $ref: "#/components/schemas/Hex64" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403":
+          description: "`certificate`: somebody uploaded the one in use, so others may have its key. The tablet offers to go back to its own."
+  /pair/finish:
+    post:
+      summary: The second half; opens the session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tablet_nonce, proof]
+              properties: { tablet_nonce: { $ref: "#/components/schemas/Hex64" }, proof: { $ref: "#/components/schemas/Hex64" } }
+      responses:
+        "200": { description: Paired. Both sides know the token. }
+        "403": { description: "`proof`: wrong, too late, or the code was used already." }
+  /tablet:
+    get:
+      summary: What this tablet is and has
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  device_id: { $ref: "#/components/schemas/DeviceId" }
+                  name: { type: string }
+                  topic: { type: string, description: What all MQTT topics of the tablet begin with. }
+                  version: { type: string }
+                  android: { type: string }
+                  model: { type: string }
+                  language: { type: string }
+                  has_phone: { type: boolean, description: Whether the phone app is installed. }
+                  has_intercom: { type: boolean }
+                  has_pattern: { type: boolean }
+                  photos: { enum: [none, folder, album, uploads] }
+        "401": { $ref: "#/components/responses/Unpaired" }
+  /status:
+    get:
+      summary: How the connections stand
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  time: { type: integer, description: The tablet's clock in milliseconds. Signatures hold for a minute. }
+                  mqtt:
+                    type: object
+                    properties:
+                      state: { enum: ["off", connecting, connected, connected_old, unprotected, failed] }
+                      reason: { type: string }
+                      certificate: { type: string, description: "Fingerprint of a certificate nobody has accepted, for `mqtt_cert`." }
+                  phone:
+                    type: object
+                    description: Only with the phone app.
+                    properties:
+                      state: { enum: ["off", connecting, ready, failed, missing] }
+                      reason: { type: string }
+                      certificate: { type: string }
+                  signature:
+                    type: object
+                    properties:
+                      has_key: { type: boolean }
+                      required: { type: boolean }
+                      checked: { type: boolean, description: Whether Home Assistant has ever signed with this key. }
+                      last: { enum: [fine, wrong_key, clock_off, unsigned] }
+                      seconds: { type: integer }
+                  permissions:
+                    type: object
+                    description: Only somebody at the tablet can give these.
+                    properties: { microphone: { type: boolean }, camera: { type: boolean } }
+        "401": { $ref: "#/components/responses/Unpaired" }
+  /home-assistant:
+    get:
+      summary: Tries the stored address and token
+      description: May take half a minute. Not to be repeated with a refused token, or Home Assistant bans the tablet.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { state: { enum: [ok, no_address, plain, no_token, unreachable, bad_certificate, bad_token] } }
+        "401": { $ref: "#/components/responses/Unpaired" }
+  /settings:
+    get:
+      summary: Every setting there is on this tablet
+      description: What the tablet does not have, such as a light sensor or the phone app, is left out.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: { $ref: "#/components/schemas/Field" } }
+        "401": { $ref: "#/components/responses/Unpaired" }
+    post:
+      summary: Changes settings, all that are sent or none
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Settings" }
+      responses:
+        "200":
+          description: Stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dropped: { type: array, items: { type: string }, description: Passwords and tokens that were deleted because their server or its certificate changed. }
+        "400":
+          description: "`settings`, with the names of the fields that cannot be taken."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "401": { $ref: "#/components/responses/Unpaired" }
+  /signature:
+    post:
+      summary: Topic and key for signing commands
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { renew: { type: boolean, default: false, description: Makes a new key first; the old one is worthless then. } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { topic: { type: string }, key: { type: string, format: password } } }
+        "401": { $ref: "#/components/responses/Unpaired" }
+        "404": { description: "`no_key`" }
+  /photos:
+    post:
+      summary: Where the clock with the photos takes them from
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source]
+              properties: { source: { type: string, description: "The id of a folder in Home Assistant's media (`media-source://…`), `uploads:` for those uploaded to the tablet, or nothing." } }
+      responses:
+        "200": { description: Taken. An album was opened to see whether it is there. }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Unpaired" }
+  /restore:
+    post:
+      summary: Settings and alarms of a backup without a password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [backup]
+              properties:
+                backup: { type: object }
+                replaces: { type: boolean, default: false, description: The tablet takes the place of the one the backup is from, with its id, name and topics. }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { skipped: { type: array, items: { type: string } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Unpaired" }
+  /off:
+    post:
+      summary: Switches the setup page off
+      responses:
+        "200": { description: Off as soon as this has been sent. }
+        "401": { $ref: "#/components/responses/Unpaired" }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer }
+  responses:
+    Unpaired:
+      description: "`not_paired`"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Problem:
+      description: What was wrong.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    DeviceId: { type: string, pattern: "^[a-z0-9]{4,32}$" }
+    Hex64: { type: string, pattern: "^[0-9a-f]{64}$" }
+    Problem:
+      type: object
+      required: [error]
+      properties: { error: { type: string }, fields: { type: array, items: { type: string } } }
+    Field:
+      type: object
+      required: [section, kind]
+      properties:
+        section: { enum: [connection, home, rest, display, lock, sound, phone, device] }
+        kind: { enum: [text, url, number, time, lines, switch, choice, secret] }
+        value: { type: [string, integer, boolean, array, 'null'] }
+        stored: { type: boolean, description: For a secret in place of the value. }
+        options: { type: array, items: { type: string } }
+        min: { type: integer }
+        max: { type: integer }
+    Settings:
+      type: object
+      additionalProperties: false
+      properties:
+        # connection
+        mqtt_host: { type: string, description: "Address of the broker; empty switches MQTT off." }
+        mqtt_port: { type: integer }
+        mqtt_tls: { type: boolean }
+        mqtt_cert: { type: string, description: "Accepts the certificate the broker shows. Takes only the fingerprint that `/status` reports, and is there only while there is one." }
+        mqtt_cert_forget: { type: boolean, description: "There only while a certificate is accepted." }
+        mqtt_user: { type: string }
+        mqtt_password: { type: string, format: password, writeOnly: true }
+        device_name: { type: string }
+        mqtt_topic: { type: string, description: "Prefix in place of `kiolauncher/<device id>`." }
+        remote_config: { type: boolean, description: "Whether Home Assistant may change settings over MQTT." }
+        ha_url: { type: string, description: "Where the token goes." }
+        ha_token: { type: string, format: password, writeOnly: true }
+        allow_plain: { type: boolean, description: "Whether anything may go unencrypted. An exception, to be asked for in words." }
+        signed_only: { type: boolean, description: "Whether commands have to be signed. Can be switched on only after Home Assistant has signed once." }
+        # home
+        mode: { type: string }
+        dashboard_url: { type: string }
+        color_theme: { type: string }
+        accent_color: { type: string }
+        icon_pack: { type: string }
+        background: { type: string }
+        background_dim: { type: integer }
+        background_blur: { type: integer }
+        hide_status_bar: { type: boolean }
+        show_battery: { type: boolean }
+        # rest
+        rest_display: { type: string }
+        rest_dashboard_url: { type: string }
+        clock_style: { type: string }
+        clock_color: { type: string }
+        forest_color: { type: string }
+        photo_seconds: { type: integer }
+        photo_captions: { type: boolean }
+        idle_seconds: { type: integer }
+        clock_line_1: { type: string }
+        clock_line_2: { type: string }
+        clock_line_3: { type: string }
+        clock_show_title: { type: boolean }
+        weather_entity: { type: string }
+        # display
+        auto_brightness: { type: boolean }
+        auto_brightness_min: { type: integer }
+        auto_brightness_max: { type: integer }
+        proximity_wake: { type: boolean }
+        motion_wake: { type: boolean }
+        idle_dim_seconds: { type: integer }
+        idle_dim_brightness: { type: integer }
+        screen_timeout_seconds: { type: [integer, 'null'], description: "`null` leaves it to Android." }
+        night_schedule: { type: boolean }
+        night_start: { type: string, description: "`HH:MM`" }
+        night_end: { type: string, description: "`HH:MM`" }
+        night_brightness: { type: integer }
+        night_clock_style: { type: string }
+        night_clock_color: { type: string }
+        # lock
+        lock_enabled: { type: boolean, description: "There only once a pattern was drawn at the tablet." }
+        home_after_lock: { type: boolean }
+        timers_on_lock: { type: boolean }
+        assist_when_locked: { type: boolean }
+        sip_answer_locked: { type: boolean }
+        lock_remote_unlock: { type: boolean, description: "Whether Home Assistant may unlock." }
+        # sound
+        assist_enabled: { type: boolean }
+        assist_wake_word: { type: boolean }
+        assist_wake_word_model: { type: string }
+        assist_echo_cancel: { type: boolean }
+        intercom_enabled: { type: boolean }
+        player_autostart: { type: boolean }
+        player_entity: { type: string }
+        timer_tone: { type: string }
+        # phone
+        sip_enabled: { type: boolean }
+        sip_server: { type: string }
+        sip_user: { type: string }
+        sip_password: { type: string, format: password, writeOnly: true }
+        sip_transport: { type: string }
+        sip_cert: { type: string, description: "As `mqtt_cert`, for the telephone system." }
+        sip_cert_forget: { type: boolean, description: "There only while a certificate is accepted." }
+        sip_door_number: { type: string }
+        sip_door_buttons: { type: array, items: { type: string }, description: "`Name=Keys`" }
+        door_camera: { type: string }
+        door_camera_user: { type: string }
+        door_camera_password: { type: string, format: password, writeOnly: true }
+        sip_targets: { type: array, items: { type: string }, description: "`Name=Number`" }
+        sip_remote_calls: { type: boolean, description: "Whether Home Assistant may start and answer calls." }
+        # device
+        app_notifications: { type: boolean }
+        pause_video_on_leave: { type: boolean }
+        motion_enabled: { type: boolean }
+        motion_sensitivity: { type: string }
+      patternProperties:
+        "^entity_[a-z0-9_]+$": { type: boolean, description: Whether Home Assistant gets this entity. }

@@ -157,7 +157,7 @@ object Backup {
     ).filter { it.isNotEmpty() }.distinct()
 
     /** How deep lists and objects lie in each other; brackets in texts do not count. */
-    private fun depth(text: String): Int {
+    internal fun depth(text: String): Int {
         var depth = 0
         var deepest = 0
         var quoted = false
@@ -280,7 +280,7 @@ object Backup {
     private val PORTS = 1..65535
     private const val MAX_LINE = 2_000
     private const val MAX_NAME = 64
-    private const val MAX_DEPTH = 20
+    internal const val MAX_DEPTH = 20
     private const val MAX_KEY = 40
     private const val MAX_SKIPPED = 10
     internal const val MAX_BUTTONS = 50

@@ -61,6 +61,9 @@ internal fun ConnectionSection(
     hasHaToken: Boolean,
     deviceId: String,
 ) {
+    SectionTitle(stringResource(R.string.connect_button))
+    ConnectPart()
+
     SectionTitle(stringResource(R.string.mqtt))
     Hint(mqttStatusText(mqttStatus))
     BrokerAddress(form)
@@ -302,38 +305,15 @@ private suspend fun accessResult(home: HomeAccess): Int = try {
 private fun SetupWeb() {
     val server = kioApp().setupServer
     val state by server.state.collectAsStateWithLifecycle()
-    var failed by remember { mutableStateOf(false) }
-    var refused by remember { mutableStateOf(false) }
-    var starting by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    fun open() {
-        if (starting) return
-        starting = true
-        // The first time the tablet makes a certificate, which takes a moment.
-        scope.launch {
-            failed = !server.start()
-            starting = false
-        }
-    }
-    val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        refused = !granted
-        if (granted) open()
-    }
+    val start = rememberSetupStart()
     SwitchRowWithHint(
         stringResource(R.string.setup_web_switch),
         stringResource(R.string.setup_web_hint),
-        checked = state != null || starting,
-    ) { on ->
-        when {
-            !on -> server.stop()
-            // Without it Android 17 lets nobody in the network reach the page.
-            LocalNetwork.missing(context) -> askLocalNetwork.launch(LocalNetwork.PERMISSION)
-            else -> open()
-        }
-    }
-    if (failed && state == null) Hint(stringResource(R.string.setup_web_failed))
-    if (refused && state == null) Hint(stringResource(R.string.setup_web_no_permission))
+        checked = state != null || start.busy,
+    ) { on -> if (on) start.begin() else server.stop() }
+    if (state == null) start.Problem()
     state?.let { open ->
         val where = if (open.addresses.isEmpty()) {
             stringResource(R.string.setup_web_no_address, open.port)

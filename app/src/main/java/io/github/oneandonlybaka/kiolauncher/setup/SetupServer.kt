@@ -55,22 +55,28 @@ import kotlinx.coroutines.withContext
  * Whoever comes without encryption gets no answer at all, not even the way to the right address.
  */
 class SetupServer(
-    context: Context,
+    private val context: Context,
     private val settings: Settings,
     private val secrets: Secrets,
     private val backup: BackupFiles,
     private val background: BackgroundStore,
-    album: PhotoAlbum,
+    private val album: PhotoAlbum,
     uploads: PhotoUploads,
-    mqttStatus: () -> MqttStatus,
-    phoneStatus: () -> PhoneStatus,
+    private val mqttStatus: () -> MqttStatus,
+    private val phoneStatus: () -> PhoneStatus,
     private val phoneInstalled: () -> Boolean,
     private val signature: SignatureSetup,
-    signatureCheck: () -> SignatureCheck?,
+    private val signatureCheck: () -> SignatureCheck?,
     private val offer: () -> SetupOffer,
 ) {
     /** What the tablet shows while the page can be reached. */
-    data class State(val port: Int, val code: String, val addresses: List<String>, val certificate: Shown)
+    data class State(val port: Int, val code: String, val addresses: List<String>, val certificate: Shown, val pairingCode: String, val paired: Boolean = false) {
+        /** Without the codes, should it ever get into a log. */
+        override fun toString() = "State(port=$port)"
+    }
+
+    /** How switching the page on ended. */
+    enum class Start { On, NoCertificate, PortTaken }
 
     /** What the tablet and the page tell about the certificate. [own]: somebody uploaded it. */
     data class Shown(val fingerprint: String, val own: Boolean, val until: Instant)
@@ -93,6 +99,12 @@ class SetupServer(
     private var session: String? = null
     private val tries = CodeTries(MAX_FAILURES)
 
+    private val api = SetupApi(ApiTablet())
+
+    /** When a program was let in. */
+    @Volatile private var pairedAt = 0L
+    private val beacon = SetupBeacon(context)
+
     /** Counts how often the page was switched off, so that one being switched on notices it. */
     private var stops = 0
 
@@ -108,11 +120,10 @@ class SetupServer(
     private val pages = SetupPages(context, secrets, mqttStatus, phoneStatus, phoneInstalled, signature, signatureCheck)
     private val photos = PhotoPage(context, settings, album, uploads, ::tellTheTablet)
 
-    /** Opens the page. Returns false if there is no certificate or no port to be had. */
-    suspend fun start(): Boolean {
+    suspend fun start(): Start {
         val before = synchronized(lock) { stops }
         return withContext(Dispatchers.IO) {
-            synchronized(certificateLock) { loadIdentity()?.let { open(it, before) } ?: false }
+            synchronized(certificateLock) { loadIdentity()?.let { open(it, before) } ?: Start.NoCertificate }
         }
     }
 
@@ -141,25 +152,32 @@ class SetupServer(
 
     private fun shown(identity: Identity) = Shown(identity.fingerprint, identity.own, identity.certificate.notAfter.toInstant())
 
-    private fun open(own: Pair<Identity, SSLSocketFactory>, before: Int): Boolean = synchronized(lock) {
+    private fun open(own: Pair<Identity, SSLSocketFactory>, before: Int): Start = synchronized(lock) {
         // Already on, or switched off again while the certificate was being made.
-        if (socket != null || stops != before) return true
-        val server = PORTS.firstNotNullOfOrNull { port ->
-            runCatching { ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(port), BACKLOG) } }.getOrNull()
-        } ?: return false
+        if (socket != null || stops != before) return Start.On
+        val server = ServerSocket()
+        runCatching { server.apply { reuseAddress = true; bind(InetSocketAddress(PORT), BACKLOG) } }.onFailure {
+            runCatching { server.close() }
+            return Start.PortTaken
+        }
         socket = server
         identity = own
         session = null
         waiting = null
+        val pairing = Pairing({ runBlocking { settings.config.first() }.deviceId })
+        api.open(pairing)
         tries.reset()
         lastUse = System.nanoTime()
         val waiting = ArrayBlockingQueue<Runnable>(WAITING_REQUESTS)
         val pool = ThreadPoolExecutor(WORKERS, WORKERS, 30, TimeUnit.SECONDS, waiting, ThreadPoolExecutor.AbortPolicy())
         workers = pool
-        state.value = State(server.localPort, newCode(), addresses(), shown(own.first))
+        state.value = State(server.localPort, newCode(), addresses(), shown(own.first), pairing.code)
         Thread({ accept(server, pool) }, "setup-http").apply { isDaemon = true }.start()
         Thread({ watch(server) }, "setup-idle").apply { isDaemon = true }.start()
-        true
+        // The slow part of the code, before anybody waits for it.
+        Thread({ pairing.prepare() }, "setup-pairing").apply { isDaemon = true }.start()
+        beacon.start(runBlocking { settings.config.first() }.deviceId, server.localPort)
+        Start.On
     }
 
     fun stop() = synchronized(lock) {
@@ -171,7 +189,9 @@ class SetupServer(
         workers?.shutdown()
         workers = null
         session = null
+        api.close()
         waiting = null
+        if (state.value != null) beacon.stop()
         state.value = null
     }
 
@@ -215,13 +235,13 @@ class SetupServer(
             connections[client] = System.nanoTime() + CONNECTION_NANOS
             client.soTimeout = REQUEST_TIMEOUT_MS
             if (!Tls.begins(client, REQUEST_TIMEOUT_MS)) return@runCatching
-            val factory = identity?.second ?: return@runCatching
+            val (shown, factory) = identity ?: return@runCatching
             Tls.answer(factory, client).use {
                 val request = SetupHttp.read(it.getInputStream(), { head -> streamed(head, client) }) { head -> longest(head, client) }
                 val bytes = if (request == null) {
                     SetupHttp.response(HTTP_BAD_REQUEST)
                 } else {
-                    val (response, then) = answer(request)
+                    val (response, then) = if (request.path.startsWith("${SetupApi.BASE}/")) api(request, shown) else answer(request)
                     after = then
                     response
                 }
@@ -235,7 +255,7 @@ class SetupServer(
 
     /** Only somebody who has entered the code may send whole files. */
     private fun longest(head: HttpRequest, client: Socket): Int {
-        val most = UPLOADS[head.path]?.takeIf { signedIn(head) } ?: return 0
+        val most = if (head.path == SetupApi.RESTORE && api.isPaired(head)) SealedBackup.MAX_FILE else UPLOADS[head.path]?.takeIf { signedIn(head) } ?: return 0
         connections[client] = System.nanoTime() + SetupHttp.MAX_FILE_NANOS + CONNECTION_NANOS
         return most
     }
@@ -249,6 +269,13 @@ class SetupServer(
 
     private fun signedIn(request: HttpRequest): Boolean =
         synchronized(lock) { session }?.let { same(it, SetupHttp.cookie(request, COOKIE).orEmpty()) } == true
+
+    private fun api(request: HttpRequest, identity: Identity): Pair<ByteArray, (() -> Unit)?> {
+        // A program that asks again and again must not keep the page on for ever.
+        if (api.isPaired(request) && System.nanoTime() - pairedAt < MAX_PAIRED_NANOS) lastUse = System.nanoTime()
+        val reply = api.answer(request, identity.fingerprint, identity.own)
+        return SetupHttp.response(reply.status, reply.body.toString(), type = "application/json") to (if (reply.off) ::stop else null)
+    }
 
     /** The response, and what is to happen once it has been sent. */
     private fun answer(request: HttpRequest): Pair<ByteArray, (() -> Unit)?> {
@@ -441,30 +468,57 @@ class SetupServer(
             val dropped = secrets.filterTo(HashSet()) { !sent[it].isNullOrEmpty() }
             return SetupHttp.response(HTTP_OK, pages.form(section, config, offer, sent - secrets, result.errors, dropped)) to null
         }
-        val lost = runBlocking {
-            var forgotten = emptySet<Forgotten>()
-            // Once more on what is stored by now: Home Assistant may have changed something meanwhile.
-            settings.update { now ->
-                val next = SetupForm.apply(section, now, sent, offer).config
-                // Before the new addresses are stored: what was kept for one server must not reach another for a moment.
-                forgotten = Forgotten.between(now, next).filterTo(HashSet()) { kept(it).value.isNotEmpty() }
-                secrets.forget(forgotten)
-                next
-            }
-            // And what was typed only now, or the old server would get it.
-            result.secrets[SetupForm.MQTT_PASSWORD]?.let(secrets::setMqttPassword)
-            result.secrets[SetupForm.HA_TOKEN]?.let(secrets::setHaToken)
-            result.secrets[SetupForm.SIP_PASSWORD]?.let(secrets::setSipPassword)
-            result.secrets[SetupForm.DOOR_CAMERA_PASSWORD]?.let(secrets::setDoorCameraPassword)
-            tellTheTablet()
-            forgotten.any { kept(it).value.isEmpty() }
-        }
+        // Once more on what is stored by now: Home Assistant may have changed something meanwhile.
+        val lost = store { now -> SetupForm.apply(section, now, sent, offer) }.isNotEmpty()
         // With something still to enter the page stays on, whatever the button said.
         return if (sent["then"] == "off" && !lost) {
             SetupHttp.response(HTTP_OK, pages.message(R.string.setup_web_saved_off)) to ::stop
         } else {
             page(section, notice = pages.text(R.string.setup_web_saved), problem = if (lost) pages.text(R.string.setup_web_secret_dropped) else null) to null
         }
+    }
+
+    /** Stores what [change] makes of the settings. Returns the secrets that had to go with their server and were not entered anew. */
+    private fun store(change: (Config) -> SetupForm.Result): Set<Forgotten> = runBlocking {
+        var forgotten = emptySet<Forgotten>()
+        var entered = emptyMap<String, String>()
+        settings.update { now ->
+            val result = change(now)
+            // Before the new addresses are stored: what was kept for one server must not reach another for a moment.
+            forgotten = Forgotten.between(now, result.config).filterTo(HashSet()) { kept(it).value.isNotEmpty() }
+            secrets.forget(forgotten)
+            entered = result.secrets
+            result.config
+        }
+        // And what was typed only now, or the old server would get it.
+        entered[SetupForm.MQTT_PASSWORD]?.let(secrets::setMqttPassword)
+        entered[SetupForm.HA_TOKEN]?.let(secrets::setHaToken)
+        entered[SetupForm.SIP_PASSWORD]?.let(secrets::setSipPassword)
+        entered[SetupForm.DOOR_CAMERA_PASSWORD]?.let(secrets::setDoorCameraPassword)
+        tellTheTablet()
+        forgotten.filterTo(HashSet()) { kept(it).value.isEmpty() }
+    }
+
+    /** The launcher as the interface for programs sees it. */
+    private inner class ApiTablet : SetupApi.Tablet {
+        override fun paired() = synchronized(lock) {
+            pairedAt = System.nanoTime()
+            lastUse = pairedAt
+            state.value = state.value?.copy(paired = true)
+        }
+        override fun config() = runBlocking { settings.config.first() }
+        override fun offer() = this@SetupServer.offer()
+        override fun storedSecrets() = Forgotten.entries.filter { kept(it).value.isNotEmpty() }.mapTo(HashSet(), SetupApi::name)
+        override fun change(change: (Config) -> SetupForm.Result) = store(change).mapTo(HashSet(), SetupApi::name)
+        override fun signature(renew: Boolean): Pair<String, String>? {
+            if (renew) runBlocking { signature.newKey() }
+            return signature.shared(config())
+        }
+        override fun photos(source: String, stillPaired: () -> Boolean) = photos.take(source, stillPaired)
+        override fun restore(content: Backup.Content, replaces: Boolean) = runBlocking { backup.restore(content, replaces).also { tellTheTablet() } }
+        override fun homeAssistant() = runBlocking { album.open("") }.let { opened -> opened.failure?.let(SetupStatus::name) ?: "ok" }
+        override fun status() = SetupStatus.json(System.currentTimeMillis(), mqttStatus(), phoneStatus(), signature.hasKey, config(), signatureCheck(), offer())
+        override fun about() = SetupStatus.about(config(), offer(), signature.topic(config()), context)
     }
 
     private fun kept(secret: Forgotten) = when (secret) {
@@ -491,39 +545,43 @@ class SetupServer(
             .toList()
     }.getOrDefault(emptyList())
 
-    private companion object {
-        val PORTS = 8765..8769
-        val FORM_TARGETS = setOf(
+    companion object {
+        /** Always the same, so that a firewall between two networks can let it through. */
+        const val PORT = 8765
+        private val FORM_TARGETS = setOf(
             "/login", "/background", "/backup", "/restore", "/restore/confirm", "/certificate/reset",
             SetupPages.SIGNATURE_FILE, SetupPages.SIGNATURE_NEW,
         )
 
         /** What may be sent where: the files, and what the browser writes around them. */
-        val UPLOADS = mapOf(
+        private val UPLOADS = mapOf(
             "/restore" to SealedBackup.MAX_FILE + 4_096,
             "/background" to 10 * 1024 * 1024 + 4_096,
             "/certificate" to 2 * CertificateUpload.MAX_FILE + 4_096,
         )
-        const val COOKIE = "kio_setup"
-        const val MAX_FAILURES = 5
-        const val IDLE_NANOS = 10L * 60 * 1_000_000_000
+        private const val COOKIE = "kio_setup"
+        private const val MAX_FAILURES = 5
+        private const val IDLE_NANOS = 10L * 60 * 1_000_000_000
+
+        /** For so long the requests of a program count as use. */
+        private const val MAX_PAIRED_NANOS = 30L * 60 * 1_000_000_000
 
         /** For a whole connection, from the first byte to the last. */
-        const val CONNECTION_NANOS = 40L * 1_000_000_000
-        const val TAG = "SetupServer"
-        const val IDLE_CHECK_MS = 10_000L
-        const val REQUEST_TIMEOUT_MS = 10_000
-        const val WRONG_CODE_DELAY_MS = 800L
-        const val WORKERS = 2
+        private const val CONNECTION_NANOS = 40L * 1_000_000_000
+        private const val TAG = "SetupServer"
+        private const val IDLE_CHECK_MS = 10_000L
+        private const val REQUEST_TIMEOUT_MS = 10_000
+        private const val WRONG_CODE_DELAY_MS = 800L
+        private const val WORKERS = 2
 
-        const val BACKLOG = 8
-        const val WAITING_REQUESTS = 8
+        private const val BACKLOG = 8
+        private const val WAITING_REQUESTS = 8
 
-        const val HTTP_OK = 200
-        const val HTTP_SEE_OTHER = 303
-        const val HTTP_BAD_REQUEST = 400
-        const val HTTP_FORBIDDEN = 403
-        const val HTTP_NOT_FOUND = 404
+        private const val HTTP_OK = 200
+        private const val HTTP_SEE_OTHER = 303
+        private const val HTTP_BAD_REQUEST = 400
+        private const val HTTP_FORBIDDEN = 403
+        private const val HTTP_NOT_FOUND = 404
     }
 }
 

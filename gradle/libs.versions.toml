@@ -16,6 +16,7 @@ webrtc = "150.7871.10"
 linphone = "5.5.52"
 coroutines = "1.9.0"
 mdi = "7.4.47"
+snakeyaml = "2.4"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -39,6 +40,7 @@ linphone-sdk = { module = "org.linphone:linphone-sdk-android", version.ref = "li
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 mdi-svg = { module = "org.webjars.npm:mdi__svg", version.ref = "mdi" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
