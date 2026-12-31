@@ -5,9 +5,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.SystemClock
+import io.github.oneandonlybaka.kiolauncher.intercom.Partner
 import io.github.oneandonlybaka.kiolauncher.intercom.TalkDescription
 import io.github.oneandonlybaka.kiolauncher.intercom.IntercomEvent
-import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCall
 import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCommand
 import io.github.oneandonlybaka.kiolauncher.LauncherEvent
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
@@ -212,8 +212,8 @@ class HaBridge(
         entities.topics?.let { outbox.publish(it.intercomEvent, sealed(it.intercomEvent, event.json()), retain = false) }
     }
 
-    fun publishIntercomSignal(call: IntercomCall, description: TalkDescription) {
-        entities.topics?.let { outbox.publish(it.intercomSignal, sealed(it.intercomSignal, IntercomEvent.signal(call.id, description, call.target, call.answeredBy)), retain = false) }
+    fun publishIntercomSignal(partner: Partner, description: TalkDescription) {
+        entities.topics?.let { outbox.publish(it.intercomSignal, sealed(it.intercomSignal, IntercomEvent.signal(partner.id, description, partner.target, partner.peer)), retain = false) }
     }
 
     fun publishAlarmEvent(type: String, alarm: Alarm) {

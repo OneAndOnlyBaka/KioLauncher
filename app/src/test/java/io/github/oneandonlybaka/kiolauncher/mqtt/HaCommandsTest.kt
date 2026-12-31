@@ -191,6 +191,8 @@ class HaCommandsTest {
         assertEquals("intercom End", done.last())
         say("""{"command":"targets","targets":[]}""")
         assertEquals("intercom Targets", done.last())
+        say("""{"command":"ring","id":"door","name":"Door"}""")
+        assertEquals("panels do not keep a door away", "intercom Ring", done.last())
     }
 
     @Test

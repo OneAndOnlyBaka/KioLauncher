@@ -631,6 +631,8 @@
     <string name="intercom_busy">Zajęte</string>
     <string name="intercom_declined">Odrzucono</string>
     <string name="intercom_failed">Brak połączenia</string>
+    <string name="intercom_merge">Połącz razem</string>
+    <string name="intercom_away">Druga strona zawiesiła rozmowę.</string>
     <string name="entity_intercom">Interkom</string>
     <string name="entity_intercom_event">Zdarzenie interkomu</string>
 </resources>

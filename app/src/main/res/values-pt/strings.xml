@@ -631,6 +631,8 @@
     <string name="intercom_busy">Ocupado</string>
     <string name="intercom_declined">Recusada</string>
     <string name="intercom_failed">Sem ligação</string>
+    <string name="intercom_merge">Juntar</string>
+    <string name="intercom_away">O outro lado colocou-te em espera.</string>
     <string name="entity_intercom">Intercomunicador</string>
     <string name="entity_intercom_event">Evento do intercomunicador</string>
 </resources>

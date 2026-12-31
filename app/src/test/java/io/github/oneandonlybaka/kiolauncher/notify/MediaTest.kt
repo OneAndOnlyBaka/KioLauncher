@@ -122,7 +122,7 @@ class MediaTest {
         val yard = Media(Media.Kind.Camera, "camera.yard")
         val garage = Media(Media.Kind.Camera, "camera.garage", priority = 5)
         val door = Media(Media.Kind.Camera, "camera.door", priority = 9)
-        assertEquals(listOf(garage, yard), Gallery.beside("camera.door", listOf(yard, door, garage, yard)))
-        assertEquals(listOf(door, yard), Gallery.beside(null, listOf(yard, door)))
+        assertEquals(listOf(garage, yard), Gallery.beside(listOf("camera.door"), listOf(yard, door, garage, yard)))
+        assertEquals(listOf(door, yard), Gallery.beside(emptyList(), listOf(yard, door)))
     }
 }

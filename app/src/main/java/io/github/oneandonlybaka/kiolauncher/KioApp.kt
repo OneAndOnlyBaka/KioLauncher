@@ -251,7 +251,7 @@ class KioApp : Application() {
             phoneBusy = { phone.call.value != null },
             onRing = { display.screenOn() },
             onEvent = { bridge.publishIntercomEvent(it) },
-            onSignal = { call, description -> bridge.publishIntercomSignal(call, description) },
+            onSignal = { partner, description -> bridge.publishIntercomSignal(partner, description) },
             uptime = SystemClock::elapsedRealtime,
         )
     }
@@ -507,7 +507,7 @@ class KioApp : Application() {
     }
 
     private fun runIntercom() {
-        val sound = RingSound(this)
+        val sound = RingSound(this, scope)
         scope.launch {
             settings.config.collect {
                 answerLocked = it.sipAnswerLocked
@@ -519,6 +519,7 @@ class KioApp : Application() {
         scope.launch {
             intercom.call.collect {
                 sound.ring(it?.phase == IntercomPhase.Ringing)
+                sound.knock(it?.phase == IntercomPhase.Active && it.other?.phase == IntercomPhase.Ringing)
                 bridge.setState(Keys.INTERCOM, (it?.phase ?: IntercomPhase.Over).id)
                 if (it != null) dimmer.touched()
             }
@@ -732,7 +733,8 @@ class KioApp : Application() {
             val assistant by assist.state.collectAsState()
             val calling by phone.call.collectAsState()
             // Not while it is still open whether the launcher is locked: [LockController.closed].
-            val canAnswer = look?.sipAnswerLocked == true || !lock.closed.collectAsState().value
+            val closed by lock.closed.collectAsState()
+            val canAnswer = look?.sipAnswerLocked == true || !closed
             val active = display.state.collectAsState().value.on
             val speaking by intercom.call.collectAsState()
             val door = besideTelephone(speaking, telephone = calling != null)
@@ -745,7 +747,7 @@ class KioApp : Application() {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = CALL_SCRIM_ALPHA)).pointerInput(Unit) {}) {
                     CallScene(this@KioApp, tiles, question, active) {
                         WiredCallCard(this@KioApp, look, calling, canAnswer)
-                        WiredIntercomCard(this@KioApp, door, canAnswer)
+                        WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed)
                     }
                 }
             } else if (front != null) {
@@ -756,7 +758,7 @@ class KioApp : Application() {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (tiles.isEmpty()) {
                         WiredCallCard(this@KioApp, look, calling, canAnswer)
-                        WiredIntercomCard(this@KioApp, door, canAnswer)
+                        WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed)
                         question?.let { Question(this@KioApp, it) }
                     }
                     AssistCard(assistant, onCancel = assist::cancel)

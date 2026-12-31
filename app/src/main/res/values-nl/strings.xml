@@ -631,6 +631,8 @@
     <string name="intercom_busy">Bezet</string>
     <string name="intercom_declined">Geweigerd</string>
     <string name="intercom_failed">Geen verbinding</string>
+    <string name="intercom_merge">Samenvoegen</string>
+    <string name="intercom_away">De andere kant heeft je in de wacht gezet.</string>
     <string name="entity_intercom">Intercom</string>
     <string name="entity_intercom_event">Intercomgebeurtenis</string>
 </resources>

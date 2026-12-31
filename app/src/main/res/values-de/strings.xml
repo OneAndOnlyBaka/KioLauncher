@@ -631,6 +631,8 @@
     <string name="intercom_busy">Besetzt</string>
     <string name="intercom_declined">Abgelehnt</string>
     <string name="intercom_failed">Keine Verbindung</string>
+    <string name="intercom_merge">Zusammenlegen</string>
+    <string name="intercom_away">Die Gegenseite hat dich in die Warteschleife gelegt.</string>
     <string name="entity_intercom">Sprechanlage</string>
     <string name="entity_intercom_event">Ereignis der Sprechanlage</string>
 </resources>

@@ -139,4 +139,19 @@ class IntercomCommandTest {
         assertTrue(told, told.startsWith("""{"id":"a","target":"all","to":"p2","type":"answer""""))
         assertEquals("what one panel sends the other can read", IntercomCommand.Signal("a", TalkDescription(TalkDescription.Kind.Answer, SOUND_SDP), target = "all"), parse(told.replaceFirst("{", """{"command":"signal",""")))
     }
+
+    @Test
+    fun `holding and joining are read strictly`() {
+        assertEquals(IntercomCommand.Hold("a", true), parse("""{"command":"hold","id":"a","on":true}"""))
+        assertNull(parse("""{"command":"hold","id":"a"}"""))
+        assertNull(parse("""{"command":"hold","id":"a","on":"true"}"""))
+        assertEquals("p2", (parse("""{"command":"ring","id":"a","name":"A","panel":true,"from":"p2"}""") as IntercomCommand.Ring).from)
+        fun join(more: String, from: String = "p1") = parse("""{"command":"join","id":"a","from":"$from","leg":"b","name":"Hall","outgoing":true$more}""")
+        assertEquals(IntercomCommand.Join("a", "p1", "b", "Hall", "p2", null, true), join(""","peer":"p2""""))
+        assertEquals(IntercomCommand.Join("a", "p1", "b", "Hall", null, "camera.door", true), join(""","camera":"camera.door""""))
+        for (bad in listOf("", ""","peer":"p2","camera":"camera.door"""", ""","camera":"light.door"""", ""","peer":7""", ""","camera":null""")) assertNull(bad, join(bad))
+        assertNull(join(""","peer":"p2"""", from = "p 1"))
+        assertNull("who brings them in has to be known", parse("""{"command":"join","id":"a","leg":"b","name":"Hall","outgoing":true,"peer":"p2"}"""))
+        assertNull(parse("""{"command":"join","id":"a","from":"p1","leg":"b","name":"Hall","peer":"p2"}"""))
+    }
 }

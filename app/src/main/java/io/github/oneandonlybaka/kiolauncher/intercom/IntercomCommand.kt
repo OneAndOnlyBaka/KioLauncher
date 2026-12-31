@@ -7,6 +7,7 @@ import io.github.oneandonlybaka.kiolauncher.notify.NotifyAction
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -52,6 +53,8 @@ sealed interface IntercomCommand {
         val timeoutSeconds: Int,
         val actions: List<NotifyAction>,
         val media: List<Media> = emptyList(),
+        /** Home Assistant's name for the panel that calls. */
+        val from: String? = null,
     ) : IntercomCommand
 
     /** With [from] it is over only for whoever speaks with that one: of several that were called, not all took the call. */
@@ -60,6 +63,23 @@ sealed interface IntercomCommand {
 
     /** It rings where this panel has called, and does so for [timeoutSeconds]. */
     data class Reached(val id: String, val timeoutSeconds: Int) : IntercomCommand
+
+    /** The other side of the call [id] has put it on hold, or taken it back. */
+    data class Hold(val id: String, val on: Boolean) : IntercomCommand
+
+    /**
+     * [from], with whom this panel speaks in the call [id], has brought somebody in: another panel, [peer], or a door through
+     * its [camera]. The two get a connection of their own, [leg]; the one that is [outgoing] waits for the other's offer.
+     */
+    data class Join(
+        val id: String,
+        val from: String,
+        val leg: String,
+        val name: String,
+        val peer: String?,
+        val camera: String?,
+        val outgoing: Boolean,
+    ) : IntercomCommand
 
     /**
      * [from] is Home Assistant's name for who says it, so that the answer finds its way back there. [target] is whom
@@ -87,7 +107,9 @@ object IntercomJson {
         val id = root.text("id")?.takeIf(ID::matches) ?: return null
         val from = root["from"]?.let { root.text("from")?.takeIf(ID::matches) ?: return null }
         return when (command) {
-            "ring" -> ring(id, root)
+            "ring" -> ring(id, root, from)
+            "join" -> join(id, root, from ?: return null)
+            "hold" -> flag(root, "on")?.let { IntercomCommand.Hold(id, it) }
             "reached" -> timeout(root)?.let { IntercomCommand.Reached(id, it) }
             "end" -> {
                 val reason = root["reason"]
@@ -104,22 +126,33 @@ object IntercomJson {
         }
     }
 
-    private fun ring(id: String, root: JsonObject): IntercomCommand.Ring? {
+    private fun ring(id: String, root: JsonObject, from: String?): IntercomCommand.Ring? {
         val name = name(root.text("name")) ?: return null
-        val camera = when (val raw = root["camera"]) {
-            null, JsonNull -> null
-            else -> (raw as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.startsWith("camera.") && Media.isEntity(it) } ?: return null
-        }
-        val panel = when (val raw = root["panel"]) {
+        val camera = root["camera"].let { if (it == null || it is JsonNull) null else camera(it) ?: return null }
+        val panel = when (root["panel"]) {
             null, JsonNull -> false
-            else -> (raw as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: return null
+            else -> flag(root, "panel") ?: return null
         }
         if (panel && camera != null) return null
         val timeout = timeout(root) ?: return null
         val actions = NotifyJson.parseActions(root["actions"])?.takeIf { it.size <= NotifyJson.MAX_ACTIONS } ?: return null
         val media = Media.parse(root["media"]) ?: return null
-        return IntercomCommand.Ring(id, name, camera, panel, timeout, actions, media)
+        return IntercomCommand.Ring(id, name, camera, panel, timeout, actions, media, from)
     }
+
+    private fun join(id: String, root: JsonObject, from: String): IntercomCommand.Join? {
+        val leg = root.text("leg")?.takeIf(ID::matches) ?: return null
+        val name = name(root.text("name")) ?: return null
+        val peer = root["peer"]?.let { root.text("peer")?.takeIf(ID::matches) ?: return null }
+        val camera = root["camera"]?.let { camera(it) ?: return null }
+        if ((peer == null) == (camera == null)) return null
+        return IntercomCommand.Join(id, from, leg, name, peer, camera, outgoing = flag(root, "outgoing") ?: return null)
+    }
+
+    private fun camera(raw: JsonElement): String? =
+        (raw as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.startsWith("camera.") && Media.isEntity(it) }
+
+    private fun flag(root: JsonObject, name: String): Boolean? = (root[name] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
 
     private fun timeout(root: JsonObject): Int? = when (val raw = root["timeout"]) {
         null, JsonNull -> DEFAULT_TIMEOUT_SECONDS
@@ -175,7 +208,12 @@ data class IntercomEvent(val type: String, val id: String, val details: Map<Stri
         const val TIMEOUT = "timeout"
         const val BUSY = "busy"
         const val ACTION = "action"
-        val TYPES = listOf(CALL, ANSWERED, DECLINED, ENDED, TIMEOUT, BUSY, ACTION)
+        const val HELD = "held"
+        const val RESUMED = "resumed"
+
+        /** Two that this panel speaks with are to speak with each other as well. */
+        const val JOIN = "join"
+        val TYPES = listOf(CALL, ANSWERED, DECLINED, ENDED, TIMEOUT, BUSY, ACTION, HELD, RESUMED, JOIN)
 
         /**
          * For [io.github.oneandonlybaka.kiolauncher.mqtt.Topics.intercomSignal]: not an event, as Home

@@ -634,6 +634,8 @@
     <string name="intercom_busy">Busy</string>
     <string name="intercom_declined">Declined</string>
     <string name="intercom_failed">No connection</string>
+    <string name="intercom_merge">Join together</string>
+    <string name="intercom_away">The other side has put you on hold.</string>
     <string name="entity_intercom">Intercom</string>
     <string name="entity_intercom_event">Intercom event</string>
 </resources>

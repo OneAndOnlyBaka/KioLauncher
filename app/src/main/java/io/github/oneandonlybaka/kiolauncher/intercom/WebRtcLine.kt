@@ -15,6 +15,7 @@ import io.github.oneandonlybaka.kiolauncher.media.HaMedia
 import io.github.oneandonlybaka.kiolauncher.media.IceServers
 import io.github.oneandonlybaka.kiolauncher.media.ask
 import java.io.IOException
+import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -22,8 +23,12 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -59,36 +64,38 @@ import org.webrtc.audio.JavaAudioDeviceModule
 class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
     private val context = context.applicationContext
     private val audio = this.context.getSystemService(AudioManager::class.java)
-    private val _picture = MutableStateFlow<TalkPicture?>(null)
 
-    /** What the camera shows while one speaks through it; null if there is no picture from there. */
-    val picture: StateFlow<TalkPicture?> = _picture
+    /** What the cameras show while one speaks through them, by [Partner.connection]. */
+    private val pictures = MutableStateFlow<Map<String, TalkPicture>>(emptyMap())
 
     /** Waits for the conversation to bring its picture. */
-    fun tile(id: String, label: String) = Tile("talk:$id", label) { context, _, show -> picture.filterNotNull().first().show(context, show) }
+    fun tile(who: Partner) = Tile("talk:${who.connection}", who.name) { context, _, show -> pictures.mapNotNull { it[who.connection] }.first().show(context, show) }
 
     private val hasMicrophone get() = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     override suspend fun talk(
-        call: IntercomCall,
-        muted: StateFlow<Boolean>,
+        partner: Partner,
+        gate: StateFlow<Gate>,
         received: ReceiveChannel<TalkDescription>,
         send: (TalkDescription) -> Unit,
         onSound: (TalkSound) -> Unit,
     ): Unit = withContext(Dispatchers.Default) {
         if (!available) throw IOException("no library for this processor")
-        val camera = call.camera
-        if (camera != null) throughCamera(camera, muted, onSound) else withPanel(call.outgoing, muted, received, send, onSound)
+        withEngine { engine ->
+            val camera = partner.camera
+            if (camera != null) throughCamera(engine, partner.connection, camera, mayTalk = partner.speaker == null, gate, onSound) else withPanel(engine, partner.outgoing, gate, received, send, onSound)
+        }
     }
 
     /** Who was called makes the offer, who called answers it: the microphone there was opened by a touch as well. */
     private suspend fun withPanel(
+        engine: Engine,
         caller: Boolean,
-        muted: StateFlow<Boolean>,
+        gate: StateFlow<Gate>,
         received: ReceiveChannel<TalkDescription>,
         send: (TalkDescription) -> Unit,
         onSound: (TalkSound) -> Unit,
-    ): Nothing = Session(PeerConnection.RTCConfiguration(emptyList()), speaking = hasMicrophone, picture = null).use { session ->
+    ): Nothing = Session(engine, PeerConnection.RTCConfiguration(emptyList()), speaking = hasMicrophone, picture = null).use { session ->
         if (caller) {
             session.take(SessionDescription.Type.OFFER, received.receive().sdp)
             send(TalkDescription(TalkDescription.Kind.Answer, session.describe(SessionDescription.Type.ANSWER)))
@@ -97,10 +104,10 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
             send(TalkDescription(TalkDescription.Kind.Offer, session.describe(SessionDescription.Type.OFFER)))
             session.take(SessionDescription.Type.ANSWER, received.receive().sdp)
         }
-        session.hold(muted, onSound)
+        session.hold(gate, onSound)
     }
 
-    private suspend fun throughCamera(entity: String, muted: StateFlow<Boolean>, onSound: (TalkSound) -> Unit): Nothing {
+    private suspend fun throughCamera(engine: Engine, id: String, entity: String, mayTalk: Boolean, gate: StateFlow<Gate>, onSound: (TalkSound) -> Unit): Nothing {
         val socket = media.connect()
         try {
             val abilities = socket.ask("camera/capabilities", entity)
@@ -110,23 +117,21 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
                 onSound(TalkSound.None)
                 awaitCancellation()
             }
-            val speaking = (abilities["two_way_audio"] as? JsonPrimitive)?.booleanOrNull == true && hasMicrophone
+            val speaking = (abilities["two_way_audio"] as? JsonPrimitive)?.booleanOrNull == true && mayTalk && hasMicrophone
             val client = socket.ask("camera/webrtc/get_client_config", entity)
-            val egl = EglBase.create()
-            val picture = TalkPicture(egl.eglBaseContext)
+            val picture = TalkPicture(engine.egl.eglBaseContext)
             try {
-                Session(configuration(IceServers.needed(client["configuration"])), speaking, picture, egl).use { session ->
+                Session(engine, configuration(IceServers.needed(client["configuration"])), speaking, picture).use { session ->
                     session.prepare(video = true)
                     client.text("dataChannel")?.let(session::addDataChannel)
-                    _picture.value = picture
+                    pictures.update { it + (id to picture) }
                     coroutineScope {
                         launch { agree(socket, entity, session) }
-                        session.hold(muted, onSound)
+                        session.hold(gate, onSound)
                     }
                 }
             } finally {
-                _picture.value = null
-                egl.release()
+                pictures.update { it - id }
             }
         } finally {
             socket.close()
@@ -162,12 +167,67 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
         return PeerConnection.RTCConfiguration(servers)
     }
 
+    /**
+     * What all connections share: one microphone, and one loudspeaker that plays them mixed. It has to be shared, as the
+     * library takes out of the microphone only what it has played itself.
+     */
+    private inner class Engine {
+        val egl: EglBase = EglBase.create()
+        private val module = JavaAudioDeviceModule.builder(context)
+            .setUseHardwareAcousticEchoCanceler(false)
+            .setUseHardwareNoiseSuppressor(false)
+            .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+            .createAudioDeviceModule()
+        val factory: PeerConnectionFactory = PeerConnectionFactory.builder()
+            .setAudioDeviceModule(module)
+            .setVideoDecoderFactory(DefaultVideoDecoderFactory(egl.eglBaseContext))
+            .createPeerConnectionFactory()
+        private val speech = lazy { factory.createAudioSource(SPEECH) }
+        private val modeBefore = audio.mode
+        var users = 0
+
+        init {
+            audio.mode = AudioManager.MODE_IN_COMMUNICATION
+            loud(true)
+        }
+
+        fun microphone(): AudioTrack = factory.createAudioTrack("microphone-${UUID.randomUUID()}", speech.value)
+
+        /** After the connections: the library ends the launcher over the other order. */
+        fun close() {
+            if (speech.isInitialized()) speech.value.dispose()
+            factory.dispose()
+            module.release()
+            egl.release()
+            loud(false)
+            audio.mode = modeBefore
+        }
+    }
+
+    private val engineLock = Any()
+    private var engine: Engine? = null
+
+    /** The engine is there from the first connection to the last. */
+    private suspend fun <T> withEngine(block: suspend (Engine) -> T): T {
+        val shared = synchronized(engineLock) { (engine ?: Engine().also { engine = it }).also { it.users++ } }
+        try {
+            return block(shared)
+        } finally {
+            synchronized(engineLock) {
+                if (--shared.users == 0) {
+                    engine = null
+                    shared.close()
+                }
+            }
+        }
+    }
+
     /** One connection with everything that belongs to it. Without [speaking] the microphone is never touched. */
     private inner class Session(
+        engine: Engine,
         configuration: PeerConnection.RTCConfiguration,
         private val speaking: Boolean,
         private val picture: TalkPicture?,
-        egl: EglBase? = null,
     ) : PeerConnection.Observer {
         private val gathered = CompletableDeferred<Unit>()
         private val connected = CompletableDeferred<Unit>()
@@ -175,37 +235,20 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
         private val early = ArrayList<IceCandidate>()
         private var agreed = false
 
-        private val module = JavaAudioDeviceModule.builder(context)
-            .setUseHardwareAcousticEchoCanceler(false)
-            .setUseHardwareNoiseSuppressor(false)
-            .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
-            .createAudioDeviceModule()
-        private val factory = PeerConnectionFactory.builder()
-            .setAudioDeviceModule(module)
-            .apply { if (egl != null) setVideoDecoderFactory(DefaultVideoDecoderFactory(egl.eglBaseContext)) }
-            .createPeerConnectionFactory()
-        private val source = if (speaking) factory.createAudioSource(SPEECH) else null
-        private val microphone: AudioTrack? = source?.let { factory.createAudioTrack("microphone", it) }
+        /** The voice of the other side, once there is one. */
+        private val voice = MutableStateFlow<AudioTrack?>(null)
+        private val microphone: AudioTrack? = if (speaking) engine.microphone().also { it.setEnabled(false) } else null
         private val connection: PeerConnection = run {
             configuration.sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
-            factory.createPeerConnection(configuration, this) ?: throw IOException("no connection to be had")
+            engine.factory.createPeerConnection(configuration, this) ?: throw IOException("no connection to be had")
         }
 
         suspend fun <T> use(block: suspend (Session) -> T): T {
-            val before = audio.mode
-            audio.mode = AudioManager.MODE_IN_COMMUNICATION
-            loud(true)
             try {
                 return block(this)
             } finally {
-                // First the connection, then what it used: the library ends the launcher over the other order.
                 connection.dispose()
                 microphone?.dispose()
-                source?.dispose()
-                factory.dispose()
-                module.release()
-                loud(false)
-                audio.mode = before
             }
         }
 
@@ -251,8 +294,9 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
         }
 
         /** Speaks and listens until the connection is lost. */
-        suspend fun hold(muted: StateFlow<Boolean>, onSound: (TalkSound) -> Unit): Nothing = coroutineScope {
-            launch { muted.collect { microphone?.setEnabled(!it) } }
+        suspend fun hold(gate: StateFlow<Gate>, onSound: (TalkSound) -> Unit): Nothing = coroutineScope {
+            launch { gate.collect { microphone?.setEnabled(it.microphone) } }
+            launch { combine(gate, voice.filterNotNull()) { open, voice -> voice.setVolume(if (open.speaker) 1.0 else 0.0) }.collect() }
             launch {
                 connected.await()
                 onSound(if (speaking) TalkSound.Both else TalkSound.ListenOnly)
@@ -275,6 +319,7 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
         override fun onAddTrack(receiver: RtpReceiver, streams: Array<out MediaStream>) {
             val track = receiver.track()
             if (track is VideoTrack && picture != null) track.addSink(picture)
+            if (track is AudioTrack) voice.value = track
         }
 
         override fun onSignalingChange(state: PeerConnection.SignalingState) = Unit

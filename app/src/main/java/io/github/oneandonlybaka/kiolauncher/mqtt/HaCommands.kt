@@ -136,6 +136,9 @@ internal class HaCommands(
     /** Apart: whatever else came, the end of a call has to get through. */
     private val intercomEndLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
 
+    /** What passes between panels can be repeated by somebody at the broker; that must not keep a door away. */
+    private val intercomDoorLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+
     /** Home Assistant sends the list whenever somebody says this tablet is online; that must not keep a ring away. */
     private val intercomListLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
     private val timerLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
@@ -292,6 +295,7 @@ internal class HaCommands(
         val limit = when (command) {
             is IntercomCommand.End -> intercomEndLimit
             is IntercomCommand.Targets -> intercomListLimit
+            is IntercomCommand.Ring -> if (command.panel) intercomLimit else intercomDoorLimit
             else -> intercomLimit
         }
         if (!limit.allow(uptime())) return TOO_MANY

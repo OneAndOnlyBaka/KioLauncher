@@ -115,8 +115,10 @@ fun BoxScope.Overlays(
     val speaking by app.intercom.call.collectAsStateWithLifecycle()
     val beside = besideTelephone(speaking, telephone = calling != null)
     val phone = calling
-    if (phone != null) CallLayer(app, config, mode, phone, info.messages, beside) else beside?.let { IntercomLayer(app, config, mode, it) }
-    if (info.ringing) RingLayer(vm, info, besideCall = calling != null || speaking != null)
+    // An alarm must always be answerable, but it must not cover the button that closes the microphone.
+    val alarms: @Composable () -> Unit = { if (info.ringing) WiredRingCards(vm, info) }
+    if (phone != null) CallLayer(app, config, mode, phone, info.messages, beside, alarms) else beside?.let { IntercomLayer(app, config, mode, it, alarms) }
+    if (info.ringing && phone == null && beside == null) RingLayer(vm, info)
     MessageCards(
         vm = vm,
         messages = Gallery.cards(info.messages, inCall = calling != null),
@@ -190,44 +192,41 @@ private fun restConfig(config: Config, night: Boolean, showDashboard: Boolean): 
     return if (showDashboard) worn.copy(restDisplay = RestDisplay.Dashboard) else worn
 }
 
-/**
- * Above everything, also above the lock: an alarm must always be answerable. A call goes on beside it, with the cards
- * in the corner where they leave its buttons free.
- */
+/** Above everything, also above the lock: an alarm must always be answerable. */
 @Composable
-private fun BoxScope.RingLayer(vm: HomeViewModel, info: PanelInfo, besideCall: Boolean) {
-    val cards: @Composable (Modifier) -> Unit = { modifier ->
-        RingCards(
-            alarm = info.ringingAlarm,
-            timers = info.ringingTimers,
-            onSnooze = vm.alarms::snooze,
-            onDismiss = vm.alarms::dismiss,
-            onTimerStop = vm.timers::stop,
-            onTimerPlus = { vm.timers.add(it, TIMER_EXTENSION_MS) },
-            modifier = modifier,
-        )
-    }
-    if (besideCall) cards(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp))
-    else Scrim(RING_SCRIM_ALPHA) { cards(Modifier) }
+private fun RingLayer(vm: HomeViewModel, info: PanelInfo) {
+    Scrim(RING_SCRIM_ALPHA) { WiredRingCards(vm, info) }
 }
+
+@Composable
+private fun WiredRingCards(vm: HomeViewModel, info: PanelInfo) = RingCards(
+    alarm = info.ringingAlarm,
+    timers = info.ringingTimers,
+    onSnooze = vm.alarms::snooze,
+    onDismiss = vm.alarms::dismiss,
+    onTimerStop = vm.timers::stop,
+    onTimerPlus = { vm.timers.add(it, TIMER_EXTENSION_MS) },
+)
 
 /** Above everything, also above the lock: a call must be seen, and its ringing must be stoppable. */
 @Composable
-private fun CallLayer(app: KioApp, config: Config, mode: PanelMode, call: PhoneCall, messages: List<NotifyMessage>, beside: IntercomCall?) {
+private fun CallLayer(app: KioApp, config: Config, mode: PanelMode, call: PhoneCall, messages: List<NotifyMessage>, beside: IntercomCall?, alarms: @Composable () -> Unit) {
     Scrim(CALL_SCRIM_ALPHA) {
         CallScene(app, callTiles(app, config, call, messages), Gallery.question(messages), active = mode.display.on) {
             val canAnswer = config.sipAnswerLocked || !mode.locked
             WiredCallCard(app, config, call, canAnswer)
-            WiredIntercomCard(app, beside, canAnswer)
+            WiredIntercomCard(app, beside, canAnswer, canCall = false)
+            alarms()
         }
     }
 }
 
 @Composable
-private fun IntercomLayer(app: KioApp, config: Config, mode: PanelMode, call: IntercomCall) {
+private fun IntercomLayer(app: KioApp, config: Config, mode: PanelMode, call: IntercomCall, alarms: @Composable () -> Unit) {
     Scrim(CALL_SCRIM_ALPHA) {
         CallScene(app, intercomTiles(app, call), question = null, active = mode.display.on) {
-            WiredIntercomCard(app, call, canAnswer = config.sipAnswerLocked || !mode.locked)
+            WiredIntercomCard(app, call, canAnswer = config.sipAnswerLocked || !mode.locked, canCall = !mode.locked)
+            alarms()
         }
     }
 }
