@@ -58,8 +58,14 @@ sealed interface IntercomCommand {
     data class End(val id: String, val reason: EndReason?, val from: String? = null) : IntercomCommand
     data class Targets(val targets: List<IntercomTarget>) : IntercomCommand
 
-    /** [from] is Home Assistant's name for who says it, so that the answer finds its way back there. */
-    data class Signal(val id: String, val description: TalkDescription, val from: String? = null) : IntercomCommand
+    /** It rings where this panel has called, and does so for [timeoutSeconds]. */
+    data class Reached(val id: String, val timeoutSeconds: Int) : IntercomCommand
+
+    /**
+     * [from] is Home Assistant's name for who says it, so that the answer finds its way back there. [target] is whom
+     * that one takes the call to be for; who called compares it with whom it has called.
+     */
+    data class Signal(val id: String, val description: TalkDescription, val from: String? = null, val target: String? = null) : IntercomCommand
 }
 
 object IntercomJson {
@@ -82,6 +88,7 @@ object IntercomJson {
         val from = root["from"]?.let { root.text("from")?.takeIf(ID::matches) ?: return null }
         return when (command) {
             "ring" -> ring(id, root)
+            "reached" -> timeout(root)?.let { IntercomCommand.Reached(id, it) }
             "end" -> {
                 val reason = root["reason"]
                 if (reason == null || reason is JsonNull) return IntercomCommand.End(id, null, from)
@@ -90,7 +97,8 @@ object IntercomJson {
             "signal" -> {
                 val kind = TalkDescription.Kind.entries.firstOrNull { it.id == root.text("type") } ?: return null
                 val sdp = root.text("sdp")?.takeIf(::isSoundOnly) ?: return null
-                IntercomCommand.Signal(id, TalkDescription(kind, sdp), from)
+                val target = root["target"]?.let { root.text("target")?.takeIf(ID::matches) ?: return null }
+                IntercomCommand.Signal(id, TalkDescription(kind, sdp), from, target)
             }
             else -> null
         }
@@ -107,13 +115,15 @@ object IntercomJson {
             else -> (raw as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: return null
         }
         if (panel && camera != null) return null
-        val timeout = when (val raw = root["timeout"]) {
-            null, JsonNull -> DEFAULT_TIMEOUT_SECONDS
-            else -> (raw as? JsonPrimitive)?.intOrNull?.takeIf { it in TIMEOUT_SECONDS } ?: return null
-        }
+        val timeout = timeout(root) ?: return null
         val actions = NotifyJson.parseActions(root["actions"])?.takeIf { it.size <= NotifyJson.MAX_ACTIONS } ?: return null
         val media = Media.parse(root["media"]) ?: return null
         return IntercomCommand.Ring(id, name, camera, panel, timeout, actions, media)
+    }
+
+    private fun timeout(root: JsonObject): Int? = when (val raw = root["timeout"]) {
+        null, JsonNull -> DEFAULT_TIMEOUT_SECONDS
+        else -> (raw as? JsonPrimitive)?.intOrNull?.takeIf { it in TIMEOUT_SECONDS }
     }
 
     private fun name(raw: String?): String? = raw?.filterNot(Char::isISOControl)?.trim()?.take(MAX_NAME)?.takeIf { it.isNotEmpty() }

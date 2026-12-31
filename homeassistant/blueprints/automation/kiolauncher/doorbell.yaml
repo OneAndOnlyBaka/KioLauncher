@@ -2,6 +2,7 @@
 #
 # One run goes with each ring until it is over. That is for the buttons: a panel's signature counts for a minute, and
 # somebody at the broker could send a recorded "Open" again. The run takes every answer only once, and only for its own ring.
+# A button counts for 15 seconds, so that nobody can hold it back and send it later: the clocks have to agree that well.
 # What a button does happens in a run of its own, so that a slow one holds up nothing.
 blueprint:
   name: "KioLauncher: doorbell"
@@ -127,13 +128,13 @@ actions:
   - if: "{{ trigger.id == 'kiolauncher_button' }}"
     then:
       - choose:
-          - conditions: "{{ trigger.event.data.action == 'b1' }}"
+          - conditions: "{{ trigger.event.data.action == 'b1' and label_1 | trim != '' }}"
             sequence: !input action_1
-          - conditions: "{{ trigger.event.data.action == 'b2' }}"
+          - conditions: "{{ trigger.event.data.action == 'b2' and label_2 | trim != '' }}"
             sequence: !input action_2
-          - conditions: "{{ trigger.event.data.action == 'b3' }}"
+          - conditions: "{{ trigger.event.data.action == 'b3' and label_3 | trim != '' }}"
             sequence: !input action_3
-          - conditions: "{{ trigger.event.data.action == 'b4' }}"
+          - conditions: "{{ trigger.event.data.action == 'b4' and label_4 | trim != '' }}"
             sequence: !input action_4
     else:
       - variables:
@@ -172,7 +173,7 @@ actions:
                         said: "{{ wait.trigger.payload | from_json(default={}) if wait.trigger else {} }}"
                         good: >-
                           {% from 'kiolauncher.jinja' import kio_valid %}
-                          {{ from in panels and kio_valid(wait.trigger.topic, wait.trigger.payload) == 'yes' and said.t > seen.get(from, 0) }}
+                          {{ from in panels and kio_valid(wait.trigger.topic, wait.trigger.payload, 15 if said.event_type | default('') == 'action' else 60) == 'yes' and said.t > seen.get(from, 0) }}
                     # Without the broker the wait is over at once.
                     - if: "{{ not wait.trigger }}"
                       then:

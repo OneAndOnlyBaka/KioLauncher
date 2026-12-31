@@ -65,16 +65,23 @@ class IntercomCenterTest {
 
     private val line = Line()
     private val file by lazy { File(folder.root, "targets.json") }
-    private fun TestScope.center(on: Boolean = true) = IntercomCenter(
+    private fun TestScope.center(on: Boolean = true, settleMs: Long = 0) = IntercomCenter(
         backgroundScope, line, file, { mayAnswer }, { mayCall }, { phoneBusy }, { rings++ }, { told += it }, { _, it -> signals += it },
-        uptime = { testScheduler.currentTime }, newId = { "own" },
+        uptime = { testScheduler.currentTime }, newId = { "own" }, settleMs = settleMs,
     ).also { it.configure(on) }
+
+    /** Touches of somebody who sees what there is. */
+    private fun IntercomCenter.answer() { call.value?.let(::answer) }
+    private fun IntercomCenter.decline() { call.value?.let(::decline) }
+    private fun IntercomCenter.hangUp() { call.value?.let(::hangUp) }
+    private fun IntercomCenter.press(action: NotifyAction) { call.value?.let { press(it, action) } }
 
     private val open = NotifyAction("open", "Open")
     private val door = IntercomCommand.Ring("door", "Front door", "camera.door", false, 30, listOf(open))
     private val panel = IntercomCommand.Ring("k7", "Kitchen", null, true, 30, emptyList())
     private val kitchen = IntercomTarget("kitchen", "Kitchen")
-    private fun signal(id: String, kind: TalkDescription.Kind) = IntercomCommand.Signal(id, TalkDescription(kind, "sdp"))
+    private fun signal(id: String, kind: TalkDescription.Kind, target: String? = "kitchen") =
+        IntercomCommand.Signal(id, TalkDescription(kind, "sdp"), target = target)
     private val types get() = told.map { it.type }
 
     @Test
@@ -247,13 +254,13 @@ class IntercomCenterTest {
     fun `who rings too long or too late ends no conversation`() = runTest {
         val center = center()
         for (reason in EndReason.entries.filter { it.open }) {
-            center.handle(panel)
+            center.handle(panel.copy(id = "a-${reason.id}"))
             center.answer()
-            center.handle(IntercomCommand.End("k7", reason))
+            center.handle(IntercomCommand.End("a-${reason.id}", reason))
             assertEquals(reason.id, IntercomPhase.Active, center.call.value?.phase)
             center.hangUp()
-            center.handle(panel)
-            center.handle(IntercomCommand.End("k7", reason))
+            center.handle(panel.copy(id = "b-${reason.id}"))
+            center.handle(IntercomCommand.End("b-${reason.id}", reason))
             assertNull(center.call.value)
         }
     }
@@ -307,8 +314,16 @@ class IntercomCenterTest {
         assertEquals("door", center.call.value?.id)
         center.decline()
         center.call(kitchen)
-        advanceTimeBy(IntercomCenter.DIAL_LIMIT_MS + 1)
+        advanceTimeBy(IntercomCenter.REACH_LIMIT_MS + 1)
+        assertEquals("nothing takes care of calls", EndReason.Failed, center.call.value?.end)
+        center.call(kitchen)
+        assertNull(center.handle(IntercomCommand.Reached("own", 45)))
+        assertEquals("once", "no conversation that waits for this", center.handle(IntercomCommand.Reached("own", 300)))
+        advanceTimeBy(46_999)
+        assertEquals(IntercomPhase.Dialing, center.call.value?.phase)
+        advanceTimeBy(2)
         assertEquals(EndReason.Unanswered, center.call.value?.end)
+        assertEquals(IntercomEvent("ended", "own", "reason" to "unanswered", "target" to "kitchen"), told.last())
         advanceTimeBy(IntercomCenter.OVER_MS + 1)
         assertNull(center.call.value)
     }
@@ -407,5 +422,69 @@ class IntercomCenterTest {
         assertEquals(listOf(kitchen), center().targets.value)
         file.writeText("rubbish")
         assertEquals(emptyList<IntercomTarget>(), center().targets.value)
+    }
+
+    @Test
+    fun `only who was called can take the call`() = runTest {
+        val center = center()
+        center.handle(IntercomCommand.Targets(listOf(kitchen, IntercomTarget("p3", "Hall"), IntercomTarget("all", "Everybody"))))
+        center.call(kitchen)
+        for (claimed in listOf("all", "p3", null)) {
+            assertEquals("no conversation that waits for this", center.handle(signal("own", TalkDescription.Kind.Offer, claimed).copy(from = "p3")))
+        }
+        runCurrent()
+        assertEquals(IntercomPhase.Dialing, center.call.value?.phase)
+        assertEquals(0, line.most)
+        center.hangUp()
+        center.call(IntercomTarget("all", "Everybody"))
+        center.handle(signal("own", TalkDescription.Kind.Offer, "all").copy(from = "p3"))
+        assertEquals("one sees who has answered", "Hall", center.call.value?.name)
+        assertEquals("all", center.call.value?.target)
+    }
+
+    @Test
+    fun `a touch counts for the call it was meant for`() = runTest {
+        val center = center(settleMs = IntercomCenter.SETTLE_MS)
+        center.handle(door)
+        val front = center.call.value!!
+        center.answer(front)
+        center.press(front, open)
+        assertEquals("it has only just appeared", emptyList<String>(), types)
+        advanceTimeBy(IntercomCenter.SETTLE_MS)
+        center.press(front, open)
+        center.handle(IntercomCommand.End("door", null))
+        center.handle(door.copy(id = "garage", name = "Garage"))
+        advanceTimeBy(IntercomCenter.SETTLE_MS)
+        center.press(front, open)
+        center.answer(front)
+        center.decline(front)
+        assertEquals(listOf("action"), types)
+        val garage = center.call.value!!
+        center.handle(door.copy(id = "garage", name = "Garage", camera = "camera.other"))
+        advanceTimeBy(IntercomCenter.SETTLE_MS)
+        center.answer(garage)
+        assertEquals("another camera than the one that was seen", IntercomPhase.Ringing, center.call.value?.phase)
+        center.answer(center.call.value!!)
+        center.hangUp(front)
+        assertEquals(IntercomPhase.Active, center.call.value?.phase)
+    }
+
+    @Test
+    fun `a panel's call that is over does not ring again`() = runTest {
+        val center = center()
+        center.handle(panel)
+        center.decline()
+        center.handle(panel)
+        assertNull(center.call.value)
+        assertEquals(1, rings)
+        // An automation of one's own may use the same id for its door every time.
+        center.handle(door)
+        center.decline()
+        center.handle(door)
+        assertEquals("door", center.call.value?.id)
+        center.decline()
+        advanceTimeBy(IntercomCenter.FINISHED_MS)
+        center.handle(panel)
+        assertEquals("k7", center.call.value?.id)
     }
 }

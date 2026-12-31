@@ -135,6 +135,9 @@ internal class HaCommands(
 
     /** Apart: whatever else came, the end of a call has to get through. */
     private val intercomEndLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+
+    /** Home Assistant sends the list whenever somebody says this tablet is online; that must not keep a ring away. */
+    private val intercomListLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
     private val timerLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
 
     /** Takes over the switches of the tablet, and the key that is in use with them. */
@@ -286,7 +289,12 @@ internal class HaCommands(
     private fun onIntercom(payload: String, signed: Boolean): String? {
         if (!signed || !signedOnly || !intercom) return UNTOLD
         val command = IntercomJson.parse(payload) ?: return NOT_UNDERSTOOD
-        if (!(if (command is IntercomCommand.End) intercomEndLimit else intercomLimit).allow(uptime())) return TOO_MANY
+        val limit = when (command) {
+            is IntercomCommand.End -> intercomEndLimit
+            is IntercomCommand.Targets -> intercomListLimit
+            else -> intercomLimit
+        }
+        if (!limit.allow(uptime())) return TOO_MANY
         return panel.intercom(command)
     }
 

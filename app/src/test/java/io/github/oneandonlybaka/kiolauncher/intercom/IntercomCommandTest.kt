@@ -115,6 +115,11 @@ class IntercomCommandTest {
         val whole = """{"command":"signal","id":"a","type":"offer","from":%s,"sdp":${JsonPrimitive(SOUND_SDP)}}"""
         assertEquals("p2", (parse(whole.format("\"p2\"")) as IntercomCommand.Signal).from)
         for (bad in listOf("2", "\"a b\"", "null")) assertNull(bad, parse(whole.format(bad)))
+        val offer = """{"command":"signal","id":"a","type":"offer","target":%s,"sdp":${JsonPrimitive(SOUND_SDP)}}"""
+        assertEquals("all", (parse(offer.format("\"all\"")) as IntercomCommand.Signal).target)
+        assertNull(parse(offer.format("7")))
+        assertEquals(IntercomCommand.Reached("a", 30), parse("""{"command":"reached","id":"a","timeout":30}"""))
+        assertNull(parse("""{"command":"reached","id":"a","timeout":3000}"""))
         assertEquals(IntercomCommand.End("a", null, "p2"), parse("""{"command":"end","id":"a","from":"p2"}"""))
         assertEquals(IntercomCommand.End("a", EndReason.Taken), parse("""{"command":"end","id":"a","reason":"taken"}"""))
         for (bad in listOf(
@@ -132,6 +137,6 @@ class IntercomCommandTest {
         assertEquals("""{"event_type":"answered","id":"a"}""", IntercomEvent(IntercomEvent.ANSWERED, "a").json())
         val told = IntercomEvent.signal("a", TalkDescription(TalkDescription.Kind.Answer, SOUND_SDP), "all", "p2")
         assertTrue(told, told.startsWith("""{"id":"a","target":"all","to":"p2","type":"answer""""))
-        assertEquals("what one panel sends the other can read", IntercomCommand.Signal("a", TalkDescription(TalkDescription.Kind.Answer, SOUND_SDP)), parse(told.replaceFirst("{", """{"command":"signal",""")))
+        assertEquals("what one panel sends the other can read", IntercomCommand.Signal("a", TalkDescription(TalkDescription.Kind.Answer, SOUND_SDP), target = "all"), parse(told.replaceFirst("{", """{"command":"signal",""")))
     }
 }

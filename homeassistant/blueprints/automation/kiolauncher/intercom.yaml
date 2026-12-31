@@ -106,7 +106,7 @@ actions:
       calls: "{{ way | length == 1 and trigger.id != 'list' }}"
       # Whom the call from this panel was for.
       target: "{{ said.target | default('') if calls else '' }}"
-      others: "{{ known | reject('eq', me) | list if target == 'all' else ([target] if target in known and target != me else []) }}"
+      others: "{{ known | reject('eq', me) | list if target == 'all' and everybody | trim else ([target] if target in known and target != me else []) }}"
       # What to send: pairs of a panel and a command.
       send: >-
         {% set ns = namespace(out=[]) %}
@@ -118,7 +118,8 @@ actions:
           {% for id in others %}
             {% set ns.out = ns.out + [[id, {'command': 'ring', 'id': way[0] ~ '.' ~ me ~ '.' ~ target, 'name': known[me].name, 'panel': true, 'timeout': ring_time | int}]] %}
           {% endfor %}
-          {% if not others %}{% set ns.out = [[me, {'command': 'end', 'id': way[0], 'reason': 'failed'}]] %}{% endif %}
+          {% set ns.out = ns.out + [[me, {'command': 'reached', 'id': way[0], 'timeout': ring_time | int} if others
+            else {'command': 'end', 'id': way[0], 'reason': 'failed'}]] %}
         {% elif trigger.id == 'event' and calls and said.event_type == 'ended' %}
           {% for id in others %}{% set ns.out = ns.out + [[id, {'command': 'end', 'id': way[0] ~ '.' ~ me ~ '.' ~ target}]] %}{% endfor %}
         {% elif trigger.id == 'event' and called and said.event_type == 'ended' %}
@@ -129,8 +130,9 @@ actions:
           {% set ns.out = [[way[1], end]] %}
         {% elif trigger.id == 'event' and called and way[2] != 'all' and said.event_type in ['declined', 'busy', 'timeout'] %}
           {% set ns.out = [[way[1], {'command': 'end', 'id': way[0], 'reason': 'unanswered' if said.event_type == 'timeout' else said.event_type}]] %}
+        {# The target is what this panel says; the one that called compares it with whom it has called. #}
         {% elif trigger.id == 'signal' and called %}
-          {% set ns.out = [[way[1], {'command': 'signal', 'id': way[0], 'from': me, 'type': said.type, 'sdp': said.sdp}]] %}
+          {% set ns.out = [[way[1], {'command': 'signal', 'id': way[0], 'from': me, 'target': way[2], 'type': said.type, 'sdp': said.sdp}]] %}
         {% elif trigger.id == 'signal' and calls and said.to | default('') in others %}
           {% set ring = way[0] ~ '.' ~ me ~ '.' ~ target %}
           {% set ns.out = [[said.to, {'command': 'signal', 'id': ring, 'type': said.type, 'sdp': said.sdp}]] %}
@@ -146,16 +148,3 @@ actions:
             payload: >-
               {% from 'kiolauncher.jinja' import kio_sign %}
               {{ kio_sign(known[repeat.item[0]].topic ~ '/intercom/command', repeat.item[1]) }}
-  # Panels that are off say nothing. By now somebody speaks, and then this means nothing, or nobody will.
-  - if:
-      - condition: template
-        value_template: "{{ trigger.id == 'event' and calls and said.event_type == 'call' and others | length > 0 }}"
-    then:
-      - delay:
-          seconds: "{{ ring_time | int + 2 }}"
-      - action: mqtt.publish
-        data:
-          topic: "{{ topic }}/intercom/command"
-          payload: >-
-            {% from 'kiolauncher.jinja' import kio_sign %}
-            {{ kio_sign(topic ~ '/intercom/command', {'command': 'end', 'id': way[0], 'reason': 'unanswered'}) }}

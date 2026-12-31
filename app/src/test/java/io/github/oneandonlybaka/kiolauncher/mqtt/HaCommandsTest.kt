@@ -189,6 +189,19 @@ class HaCommandsTest {
         assertEquals("intercom/command: too many within a minute", problem)
         say("""{"command":"end","id":"a"}""")
         assertEquals("intercom End", done.last())
+        say("""{"command":"targets","targets":[]}""")
+        assertEquals("intercom Targets", done.last())
+    }
+
+    @Test
+    fun `lists of whom to call do not keep a ring away`() {
+        signatureKey = key
+        val commands = commands(open.copy(signedOnly = true, intercomEnabled = true))
+        fun say(text: String) { now += 1; commands.onMessage(t.intercomCommand, signed(t.intercomCommand, text), retained = false) }
+        repeat(40) { say("""{"command":"targets","targets":[]}""") }
+        assertEquals(30, done.size)
+        say(ring)
+        assertEquals(31, done.size)
     }
 
     // Which messages count

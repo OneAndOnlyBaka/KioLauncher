@@ -54,6 +54,12 @@ fun intercomTiles(app: KioApp, call: IntercomCall?): List<Tile> {
     return door + remember(call.camera, call.media) { Gallery.beside(call.camera, call.media).map(app.media::tile) }
 }
 
+/**
+ * What is shown of the intercom while there is a call by [telephone]: that one goes first, but as long as the
+ * microphone is open for the intercom, it must be seen and possible to end it.
+ */
+fun besideTelephone(call: IntercomCall?, telephone: Boolean): IntercomCall? = call.takeIf { !telephone || it?.phase == IntercomPhase.Active }
+
 /** The card of [call] with everything on it wired to the intercom. */
 @Composable
 fun WiredIntercomCard(app: KioApp, call: IntercomCall?, canAnswer: Boolean) {
@@ -61,11 +67,11 @@ fun WiredIntercomCard(app: KioApp, call: IntercomCall?, canAnswer: Boolean) {
     IntercomCard(
         call = call,
         canAnswer = canAnswer,
-        onAnswer = app.intercom::answer,
-        onDecline = app.intercom::decline,
-        onHangUp = app.intercom::hangUp,
+        onAnswer = { app.intercom.answer(call) },
+        onDecline = { app.intercom.decline(call) },
+        onHangUp = { app.intercom.hangUp(call) },
         onMute = app.intercom::mute,
-        onAction = app.intercom::press,
+        onAction = { app.intercom.press(call, it) },
     )
 }
 

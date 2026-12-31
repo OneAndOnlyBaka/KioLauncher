@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import io.github.oneandonlybaka.kiolauncher.ui.call.besideTelephone
 import io.github.oneandonlybaka.kiolauncher.ui.call.intercomTiles
 import io.github.oneandonlybaka.kiolauncher.ui.call.WiredIntercomCard
 import io.github.oneandonlybaka.kiolauncher.intercom.WebRtcLine
@@ -526,8 +527,7 @@ class KioApp : Application() {
         scope.launch {
             phone.call.collect {
                 if (it != null && it.phase != CallPhase.Ringing) {
-                    intercom.hangUp()
-                    intercom.decline()
+                    intercom.stop()
                 }
             }
         }
@@ -735,9 +735,8 @@ class KioApp : Application() {
             val canAnswer = look?.sipAnswerLocked == true || !lock.closed.collectAsState().value
             val active = display.state.collectAsState().value.on
             val speaking by intercom.call.collectAsState()
-            // The telephone goes first; below its card the intercom would only be in the way.
-            val door = speaking.takeIf { calling == null }
-            val tiles = callTiles(this@KioApp, look, calling, messages) + intercomTiles(this@KioApp, door)
+            val door = besideTelephone(speaking, telephone = calling != null)
+            val tiles = callTiles(this@KioApp, look, calling, messages) + intercomTiles(this@KioApp, door.takeIf { calling == null })
             val front = Gallery.front(messages, inCall = calling != null)
             val question = if (calling != null) Gallery.question(messages) else null
             val whole = tiles.isNotEmpty() || front != null
