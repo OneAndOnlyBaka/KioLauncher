@@ -153,6 +153,10 @@ internal fun lowDisplay(): Boolean = LocalConfiguration.current.run {
     screenHeightDp < if (screenHeightDp > screenWidthDp) LOW_UPRIGHT_DP else LOW_DISPLAY_DP
 }
 
+/** Between the cards and the edge of the display. */
+@Composable
+internal fun cardMargin(): Dp = if (lowDisplay()) 8.dp else 16.dp
+
 /** Between the edge of a card and what stands on it. */
 @Composable
 internal fun cardPadding(): Dp = if (lowDisplay()) 16.dp else 24.dp

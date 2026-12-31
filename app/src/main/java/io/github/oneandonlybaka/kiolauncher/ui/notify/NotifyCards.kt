@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -40,12 +41,9 @@ import io.github.oneandonlybaka.kiolauncher.ui.lowDisplay
 import io.github.oneandonlybaka.kiolauncher.ui.guardedBy
 import io.github.oneandonlybaka.kiolauncher.ui.rememberTapGuard
 
-/** How many cards are shown at once; of the others only their number. */
-private const val MAX_CARDS = 3
-
 /**
- * Cards for the waiting messages, newest on top; at most three are shown at once, and how many
- * more are waiting. Three tall cards can be more than the screen holds, so whoever shows them lets them scroll.
+ * Cards for the waiting messages, newest on top; as many as fit at a size one can read ([CardPile]), and on the first how
+ * many more are waiting.
  */
 @Composable
 fun NotifyCards(
@@ -55,30 +53,22 @@ fun NotifyCards(
     modifier: Modifier = Modifier,
     maxWidth: Dp = 560.dp,
 ) {
+    val newest = messages.asReversed()
+    val shown = CardPile.shown(newest, LocalConfiguration.current.screenHeightDp)
     Column(
         modifier.widthIn(max = maxWidth),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        for (message in messages.takeLast(MAX_CARDS).asReversed()) {
-            Card(message, onAnswer = { onAnswer(message, it) }, onDismiss = { onDismiss(message) })
-        }
-        if (messages.size > MAX_CARDS) {
-            Text(
-                "+${messages.size - MAX_CARDS}",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-            )
+        newest.take(shown).forEachIndexed { index, message ->
+            Card(message, waiting = if (index == 0) newest.size - shown else 0, onAnswer = { onAnswer(message, it) }, onDismiss = { onDismiss(message) })
         }
     }
 }
 
+/** [waiting]: so many more are there that are not shown. */
 @Composable
-private fun Card(message: NotifyMessage, onAnswer: (NotifyAction) -> Unit, onDismiss: () -> Unit) {
+private fun Card(message: NotifyMessage, waiting: Int, onAnswer: (NotifyAction) -> Unit, onDismiss: () -> Unit) {
     val shape = RoundedCornerShape(24.dp)
     Column(
         Modifier
@@ -91,6 +81,7 @@ private fun Card(message: NotifyMessage, onAnswer: (NotifyAction) -> Unit, onDis
     ) {
         Row(verticalAlignment = Alignment.Top) {
             TitleAndText(message, Modifier.weight(1f))
+            if (waiting > 0) Text("+$waiting", Modifier.padding(16.dp), style = CardText.note, color = MaterialTheme.colorScheme.onSurfaceVariant)
             DismissButton(message, onDismiss)
         }
         ActionButtons(message, onAnswer)

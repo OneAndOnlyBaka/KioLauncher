@@ -452,15 +452,15 @@ automation:
 
 ### Pictures during a call
 
-While the telephone rings or somebody speaks, messages with pictures wait beneath the call, unless they are meant for it:
+While the telephone rings or somebody speaks, messages wait beneath the call, so that they cannot cover its buttons, unless they are meant for it:
 
 | `call` | The message |
 |---|---|
-| missing or `false` | is not shown during a call if it has pictures; it comes back afterwards |
+| missing or `false` | waits beneath the call and can be answered afterwards; a `timeout` or countdown goes on meanwhile |
 | `true` | is shown at once, and beside the call while there is one |
 | `"only"` | is shown beside a call only and goes when it ends, or after `timeout` (60 seconds if missing) when none comes; both are reported as `timeout` |
 
-This is about calls by telephone. A call of the [intercom](#intercom) brings its own pictures and buttons along; messages with pictures wait beneath it, whatever `call` says.
+This is about calls by telephone. A call of the [intercom](#intercom) brings its own pictures and buttons along; messages wait beneath it, whatever `call` says.
 
 So it does not matter whether the message arrives shortly before or after the first ring:
 

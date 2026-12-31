@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -23,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,6 +73,9 @@ private val CARDS_WIDTH = 560.dp
 /** How far down the cards sit on the tile page, to stay below its head line. */
 private val HEAD_LINE_HEIGHT = 88.dp
 
+/** On a display lower than this the rest of it would leave a card too small to read. */
+private const val HEAD_LINE_FREE_FROM_DP = 420
+
 /**
  * Everything that lies above the pages, from the bottom up: the rest screen with the lock, the
  * assistant, the shade that dims, the quick panel, a message with pictures, ringing alarms and timers, a call, the
@@ -116,6 +118,14 @@ fun BoxScope.Overlays(
         // Above the pictures: that the microphone listens must be seen, and it must be possible to end it.
         AssistLayer(vm, assistState)
     }
+    // Beneath calls and alarms, or a message could cover the button that declines or stops them.
+    MessageCards(
+        vm = vm,
+        messages = Gallery.cards(info.messages, inCall = calling != null),
+        resting = mode.resting,
+        onWidth = { cardsWidth = it },
+        modifier = Modifier.align(Alignment.TopEnd),
+    )
     val speaking by app.intercom.call.collectAsStateWithLifecycle()
     val beside = besideTelephone(speaking, telephone = calling != null)
     val phone = calling
@@ -127,13 +137,6 @@ fun BoxScope.Overlays(
     val onUnlock = { unlocking = true }.takeIf { mode.locked && !info.ringing }
     if (phone != null) CallLayer(app, config, mode, phone, info.messages, beside, onUnlock, alarms) else beside?.let { IntercomLayer(app, config, mode, it, onUnlock, alarms) }
     if (info.ringing && phone == null && beside == null) RingLayer(vm, info)
-    MessageCards(
-        vm = vm,
-        messages = Gallery.cards(info.messages, inCall = calling != null),
-        resting = mode.resting,
-        onWidth = { cardsWidth = it },
-        modifier = Modifier.align(Alignment.TopEnd),
-    )
     if (unlocking) {
         BackHandler { unlocking = false }
         PatternPrompt(
@@ -215,7 +218,9 @@ private fun restConfig(config: Config, night: Boolean, showDashboard: Boolean): 
 /** Above everything, also above the lock: an alarm must always be answerable. */
 @Composable
 private fun RingLayer(vm: HomeViewModel, info: PanelInfo) {
-    Scrim(RING_SCRIM_ALPHA) { WiredRingCards(vm, info) }
+    Scrim(RING_SCRIM_ALPHA) {
+        FittingColumn(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(cardMargin()), 0.dp) { WiredRingCards(vm, info) }
+    }
 }
 
 @Composable
@@ -273,17 +278,21 @@ private fun MessageCards(
     modifier: Modifier,
 ) {
     // On the tile page the cards sit below the head line, so its buttons stay reachable.
-    val belowHeadLine = vm.screen == Screen.Home && !resting && vm.currentPage == ShowPage.Apps
-    NotifyCards(
-        messages = messages,
-        onAnswer = vm.notifications::answer,
-        onDismiss = vm.notifications::dismiss,
-        maxWidth = if (resting) CARDS_WIDTH_RESTING else CARDS_WIDTH,
-        modifier = modifier
+    val belowHeadLine = vm.screen == Screen.Home && !resting && vm.currentPage == ShowPage.Apps &&
+        LocalConfiguration.current.screenHeightDp >= HEAD_LINE_FREE_FROM_DP
+    FittingColumn(
+        modifier
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(CARDS_MARGIN)
             .padding(top = if (belowHeadLine) HEAD_LINE_HEIGHT else 0.dp)
-            .verticalScroll(rememberScrollState())
             .onSizeChanged { onWidth(it.width) },
-    )
+        spacing = 0.dp,
+    ) {
+        NotifyCards(
+            messages = messages,
+            onAnswer = vm.notifications::answer,
+            onDismiss = vm.notifications::dismiss,
+            maxWidth = if (resting) CARDS_WIDTH_RESTING else CARDS_WIDTH,
+        )
+    }
 }

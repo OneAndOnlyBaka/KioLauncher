@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -33,6 +31,8 @@ import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.media.Tile
 import io.github.oneandonlybaka.kiolauncher.notify.Gallery
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyMessage
+import io.github.oneandonlybaka.kiolauncher.ui.FittingColumn
+import io.github.oneandonlybaka.kiolauncher.ui.cardMargin
 import io.github.oneandonlybaka.kiolauncher.ui.cardPadding
 import io.github.oneandonlybaka.kiolauncher.ui.cardSpacing
 import io.github.oneandonlybaka.kiolauncher.ui.lowDisplay
@@ -61,7 +61,7 @@ fun MediaMessage(
             .background(Color.Black.copy(alpha = SCRIM_ALPHA))
             .clickable(interactionSource = null, indication = null) {}
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(16.dp),
+            .padding(cardMargin()),
     ) {
         Surface(Modifier.fillMaxSize(), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
             BoxWithConstraints(Modifier.padding(cardPadding())) {
@@ -69,7 +69,7 @@ fun MediaMessage(
                 if (lowDisplay() && maxWidth > maxHeight) {
                     Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
                         MediaGrid(tiles, active, Modifier.weight(1f).fillMaxHeight())
-                        Column(Modifier.width(this@BoxWithConstraints.maxWidth * CALL_PART).verticalScroll(rememberScrollState()), Arrangement.spacedBy(cardSpacing())) {
+                        FittingColumn(Modifier.width(this@BoxWithConstraints.maxWidth * CALL_PART), cardSpacing()) {
                             Words(app, message)
                         }
                     }
@@ -110,7 +110,7 @@ fun CallScene(
         call()
         if (question != null) Question(app, question)
     }
-    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(cardMargin())) {
         if (maxWidth > maxHeight) {
             val width = if (tiles.isEmpty()) maxWidth else maxWidth * CALL_PART
             Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
@@ -129,7 +129,7 @@ fun CallScene(
 
 @Composable
 private fun CallColumn(modifier: Modifier, content: @Composable () -> Unit) {
-    Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { content() }
+    FittingColumn(modifier, 16.dp) { content() }
 }
 
 @Composable

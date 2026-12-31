@@ -3,6 +3,7 @@ package io.github.oneandonlybaka.kiolauncher.ui.ring
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -12,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -24,6 +26,9 @@ import io.github.oneandonlybaka.kiolauncher.timer.KioTimer
 import io.github.oneandonlybaka.kiolauncher.ui.CardAction
 import io.github.oneandonlybaka.kiolauncher.ui.CardButtons
 import io.github.oneandonlybaka.kiolauncher.ui.CardText
+import io.github.oneandonlybaka.kiolauncher.ui.cardPadding
+import io.github.oneandonlybaka.kiolauncher.ui.cardSpacing
+import io.github.oneandonlybaka.kiolauncher.ui.lowDisplay
 import io.github.oneandonlybaka.kiolauncher.ui.TileLook
 import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
 
@@ -73,6 +78,10 @@ private fun RingCard(of: String, title: String, subtitle: String, later: CardAct
         shadowElevation = 12.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
+        if (lowDisplay()) {
+            LowRingCard(of, title, subtitle, later, off)
+            return@Surface
+        }
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 title,
@@ -85,5 +94,17 @@ private fun RingCard(of: String, title: String, subtitle: String, later: CardAct
             Text(subtitle, style = CardText.state, color = MaterialTheme.colorScheme.onSurfaceVariant)
             CardButtons(listOf(later, off), of = of, Modifier.padding(top = 12.dp))
         }
+    }
+}
+
+/** With everything it says in one line, so that it has room below a call. */
+@Composable
+private fun LowRingCard(of: Any, title: String, subtitle: String, later: CardAction, off: CardAction) {
+    Column(Modifier.padding(cardPadding()), verticalArrangement = Arrangement.spacedBy(cardSpacing())) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(title, Modifier.weight(1f, fill = false), style = CardText.name, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = CardText.state, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        CardButtons(listOf(later, off), of = of)
     }
 }
