@@ -716,8 +716,9 @@ class KioApp : Application() {
 
     /** Shows waiting messages and whatever rings above other apps whenever the launcher is not in front. */
     private fun watchOverlay() = scope.launch(Dispatchers.Main) {
-        combine(notifications.messages, ringingNow, launcherInFront, assist.state, combine(phone.call, intercom.call, ::Pair)) { messages, ringing, inFront, assistant, calling ->
-            Triple(Gallery.outsideCall(messages).isNotEmpty() || assistant.visible || calling.first != null || calling.second != null, ringing, inFront)
+        combine(notifications.messages, ringingNow, launcherInFront, assist.state, combine(phone.call, intercom.call, KioAccessibilityService.connected, ::Triple)) { messages, ringing, inFront, assistant, (telephone, talk, service) ->
+            // [service] is not read below, but the cards have to be opened anew when it comes or goes.
+            listOf(Gallery.outsideCall(messages).isNotEmpty() || assistant.visible || telephone != null || talk != null, ringing, inFront, service)
         }.distinctUntilChanged().collect { (hasMessages, ringing, inFront) ->
             if (inFront || !(hasMessages || ringing)) {
                 overlay.hide()
