@@ -113,6 +113,7 @@ internal fun TitleAndText(message: NotifyMessage, modifier: Modifier = Modifier)
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        message.gauge?.let { MessageGauge(it, message.since) }
     }
 }
 

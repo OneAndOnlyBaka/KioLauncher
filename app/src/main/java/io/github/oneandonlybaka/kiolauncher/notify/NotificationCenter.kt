@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.notify
 
+import io.github.oneandonlybaka.kiolauncher.board.Gauge
 import io.github.oneandonlybaka.kiolauncher.data.replaceWith
 import java.io.File
 import kotlin.coroutines.coroutineContext
@@ -103,7 +104,7 @@ class NotificationCenter(
             is NotifyCommand.Remove -> remove(command.id)
             is NotifyCommand.Update -> update(command)
             is NotifyCommand.Show -> {
-                val message = command.message
+                val message = begun(command.message)
                 timeouts.remove(message.id)?.cancel()
                 expires.remove(message.id)
                 // The oldest make room: without a limit, messages that never end would pile up, on the panel and in the file.
@@ -125,13 +126,22 @@ class NotificationCenter(
         }
     }
 
+    /** A countdown runs from now. */
+    private fun begun(message: NotifyMessage): NotifyMessage {
+        val since = if (message.gauge is Gauge.Countdown) now() else 0
+        return if (message.since == since) message else message.copy(since = since)
+    }
+
     /** Keeps its place, its buttons and its end; one that is gone already does not come back. */
     private fun update(command: NotifyCommand.Update) {
         val before = _messages.value.firstOrNull { it.id == command.id } ?: return
-        val after = before.copy(media = command.media)
+        val gauge = command.gauge ?: before.gauge
+        val changed = before.copy(media = command.media ?: before.media, gauge = gauge)
+        val after = if (command.gauge != null) begun(changed) else changed
         if (after.isEmpty) return remove(command.id)
         _messages.update { list -> list.map { if (it.id == command.id) after else it } }
-        save()
+        // Not at each percent: that would wear the memory, and after a restart the next one comes soon.
+        if (command.media != null || before.gauge !is Gauge.Percent || gauge !is Gauge.Percent) save()
         if (command.wake) onWake()
     }
 
@@ -149,8 +159,9 @@ class NotificationCenter(
         onResult(type, message.id, action)
     }
 
-    /** The pictures changed in the moment somebody touched a button: it is still the same question. */
-    private fun isUpdateOf(now: NotifyMessage, before: NotifyMessage) = now.media != before.media && now.copy(media = before.media) == before
+    /** The pictures or the gauge changed in the moment somebody touched a button: it is still the same question. */
+    private fun isUpdateOf(now: NotifyMessage, before: NotifyMessage) =
+        now != before && now.copy(media = before.media, gauge = before.gauge, since = before.since) == before
 
     private fun remove(id: String) {
         timeouts.remove(id)?.cancel()

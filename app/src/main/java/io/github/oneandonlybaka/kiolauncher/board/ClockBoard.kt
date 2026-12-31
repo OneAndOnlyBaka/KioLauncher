@@ -2,14 +2,6 @@
 package io.github.oneandonlybaka.kiolauncher.board
 
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
-import io.github.oneandonlybaka.kiolauncher.timer.TimerJson
-
-/** What a gauge shows at one moment. */
-sealed interface Reading {
-    /** Filled to [part], 0 to 1, with [figures] beside it. */
-    data class Bar(val part: Float, val figures: String, val countdown: Boolean) : Reading
-    data object Spinner : Reading
-}
 
 /** One line on the clock, as it is at one moment. */
 data class BoardLine(
@@ -102,18 +94,8 @@ object ClockBoard {
             text = item.text,
             tone = item.tone,
             icon = item.icon ?: item.tone.icon,
-            reading = reading(item.gauge, since, now),
+            reading = item.gauge?.let { Reading.of(it, since, now) },
             turn = if (group.size > 1) "${index + 1}/${group.size}" else null,
         )
-    }
-
-    private fun reading(gauge: Gauge?, since: Long, now: Long): Reading? = when (gauge) {
-        null -> null
-        Gauge.Spinner -> Reading.Spinner
-        is Gauge.Percent -> Reading.Bar(gauge.value / 100f, "${gauge.value}\u00A0%", countdown = false)
-        is Gauge.Countdown -> {
-            val left = (since + gauge.duration - now).coerceIn(0, gauge.duration)
-            Reading.Bar(1f - left.toFloat() / gauge.duration, TimerJson.clock(left), countdown = true)
-        }
     }
 }

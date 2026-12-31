@@ -36,7 +36,7 @@ and dim the display and ask you questions.
 - Your dashboard is embedded as a page. Home Assistant can bring a view to the front, such as the door
   camera when the bell rings.
 - Messages bring pictures and camera streams along, several at once, in the order Home Assistant gives; during a call only those
-  meant for it.
+  meant for it. They also show progress or a countdown.
 - **An intercom without a telephone system:** a doorbell in Home Assistant rings with picture, conversation and buttons of your own, and panels
   call each other, also several at once. Two blueprints set it up. A conversation begins by a touch only.
 - Sensors without the companion app: light, proximity, battery, Wi-Fi, and motion by the front camera,

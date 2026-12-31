@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.notify
 
+import io.github.oneandonlybaka.kiolauncher.board.Gauge
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -153,5 +154,37 @@ class NotifyJsonTest {
         val text = """[{"id":"a","message":"x","expires_at":-5}, {"id":"b","message":"x","expires_at":"soon"}, {"id":"c","message":"x","timeout":-1},
             {"id":"d","message":"x","actions":[{"label":"no id"}]}, [], "x", {"id":"e","title":"T","expires_at":12}]"""
         assertEquals(listOf("a" to 0L, "b" to 0L, "e" to 12L), NotifyJson.restore(text).map { it.message.id to it.expiresAt })
+    }
+
+    @Test
+    fun `a message shows a bar, a spinner or a countdown`() {
+        fun gauge(fields: String) = shown("""{"message":"x",$fields}""")!!.gauge
+        assertEquals(Gauge.Percent(68), gauge(""""progress":68"""))
+        assertEquals(Gauge.Percent(68), gauge(""""progress":"67.6""""))
+        assertEquals(Gauge.Spinner, gauge(""""progress":"spinner""""))
+        assertEquals(Gauge.Countdown(90_000), gauge(""""countdown":90"""))
+        assertEquals(Gauge.Countdown(90_000), gauge(""""countdown":"00:01:30","progress":null"""))
+        // As a template gives it when it has no number.
+        assertNull(gauge(""""progress":null"""))
+        val bad = listOf(""""progress":101""", """"progress":-1""", """"progress":"soon"""", """"progress":"NaN"""", """"progress":[5]""", """"progress":true""",
+            """"countdown":0""", """"countdown":"soon"""", """"countdown":{}""", """"countdown":90000""", """"progress":5,"countdown":60""")
+        for (field in bad) assertNull(field, NotifyJson.parse("""{"message":"x",$field}"""))
+    }
+
+    @Test
+    fun `a gauge alone is no message, but can be changed alone`() {
+        assertEquals(NotifyCommand.Remove("wash"), NotifyJson.parse("""{"id":"wash","message":"","progress":50}"""))
+        assertEquals(NotifyCommand.Update("wash", null, false, Gauge.Percent(50)), NotifyJson.parse("""{"id":"wash","update":true,"progress":50}"""))
+        assertEquals(NotifyCommand.Update("wash", emptyList(), false, Gauge.Spinner), NotifyJson.parse("""{"id":"wash","update":true,"progress":"spinner","media":[]}"""))
+        assertNull(NotifyJson.parse("""{"id":"wash","update":true}"""))
+        assertNull(NotifyJson.parse("""{"id":"wash","update":true,"progress":null}"""))
+        assertNull(NotifyJson.parse("""{"id":"wash","update":true,"progress":200,"media":[]}"""))
+    }
+
+    @Test
+    fun `gauges come back as they were stored, a countdown with its beginning`() {
+        val stored = listOf(Gauge.Percent(5) to 0L, Gauge.Spinner to 0L, Gauge.Countdown(90_000) to 1_800_000_000_000)
+            .map { (gauge, since) -> StoredMessage(NotifyMessage("a", "", "x", emptyList(), 0, false, gauge = gauge, since = since), 0) }
+        assertEquals(stored, NotifyJson.restore(NotifyJson.store(stored)))
     }
 }

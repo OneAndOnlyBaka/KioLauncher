@@ -42,7 +42,7 @@ pub alarm/set '{"id":"doc1","name":"Work","time":"06:45","days":["mon","tue","we
 | `clock-<style>.png` | `clock forest` … for all eight styles; `photos` needs pictures made for this (no private photos, nothing with a logo), uploaded on the setup page or in a folder |
 | `clock-items.png` | Four clocks at half size on one picture, each with three items sent to `clock/item` (`docs/homeassistant.md`, Items on the clock); remove them by `id` afterwards |
 | `lock-pattern.png` | `clock forest`, tap the clock, wait one second (later the pad fades) |
-| `message.png` | `pub notify` with a title, a text and two actions; remove it with the same id and an empty message |
+| `message.png` | On a clock, so that no app icons show: two `pub notify`, one of them with `progress`, each with a title, a text and two actions; remove them with the same ids and an empty message |
 | `home-timers.png` | two `pub timer/set`, then `tiles` |
 | `alarms.png` | tap **Alarm** in the head line |
 | `call-ringing.png`, `call-active.png` | door call from the test backend, then `pub call/command answer` |

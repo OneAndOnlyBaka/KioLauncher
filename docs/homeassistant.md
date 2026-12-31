@@ -271,7 +271,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 | `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller`, `call_other` and `intercom` with the tablet's signature, where [signed commands](#signed-commands) are in use |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
-| `notify` | to tablet | A message, also with pictures and camera streams, see below |
+| `notify` | to tablet | A message, also with pictures, camera streams, progress or a countdown, see below |
 | `notify/response` | from tablet | What happened to a message |
 | `clock/item` | to tablet | A line on the clock with colour, icon, progress or countdown, see [Items on the clock](#items-on-the-clock) |
 | `announce`, `announce/error` | to / from tablet | Something to speak or play; what went wrong with it |
@@ -345,6 +345,44 @@ automation:
           entity_id: light.front_door
 ```
 
+### Progress and countdown in a message
+
+A message can show how far something is, below its text and above its buttons. This works together with pictures and cameras too:
+
+```json
+{"id": "washer", "title": "Washing machine", "message": "Spinning", "progress": 68, "actions": [{"id": "pause", "label": "Pause"}]}
+{"id": "vacuum", "title": "Vacuum", "message": "Cleaning the living room", "progress": "spinner"}
+{"id": "alarm", "title": "Alarm system", "message": "Arms itself", "countdown": 45, "timeout": 45, "actions": [{"id": "stop", "label": "Cancel"}]}
+```
+
+| Field | Meaning |
+|---|---|
+| `progress` | 0 to 100 for a bar, or `"spinner"` for something that goes on for an unknown time |
+| `countdown` | Instead of `progress`: a duration as for [timers](#timers), up to 24 hours. It runs on the tablet, shows the time left and does not ring. It goes on after a restart |
+
+At its end a countdown stands at 0:00 and nothing else happens: the message goes with its `timeout`, which you can set to the same time.
+A message with a value that cannot be used, or with both fields, is refused as a whole. Without title, text and pictures, a gauge alone is no message.
+
+To move the bar on, send only the new value with `update`. The message keeps its place, buttons and timeout, the display is not switched on, and nobody
+who is just about to touch a button loses it. A message that has been answered or closed does not come back. The tablet takes 30 updates a
+minute, those of pictures included.
+
+```yaml
+automation:
+  - alias: Progress of the washing machine
+    triggers:
+      - trigger: state
+        entity_id: sensor.washer_progress
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: kiolauncher/<id>/notify
+          payload: >
+            {"id": "washer", "update": true, "progress": {{ states('sensor.washer_progress') | float(0) }}}
+```
+
+For something that should be seen all day without a question, an [item on the clock](#items-on-the-clock) is the better place.
+
 ### Pictures and cameras in a message
 
 With `media` the message takes nearly the whole display and shows pictures and camera streams side by side, with the text and
@@ -372,6 +410,8 @@ data:
 | `priority` | A whole number, 0 if missing. Higher ones come first; equal ones keep the order of the list |
 | `call` | Whether the message is shown during a call, see [below](#pictures-during-a-call) |
 
+Other messages that came before it wait beneath it; newer ones lie on top.
+
 Up to four are shown at once, fewer where they would become too small. The others are on further pages, reached with the arrows or by swiping. Only
 the streams in sight run, without sound, and none while the display is off.
 
@@ -389,7 +429,7 @@ cameras.
 A stream that breaks off or stands still is started again by itself. Home Assistant may hand out the last picture of a camera that is gone; the tablet cannot
 tell it from a new one.
 
-**Bringing a camera to the front.** With `update` only the pictures of a message that is still waiting are replaced; its text, buttons
+**Bringing a camera to the front.** With `update` only the pictures of a message that is still waiting are replaced, or its [progress](#progress-and-countdown-in-a-message); its text, buttons
 and timeout stay, and streams that go on being shown are not interrupted. If the panel is on another page it goes back to the first, unless somebody has turned the pages in the last ten
 seconds. A message that has been answered or closed does not come back.
 
@@ -419,6 +459,8 @@ While the telephone rings or somebody speaks, messages with pictures wait beneat
 | missing or `false` | is not shown during a call if it has pictures; it comes back afterwards |
 | `true` | is shown at once, and beside the call while there is one |
 | `"only"` | is shown beside a call only and goes when it ends, or after `timeout` (60 seconds if missing) when none comes; both are reported as `timeout` |
+
+This is about calls by telephone. A call of the [intercom](#intercom) brings its own pictures and buttons along; messages with pictures wait beneath it, whatever `call` says.
 
 So it does not matter whether the message arrives shortly before or after the first ring:
 

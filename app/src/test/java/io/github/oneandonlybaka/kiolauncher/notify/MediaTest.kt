@@ -107,7 +107,9 @@ class MediaTest {
         val only = message("only", camera("c"), call = CallUse.Only)
         val all = listOf(card, also, pictures, question, only)
 
-        assertEquals(listOf(card, question), Gallery.cards(all, inCall = false))
+        // The older card waits beneath the pictures instead of covering them.
+        assertEquals(listOf(question), Gallery.cards(all, inCall = false))
+        assertEquals(listOf(card, question), Gallery.cards(listOf(card, question, only), inCall = false))
         assertEquals(pictures, Gallery.front(all, inCall = false))
         assertEquals(also, Gallery.front(all - pictures, inCall = false))
         assertNull(Gallery.front(listOf(card, only), inCall = false))

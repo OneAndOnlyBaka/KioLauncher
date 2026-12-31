@@ -1,19 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.board
 
+import io.github.oneandonlybaka.kiolauncher.board.GaugeJson.store
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.text
-import io.github.oneandonlybaka.kiolauncher.timer.TimerJson
-import kotlin.math.roundToInt
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
@@ -32,17 +29,6 @@ enum class Tone(val id: String, val icon: String?) {
     /** Who comes first where there is not room for all; everything that is not urgent counts the same. */
     val level: Int get() = if (urgent) ordinal else Info.ordinal
     val urgent: Boolean get() = this == Alarm || this == Warning
-}
-
-/** How far something is. */
-sealed interface Gauge {
-    data class Percent(val value: Int) : Gauge
-
-    /** It goes on, and nobody knows for how long. */
-    data object Spinner : Gauge
-
-    /** Runs down on the tablet, silently; [duration] in milliseconds from the moment the item came. */
-    data class Countdown(val duration: Long) : Gauge
 }
 
 /** One thing Home Assistant wants to be seen on the clock. */
@@ -88,7 +74,6 @@ object ClockItemJson {
     /** A countdown that is over stays this long at zero. */
     const val AFTER_COUNTDOWN_MS = 60_000L
     private const val MAX_ICON = 100
-    private const val SPINNER = "spinner"
     private val NAME = Regex("[A-Za-z0-9_.-]{1,64}")
 
     /** Blanks and breaks, control characters, and those that turn the writing direction. */
@@ -96,7 +81,7 @@ object ClockItemJson {
 
     /** More marks on one letter than any language needs would paint over the neighbouring lines. */
     private val HEAPED = Regex("(\\p{M}{4})[\\p{M}\\u200C\\u200D]+")
-    private val KEYS = setOf("id", "text", "category", "tone", "icon", "progress", "countdown", "timeout")
+    private val KEYS = setOf("id", "text", "category", "tone", "icon", "timeout") + GaugeJson.KEYS
 
     /** Returns null if the payload is not usable. */
     fun parse(payload: String): ClockItemCommand? {
@@ -117,22 +102,9 @@ object ClockItemJson {
         val category = if ("category" in json) json.text("category")?.takeIf { it.matches(NAME) } ?: return null else null
         val tone = if ("tone" in json) Tone.entries.find { it.id == json.text("tone") } ?: return null else Tone.Neutral
         val icon = if ("icon" in json) json.text("icon")?.trim()?.takeIf { it.length <= MAX_ICON } ?: return null else null
-        if ("progress" in json && "countdown" in json) return null
-        val gauge = when {
-            "progress" in json -> progress(json["progress"]) ?: return null
-            "countdown" in json -> Gauge.Countdown(TimerJson.parseDuration(json["countdown"] as? JsonPrimitive) ?: return null)
-            else -> null
-        }
+        val gauge = GaugeJson.parse(json) { return null }
         val timeout = if ("timeout" in json) (json["timeout"] as? JsonPrimitive)?.intOrNull?.takeIf { it in 1..MAX_TIMEOUT_SECONDS } ?: return null else DEFAULT_TIMEOUT_SECONDS
         return ClockItem(id, text, category, tone, icon?.ifEmpty { null }, gauge, timeout)
-    }
-
-    /** A number, also one written as a text or with a fraction, as templates in Home Assistant make them. */
-    private fun progress(raw: JsonElement?): Gauge? {
-        val value = raw as? JsonPrimitive ?: return null
-        if (value.isString && value.content == SPINNER) return Gauge.Spinner
-        val number = value.content.trim().toDoubleOrNull() ?: value.doubleOrNull ?: return null
-        return if (number in 0.0..100.0) Gauge.Percent(number.roundToInt()) else null
     }
 
     /** Ends between two words, unless the last one is so long that much would be lost. */
@@ -152,12 +124,7 @@ object ClockItemJson {
                 item.category?.let { put("category", it) }
                 put("tone", item.tone.id)
                 item.icon?.let { put("icon", it) }
-                when (val gauge = item.gauge) {
-                    is Gauge.Percent -> put("progress", gauge.value)
-                    Gauge.Spinner -> put("progress", SPINNER)
-                    is Gauge.Countdown -> put("countdown", gauge.duration / 1000)
-                    null -> Unit
-                }
+                store(item.gauge)
                 put("timeout", item.timeoutSeconds)
                 put("since", since)
             },
