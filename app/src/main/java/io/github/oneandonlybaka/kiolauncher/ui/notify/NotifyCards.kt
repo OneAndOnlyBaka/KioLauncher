@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -42,7 +40,7 @@ private const val MAX_CARDS = 3
 
 /**
  * Cards for the waiting messages, newest on top; at most three are shown at once, and how many
- * more are waiting. Three tall cards can be more than the screen holds, so the list scrolls.
+ * more are waiting. Three tall cards can be more than the screen holds, so whoever shows them lets them scroll.
  */
 @Composable
 fun NotifyCards(
@@ -53,7 +51,7 @@ fun NotifyCards(
     maxWidth: Dp = 560.dp,
 ) {
     Column(
-        modifier.widthIn(max = maxWidth).verticalScroll(rememberScrollState()),
+        modifier.widthIn(max = maxWidth),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

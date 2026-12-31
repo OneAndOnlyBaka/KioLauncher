@@ -104,6 +104,11 @@ object Gallery {
         atCall(messages).firstOrNull { it.title.isNotEmpty() || it.message.isNotEmpty() || it.actions.isNotEmpty() }
 
     /** The pictures of [messages] by priority; equal ones as they were sent. The same one is shown once. */
-    fun inOrder(messages: List<NotifyMessage>): List<Media> =
-        messages.flatMap { it.media }.sortedByDescending { it.priority }.distinctBy { it.key }
+    fun inOrder(messages: List<NotifyMessage>): List<Media> = sorted(messages.flatMap { it.media })
+
+    /** What goes with a call through the intercom beside the pictures of its [cameras], which are shown anyway. */
+    fun beside(cameras: List<String>, media: List<Media>): List<Media> =
+        sorted(media).filterNot { it.kind == Media.Kind.Camera && it.source in cameras }
+
+    private fun sorted(media: List<Media>) = media.sortedByDescending { it.priority }.distinctBy { it.key }
 }

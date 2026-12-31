@@ -75,6 +75,7 @@ class SettingsFormStateTest {
         sipTargets = mutableStateOf(config.sipTargets.joinToString("\n")),
         sipAnswerLocked = mutableStateOf(config.sipAnswerLocked),
         sipRemoteCalls = mutableStateOf(config.sipRemoteCalls),
+        intercomEnabled = mutableStateOf(config.intercomEnabled),
         lockRemoteUnlock = mutableStateOf(config.lockRemoteUnlock),
         mqttCertPin = mutableStateOf(config.mqttCertPin),
         colorTheme = mutableStateOf(config.colorTheme),

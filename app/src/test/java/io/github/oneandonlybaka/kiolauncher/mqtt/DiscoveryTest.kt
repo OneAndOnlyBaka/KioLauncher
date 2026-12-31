@@ -106,7 +106,7 @@ class DiscoveryTest {
                 "homeassistant/status", "kiolauncher/ab12cd34/availability", "kiolauncher/ab12cd34/alarm/set",
                 "kiolauncher/ab12cd34/alarm/vacation", "kiolauncher/ab12cd34/alarm/command",
                 "kiolauncher/ab12cd34/timer/set", "kiolauncher/ab12cd34/timer/command", "kiolauncher/ab12cd34/announce",
-                "kiolauncher/ab12cd34/call/command", "kiolauncher/ab12cd34/clock/item",
+                "kiolauncher/ab12cd34/call/command", "kiolauncher/ab12cd34/clock/item", "kiolauncher/ab12cd34/intercom/command",
             ),
             topics.subscriptions,
         )
@@ -197,7 +197,7 @@ class DiscoveryTest {
                 "select/rest_display", "number/screen_timeout", "number/idle_dim", "number/idle_rest",
                 "binary_sensor/audio_playing", "button/player_start", "button/player_stop", "button/assist",
                 "sensor/assist_state", "sensor/call", "sensor/caller", "sensor/call_other", "sensor/phone",
-                "button/call_answer", "button/call_hang_up", "sensor/next_alarm", "sensor/alarms_paused_until", "event/alarm_event",
+                "button/call_answer", "button/call_hang_up", "sensor/intercom", "event/intercom_event", "sensor/next_alarm", "sensor/alarms_paused_until", "event/alarm_event",
                 "sensor/timers_active", "sensor/next_timer", "event/timer_event", "number/sleep_timer", "event/notify_response", "sensor/battery",
                 "binary_sensor/charging", "sensor/power_source", "sensor/battery_temperature", "sensor/battery_health",
                 "light/display", "number/volume_media", "number/volume_alarm", "number/volume_notification",

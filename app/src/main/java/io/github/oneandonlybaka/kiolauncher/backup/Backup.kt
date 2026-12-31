@@ -95,6 +95,7 @@ object Backup {
                 put("door_camera", config.doorCamera)
                 put("door_camera_user", config.doorCameraUser)
                 put("sip_answer_locked", config.sipAnswerLocked)
+                put("intercom_enabled", config.intercomEnabled)
                 put("sip_remote_calls", config.sipRemoteCalls)
             })
             put("alarms", Json.parseToJsonElement(AlarmJson.encode(alarms)))
@@ -238,6 +239,7 @@ object Backup {
             take("allow_plain") { value -> bool(value)?.let { copy(allowPlain = allowPlain && it) } }
             take("remote_config") { value -> bool(value)?.let { copy(remoteConfig = remoteConfig && it) } }
             take("lock_remote_unlock") { value -> bool(value)?.let { copy(lockRemoteUnlock = lockRemoteUnlock && it) } }
+            take("intercom_enabled") { value -> bool(value)?.let { copy(intercomEnabled = intercomEnabled && it) } }
             take("sip_remote_calls") { value -> bool(value)?.let { copy(sipRemoteCalls = sipRemoteCalls && it) } }
             // What a locked panel still does is widened at the tablet only.
             take("sip_answer_locked") { value -> bool(value)?.let { copy(sipAnswerLocked = sipAnswerLocked && it) } }
@@ -271,7 +273,7 @@ object Backup {
     /** The part beside the shared one. */
     private val TABLET = setOf(
         "device_id", "mqtt_topic", "mqtt_host", "mqtt_port", "mqtt_tls", "allow_plain", "mqtt_user", "remote_config", "lock_remote_unlock",
-        "sip_enabled", "sip_server", "sip_user", "sip_transport", "sip_answer_locked", "sip_remote_calls",
+        "sip_enabled", "sip_server", "sip_user", "sip_transport", "sip_answer_locked", "sip_remote_calls", "intercom_enabled",
         "door_camera", "door_camera_user",
     )
     private val TRANSPORTS = setOf("udp", "tcp", "tls")

@@ -116,7 +116,7 @@ private class PlaybackThread(private val onFailure: (RuntimeException) -> Unit) 
 }
 
 /** Shows a video as large as it fits, without distorting it. */
-private class FittedVideo(context: Context) : ViewGroup(context) {
+internal class FittedVideo(context: Context) : ViewGroup(context) {
     val texture = TextureView(context).also(::addView)
     private var ratio = 0f
 

@@ -447,6 +447,7 @@
     <string name="call_mute">Wyłącz mikrofon</string>
     <string name="call_unmute">Włącz mikrofon</string>
     <string name="call_locked">Odblokuj tablet, aby odebrać.</string>
+    <string name="unlock">Odblokuj</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Zegar</string>
     <string name="setup_web_clock_color">Kolor zegara</string>
@@ -618,4 +619,21 @@
     <string name="entity_last_boot">Ostatnie uruchomienie</string>
     <string name="entity_version">Wersja launchera</string>
     <string name="entity_foreground_app">Aplikacja na pierwszym planie</string>
+    <string name="intercom">Interkom</string>
+    <string name="intercom_hint">Home Assistant może tu zadzwonić z drzwi lub z innego panelu, z obrazem, dźwiękiem w obie strony i przyciskami. Mikrofon włącza się tylko wtedy, gdy ktoś dotknie „Odbierz” lub zadzwoni stąd, i tylko do rozłączenia.</string>
+    <string name="intercom_enabled">Interkom przez Home Assistant</string>
+    <string name="intercom_needs_signature">Działa tylko wtedy, gdy tablet przyjmuje wyłącznie podpisane polecenia. W przeciwnym razie każdy z dostępem do brokera mógłby zadzwonić pod fałszywą nazwą i podsłuchiwać.</string>
+    <string name="intercom_unavailable">Niemożliwe na tym tablecie: interkom wymaga procesora ARM.</string>
+    <string name="intercom_no_microphone">Launcher nie może używać mikrofonu: słyszysz drugą stronę, ale ona nie słyszy ciebie.</string>
+    <string name="intercom_connecting">Łączenie …</string>
+    <string name="intercom_listen_only">Możesz słuchać, ale nie mówić.</string>
+    <string name="intercom_no_sound">Stąd nie ma dźwięku.</string>
+    <string name="intercom_unanswered">Nikt nie odebrał</string>
+    <string name="intercom_busy">Zajęte</string>
+    <string name="intercom_declined">Odrzucono</string>
+    <string name="intercom_failed">Brak połączenia</string>
+    <string name="intercom_merge">Połącz razem</string>
+    <string name="intercom_away">Druga strona zawiesiła rozmowę.</string>
+    <string name="entity_intercom">Interkom</string>
+    <string name="entity_intercom_event">Zdarzenie interkomu</string>
 </resources>

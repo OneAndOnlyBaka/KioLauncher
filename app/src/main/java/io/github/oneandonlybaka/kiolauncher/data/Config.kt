@@ -193,6 +193,11 @@ data class Config(
     val sipAnswerLocked: Boolean = true,
     /** Whether Home Assistant may start and answer calls. Off by default and never set over MQTT: either opens the microphone. */
     val sipRemoteCalls: Boolean = false,
+    /**
+     * Whether Home Assistant may let doors and other panels ring here. Off by default and never set over MQTT; works only
+     * with [signedOnly]. Even then the microphone opens by a touch only.
+     */
+    val intercomEnabled: Boolean = false,
     /** Whether Home Assistant may lift the pattern lock. Off by default and never set over MQTT: messages are not signed. */
     val lockRemoteUnlock: Boolean = false,
     /**

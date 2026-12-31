@@ -447,6 +447,7 @@
     <string name="call_mute">Microfoon uit</string>
     <string name="call_unmute">Microfoon aan</string>
     <string name="call_locked">Ontgrendel de tablet om op te nemen.</string>
+    <string name="unlock">Ontgrendelen</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Klok</string>
     <string name="setup_web_clock_color">Kleur van de klok</string>
@@ -618,4 +619,21 @@
     <string name="entity_last_boot">Laatste herstart</string>
     <string name="entity_version">Launcherversie</string>
     <string name="entity_foreground_app">App op de voorgrond</string>
+    <string name="intercom">Intercom</string>
+    <string name="intercom_hint">Home Assistant kan hier een deur of een ander paneel laten bellen, met beeld, geluid in beide richtingen en knoppen. De microfoon gaat alleen open als iemand “Opnemen” aantikt of vanaf hier belt, en alleen tot er wordt opgehangen.</string>
+    <string name="intercom_enabled">Intercom via Home Assistant</string>
+    <string name="intercom_needs_signature">Werkt alleen zolang de tablet uitsluitend ondertekende opdrachten accepteert. Anders zou iedereen bij de broker onder een valse naam kunnen bellen en meeluisteren.</string>
+    <string name="intercom_unavailable">Niet mogelijk op deze tablet: de intercom heeft een ARM-processor nodig.</string>
+    <string name="intercom_no_microphone">De launcher mag de microfoon niet gebruiken: jij hoort de andere kant, maar die hoort jou niet.</string>
+    <string name="intercom_connecting">Verbinden …</string>
+    <string name="intercom_listen_only">Je kunt horen, maar niet spreken.</string>
+    <string name="intercom_no_sound">Geen geluid van hier.</string>
+    <string name="intercom_unanswered">Niemand nam op</string>
+    <string name="intercom_busy">Bezet</string>
+    <string name="intercom_declined">Geweigerd</string>
+    <string name="intercom_failed">Geen verbinding</string>
+    <string name="intercom_merge">Samenvoegen</string>
+    <string name="intercom_away">De andere kant heeft je in de wacht gezet.</string>
+    <string name="entity_intercom">Intercom</string>
+    <string name="entity_intercom_event">Intercomgebeurtenis</string>
 </resources>

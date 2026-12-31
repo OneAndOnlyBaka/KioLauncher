@@ -115,7 +115,7 @@ object NotifyJson {
     }
 
     /** The buttons of a message; none if the field is missing, null if it is not a list of buttons with an id each. */
-    private fun parseActions(raw: JsonElement?): List<NotifyAction>? {
+    internal fun parseActions(raw: JsonElement?): List<NotifyAction>? {
         if (raw == null) return emptyList()
         if (raw !is JsonArray) return null
         return raw.map { item ->

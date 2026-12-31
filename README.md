@@ -37,6 +37,8 @@ and dim the display and ask you questions.
   camera when the bell rings.
 - Messages bring pictures and camera streams along, several at once, in the order Home Assistant gives; during a call only those
   meant for it.
+- **An intercom without a telephone system:** a doorbell in Home Assistant rings with picture, conversation and buttons of your own, and panels
+  call each other, also several at once. Two blueprints set it up. A conversation begins by a touch only.
 - Sensors without the companion app: light, proximity, battery, Wi-Fi, and motion by the front camera,
   whose pictures are compared on the tablet and never stored or sent.
 
@@ -110,7 +112,7 @@ the tablet to it, for shops and signs as much as for homes.
 | | KioLauncher with Home Assistant | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
 | **Waking up with light** | An automation [brightens the lamps in the room](docs/homeassistant.md#lights-with-the-alarm), before the alarm or with it | A sunrise on the screen | – |
-| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet; [calls](docs/homeassistant.md#telephone) through your SIP telephone system | Built-in voice and video calls between kiosks | Spoken text from Home Assistant |
+| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet; calls between panels, sound only, through [Home Assistant](docs/homeassistant.md#intercom) or your [SIP telephone system](docs/homeassistant.md#telephone) | Built-in voice and video calls between kiosks | Spoken text from Home Assistant |
 | **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), such as the door camera when the bell rings | Views of its own in the app | Any page; Home Assistant can load another one |
 | **Several tablets** | [Settings sent by Home Assistant](docs/homeassistant.md#settings-from-home-assistant), the same to each | Built-in fleet management | Settings sent by Home Assistant, or Fully Cloud, partly by subscription |
 | **Stopping the alarm by voice** | [Sentences you choose](docs/homeassistant.md#stopping-the-alarm-by-voice) in Home Assistant | Built-in stop word | – |
@@ -124,7 +126,7 @@ the tablet to it, for shops and signs as much as for homes.
 | **Connection** | MQTT with discovery; nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
 | **Cards from Home Assistant** | Up to four answer buttons, pictures and live cameras, over other apps and the lock | Pictures and Markdown; reports a tap on the card | Text over the screen |
 | **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, spoken phrase, skipping from the screensaver | – |
-| **Door intercom** | SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold and a second call | SIP through plugins made by others | – |
+| **Door intercom** | A doorbell in Home Assistant with picture, conversation and up to four buttons; or a SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold and a second call | SIP through plugins made by others | – |
 | **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Clock, animated weather, night sky, photos, Immich | Websites, photos, videos, a simple clock |
 | **Licence** | GPL: use, change and pass on, also commercially | CC BY-NC-ND 4.0: free for personal use, source is public, no passing on of changed versions; plugins are allowed | Commercial: 8.90 € plus tax once per device for the PLUS features, among them kiosk mode, screensaver and what Home Assistant needs; free to try |
 | **Sent to the developer** | Nothing | Anonymized usage data and crash reports, can be switched off | Crash reports and a licence check; no usage data |
@@ -150,6 +152,9 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video in the call itself. On the test tablet, echo is handled by
   letting only one side be heard at a time.
+- **The intercom through Home Assistant** has been tried on one tablet and in an emulator with programs that stand in for a doorbell and other panels,
+  not with a real doorbell and not between two tablets. A door speaks with one panel at a time, up to four can speak together, and between panels there
+  is sound only. It needs Home Assistant 2026.11, signed commands and a tablet with an ARM processor.
 - **Pictures and cameras** in messages and calls have been tried on one tablet and in an emulator, through Home Assistant,
   but only with cameras made for the test, not with real ones.
 - **Pausing a film** when its app is left has been tried with small test apps, not with a streaming
@@ -167,7 +172,7 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
   a file in Home Assistant before anything can be controlled; where that is switched off, it takes what anybody sends who may publish to the
   tablet's topics: commands, door buttons and, if you allow it, unlocking. [Signed commands](docs/homeassistant.md#signed-commands)
   close that for everybody who can only publish to the tablet's topics (who may also write Home Assistant's discovery topics can still have a command signed, see [security](docs/security.md)); they have been tried in an emulator against one Home Assistant only. Secrets, the Home
-  Assistant address, the door intercom's number and codes, and starting or answering calls are
+  Assistant address, the door intercom's number and codes, starting or answering calls, and the switch of the intercom are
   kept out of its reach. Read the
   [known security problems](docs/security.md) and what to do about them.
 - **The translations** other than English and German are machine-made and unreviewed.

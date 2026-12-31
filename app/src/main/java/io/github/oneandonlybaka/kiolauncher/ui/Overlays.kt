@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,13 +31,17 @@ import io.github.oneandonlybaka.kiolauncher.assist.AssistState
 import io.github.oneandonlybaka.kiolauncher.board.ClockBoard
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCall
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
 import io.github.oneandonlybaka.kiolauncher.notify.Gallery
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyMessage
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneCall
 import io.github.oneandonlybaka.kiolauncher.ui.assist.AssistCard
 import io.github.oneandonlybaka.kiolauncher.ui.call.WiredCallCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.WiredIntercomCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.besideTelephone
 import io.github.oneandonlybaka.kiolauncher.ui.call.callTiles
+import io.github.oneandonlybaka.kiolauncher.ui.call.intercomTiles
 import io.github.oneandonlybaka.kiolauncher.ui.dashboard.DashboardController
 import io.github.oneandonlybaka.kiolauncher.ui.dim.PlaybackRow
 import io.github.oneandonlybaka.kiolauncher.ui.dim.QuickPanel
@@ -42,6 +49,7 @@ import io.github.oneandonlybaka.kiolauncher.ui.dim.ShadeLayer
 import io.github.oneandonlybaka.kiolauncher.ui.home.HomeViewModel
 import io.github.oneandonlybaka.kiolauncher.ui.home.Screen
 import io.github.oneandonlybaka.kiolauncher.ui.home.statusWarnings
+import io.github.oneandonlybaka.kiolauncher.ui.lock.PatternPrompt
 import io.github.oneandonlybaka.kiolauncher.ui.lock.RestScreen
 import io.github.oneandonlybaka.kiolauncher.ui.media.CallScene
 import io.github.oneandonlybaka.kiolauncher.ui.media.MediaMessage
@@ -108,8 +116,17 @@ fun BoxScope.Overlays(
         // Above the pictures: that the microphone listens must be seen, and it must be possible to end it.
         AssistLayer(vm, assistState)
     }
-    if (info.ringing) RingLayer(vm, info)
-    calling?.let { CallLayer(app, config, mode, it, info.messages) }
+    val speaking by app.intercom.call.collectAsStateWithLifecycle()
+    val beside = besideTelephone(speaking, telephone = calling != null)
+    val phone = calling
+    // An alarm must always be answerable, but it must not cover the button that closes the microphone.
+    val alarms: @Composable () -> Unit = { if (info.ringing) WiredRingCards(vm, info) }
+    // The card lies above the lock, so the way to the pattern starts on it. An alarm goes first, as it does on the lock.
+    var unlocking by remember { mutableStateOf(false) }
+    if (!mode.locked || info.ringing || (phone == null && beside == null)) unlocking = false
+    val onUnlock = { unlocking = true }.takeIf { mode.locked && !info.ringing }
+    if (phone != null) CallLayer(app, config, mode, phone, info.messages, beside, onUnlock, alarms) else beside?.let { IntercomLayer(app, config, mode, it, onUnlock, alarms) }
+    if (info.ringing && phone == null && beside == null) RingLayer(vm, info)
     MessageCards(
         vm = vm,
         messages = Gallery.cards(info.messages, inCall = calling != null),
@@ -117,6 +134,18 @@ fun BoxScope.Overlays(
         onWidth = { cardsWidth = it },
         modifier = Modifier.align(Alignment.TopEnd),
     )
+    if (unlocking) {
+        BackHandler { unlocking = false }
+        PatternPrompt(
+            color = Color.White,
+            blockedSeconds = vm.lock::blockedSeconds,
+            onPattern = vm.lock::tryUnlock,
+            onCancel = { unlocking = false },
+            onForgotten = (vm.lock::recover).takeIf { vm.lock.hasRecovery },
+            // The button that hangs up lies beneath it.
+            staysWhilePaused = false,
+        )
+    }
 }
 
 @Composable
@@ -186,24 +215,39 @@ private fun restConfig(config: Config, night: Boolean, showDashboard: Boolean): 
 /** Above everything, also above the lock: an alarm must always be answerable. */
 @Composable
 private fun RingLayer(vm: HomeViewModel, info: PanelInfo) {
-    Scrim(RING_SCRIM_ALPHA) {
-        RingCards(
-            alarm = info.ringingAlarm,
-            timers = info.ringingTimers,
-            onSnooze = vm.alarms::snooze,
-            onDismiss = vm.alarms::dismiss,
-            onTimerStop = vm.timers::stop,
-            onTimerPlus = { vm.timers.add(it, TIMER_EXTENSION_MS) },
-        )
-    }
+    Scrim(RING_SCRIM_ALPHA) { WiredRingCards(vm, info) }
 }
+
+@Composable
+private fun WiredRingCards(vm: HomeViewModel, info: PanelInfo) = RingCards(
+    alarm = info.ringingAlarm,
+    timers = info.ringingTimers,
+    onSnooze = vm.alarms::snooze,
+    onDismiss = vm.alarms::dismiss,
+    onTimerStop = vm.timers::stop,
+    onTimerPlus = { vm.timers.add(it, TIMER_EXTENSION_MS) },
+)
 
 /** Above everything, also above the lock: a call must be seen, and its ringing must be stoppable. */
 @Composable
-private fun CallLayer(app: KioApp, config: Config, mode: PanelMode, call: PhoneCall, messages: List<NotifyMessage>) {
+private fun CallLayer(app: KioApp, config: Config, mode: PanelMode, call: PhoneCall, messages: List<NotifyMessage>, beside: IntercomCall?, onUnlock: (() -> Unit)?, alarms: @Composable () -> Unit) {
     Scrim(CALL_SCRIM_ALPHA) {
         CallScene(app, callTiles(app, config, call, messages), Gallery.question(messages), active = mode.display.on) {
-            WiredCallCard(app, config, call, canAnswer = config.sipAnswerLocked || !mode.locked)
+            val canAnswer = config.sipAnswerLocked || !mode.locked
+            WiredCallCard(app, config, call, canAnswer, canCall = !mode.locked, onUnlock)
+            // One button for both cards is enough.
+            WiredIntercomCard(app, beside, canAnswer, canCall = false)
+            alarms()
+        }
+    }
+}
+
+@Composable
+private fun IntercomLayer(app: KioApp, config: Config, mode: PanelMode, call: IntercomCall, onUnlock: (() -> Unit)?, alarms: @Composable () -> Unit) {
+    Scrim(CALL_SCRIM_ALPHA) {
+        CallScene(app, intercomTiles(app, call), question = null, active = mode.display.on) {
+            WiredIntercomCard(app, call, canAnswer = config.sipAnswerLocked || !mode.locked, canCall = !mode.locked, onUnlock = onUnlock)
+            alarms()
         }
     }
 }
@@ -239,6 +283,7 @@ private fun MessageCards(
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(CARDS_MARGIN)
             .padding(top = if (belowHeadLine) HEAD_LINE_HEIGHT else 0.dp)
+            .verticalScroll(rememberScrollState())
             .onSizeChanged { onWidth(it.width) },
     )
 }

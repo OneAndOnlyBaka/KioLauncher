@@ -447,6 +447,7 @@
     <string name="call_mute">Desligar microfone</string>
     <string name="call_unmute">Ligar microfone</string>
     <string name="call_locked">Desbloqueie o tablet para atender.</string>
+    <string name="unlock">Desbloquear</string>
     <string name="setup_web_transport">Transporte</string>
     <string name="setup_web_clock">Relógio</string>
     <string name="setup_web_clock_color">Cor do relógio</string>
@@ -618,4 +619,21 @@
     <string name="entity_last_boot">Último arranque</string>
     <string name="entity_version">Versão do launcher</string>
     <string name="entity_foreground_app">Aplicação em primeiro plano</string>
+    <string name="intercom">Intercomunicador</string>
+    <string name="intercom_hint">O Home Assistant pode fazer tocar aqui uma porta ou outro painel, com imagem, som nos dois sentidos e botões. O microfone só abre quando alguém toca em “Atender” ou chama a partir daqui, e só até desligar.</string>
+    <string name="intercom_enabled">Intercomunicador através do Home Assistant</string>
+    <string name="intercom_needs_signature">Só funciona enquanto o tablet aceitar apenas comandos assinados. Caso contrário, qualquer pessoa com acesso ao broker poderia tocar com um nome falso e escutar.</string>
+    <string name="intercom_unavailable">Não é possível neste tablet: o intercomunicador precisa de um processador ARM.</string>
+    <string name="intercom_no_microphone">O launcher não pode usar o microfone: ouves o outro lado, mas ele não te ouve.</string>
+    <string name="intercom_connecting">A ligar …</string>
+    <string name="intercom_listen_only">Podes ouvir, mas não falar.</string>
+    <string name="intercom_no_sound">Sem som daqui.</string>
+    <string name="intercom_unanswered">Ninguém atendeu</string>
+    <string name="intercom_busy">Ocupado</string>
+    <string name="intercom_declined">Recusada</string>
+    <string name="intercom_failed">Sem ligação</string>
+    <string name="intercom_merge">Juntar</string>
+    <string name="intercom_away">O outro lado colocou-te em espera.</string>
+    <string name="entity_intercom">Intercomunicador</string>
+    <string name="entity_intercom_event">Evento do intercomunicador</string>
 </resources>

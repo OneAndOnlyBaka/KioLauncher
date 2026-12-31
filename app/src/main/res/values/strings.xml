@@ -448,6 +448,7 @@
     <string name="call_mute">Microphone off</string>
     <string name="call_unmute">Microphone on</string>
     <string name="call_locked">Unlock the tablet to answer.</string>
+    <string name="unlock">Unlock</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Clock</string>
     <string name="setup_web_clock_color">Colour of the clock</string>
@@ -621,4 +622,21 @@
     <string name="entity_last_boot">Last boot</string>
     <string name="entity_version">Launcher version</string>
     <string name="entity_foreground_app">Foreground app</string>
+    <string name="intercom">Intercom</string>
+    <string name="intercom_hint">Home Assistant can let a door or another panel ring here, with its picture, sound in both directions and buttons. The microphone opens only when somebody touches “Answer” or calls from here, and only until they hang up.</string>
+    <string name="intercom_enabled">Intercom through Home Assistant</string>
+    <string name="intercom_needs_signature">Works only while the tablet accepts nothing but signed commands. Otherwise anybody at the broker could ring under a false name and listen in.</string>
+    <string name="intercom_unavailable">Not possible on this tablet: the intercom needs an ARM processor.</string>
+    <string name="intercom_no_microphone">The launcher may not use the microphone: you hear the other side, but it does not hear you.</string>
+    <string name="intercom_connecting">Connecting …</string>
+    <string name="intercom_listen_only">You can hear, but not speak.</string>
+    <string name="intercom_no_sound">No sound from here.</string>
+    <string name="intercom_unanswered">Nobody answered</string>
+    <string name="intercom_busy">Busy</string>
+    <string name="intercom_declined">Declined</string>
+    <string name="intercom_failed">No connection</string>
+    <string name="intercom_merge">Join together</string>
+    <string name="intercom_away">The other side has put you on hold.</string>
+    <string name="entity_intercom">Intercom</string>
+    <string name="entity_intercom_event">Intercom event</string>
 </resources>

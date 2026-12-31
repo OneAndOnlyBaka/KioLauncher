@@ -27,6 +27,7 @@ class SetupFormTest {
         hasCamera = true,
         hasPattern = true,
         hasPhone = true,
+        hasIntercom = true,
         brokerCertificate = fingerprint,
         phoneCertificate = PhoneCertificate("AAEC", CertificateFault.Unknown, "pbx"),
     )
@@ -252,6 +253,7 @@ class SetupFormTest {
         val without = offer.copy(hasPhone = false)
         assertTrue(fields(SetupSection.Lock, Config()).any { it.name == "sip_answer_locked" })
         assertTrue(fields(SetupSection.Lock, Config(), without).none { it.name == "sip_answer_locked" })
+        assertTrue("the intercom asks for it too", fields(SetupSection.Lock, Config(intercomEnabled = true), without).any { it.name == "sip_answer_locked" })
         for (stored in listOf(true, false)) {
             val before = Config(sipAnswerLocked = stored)
             // A page opened without the app keeps what is stored, also when the app has come back since.

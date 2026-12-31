@@ -89,8 +89,8 @@ on from the first start; a launcher updated from version 0.1.0 keeps it off unti
 |---|---|---|---|
 | The key | Makes it: 256 random bits, a different one on every tablet. Stored encrypted with the Android Keystore | Has it in the file `config/custom_templates/kiolauncher.jinja`, which the tablet writes | Never sees it |
 | Commands | Checks the signature | Signs | Passes them on |
-| Answers to messages | Signs | Can check the signature | Passes them on |
-| Lock, motion and call | Signs | The entities check the signature | Passes them on |
+| Answers to messages, events of the intercom | Signs | Can check the signature | Passes them on |
+| Lock, motion, call and intercom | Signs | The entities check the signature | Passes them on |
 
 It is one shared key, not a pair of a private and a public one: Home Assistant signs in a template, and templates can
 compute a hash but nothing more. So whoever can read the file in Home Assistant can sign like Home Assistant. The key
@@ -268,7 +268,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 |---|---|---|
 | `availability` | both | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off). The tablet reads it too, and contradicts an `offline` from somebody else. Nothing else has to write to it |
 | `state/<key>`, `set/<key>` | both | State and command of each entity. A number of seconds is figures with or without a decimal point (`120`, `120.0`), nothing else |
-| `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller` and `call_other` with the tablet's signature, where [signed commands](#signed-commands) are in use |
+| `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller`, `call_other` and `intercom` with the tablet's signature, where [signed commands](#signed-commands) are in use |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
 | `notify` | to tablet | A message, also with pictures and camera streams, see below |
@@ -279,13 +279,15 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 | `alarms`, `alarm/event` | from tablet | All alarms (retained); what an alarm just did |
 | `timer/set`, `timer/command` | to tablet | Start and change timers |
 | `timers`, `timer/event` | from tablet | Running timers (retained); what a timer just did |
+| `intercom/command` | to tablet | Rings, ends a call, sends whom to call, see [Intercom](#intercom). Signed only |
+| `intercom/event`, `intercom/signal` | from tablet | What happened with a call; what panels need to connect |
 | `config`, `config/set`, `config/error` | from / to tablet | All settings that are not secret |
 
 `command/error` names the topic and the reason when the tablet refuses something, for example
 `set/show: expected dashboard, apps, clock, back or JSON; a path starts with / and stays on the dashboard's server`.
-It covers `set/…`, `notify`, `clock/item`, `timer/…`, `alarm/command` and `call/command`; the other topics have an error topic of
+It covers `set/…`, `notify`, `clock/item`, `timer/…`, `alarm/command`, `call/command` and `intercom/command`; the other topics have an error topic of
 their own. A message that is refused for its [signature](#signed-commands) is reported here whatever its topic. The next command that is carried out clears it with an empty message. It is not retained, so
-listen to it while you try things out. Two things get no answer, neither when refused nor when carried out: `UNLOCK`, and starting or answering a call.
+listen to it while you try things out. Three things get no answer, neither when refused nor when carried out: `UNLOCK`, starting or answering a call, and a command to the intercom while the intercom is off or signed commands are not required.
 Whether the tablet allows them is shown at the tablet and on the setup page only.
 
 ## Messages with answers
@@ -897,7 +899,8 @@ This example has not been run against a Home Assistant installation; adapt the s
 With the app "KioLauncher Phone" installed beside the launcher and the telephone switched on (Settings → Telephone (SIP),
 or the setup page in the browser; both offer it only while the app is installed), the tablet signs in at a SIP telephone system such as Asterisk or a FRITZ!Box. A call shows as a
 card with large buttons, also above the lock and above other apps; the display comes on and stays
-on while it lasts. Sound only.
+on while it lasts. Sound only. Without a telephone system, doors in Home Assistant and other panels ring through the
+[intercom](#intercom).
 
 | Entity | Type | Meaning |
 |---|---|---|
@@ -952,6 +955,126 @@ Whom the panel offers to call ("Call" in its head line: `sip_targets`) and the n
 (`sip_door_number`, `sip_door_buttons`) can be read in `config` but are set at the tablet or on the setup page only (or come with a restored backup),
 like server, user and password of the account: they decide whom the panel calls by itself, where a touch on a
 familiar name leads, and what opens the door. Up to version 0.2.3 `sip_targets` could be set with `config/set`; that is refused now.
+
+## Intercom
+
+A door that hangs in Home Assistant rings at the panel, with the picture of its camera, buttons of your own and, where the
+camera can do it, a conversation. Panels call each other. Neither needs a telephone system or the phone app: Home Assistant
+runs it, with two blueprints that come with the launcher.
+
+![A door rings: its picture, two buttons, answer and decline](img/intercom.png)
+
+**What it needs**
+
+- **At the panel:** "Intercom through Home Assistant" under Settings → Voice and sound, or on the setup page. It is off at first
+  and cannot be switched over MQTT. The launcher needs the microphone to be heard; without it you can only listen. An ARM
+  processor is needed, which nearly every tablet has.
+- **[Signed commands](#signed-commands)**, with "Only accept signed commands" on. Without it the intercom does nothing, because
+  anybody at the broker could ring as "Kitchen" and listen in after a touch.
+- **Home Assistant 2026.11 or newer.** For speaking with a door also "Two-way audio" under Settings → System → Labs, and a camera
+  that Home Assistant can send sound to. Without either you see and hear the door but cannot speak, and the card says so.
+  A camera for which Home Assistant offers no WebRTC has a picture here but no sound at all.
+- **Between panels:** the tablets have to reach each other in the network. A guest network or a Wi-Fi that keeps its devices apart
+  does not let them.
+
+**A conversation begins only by a touch at the panel.** Home Assistant can ring, end a call and send the list of whom to call. It can
+neither answer nor start a call, and there is no setting for it. Of two calls the one that waits goes on by itself when the other ends.
+
+### Setting up a doorbell
+
+1. Copy [`homeassistant/blueprints/automation/kiolauncher/`](../homeassistant/blueprints/automation/kiolauncher) into
+   `config/blueprints/automation/kiolauncher/` and reload the automations (Developer tools → YAML), or import each file by its address on GitHub.
+2. Create an automation from **KioLauncher: doorbell**, one for each door:
+
+   | Field | |
+   |---|---|
+   | When it rings | Any trigger, such as the button of the bell |
+   | Name of the door | Shown on the card |
+   | Camera of the door | With picture and sound. Without one there are only the buttons |
+   | More cameras | Up to 12, shown beside it, without sound |
+   | Topics of the panels | One line each, such as `kiolauncher/<id>` |
+   | How long it rings | 10 to 300 seconds |
+   | Button 1 to 4 | A label, and what it does: open the door, switch the light on |
+
+It rings at all these panels. Once somebody answers, it stops at the others. The buttons work without answering, too, and while
+speaking.
+
+**A button counts for 15 seconds** after the touch, so that nobody at the broker can hold it back and open the door later. The clocks of
+tablet and Home Assistant have to agree that well.
+
+### Setting up calls between panels
+
+Create one automation from **KioLauncher: intercom between panels**, for all panels together:
+
+| Field | |
+|---|---|
+| Panels | Name and topic of each, up to 12. The name is what the others see |
+| Name for calling all of them | Offered from three panels on; whoever answers first gets the call. Empty: not offered |
+| Doors that may be brought into a conversation | Cameras. See [several at once](#several-at-once) |
+| How long it rings | 10 to 80 seconds |
+
+Each panel then lists the others under **Call** in its head line. The blueprint sends the list when a panel comes online and when Home
+Assistant starts.
+
+The sound goes directly from panel to panel, encrypted. Home Assistant only passes on how they reach each other.
+
+### Several at once
+
+As with the telephone, a second call knocks while somebody speaks and can be taken; the first then waits. **Switch** changes between
+the two, **Join together** makes one conversation of them, with up to four taking part, this panel included.
+
+- Between panels everybody hears everybody, also after the one who joined them has left.
+- **A door speaks with one panel at a time**, as most doorbells do. The panel that brought it in speaks with it; the others see and
+  hear it, and their card says that they cannot speak. When the first one leaves, another takes over.
+- The others get the door only if its camera is listed under "Doors that may be brought into a conversation". Otherwise the door
+  stays with the panel that answered it.
+- When two conversations are joined that several panels are in already, only those who were in contact with the panel that joins them
+  are connected with each other.
+
+### Entities
+
+| Entity | Type | Meaning |
+|---|---|---|
+| Intercom | sensor | `idle`, `ringing`, `dialing` or `active`. Signed, like the state of a call |
+| Intercom event | event | `call`, `answered`, `declined`, `ended`, `timeout`, `busy`, `action`, `held`, `resumed`, `join`. The entity does not check the signature: open no door because of it, the blueprints do check |
+
+### Without the blueprints
+
+Commands go to `kiolauncher/<id>/intercom/command`, always [signed](#signed-commands):
+
+```yaml
+- action: mqtt.publish
+  data:
+    topic: kiolauncher/<id>/intercom/command
+    payload: >
+      {% from 'kiolauncher.jinja' import kio_sign %}
+      {{ kio_sign('kiolauncher/<id>/intercom/command',
+                  {"command": "ring", "id": "door-" ~ (now().timestamp() | int), "name": "Front door",
+                   "camera": "camera.front_door", "timeout": 45,
+                   "actions": [{"id": "open", "label": "Open"}, {"id": "light", "label": "Light"}],
+                   "media": [{"camera": "camera.garden", "label": "Garden"}]}) }}
+```
+
+| `command` | Fields | Does |
+|---|---|---|
+| `ring` | `id`, `name`; `camera` or `"panel": true`; `timeout` (5 to 300 seconds, 45 if missing), `actions` (up to four), `media` (as in a [message](#pictures-and-cameras-in-a-message)), `from` | Rings. With neither camera nor panel there are only the buttons |
+| `end` | `id`; `reason`: `unanswered`, `declined`, `busy`, `taken` or `failed`; `from` | Ends it. With one of the first four reasons only if nobody speaks yet |
+| `targets` | `targets`: up to 12 of `{"id": "kitchen", "name": "Kitchen"}` | Whom the panel offers to call. It keeps the list over a restart |
+| `reached` | `id`, `timeout` | It rings where this panel has called. Without it the panel gives up after ten seconds |
+| `signal`, `hold`, `join` | | What panels tell each other; made by the blueprint |
+
+An `id` has up to 64 letters, digits, `_`, `.` and `-`. **Use a new one for each ring** between panels: one that is over is not taken again for two
+and a half minutes, so that nobody can repeat it.
+
+What happens at the panel comes on `intercom/event`, signed like the
+[answers to messages](#signed-commands), with `event_type` and `id`: `action` names the button in `action`, `call` the one called in
+`target`, `ended` a `reason` (`hung_up`, `failed`, `limit` or `unanswered`). An `end` from Home Assistant is not confirmed. `kio_valid(topic, payload, 15)` accepts an answer that is at most 15 seconds old.
+What panels need to connect goes over `intercom/signal`.
+
+**Limits:** two calls at a time, a third caller gets `busy`; a conversation ends after an hour; thirty commands a minute for calls between panels (one call
+needs several), thirty rings of doors and thirty `end`. While the telephone is in use, a ring gets `busy`; a telephone call that is answered ends the intercom's.
+Alarms go on ringing beside the call. The wake word is not listened for, and an announcement waits up to a minute and is then dropped
+(`announce/error` says so).
 
 ## Weather below the clock
 

@@ -48,6 +48,8 @@ fun PatternPrompt(
     onCancel: () -> Unit,
     /** Takes the password that removes a forgotten pattern; null where none has been set. */
     onForgotten: (suspend (String) -> Boolean)? = null,
+    /** Whether the pad goes on being shown during a pause after wrong patterns, so that everybody sees why it does not open. */
+    staysWhilePaused: Boolean = true,
 ) {
     var typing by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
@@ -66,7 +68,7 @@ fun PatternPrompt(
     // Not during a pause after wrong patterns: whoever looks at the panel then sees why it does not open.
     val paused = blocked > 0
     LaunchedEffect(attempts, paused) {
-        if (paused) return@LaunchedEffect
+        if (paused && staysWhilePaused) return@LaunchedEffect
         delay(IDLE_CLOSE_MS)
         onCancel()
     }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.mqtt
 
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomJson
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCommand
 import io.github.oneandonlybaka.kiolauncher.LauncherEvent
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmCenter
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSounds
@@ -46,6 +48,9 @@ internal interface Panel {
 
     /** Checks itself whether calls are allowed over MQTT. Returns what is wrong with the command, null, or [HaCommands.UNTOLD]. */
     fun call(payload: String): String?
+
+    /** Returns what is wrong with it, or null. */
+    fun intercom(command: IntercomCommand): String?
 
     /** Checks itself whether the assistant is switched on and may listen now. Returns whether it does. */
     fun assist(): Boolean
@@ -101,6 +106,7 @@ internal class HaCommands(
     @Volatile private var remoteUnlock = false
     @Volatile private var signedOnly = true
     @Volatile private var signatureChecked = false
+    @Volatile private var intercom = false
 
     /** The key the entities were last announced for. */
     private var announcedKey: String? = null
@@ -125,6 +131,16 @@ internal class HaCommands(
 
     /** For what does not report progress: a washing machine that tells each percent must not keep an alarm away, nor its end. */
     private val clockOtherLimit = RateLimit(CLOCK_ITEMS_PER_WINDOW, LIMIT_WINDOW_MS)
+    private val intercomLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+
+    /** Apart: whatever else came, the end of a call has to get through. */
+    private val intercomEndLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+
+    /** What passes between panels can be repeated by somebody at the broker; that must not keep a door away. */
+    private val intercomDoorLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+
+    /** Home Assistant sends the list whenever somebody says this tablet is online; that must not keep a ring away. */
+    private val intercomListLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
     private val timerLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
 
     /** Takes over the switches of the tablet, and the key that is in use with them. */
@@ -148,6 +164,7 @@ internal class HaCommands(
             }
         }
         remoteConfig = config.remoteConfig
+        intercom = config.intercomEnabled
         remoteUnlock = config.lockRemoteUnlock
     }
 
@@ -194,6 +211,7 @@ internal class HaCommands(
             t.alarmCommand -> report(t, "alarm/command", if (alarms.handleCommand(payload)) null else "expected snooze or dismiss")
             t.timerSet -> report(t, "timer/set", onTimerSet(payload))
             t.timerCommand -> report(t, "timer/command", TimerJson.parseCommand(payload).carryOut(NOT_UNDERSTOOD, panel::timer))
+            t.intercomCommand -> report(t, "intercom/command", onIntercom(payload, verdict is Verdict.Good))
             t.callCommand -> report(t, "call/command", panel.call(payload))
             else -> t.commandKey(topic)?.let { key -> report(t, "set/$key", onCommand(t, key, payload)) }
         }
@@ -265,6 +283,23 @@ internal class HaCommands(
         val progress = command is ClockItemCommand.Show && command.item.gauge != null && !command.item.tone.urgent
         if (!(if (progress) clockLimit else clockOtherLimit).allow(uptime())) return TOO_MANY
         return panel.clockItem(command)
+    }
+
+    /**
+     * Only signed, whatever the tablet takes otherwise: whoever could ring under the name of the kitchen would be
+     * listened to by a touch. Whether the intercom is switched on is not told, as with calls.
+     */
+    private fun onIntercom(payload: String, signed: Boolean): String? {
+        if (!signed || !signedOnly || !intercom) return UNTOLD
+        val command = IntercomJson.parse(payload) ?: return NOT_UNDERSTOOD
+        val limit = when (command) {
+            is IntercomCommand.End -> intercomEndLimit
+            is IntercomCommand.Targets -> intercomListLimit
+            is IntercomCommand.Ring -> if (command.panel) intercomLimit else intercomDoorLimit
+            else -> intercomLimit
+        }
+        if (!limit.allow(uptime())) return TOO_MANY
+        return panel.intercom(command)
     }
 
     private fun onAnnouncement(payload: String) {

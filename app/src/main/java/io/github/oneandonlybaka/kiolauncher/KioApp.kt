@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.transformLatest
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -16,13 +11,17 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings as AndroidSettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -31,16 +30,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmCenter
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmMusic
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSounds
+import io.github.oneandonlybaka.kiolauncher.alarm.AndroidWakeups
 import io.github.oneandonlybaka.kiolauncher.alarm.FullVolume
 import io.github.oneandonlybaka.kiolauncher.alarm.MusicAlarm
 import io.github.oneandonlybaka.kiolauncher.alarm.Ringer
 import io.github.oneandonlybaka.kiolauncher.alarm.SoundWords
-import io.github.oneandonlybaka.kiolauncher.alarm.AndroidWakeups
 import io.github.oneandonlybaka.kiolauncher.announce.Announcer
+import io.github.oneandonlybaka.kiolauncher.apps.IconPacks
 import io.github.oneandonlybaka.kiolauncher.assist.AssistController
 import io.github.oneandonlybaka.kiolauncher.backup.BackupFiles
 import io.github.oneandonlybaka.kiolauncher.board.ClockItemCenter
@@ -58,14 +59,20 @@ import io.github.oneandonlybaka.kiolauncher.device.KioAccessibilityService
 import io.github.oneandonlybaka.kiolauncher.device.LockGuard
 import io.github.oneandonlybaka.kiolauncher.device.ScreenTimeout
 import io.github.oneandonlybaka.kiolauncher.device.UnlockActivity
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCall
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCenter
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomPhase
+import io.github.oneandonlybaka.kiolauncher.intercom.RingSound
+import io.github.oneandonlybaka.kiolauncher.intercom.WebRtcLine
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
 import io.github.oneandonlybaka.kiolauncher.media.HaMedia
-import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.HaBridge
 import io.github.oneandonlybaka.kiolauncher.mqtt.Keys
+import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowCommand
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShownInside
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.music.MusicLibrary
 import io.github.oneandonlybaka.kiolauncher.music.NowPlaying
@@ -81,8 +88,6 @@ import io.github.oneandonlybaka.kiolauncher.photos.PhotoPlaces
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoUploads
 import io.github.oneandonlybaka.kiolauncher.player.Squeezelite
 import io.github.oneandonlybaka.kiolauncher.sensors.MotionWatch
-import io.github.oneandonlybaka.kiolauncher.apps.IconPacks
-import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.setup.SetupOffer
 import io.github.oneandonlybaka.kiolauncher.setup.SetupServer
 import io.github.oneandonlybaka.kiolauncher.sip.CallCommand
@@ -95,7 +100,10 @@ import io.github.oneandonlybaka.kiolauncher.sleep.SleepTimer
 import io.github.oneandonlybaka.kiolauncher.timer.TimerCenter
 import io.github.oneandonlybaka.kiolauncher.ui.assist.AssistCard
 import io.github.oneandonlybaka.kiolauncher.ui.call.WiredCallCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.WiredIntercomCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.besideTelephone
 import io.github.oneandonlybaka.kiolauncher.ui.call.callTiles
+import io.github.oneandonlybaka.kiolauncher.ui.call.intercomTiles
 import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
 import io.github.oneandonlybaka.kiolauncher.ui.media.CallScene
 import io.github.oneandonlybaka.kiolauncher.ui.media.MediaMessage
@@ -109,15 +117,20 @@ import java.io.File
 import java.security.SecureRandom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -201,17 +214,21 @@ class KioApp : Application() {
             this, settings, secrets, scope,
             onWake = { display.screenOn() },
             assistantListens = { assist.state.value.visible },
+            intercomBusy = { intercomBusy(intercom.call.value) },
             onResult = { bridge.publishAnnounceResult(it) },
         )
     }
 
     /** Read at the moment of asking: [ownSound] hears of a beginning sound a moment late. */
-    private fun soundsNow() = announcer.playing.value || ringer.playing.value || musicAlarm.playing.value
+    private fun soundsNow() = announcer.playing.value || ringer.playing.value || musicAlarm.playing.value || intercomBusy(intercom.call.value)
 
-    /** An announcement, an alarm or its music is sounding, or was a moment ago: the room still carries it. */
+    private fun intercomBusy(call: IntercomCall?) = call != null && call.phase != IntercomPhase.Over
+
+    /** An announcement, an alarm or its music is sounding, or somebody speaks over the intercom, or was a moment ago: the room still carries it. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private val ownSound: StateFlow<Boolean> by lazy {
-        combine(announcer.playing, ringer.playing, musicAlarm.playing) { announcing, ringing, music -> announcing || ringing || music }
+        combine(announcer.playing, ringer.playing, musicAlarm.playing, intercom.call.map(::intercomBusy)) { sounding -> sounding.any { it } }
+            .distinctUntilChanged()
             .transformLatest { sounding ->
                 if (!sounding) delay(OWN_SOUND_FADES_MS)
                 emit(sounding)
@@ -223,6 +240,28 @@ class KioApp : Application() {
     }
 
     val phone by lazy { PhoneLink(this, settings, secrets, scope, onRing = { display.screenOn() }) }
+
+    /** Carries the sound of the intercom. */
+    val line by lazy { WebRtcLine(this, media) }
+
+    /** The intercom that Home Assistant runs; the telephone is another matter. */
+    val intercom: IntercomCenter by lazy {
+        IntercomCenter(
+            scope = scope,
+            line = line,
+            file = File(filesDir, "intercom.json"),
+            mayAnswer = { answerLocked || !lock.closed.value },
+            mayCall = { !lock.closed.value },
+            phoneBusy = { phone.call.value != null },
+            onRing = { display.screenOn() },
+            onEvent = { bridge.publishIntercomEvent(it) },
+            onSignal = { partner, description -> bridge.publishIntercomSignal(partner, description) },
+            uptime = SystemClock::elapsedRealtime,
+        )
+    }
+
+    /** Whether calls may be taken while the panel is locked; no until the stored setting is read. */
+    @Volatile private var answerLocked = false
 
     /** Whether calls may be started and answered over MQTT; no until the stored setting is read. */
     @Volatile private var remoteCalls = false
@@ -268,6 +307,7 @@ class KioApp : Application() {
         hasCamera = motion.available,
         hasPattern = lock.hasPattern,
         hasPhone = phone.installed.value,
+        hasIntercom = line.available,
         brokerCertificate = (bridge.status.value as? MqttStatus.Failed)?.certificate,
         phoneCertificate = phone.certificate.value,
         hasMicrophonePermission = assist.hasMicrophone,
@@ -324,6 +364,7 @@ class KioApp : Application() {
             dismissKeyguardWhenDisplayComesOn()
             phone.start()
             takeCallCommands()
+            runIntercom()
             keepDisplayOnDuringCalls()
             quietenOtherSoundDuringCalls()
             endMessagesWithTheCall()
@@ -469,6 +510,40 @@ class KioApp : Application() {
         }
     }
 
+    private fun runIntercom() {
+        val sound = RingSound(this, scope)
+        scope.launch {
+            settings.config.collect {
+                answerLocked = it.sipAnswerLocked
+                // Without signatures anybody at the broker could ring under any name.
+                intercom.configure(it.intercomEnabled && it.signedOnly && line.available)
+            }
+        }
+        bridge.onIntercomCommand = intercom::handle
+        scope.launch {
+            var before: IntercomCall? = null
+            intercom.call.collect {
+                if (it?.phase == IntercomPhase.Active && it.id == before?.id && it.partners.size > before!!.partners.size) sound.joined()
+                before = it
+                sound.ring(it?.phase == IntercomPhase.Ringing)
+                sound.knock(it?.phase == IntercomPhase.Active && it.other?.phase == IntercomPhase.Ringing)
+                bridge.setState(Keys.INTERCOM, (it?.phase ?: IntercomPhase.Over).id)
+                if (it != null) dimmer.touched()
+            }
+        }
+        // One microphone and one loudspeaker: whoever takes or makes a telephone call has left the intercom.
+        scope.launch {
+            phone.call.collect {
+                if (it != null && it.phase != CallPhase.Ringing) {
+                    intercom.stop()
+                }
+            }
+        }
+    }
+
+    /** Whether there is a call, over the telephone or the intercom. */
+    private val calling by lazy { combine(phone.call, intercom.call) { call, other -> call != null || intercomBusy(other) }.distinctUntilChanged() }
+
     /**
      * While a call rings or goes on the display stays on, also above another app, where
      * Android would otherwise switch it off after its own time.
@@ -479,7 +554,7 @@ class KioApp : Application() {
             PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
             "kiolauncher:call",
         ).apply { setReferenceCounted(false) }
-        phone.call.collect { if (it != null) awake.acquire(CALL_AWAKE_LIMIT_MS) else if (awake.isHeld) awake.release() }
+        calling.collect { if (it) awake.acquire(CALL_AWAKE_LIMIT_MS) else if (awake.isHeld) awake.release() }
     }
 
     /** Messages that were meant for the call only go with it. */
@@ -494,11 +569,11 @@ class KioApp : Application() {
     /** Other sound gives way for as long as there is a call, from the first ring on. */
     private fun quietenOtherSoundDuringCalls() = scope.launch {
         val quiet = CallQuiet(this@KioApp, settings, secrets)
-        var calling = false
-        phone.call.collect {
-            if ((it != null) != calling) {
-                calling = it != null
-                if (calling) quiet.begin() else quiet.end()
+        var quietened = false
+        calling.collect {
+            if (it != quietened) {
+                quietened = it
+                if (it) quiet.begin() else quiet.end()
             }
         }
     }
@@ -641,8 +716,8 @@ class KioApp : Application() {
 
     /** Shows waiting messages and whatever rings above other apps whenever the launcher is not in front. */
     private fun watchOverlay() = scope.launch(Dispatchers.Main) {
-        combine(notifications.messages, ringingNow, launcherInFront, assist.state, phone.call) { messages, ringing, inFront, assistant, calling ->
-            Triple(Gallery.outsideCall(messages).isNotEmpty() || assistant.visible || calling != null, ringing, inFront)
+        combine(notifications.messages, ringingNow, launcherInFront, assist.state, combine(phone.call, intercom.call, ::Pair)) { messages, ringing, inFront, assistant, calling ->
+            Triple(Gallery.outsideCall(messages).isNotEmpty() || assistant.visible || calling.first != null || calling.second != null, ringing, inFront)
         }.distinctUntilChanged().collect { (hasMessages, ringing, inFront) ->
             if (inFront || !(hasMessages || ringing)) {
                 overlay.hide()
@@ -665,36 +740,52 @@ class KioApp : Application() {
             val assistant by assist.state.collectAsState()
             val calling by phone.call.collectAsState()
             // Not while it is still open whether the launcher is locked: [LockController.closed].
-            val canAnswer = look?.sipAnswerLocked == true || !lock.closed.collectAsState().value
+            val closed by lock.closed.collectAsState()
+            val canAnswer = look?.sipAnswerLocked == true || !closed
+            // The pattern is drawn in the launcher itself.
+            val onUnlock = ::bringLauncherToFront.takeIf { closed }
             val active = display.state.collectAsState().value.on
-            val tiles = callTiles(this@KioApp, look, calling, messages)
+            val speaking by intercom.call.collectAsState()
+            val door = besideTelephone(speaking, telephone = calling != null)
+            val tiles = callTiles(this@KioApp, look, calling, messages) + intercomTiles(this@KioApp, door.takeIf { calling == null })
             val front = Gallery.front(messages, inCall = calling != null)
             val question = if (calling != null) Gallery.question(messages) else null
+            val alarmCards: @Composable () -> Unit = {
+                RingCards(
+                    alarm = alarm,
+                    timers = timerList.filter { it.ringing },
+                    onSnooze = alarms::snooze,
+                    onDismiss = alarms::dismiss,
+                    onTimerStop = timers::stop,
+                    onTimerPlus = { timers.add(it, TIMER_EXTRA_MS) },
+                )
+            }
             val whole = tiles.isNotEmpty() || front != null
             SideEffect { overlay.cover(whole) }
             if (tiles.isNotEmpty()) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = CALL_SCRIM_ALPHA)).pointerInput(Unit) {}) {
-                    CallScene(this@KioApp, tiles, question, active) { WiredCallCard(this@KioApp, look, calling, canAnswer) }
+                    CallScene(this@KioApp, tiles, question, active) {
+                        WiredCallCard(this@KioApp, look, calling, canAnswer, canCall = !closed, onUnlock)
+                        WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed, onUnlock.takeIf { calling == null })
+                        // In the same column, so that it cannot cover the button that hangs up.
+                        alarmCards()
+                    }
                 }
             } else if (front != null) {
                 MediaMessage(this@KioApp, front, active)
             }
             // Where the window covers everything the cards keep to their corner, as they do without pictures.
             Box(if (whole) Modifier.fillMaxSize() else Modifier, contentAlignment = Alignment.TopEnd) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                // The window that is only as large as its cards has no height of its own, without which nothing can scroll.
+                val height = LocalConfiguration.current.screenHeightDp.dp
+                Column(Modifier.heightIn(max = height).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (tiles.isEmpty()) {
-                        WiredCallCard(this@KioApp, look, calling, canAnswer)
+                        WiredCallCard(this@KioApp, look, calling, canAnswer, canCall = !closed, onUnlock)
+                        WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed, onUnlock.takeIf { calling == null })
                         question?.let { Question(this@KioApp, it) }
                     }
                     AssistCard(assistant, onCancel = assist::cancel)
-                    RingCards(
-                        alarm = alarm,
-                        timers = timerList.filter { it.ringing },
-                        onSnooze = alarms::snooze,
-                        onDismiss = alarms::dismiss,
-                        onTimerStop = timers::stop,
-                        onTimerPlus = { timers.add(it, TIMER_EXTRA_MS) },
-                    )
+                    if (tiles.isEmpty()) alarmCards()
                     NotifyCards(
                         messages = Gallery.cards(messages, inCall = calling != null),
                         onAnswer = notifications::answer,

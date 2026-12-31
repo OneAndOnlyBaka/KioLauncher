@@ -447,6 +447,7 @@
     <string name="call_mute">Micro coupé</string>
     <string name="call_unmute">Micro activé</string>
     <string name="call_locked">Déverrouillez la tablette pour répondre.</string>
+    <string name="unlock">Déverrouiller</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Horloge</string>
     <string name="setup_web_clock_color">Couleur de l\'horloge</string>
@@ -618,4 +619,21 @@
     <string name="entity_last_boot">Dernier démarrage</string>
     <string name="entity_version">Version du lanceur</string>
     <string name="entity_foreground_app">Application au premier plan</string>
+    <string name="intercom">Interphone</string>
+    <string name="intercom_hint">Home Assistant peut faire sonner ici une porte ou un autre panneau, avec son image, le son dans les deux sens et des boutons. Le microphone ne s\'ouvre que lorsque quelqu\'un touche « Répondre » ou appelle d\'ici, et seulement jusqu\'à ce qu\'il raccroche.</string>
+    <string name="intercom_enabled">Interphone via Home Assistant</string>
+    <string name="intercom_needs_signature">Ne fonctionne que si la tablette n\'accepte que des commandes signées. Sinon, toute personne ayant accès au broker pourrait sonner sous un faux nom et écouter.</string>
+    <string name="intercom_unavailable">Impossible sur cette tablette : l\'interphone a besoin d\'un processeur ARM.</string>
+    <string name="intercom_no_microphone">Le lanceur ne peut pas utiliser le microphone : tu entends l\'autre côté, mais il ne t\'entend pas.</string>
+    <string name="intercom_connecting">Connexion …</string>
+    <string name="intercom_listen_only">Tu peux entendre, mais pas parler.</string>
+    <string name="intercom_no_sound">Aucun son d\'ici.</string>
+    <string name="intercom_unanswered">Personne n\'a répondu</string>
+    <string name="intercom_busy">Occupé</string>
+    <string name="intercom_declined">Refusé</string>
+    <string name="intercom_failed">Pas de connexion</string>
+    <string name="intercom_merge">Réunir</string>
+    <string name="intercom_away">L\'autre côté vous a mis en attente.</string>
+    <string name="entity_intercom">Interphone</string>
+    <string name="entity_intercom_event">Événement de l\'interphone</string>
 </resources>

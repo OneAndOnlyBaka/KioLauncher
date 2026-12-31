@@ -22,13 +22,14 @@ Podman is installed, Docker is not.
 | `kio-test-asterisk` | Telephone system, **host network** | SIP 5160 (UDP/TCP), RTP 10200–10249 |
 
 | `kio-test-ha-cams` | A second Home Assistant with five cameras, **host network**, same user and token | 127.0.0.1:8125, WebRTC 18555 |
+| `kio-test-bell` | A doorbell that takes sound: `camera.test_bell_direct`, `camera.test_bell`, **host network** | go2rtc 127.0.0.1:1994, WebRTC 8558 |
 | `kio-test-rtsp` | The cameras: `cam1`–`cam5`, and `door` with user `door` / `kio-door` | RTSP 127.0.0.1:8654 |
 
 Start and set up: `dev/compose.yaml`, then `dev/setup-ha.sh`, `dev/setup-ma.py`,
 `dev/setup-assist.py`; the telephone system with `dev/setup-asterisk.sh`. Tokens and passwords
 made for the tests live only in `dev/.data/` (ignored by git). Never print them.
 
-The two for cameras come from `dev/setup-cameras.sh` (with `lan` the RTSP server is open to the network) and are removed afterwards: they keep several
+The three for cameras come from `dev/setup-cameras.sh` (with `lan` the RTSP server is open to the network) and are removed afterwards: they keep several
 video encoders busy while a stream is shown. The WebView of the emulator (version 83) has no H.264 for WebRTC and go2rtc sends no VP8, so there streams come over HLS.
 Before placing a test call look at `pjsip show contacts`: the account `tablet` may belong to a real tablet, which then rings.
 
@@ -106,6 +107,13 @@ python3 .claude/skills/test-backend/wav_level.py $R/tablet.wav $R/control.wav
 
 RMS 0 against an RMS around a hundred is the answer; no sound source is needed, the room's noise
 is enough. Put the door number back and delete `control.wav`.
+
+## Intercom tests
+
+The blueprints go to `dev/.data/cameras/ha/blueprints/automation/kiolauncher/`, the key files of all panels together to
+`custom_templates/kiolauncher.jinja` there. A second panel is the emulator, or a script that speaks the protocol with WebRTC (`aiortc`). What the
+door hears is in `dev/.data/cameras/bell/back.al`; silence there while nobody has answered, and while the microphone is off, is the proof. The door takes one speaker.
+The telephone account `tablet` may ring a real tablet: sign in as `door` to try a telephone call beside the intercom.
 
 ## When something does not connect
 

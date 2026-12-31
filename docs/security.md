@@ -90,6 +90,8 @@ into the address of a dashboard (`https://user:word@…`).
   what anybody in the room may switch. A sentence can reach a microphone from any loudspeaker.
 - Limit the size of messages at the broker too. For Mosquitto: `message_size_limit 65536`.
 
+The [intercom](homeassistant.md#intercom) is not in this list: it takes signed commands only and is off where they are not required.
+
 *What stays without signed commands:* a tablet must be able to write its own topics, so its stolen login still commands
 that tablet.
 
@@ -123,6 +125,17 @@ that tablet.
 - **An answer of the tablet** (`notify/response`) that Home Assistant checks counts for 60 seconds, and Home Assistant
   does not remember which ones it has seen: somebody who records one can send it again within that minute. Give each card an id
   of its own and wait for the answer to that card only, as in [the example](homeassistant.md#signed-commands).
+- **With the intercom, the key of one panel is enough to ring and answer as that panel**: whoever has it gets the calls to "Everybody" and can be let in on a
+  conversation by a touch at another panel, under the name of the panel the key belongs to. The key is in Home Assistant's file and on the tablet.
+  Take a lost tablet out of the file and out of the automation.
+- **A broker login can disturb the intercom.** It can hold messages back or make a panel look offline, so that a call does not come about, a ring stops late, or
+  somebody is shown as being on hold who is not. It cannot open a microphone, ring under a false name or press a button, unless it may write discovery topics (see above): then it can have a ring signed under any name,
+  and whoever answers is listened to. It does read who calls whom,
+  when, and the addresses of the tablets in your network.
+- **Whoever is in a conversation can bring others in.** A panel that joins two calls connects those who take part, and lets another panel see and hear a door
+  listed in the automation. The others see each name on their card, hear a tone, and may hang up. When the panel that speaks with a door leaves, another one
+  that is in the conversation takes its place without a further touch.
+- **What is said to a door is encrypted from the tablet to Home Assistant or the camera's own WebRTC.** Where Home Assistant passes it on to a camera, that depends on the camera; many take it unencrypted.
 - **Messages are not hidden by the signature.** Only TLS keeps them from being read.
 - **Before the first check that fits**, a broker login can make the tablet say that the key is wrong or that the
   check arrived without a signature, by sending such a check itself. That is no reason to switch signatures off: a
@@ -261,6 +274,8 @@ The lock keeps out guests and children, not somebody with time or a computer:
 - With the accessibility service the lock rests on that service. Whoever reaches Android's settings can
   switch it off, and the lock then no longer covers other apps and the system bars. Some systems switch it off
   themselves after an update.
+- Calls can be answered on the locked panel, and with the [intercom](homeassistant.md#intercom) the buttons beside a ring be pressed there, a button that opens the door among them. Switch
+  "Take calls while the tablet is locked as well" off if not everybody in the room may do that.
 - ADB access passes it.
 
 As [device owner](user-guide.md#a-firmer-lock-device-owner) the launcher pins itself while it is locked: Home, the

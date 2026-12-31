@@ -16,6 +16,7 @@ import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import io.github.oneandonlybaka.kiolauncher.device.LightCommand
 import io.github.oneandonlybaka.kiolauncher.device.Volumes
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCommand
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyCommand
 import io.github.oneandonlybaka.kiolauncher.timer.TimerCommand
 import java.io.File
@@ -63,6 +64,7 @@ class HaCommandsTest {
         override fun announceRefused(problem: String) { done += "announce refused: $problem" }
         override fun timer(command: TimerCommand) { done += "timer $command" }
         override fun call(payload: String): String? = callAnswer.also { done += "call $payload" }
+        override fun intercom(command: IntercomCommand): String? { done += "intercom ${command::class.simpleName}"; return null }
         override fun assist() = assistListens.also { done += "assist" }
         override fun player(on: Boolean) { done += "player $on" }
         override fun sleepTimer(minutes: Int) { done += "sleep $minutes" }
@@ -151,6 +153,59 @@ class HaCommandsTest {
         assertEquals(63, done.size)
     }
 
+    // The intercom
+
+    private val ring = """{"command":"ring","id":"a","name":"Kitchen","panel":true}"""
+
+    @Test
+    fun `the intercom takes signed commands only and only where it is switched on`() {
+        signatureKey = key
+        val strict = open.copy(signedOnly = true, intercomEnabled = true)
+        commands(strict).onMessage(t.intercomCommand, signed(t.intercomCommand, ring), retained = false)
+        assertEquals(listOf("intercom Ring"), done)
+        done.clear()
+        commands(strict).onMessage(t.intercomCommand, ring, retained = false)
+        assertEquals("intercom/command: not signed", problem)
+        sent.clear()
+        now += 1
+        // Signed, but the tablet would take the same unsigned; and switched off, about which nothing is said.
+        for (config in listOf(strict.copy(signedOnly = false), strict.copy(intercomEnabled = false))) {
+            now += 1
+            commands(config).onMessage(t.intercomCommand, signed(t.intercomCommand, ring), retained = false)
+            commands(config).onMessage(t.intercomCommand, if (config.signedOnly) signed(t.intercomCommand, "rubbish", at = ++now) else ring, retained = false)
+        }
+        assertEquals(emptyList<String>(), done)
+        assertEquals(emptyList<Any>(), sent)
+    }
+
+    @Test
+    fun `a flood of rings is held up, but not the end of a call`() {
+        signatureKey = key
+        val commands = commands(open.copy(signedOnly = true, intercomEnabled = true))
+        fun say(text: String) { now += 1; commands.onMessage(t.intercomCommand, signed(t.intercomCommand, text), retained = false) }
+        repeat(5) { say("rubbish") }
+        repeat(40) { say(ring) }
+        assertEquals(30, done.size)
+        assertEquals("intercom/command: too many within a minute", problem)
+        say("""{"command":"end","id":"a"}""")
+        assertEquals("intercom End", done.last())
+        say("""{"command":"targets","targets":[]}""")
+        assertEquals("intercom Targets", done.last())
+        say("""{"command":"ring","id":"door","name":"Door"}""")
+        assertEquals("panels do not keep a door away", "intercom Ring", done.last())
+    }
+
+    @Test
+    fun `lists of whom to call do not keep a ring away`() {
+        signatureKey = key
+        val commands = commands(open.copy(signedOnly = true, intercomEnabled = true))
+        fun say(text: String) { now += 1; commands.onMessage(t.intercomCommand, signed(t.intercomCommand, text), retained = false) }
+        repeat(40) { say("""{"command":"targets","targets":[]}""") }
+        assertEquals(30, done.size)
+        say(ring)
+        assertEquals(31, done.size)
+    }
+
     // Which messages count
 
     @Test
@@ -219,12 +274,12 @@ class HaCommandsTest {
     @Test
     fun `an unsigned command is refused on every topic while signatures are asked for`() {
         signatureKey = key
-        val commands = commands(open.copy(signedOnly = true, lockRemoteUnlock = true))
+        val commands = commands(open.copy(signedOnly = true, lockRemoteUnlock = true, intercomEnabled = true))
         val messages = mapOf(
             t.notify to """{"message":"x"}""", t.announce to """{"text":"x"}""", t.configSet to """{"clock_style":"flip"}""",
             t.alarmSet to """{"id":"a","time":"06:30"}""", t.alarmVacation to "{}", t.alarmCommand to "dismiss", t.timerSet to """{"duration":60}""",
             t.timerCommand to """{"command":"cancel_all"}""", t.callCommand to "answer", t.clockItem to """{"id":"a","text":"A"}""",
-            t.command(Keys.LOCK) to "UNLOCK",
+            t.intercomCommand to ring, t.command(Keys.LOCK) to "UNLOCK",
         )
         // Nothing the tablet listens to is missing here.
         assertEquals((t.subscriptions - Topics.HA_STATUS - t.availability - t.commandFilter + t.command(Keys.LOCK)).toSet(), messages.keys)

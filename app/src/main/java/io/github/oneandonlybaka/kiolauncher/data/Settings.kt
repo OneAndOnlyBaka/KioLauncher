@@ -125,6 +125,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         sipDoorButtons = prefs[KEY_SIP_DOOR_BUTTONS]?.takeIf { it.isNotEmpty() }?.split('\n').orEmpty(),
         sipTargets = prefs[KEY_SIP_TARGETS]?.takeIf { it.isNotEmpty() }?.split('\n').orEmpty(),
         sipAnswerLocked = prefs[KEY_SIP_ANSWER_LOCKED] ?: DEFAULTS.sipAnswerLocked,
+        intercomEnabled = prefs[KEY_INTERCOM_ENABLED] ?: DEFAULTS.intercomEnabled,
         sipRemoteCalls = prefs[KEY_SIP_REMOTE_CALLS] ?: DEFAULTS.sipRemoteCalls,
         lockRemoteUnlock = prefs[KEY_LOCK_REMOTE_UNLOCK] ?: DEFAULTS.lockRemoteUnlock,
         mqttCertPin = prefs[KEY_MQTT_CERT_PIN].orEmpty(),
@@ -209,6 +210,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         prefs[KEY_SIP_DOOR_BUTTONS] = config.sipDoorButtons.joinToString("\n")
         prefs[KEY_SIP_TARGETS] = config.sipTargets.joinToString("\n")
         prefs[KEY_SIP_ANSWER_LOCKED] = config.sipAnswerLocked
+        prefs[KEY_INTERCOM_ENABLED] = config.intercomEnabled
         prefs[KEY_SIP_REMOTE_CALLS] = config.sipRemoteCalls
         prefs[KEY_LOCK_REMOTE_UNLOCK] = config.lockRemoteUnlock
         prefs[KEY_MQTT_CERT_PIN] = config.mqttCertPin
@@ -273,6 +275,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         val KEY_SIP_DOOR_BUTTONS = stringPreferencesKey("sip_door_buttons")
         val KEY_SIP_TARGETS = stringPreferencesKey("sip_targets")
         val KEY_SIP_ANSWER_LOCKED = booleanPreferencesKey("sip_answer_locked")
+        val KEY_INTERCOM_ENABLED = booleanPreferencesKey("intercom_enabled")
         val KEY_SIP_REMOTE_CALLS = booleanPreferencesKey("sip_remote_calls")
         val KEY_LOCK_REMOTE_UNLOCK = booleanPreferencesKey("lock_remote_unlock")
         val KEY_MQTT_CERT_PIN = stringPreferencesKey("mqtt_cert_pin")

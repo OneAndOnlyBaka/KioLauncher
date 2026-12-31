@@ -87,7 +87,7 @@ class SettingsStoreTest {
         val fresh = Settings(open()).now()
         assertEquals(Config(), fresh)
         assertTrue(fresh.signedOnly)
-        assertFalse(fresh.allowPlain || fresh.remoteConfig || fresh.lockRemoteUnlock || fresh.sipRemoteCalls)
+        assertFalse(fresh.allowPlain || fresh.remoteConfig || fresh.lockRemoteUnlock || fresh.sipRemoteCalls || fresh.intercomEnabled)
         assertNull(fresh.screenTimeoutSeconds)
         assertEquals(ClockStyle.Minimal to ClockColor.Red, fresh.nightClockStyle to fresh.nightClockColor)
     }

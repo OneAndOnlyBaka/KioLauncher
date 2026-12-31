@@ -447,6 +447,7 @@
     <string name="call_mute">Micrófono apagado</string>
     <string name="call_unmute">Micrófono encendido</string>
     <string name="call_locked">Desbloquea la tableta para responder.</string>
+    <string name="unlock">Desbloquear</string>
     <string name="setup_web_transport">Transporte</string>
     <string name="setup_web_clock">Reloj</string>
     <string name="setup_web_clock_color">Color del reloj</string>
@@ -618,4 +619,21 @@
     <string name="entity_last_boot">Último arranque</string>
     <string name="entity_version">Versión del lanzador</string>
     <string name="entity_foreground_app">Aplicación en primer plano</string>
+    <string name="intercom">Intercomunicador</string>
+    <string name="intercom_hint">Home Assistant puede hacer que aquí suene una puerta u otro panel, con su imagen, sonido en ambos sentidos y botones. El micrófono solo se abre cuando alguien toca «Responder» o llama desde aquí, y solo hasta que cuelga.</string>
+    <string name="intercom_enabled">Intercomunicador a través de Home Assistant</string>
+    <string name="intercom_needs_signature">Solo funciona mientras la tableta acepte únicamente órdenes firmadas. Si no, cualquiera con acceso al broker podría llamar con un nombre falso y escuchar.</string>
+    <string name="intercom_unavailable">No es posible en esta tableta: el intercomunicador necesita un procesador ARM.</string>
+    <string name="intercom_no_microphone">El lanzador no puede usar el micrófono: oyes al otro lado, pero no te oye.</string>
+    <string name="intercom_connecting">Conectando …</string>
+    <string name="intercom_listen_only">Puedes oír, pero no hablar.</string>
+    <string name="intercom_no_sound">No llega sonido de aquí.</string>
+    <string name="intercom_unanswered">Nadie ha respondido</string>
+    <string name="intercom_busy">Ocupado</string>
+    <string name="intercom_declined">Rechazada</string>
+    <string name="intercom_failed">Sin conexión</string>
+    <string name="intercom_merge">Unir</string>
+    <string name="intercom_away">La otra parte te ha puesto en espera.</string>
+    <string name="entity_intercom">Intercomunicador</string>
+    <string name="entity_intercom_event">Evento del intercomunicador</string>
 </resources>
