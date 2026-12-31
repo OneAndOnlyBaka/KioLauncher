@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmCenter
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmMusic
@@ -772,7 +774,9 @@ class KioApp : Application() {
             }
             // Where the window covers everything the cards keep to their corner, as they do without pictures.
             Box(if (whole) Modifier.fillMaxSize() else Modifier, contentAlignment = Alignment.TopEnd) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                // The window that is only as large as its cards has no height of its own, without which nothing can scroll.
+                val height = LocalConfiguration.current.screenHeightDp.dp
+                Column(Modifier.heightIn(max = height).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (tiles.isEmpty()) {
                         WiredCallCard(this@KioApp, look, calling, canAnswer)
                         WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed)

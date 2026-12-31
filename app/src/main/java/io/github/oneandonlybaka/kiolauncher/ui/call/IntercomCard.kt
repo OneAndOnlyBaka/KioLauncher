@@ -75,9 +75,12 @@ fun intercomTiles(app: KioApp, call: IntercomCall?): List<Tile> {
  */
 fun besideTelephone(call: IntercomCall?, telephone: Boolean): IntercomCall? = call.takeIf { !telephone || it?.phase == IntercomPhase.Active }
 
-/** The card of [call] with everything on it wired to the intercom. [canCall]: somebody else can be called from here now. */
+/**
+ * The card of [call] with everything on it wired to the intercom. [canCall]: somebody else can be called from here now.
+ * [onUnlock] brings up the pattern on a locked panel.
+ */
 @Composable
-fun WiredIntercomCard(app: KioApp, call: IntercomCall?, canAnswer: Boolean, canCall: Boolean) {
+fun WiredIntercomCard(app: KioApp, call: IntercomCall?, canAnswer: Boolean, canCall: Boolean, onUnlock: (() -> Unit)? = null) {
     if (call == null) return
     val targets by app.intercom.targets.collectAsStateWithLifecycle()
     IntercomCard(
@@ -86,6 +89,7 @@ fun WiredIntercomCard(app: KioApp, call: IntercomCall?, canAnswer: Boolean, canC
         // Nobody who is in the conversation already.
         rooms = if (canCall) targets.filter { room -> call.partners.none { it.peer == room.id } } else emptyList(),
         does = app.intercom,
+        onUnlock = onUnlock,
     )
 }
 
@@ -95,7 +99,7 @@ fun WiredIntercomCard(app: KioApp, call: IntercomCall?, canAnswer: Boolean, canC
  * pattern; the buttons wait for it as well.
  */
 @Composable
-private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<IntercomTarget>, does: IntercomCenter) {
+private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<IntercomTarget>, does: IntercomCenter, onUnlock: (() -> Unit)?) {
     // Choosing whom to ask while this call waits: the card shows the list in place of its buttons.
     var asking by remember { mutableStateOf(false) }
     val canAsk = call.phase == IntercomPhase.Active && call.other == null && rooms.isNotEmpty()
@@ -133,8 +137,8 @@ private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<Int
                 TextButton(onClick = { asking = true }) { Text(stringResource(R.string.call_consult), style = MaterialTheme.typography.titleMedium) }
             }
             call.other?.let { SecondIntercomCall(call, it, canAnswer, does) }
-            if (!canAnswer && (call.phase == IntercomPhase.Ringing || call.other?.phase == IntercomPhase.Ringing)) {
-                Text(stringResource(R.string.call_locked), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!canAnswer && call.phase != IntercomPhase.Over) {
+                LockedNote(ringing = call.phase == IntercomPhase.Ringing || call.other?.phase == IntercomPhase.Ringing, onUnlock)
             }
         }
     }

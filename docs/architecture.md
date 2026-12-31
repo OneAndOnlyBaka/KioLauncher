@@ -13,6 +13,7 @@ judge it. For using the launcher see the [user guide](user-guide.md); for the MQ
 - [Lock and rest screen](#lock-and-rest-screen)
 - [Alarms and timers](#alarms-and-timers)
 - [Telephone](#telephone)
+- [Intercom](#intercom)
 - [Data on the tablet](#data-on-the-tablet)
 - [Design decisions](#design-decisions)
 - [Tests](#tests)
@@ -35,6 +36,8 @@ flowchart LR
     MA["Music Assistant"]
     PBX["Telephone system<br/>Asterisk, FRITZ!Box"]
 
+    L <-->|"sound of a door, WebRTC"| HA
+    L <-->|"intercom, WebRTC"| O["Other panels"]
     L <-->|"MQTT 5 over TLS (3.1.1 for a broker that knows no other), plain only if allowed"| B
     B <--> HA
     L -->|"dashboard in a WebView"| HA
@@ -52,6 +55,7 @@ flowchart LR
 | MQTT | Commands, states, discovery, messages, timers, alarms, settings | For anything Home Assistant does with the tablet |
 | WebView | The dashboard page and the read-only dashboard on the rest screen | If a dashboard address is set |
 | WebSocket and REST to Home Assistant | Voice assistant, announcements, music for alarms, weather, playing title | Only for those features; needs a long-lived access token |
+| WebRTC to Home Assistant or a door's camera, and to other panels | Sound of the intercom, picture of a door | Only with the intercom switched on |
 | IPC to the phone app | Calls | Only with the phone app installed |
 | Intents to Squeezelite | Starting and stopping the player service | Only with Squeezelite installed |
 
@@ -155,6 +159,7 @@ flowchart TB
         assist["AssistController"]
         announcer["Announcer"]
         phoneLink["PhoneLink"]
+        intercom["IntercomCenter,<br/>WebRtcLine"]
     end
 
     subgraph ha["Home Assistant link"]
@@ -228,6 +233,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `device` | Display, brightness, volumes, accessibility service, device admin, lock guard, screen timeout |
 | `sensors` | Device sensors for Home Assistant, motion detection, audio meter |
 | `sip` | The launcher's side of the telephone: `PhoneLink`, call commands, music ducking |
+| `intercom` | The intercom Home Assistant runs: what a message may say (`IntercomCommand`), the course of the calls (`IntercomCenter`), their sound (`WebRtcLine`), its picture (`Picture`) and the ringing (`RingSound`) |
 | `setup` | The small web server for first-time setup |
 | `data` | Settings, secrets, remote configuration as JSON, background image |
 
@@ -458,13 +464,51 @@ sequenceDiagram
 caller gets "busy". The transport between the apps is Android's `Messenger`, with the whole state
 sent on every change instead of deltas, so a reconnect needs no resynchronisation.
 
+## Intercom
+
+A door in Home Assistant or another panel rings, and Home Assistant alone decides who is connected with whom. The panels do not know each
+other: a panel says "call `kitchen`", and what that stands for is known to the blueprint
+`homeassistant/blueprints/automation/kiolauncher/intercom.yaml` only.
+
+```mermaid
+sequenceDiagram
+    participant A as Panel A
+    participant H as Home Assistant (blueprint)
+    participant B as Panel B
+
+    H->>A: targets (whom to call)
+    A->>H: event call, target B
+    H->>B: ring
+    H->>A: reached
+    Note over B: card, tone, display on.<br/>The microphone stays closed
+    B->>H: event answered (a touch)
+    B->>H: signal offer
+    H->>A: signal offer
+    A->>H: signal answer
+    H->>B: signal answer
+    A<<->>B: sound, straight from tablet to tablet
+    A->>H: event ended
+    H->>B: end
+```
+
+All of it is signed in both directions. With a door there is no other panel: the panel opens a WebRTC connection to the door's camera through
+Home Assistant (`camera/webrtc/offer`), with the microphone if `two_way_audio` is among what the camera can do.
+
+- `IntercomCenter` is free of Android and holds the rules. Like the telephone it keeps two calls, one in front and one that knocks or waits. A call has one
+  partner or, once two were joined, up to three, each with a connection of its own; there is no mixer in the middle.
+- **Joining** is an event with both calls in it. The blueprint makes a `join` for each side out of it, and a panel takes that only for a call it has with the panel that
+  asks for it. A door cannot be asked, so the panel that joins it gives the others its camera, if the automation allows that camera.
+- **A door has one speaker.** Tried with go2rtc, a second one is refused. So the panel that brought the door in speaks, the others only listen;
+  when it leaves, the first of those left connects anew with its microphone.
+- The blueprint remembers nothing: the id of a ring is `<call>.<who calls>.<who was called>`, so every message carries its way.
+
 ## Data on the tablet
 
 | What | Where | Protection |
 |---|---|---|
 | Settings | Jetpack DataStore (preferences) | App-private storage |
 | MQTT password, Home Assistant token, SIP password, pattern hash, hash of the password for a forgotten pattern | SharedPreferences `secrets` | AES-GCM with a key in the Android Keystore; the pattern and its password additionally as salted PBKDF2 hashes |
-| Alarms, timers, open messages | JSON files in app-private storage | App-private storage |
+| Alarms, timers, open messages, whom the intercom can call | JSON files in app-private storage | App-private storage |
 | Background image | Scaled copy in app-private storage | App-private storage |
 | Dashboard login | WebView storage | App-private storage |
 
@@ -706,6 +750,22 @@ What is built in against misuse. What is still a problem is in [known problems](
 - A backup sent there changes nothing before a second page has been confirmed. An id used once ties the answer
   to the backup that was shown, and one that waits is dropped when the page goes off.
 
+**Intercom**
+- **The microphone opens by a touch only.** `IntercomCenter.answer` and `call` are reached from the card and the list, never from a command, and there is no
+  command for either. A touch counts for the call that was on the screen for half a second at least, not for one that has just taken its place. Taking a held call back, switching the microphone
+  on again, changing and joining ask as well whether calls may be taken now (`mayAnswer`), and calling somebody needs an unlocked panel.
+- It does nothing unless signed commands are required (`HaCommands.onIntercom`), whatever the switch says. The switch is a setting of the tablet: not over MQTT, and a
+  backup cannot switch it on.
+- What panels say to each other is taken only if it describes one encrypted line for sound: no picture, no data, at most 16 KB and 40 addresses (`IntercomJson.isSoundOnly`). The addresses themselves are
+  not restricted.
+- The one that was called names whom it takes the call to be for, and the panel that called compares it (`target`), so a call to the kitchen cannot be answered by the hall. An id that is over is
+  refused for 150 seconds, longer than a signature counts.
+- A call that is ringing is not connected: the picture of a door is fetched without its sound, and between panels nothing flows before a touch.
+- Limits: an hour for a conversation, joined ones counted from the older; 20 seconds to connect; rings, ends and lists have limits of their own, so that a flood of one does not keep the others away.
+- On a locked panel where calls may not be taken, the card offers to decline and to unlock (`LockedNote`), and hides the buttons. The pattern is asked for above the card, with the same count of wrong tries.
+- The library writes the addresses it finds into Android's log; that is switched off (`WebRtcLine`).
+- The doorbell blueprint takes each answer once, for its own ring only, and a button for 15 seconds.
+
 **Lock**
 - Five wrong patterns or passwords for a forgotten pattern, counted together, block the pad: 30 seconds, then 1, 2, 5
   and from then on 10 minutes each time (`TryLimit`). Count and end of the pause are stored, so a restart gives no new tries.
@@ -778,6 +838,8 @@ What is built in against misuse. What is still a problem is in [known problems](
 | Own alarm clock instead of Home Assistant's | Rings without network and server | A second place where alarms live |
 | Wake word detected on the tablet (microWakeWord models, LiteRT) | No constant microphone stream through the network, no engine needed in Home Assistant | Up to 7 MB of native code per processor type; three fixed English phrases |
 | Telephone as a second app | Launcher stays small | Two APKs that must share a signing key |
+| WebRTC library in the launcher for the intercom, not the WebView | A page in the WebView gets no microphone above another app, and its echo cancellation cannot be steered; the library also mixes several partners | About 19 MB more in the app, native code that has to be kept up to date, ARM only |
+| Intercom through blueprints, without a server of its own | Nothing runs beside Home Assistant; who may call whom is seen and changed there | Every panel connects with every other one, so four is the most; Home Assistant has to be up to set up a call |
 | Squeezelite not bundled | No GPL code to build and ship; updates come from F-Droid | One more app to install |
 | No dependency-injection framework, one activity | Few moving parts for a small code base | `KioApp` knows everything |
 | Clock scenes drawn in code (Compose canvas) | No image assets to license, scales to any panel | Drawing code is long |

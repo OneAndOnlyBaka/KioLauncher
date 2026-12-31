@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.oneandonlybaka.kiolauncher.R
@@ -53,7 +54,8 @@ private const val MAX_DOORS = 6
  * The call there is: who it is, and large buttons for what can be done about it. Below it, if
  * there is one, the second call that knocks or waits on hold. [canAnswer] is
  * false where the panel is locked and calls may not be taken without the pattern; hanging up and
- * turning a caller away is always possible, so that the ringing can be stopped.
+ * turning a caller away is always possible, so that the ringing can be stopped. [onUnlock] asks for the
+ * pattern, which the card would otherwise cover; null where that cannot be done.
  */
 @Composable
 fun CallCard(
@@ -73,6 +75,7 @@ fun CallCard(
     onDial: (String) -> Unit,
     onDoor: (DoorButton) -> Unit,
     onMute: (Boolean) -> Unit,
+    onUnlock: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     if (call == null) return
@@ -117,9 +120,7 @@ fun CallCard(
                     onSwap = onSwap,
                 )
             }
-            if (call.phase == CallPhase.Ringing && !canAnswer) {
-                Text(stringResource(R.string.call_locked), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            if (!canAnswer) LockedNote(ringing = call.phase == CallPhase.Ringing || other?.phase == CallPhase.Ringing, onUnlock)
         }
     }
 }
@@ -246,6 +247,20 @@ private fun SecondCall(
             Button(onClick = onSwap, modifier = small) { ButtonLabel(stringResource(R.string.call_swap)) }
         }
     }
+}
+
+/** Why a locked panel offers less, and the way to the pattern. */
+@Composable
+internal fun LockedNote(ringing: Boolean, onUnlock: (() -> Unit)?) {
+    if (ringing) {
+        Text(
+            stringResource(R.string.call_locked),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+    if (onUnlock != null) FilledTonalButton(onClick = onUnlock, modifier = Modifier.heightIn(min = 64.dp)) { ButtonLabel(stringResource(R.string.unlock)) }
 }
 
 @Composable

@@ -45,6 +45,15 @@ memory and neither stored nor sent.
 **What to do:** do not give the permission if you do not use the function, or switch the remote
 settings off.
 
+### The intercom tells who speaks with whom
+
+With the [intercom](homeassistant.md#intercom) on, the broker and Home Assistant learn which panel called which, when somebody answered and how long it
+took, and Home Assistant keeps that in its history. The sound between panels goes from tablet to tablet, encrypted; Home Assistant does not hear it. The sound of
+a door goes through Home Assistant or straight to its camera, as Home Assistant sets it up. Neither is recorded by the launcher. Somebody in a joint conversation can listen without saying so,
+but everybody who takes part is named on the card.
+
+**What to do:** exclude the intercom's sensor and event entity from the `recorder` if you want no history.
+
 ### Everybody in front of the panel can read along
 
 Also while locked, the panel shows messages from Home Assistant, callers, running timers, the lines and items Home Assistant puts on the clock and, if
@@ -78,8 +87,10 @@ computer or phone that opened the page of "Setup by browser".
 
 | To | What | When |
 |---|---|---|
-| MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, with a user name and password if one was written into them, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages | Once a broker is entered |
+| MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, with a user name and password if one was written into them, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages, what happens at the intercom | Once a broker is entered |
 | Home Assistant | Speech for the assistant, sentences to be spoken, requests for weather, music, the photos of a chosen album, and the pictures and cameras named in a message | When the function is used; the list of stations and playlists also at the start and every six hours, while Home Assistant may change settings; speech after the wake word, or all the time if Home Assistant listens for it |
+| Other panels | With the intercom: the sound of a conversation, straight from tablet to tablet; before that, by way of the broker, the addresses of the tablet in your network | During a conversation |
+| Home Assistant, and the camera of a door | With the intercom: the sound from the panel's microphone. If a relay (TURN) is set up in Home Assistant, it may go through that | While somebody speaks with a door |
 | Telephone system | Calls and their sound, no video | With the telephone set up |
 | The camera at the door | Requests for its picture, with its user name and password if it asks | During calls with the door intercom, and when you check the picture in the settings |
 | The place you choose for a backup | Settings, tiles and alarms, locked with a password; without passwords (except one written into an address), token, pattern, pictures and the choice of the photos | When you save a backup |
@@ -100,7 +111,7 @@ only. That was one moment, not a recording of all traffic.
 
 ## What stays on the tablet
 
-Settings, alarms, timers, unanswered messages, items on the clock until their time is over, the background picture, uploaded photos, up to 500 photos of an album in Home Assistant, which photos were chosen and which was shown last, the list of radio stations
+Settings, alarms, timers, unanswered messages, items on the clock until their time is over, the names of the panels the intercom can call, the background picture, uploaded photos, up to 500 photos of an album in Home Assistant, which photos were chosen and which was shown last, the list of radio stations
 and playlists (their names also go to the broker, see above), and the dashboard's login and cache. All of it is private
 to the apps, passwords, the token and the key for signed commands are encrypted in addition (of the pattern and the password for a forgotten pattern only hashes are kept), and Android backups are off. Of signed commands the tablet keeps only the time of the last one it took. Messages
 are deleted once answered, closed or timed out.

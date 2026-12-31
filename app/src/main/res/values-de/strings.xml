@@ -447,6 +447,7 @@
     <string name="call_mute">Mikrofon aus</string>
     <string name="call_unmute">Mikrofon an</string>
     <string name="call_locked">Zum Annehmen das Tablet entsperren.</string>
+    <string name="unlock">Entsperren</string>
     <string name="setup_web_transport">Übertragung</string>
     <string name="setup_web_clock">Uhr</string>
     <string name="setup_web_clock_color">Farbe der Uhr</string>

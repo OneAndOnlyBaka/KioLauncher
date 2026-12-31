@@ -19,6 +19,7 @@ the Arcticons icon pack.
 - [Voice assistant and announcements](#voice-assistant-and-announcements)
 - [Music](#music)
 - [Telephone and door intercom](#telephone-and-door-intercom)
+- [Intercom through Home Assistant](#intercom-through-home-assistant)
 - [Other apps' notifications](#other-apps-notifications)
 - [Settings reference](#settings-reference)
 - [Backup and moving to another tablet](#backup-and-moving-to-another-tablet)
@@ -447,6 +448,30 @@ without such a message the call card looks as above.
 On tablets whose built-in echo cancellation does not work, the phone lets only one side be heard
 at a time while the other speaks.
 
+## Intercom through Home Assistant
+
+![A door rings: its picture, two buttons, answer and decline](img/intercom.png)
+
+The door in the picture is made by a computer, the rest is the real card.
+
+A doorbell in Home Assistant rings at the panel, and panels call each other, without a telephone system and without the phone app.
+Home Assistant runs it, so it is set up there: see [Intercom](homeassistant.md#intercom). At the panel, switch on "Intercom through Home
+Assistant" under Settings → Voice and sound and allow the microphone. It works only with [signed commands](homeassistant.md#signed-commands).
+
+- **It rings:** the display comes on, also over the lock and other apps, with the name, the picture of the door and the buttons
+  Home Assistant sent, such as "Open". The buttons work without answering. **Decline** stops the ringing at this panel.
+- **Answer** opens the microphone; nothing else does, least of all Home Assistant. **Microphone off**, **Hold** and **Hang up** do what they say. A conversation ends
+  after an hour at the latest.
+- **Calling:** **Call** in the head line lists the other panels, "Everybody" among them. That works only while the panel is unlocked.
+- **A second call** knocks and can be taken, the first waits. **Ask somebody …** calls another panel while the first waits. **Switch** changes between the
+  two, **Join together** lets all of them speak with each other, up to four with this panel.
+- **A door listens to one panel only.** In a joint conversation the panel that brought it in speaks with it, the others see and hear it. The card says so.
+- **"You can hear, but not speak."** The camera or Home Assistant cannot take sound for the door, or the launcher may not use the microphone.
+- **On a locked panel** calls can be answered and buttons pressed, unless "Take calls while the tablet is locked as well" is off under Settings → Lock. Then the card has the button
+  **Unlock**, which asks for the pattern.
+
+If a telephone call comes in during a conversation, it rings as well; answering it ends the conversation of the intercom.
+
 ## Other apps' notifications
 
 If the launcher is given notification access, it shows how many notifications wait in each app:
@@ -472,14 +497,14 @@ keeps its stored value until it is.
 | **Home screen** | Wall or desk display; dashboard address; colour scheme, accent colour, icon pack; background image or colour, darkened and blurred; Android's status bar and the battery level |
 | **Rest screen and clock** | Clock or read-only dashboard; clock style and colour, forest colour, where the photos come from, seconds per photo, place and date on the photos; idle time; lines below the clock; playing title; weather entity |
 | **Display** | Brightness by the light in the room; wake at approach or movement; dimming when idle; display timeout; night mode with its own brightness, clock style and colour |
-| **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls (only while the phone app is installed); whether Home Assistant may unlock (off by default) |
-| **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers |
+| **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls (only while the phone app is installed or the intercom is on; on by default); whether Home Assistant may unlock (off by default) |
+| **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers; [intercom through Home Assistant](#intercom-through-home-assistant) (off by default) |
 | **Telephone (SIP)** | Only while KioLauncher Phone is installed. Account and transport; with TLS, trusting a certificate the telephone system made itself; door intercom, its buttons and the [camera at the door](#the-camera-at-the-door); numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
 | **Device** | Which level of rights is active and what is missing, with links to the Android pages; other apps' notifications; pausing videos when leaving their app (on by default); which sensors are reported to Home Assistant; motion detection by camera; [backup](#backup-and-moving-to-another-tablet); version and licences |
 
 Nearly all of these can also be set from Home Assistant, as single entities or as JSON for several
 tablets at once. Passwords, the token, the pattern, the choice of the photos, the address of Home Assistant, the number and
-buttons of the door intercom and everything about its camera, the switches that let Home Assistant unlock and start or answer calls, and a
+buttons of the door intercom and everything about its camera, the switches that let Home Assistant unlock and start or answer calls, the switch of the intercom, and a
 broker certificate you accepted cannot, nor can the wake word be moved to "In Home Assistant". The dashboard can be moved to another page from Home Assistant, to
 another server only at the tablet or on the page of [Setup by browser](#setup-by-browser); links that lead out of that server are not followed. A value Home Assistant changes while the
 settings are open on the tablet appears there at once, unless you are in the middle of typing.
@@ -591,6 +616,9 @@ speakers. Corrections are welcome.
 - **Pictures and cameras** in messages and calls have been tried with cameras made for the test, not with a real one: on one tablet (Android 17) over WebRTC,
   four at once for a minute, and in an emulator (Android 11) over HLS and as single pictures, all through Home Assistant. The camera at the door was tried
   over RTSP on both, and over HTTP, single pictures and MJPEG, in the emulator only, with programs that stand in for a camera.
+- The **intercom through Home Assistant** has been tried on one tablet (Android 17) and in an emulator (Android 11), with programs that stand in for the doorbell and
+  for other panels, up to four in one conversation; not with a real doorbell, and not between two tablets. How well one understands each other in a real room
+  has not been judged by people. There is no picture between panels. It needs an ARM processor.
 - There is **no video in the SIP call** itself, no call transfer, no conference. If the person you speak
   with tells the tablet to call somebody else (a SIP transfer), it does not; you stay with that person until they hang up.
   A telephone system that passes a call on by letting a new one take its place makes the tablet ring for the new one;
@@ -640,6 +668,11 @@ speakers. Corrections are welcome.
 | The wake word does nothing | Does the **Assistant** button work? If so: speak the word the English way and from closer by, try another one, and switch echo cancellation the other way round. With **In Home Assistant** the pipeline needs a wake word engine. While locked, the assistant must be allowed in the lock settings |
 | "Telephone (SIP)" is missing in the settings | Is KioLauncher Phone installed, and from the same build or release as the launcher? |
 | The telephone does not sign in | Has KioLauncher Phone been given microphone and network? With TLS, "io error" often means the certificate: the settings then usually say below the transport what is wrong with it |
+| Nothing rings at the panel | Is "Intercom through Home Assistant" on, and "Only accept signed commands" as well? The settings say which is missing. Does the tablet's line stand in `kiolauncher.jinja`? The automation's trace in Home Assistant shows whether it ran |
+| "Call" does not list the other panels | The list comes when the panel connects or Home Assistant starts. Is every panel entered in the automation, with the topic from its settings? |
+| A panel is called and the card says "No connection" | It rings nowhere or the two do not reach each other: is the other panel online, and does the network let devices talk to each other? Guest networks often do not |
+| The door is heard but does not hear | Home Assistant 2026.11 with "Two-way audio" on under Settings → System → Labs, and a camera that takes sound, are needed. Is another panel speaking with it? |
+| A door button does nothing | It counts for 15 seconds only: do the clocks of tablet and Home Assistant agree? |
 | The wrong language | The launcher follows the system language, or the per-app language on Android 13 and later |
 
 ### Reporting a problem

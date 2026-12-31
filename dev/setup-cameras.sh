@@ -4,7 +4,10 @@
 # (kio-test-ha-cams, http://127.0.0.1:8125, with the user and token of the test Home Assistant). It needs the host's
 # network, because WebRTC names the address the tablet has to reach: this machine's, TCP port 18555.
 # Start with "lan" to have the RTSP server reachable for a tablet in the network, not only for the emulator.
-# Remove both with: podman rm -f kio-test-ha-cams kio-test-rtsp
+# Beside them a doorbell that takes sound (kio-test-bell, go2rtc on 127.0.0.1:1994, WebRTC port 8558): camera.test_bell_direct
+# speaks WebRTC itself, camera.test_bell goes through Home Assistant's RTSP. What was said to it is in
+# dev/.data/cameras/bell/back.al (8 kHz, A-law), what it says is src.wav there. It hears one speaker at a time.
+# Remove all with: podman rm -f kio-test-ha-cams kio-test-rtsp kio-test-bell
 set -euo pipefail
 cd "$(dirname "$0")"
 HA=http://127.0.0.1:8125
@@ -52,6 +55,22 @@ podman run -d --init --name kio-test-rtsp --network host -v "$PWD/$DATA/mediamtx
   -v "$PWD/$DATA/font:/font:ro,Z" \
   docker.io/bluenviron/mediamtx:latest-ffmpeg >/dev/null
 
+mkdir -p "$DATA/bell"
+[ -s "$DATA/bell/src.wav" ] || ffmpeg -loglevel error -f lavfi -i sine=frequency=600:duration=4 -ar 8000 -ac 1 "$DATA/bell/src.wav"
+ADDRESS=$(ip -4 route get 1.1.1.1 | grep -oP 'src \K\S+')
+cat > "$DATA/go2rtc.yaml" <<YAML
+api: {listen: "127.0.0.1:1994"}
+rtsp: {listen: "127.0.0.1:8656"}
+webrtc: {listen: ":8558", candidates: ["$ADDRESS:8558"]}
+streams:
+  bell:
+    - "exec:ffmpeg -hide_banner -v error -re -f lavfi -i testsrc2=size=640x360:rate=15 -stream_loop -1 -i /rec/src.wav -c:v libx264 -profile:v baseline -preset ultrafast -tune zerolatency -g 15 -pix_fmt yuv420p -c:a pcm_alaw -ar 8000 -ac 1 -rtsp_transport tcp -f rtsp {output}"
+    - "exec:tee /rec/back.al#backchannel=1#audio=alaw/8000"
+YAML
+podman rm -f kio-test-bell >/dev/null 2>&1 || true
+podman run -d --name kio-test-bell --network host -v "$PWD/$DATA/go2rtc.yaml:/config/go2rtc.yaml:ro,Z" -v "$PWD/$DATA/bell:/rec:Z" \
+  docker.io/alexxit/go2rtc:latest go2rtc -config /config/go2rtc.yaml >/dev/null
+
 if [ ! -d "$DATA/ha" ]; then
   # The user, the token and nothing that would act on the broker of the other one.
   mkdir -p "$DATA/ha/.storage" "$DATA/ha/www"
@@ -59,6 +78,9 @@ if [ ! -d "$DATA/ha" ]; then
   printf 'default_config:\n' > "$DATA/ha/configuration.yaml"
 fi
 podman rm -f kio-test-ha-cams >/dev/null 2>&1 || true
+mkdir -p "$DATA/ha/custom_components/kio_bell"
+cp doorbell/* "$DATA/ha/custom_components/kio_bell/"
+grep -q kio_bell "$DATA/ha/configuration.yaml" || printf 'camera:\n  - platform: kio_bell\n' >> "$DATA/ha/configuration.yaml"
 # As confirmed: a port from configuration.yaml is only on trial until somebody confirms it in the browser.
 cat > "$DATA/ha/.storage/http" <<JSON
 {"version": 2, "minor_version": 2, "key": "http", "data": {"pending": null, "yaml_migration_done": true, "stable": {
@@ -66,7 +88,7 @@ cat > "$DATA/ha/.storage/http" <<JSON
   "ssl_profile": "modern", "use_x_frame_options": true, "created_at": "2026-01-01T00:00:00+00:00", "error": null, "error_message": null}}}
 JSON
 podman run -d --name kio-test-ha-cams --network host -e TZ=Europe/Berlin -v "$PWD/$DATA/ha:/config:Z" \
-  ghcr.io/home-assistant/home-assistant:2026.10.3 >/dev/null
+  ghcr.io/home-assistant/home-assistant:2026.12.4 >/dev/null
 until curl -sf -o /dev/null "$HA/manifest.json"; do sleep 2; done
 
 TOKEN=$(curl -sf -X POST "$HA/auth/token" --data-urlencode grant_type=refresh_token \
@@ -84,5 +106,5 @@ for name in cam1 cam2 cam3 cam4 cam5; do
   api -X POST "$FLOWS/$flow" -d '{"confirmed_ok":true}' >> "$DATA/answer.json" || cat "$DATA/answer.json"
 done
 cameras() { api "$HA/api/states" | python3 -c 'import sys,json; print("\n".join(s["entity_id"]+" "+s["state"] for s in json.load(sys.stdin) if s["entity_id"].startswith("camera.")))'; }
-until [ "$(cameras | wc -l)" -ge 5 ]; do sleep 1; done
+until [ "$(cameras | wc -l)" -ge 7 ]; do sleep 1; done
 cameras

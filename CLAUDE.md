@@ -48,12 +48,13 @@ tablet and look at the result. Say plainly what was checked and what was not.
 
 - **Never readable or settable over MQTT:** broker credentials, the Home Assistant token, the SIP
   account, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking and
-  calls over MQTT, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted certificates of the broker and the telephone system. Dashboard addresses change server only at
+  calls over MQTT, the switch of the intercom, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted certificates of the broker and the telephone system. Dashboard addresses change server only at
   the tablet or on the setup page (`DashboardUrl.remoteAllowed`).
   The address and user of the camera at the door are not even readable there, and its password is a secret like the others.
   The Home Assistant address, the door intercom's number and codes and whom the panel offers to call are readable but set only at
   the tablet or on the setup page, or restored from a backup there; nothing that carries the token may take its address from a remote setting.
-  `dial` and `answer` over MQTT need that switch. The setup web page can be switched on only at the tablet; it may
+  `dial` and `answer` over MQTT need that switch. The intercom has no command that answers or calls: its microphone opens by a touch at the panel only, and it takes
+  signed commands only. The setup web page can be switched on only at the tablet; it may
   set everything except the pattern, its password and a photo folder on the tablet (`SetupForm`, `PhotoPage`), and a new setting gets a field there.
 - Where the photos come from (`photoFolder`: a folder on the tablet, an album in Home Assistant or the uploaded ones) is chosen at
   the tablet or on the setup page only: never on MQTT, not in the backup. Photos are fetched from `config.haUrl` only, without the token.

@@ -447,6 +447,7 @@
     <string name="call_mute">Micrófono apagado</string>
     <string name="call_unmute">Micrófono encendido</string>
     <string name="call_locked">Desbloquea la tableta para responder.</string>
+    <string name="unlock">Desbloquear</string>
     <string name="setup_web_transport">Transporte</string>
     <string name="setup_web_clock">Reloj</string>
     <string name="setup_web_clock_color">Color del reloj</string>

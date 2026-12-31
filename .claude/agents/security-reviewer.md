@@ -14,7 +14,7 @@ and the code around it. Do not trust the summary you were given; read the code.
 ## The model in one paragraph
 
 The tablet sits in a home network. The MQTT broker is trusted completely and messages are not
-signed unless the user has switched on "Only accept signed commands" (`mqtt/Signature.kt`, checked at one place in `HaCommands.onMessage`), so **everything reachable from an MQTT topic is reachable by anybody with a broker
+signed where the user has switched off "Only accept signed commands", which is on by default (`mqtt/Signature.kt`, checked at one place in `HaCommands.onMessage`), so **everything reachable from an MQTT topic is reachable by anybody with a broker
 login**: review as if the switch were off. Other attackers in scope: a person at the screen, a device in the network, another app
 on the tablet. Out of scope: somebody with ADB or the tablet in hand, a compromised Home Assistant.
 
@@ -23,14 +23,15 @@ on the tablet. Out of scope: somebody with ADB or the tablet in hand, a compromi
 1. **Invariants.** None of these may become readable or settable over MQTT or the setup page's
    unauthenticated part: broker credentials, the Home Assistant token, the SIP account and
    password, the address, user and password of the camera at the door, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking
-   and calls over MQTT, the accepted certificates of the broker and the telephone system. The Home Assistant address and the door
+   and calls over MQTT, the switch of the intercom, the accepted certificates of the broker and the telephone system. The Home Assistant address and the door
    intercom's number and codes and whom the panel offers to call may be read but not set. A sound
    for an alarm or timer that comes over MQTT is one of the tablet's own (`alarm/RemoteTone.kt`). The setup web page may be switched on
    only at the tablet.
 2. **Where secrets go.** Can the change make the tablet send the token, a password or the
    microphone to an address that came from MQTT or from a web page? (`ha_url` was such a case.)
 3. **Microphone and camera.** Can they be opened without a touch at the tablet? Is that bound to
-   the lock and to a setting that only the tablet can change?
+   the lock and to a setting that only the tablet can change? The intercom (`intercom/IntercomCenter.kt`) opens the microphone
+   in `answer`, `call`, and what takes a call back, never by a command.
 4. **The lock.** What can be done on a locked panel after the change, by touch and by MQTT?
 5. **Input.** Is every new payload parsed strictly, with lengths, ranges and list sizes bounded,
    unknown keys refused, and a unit test? Are addresses limited to `http`/`https`? Is anything

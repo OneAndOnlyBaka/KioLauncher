@@ -447,6 +447,7 @@
     <string name="call_mute">Micro coupé</string>
     <string name="call_unmute">Micro activé</string>
     <string name="call_locked">Déverrouillez la tablette pour répondre.</string>
+    <string name="unlock">Déverrouiller</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Horloge</string>
     <string name="setup_web_clock_color">Couleur de l\'horloge</string>

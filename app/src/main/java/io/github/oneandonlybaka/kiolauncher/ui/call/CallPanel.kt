@@ -34,7 +34,7 @@ fun callTiles(app: KioApp, config: Config?, call: PhoneCall?, messages: List<Not
 
 /** The card of [call] with everything on it wired to the telephone. */
 @Composable
-fun WiredCallCard(app: KioApp, config: Config?, call: PhoneCall?, canAnswer: Boolean) {
+fun WiredCallCard(app: KioApp, config: Config?, call: PhoneCall?, canAnswer: Boolean, onUnlock: (() -> Unit)? = null) {
     val doors = config?.sipDoorButtons.orEmpty()
     val targets = config?.sipTargets.orEmpty()
     CallCard(
@@ -51,5 +51,6 @@ fun WiredCallCard(app: KioApp, config: Config?, call: PhoneCall?, canAnswer: Boo
         onDial = app.phone::dial,
         onDoor = { app.call(CallCommand.Door(it.name)) },
         onMute = app.phone::setMuted,
+        onUnlock = onUnlock,
     )
 }
