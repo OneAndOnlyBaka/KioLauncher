@@ -30,7 +30,7 @@ class TopicsTest {
     private fun heard(t: Topics, topic: String) = t.subscriptions.any { matches(it, topic) }
 
     private fun published(t: Topics) = listOf(
-        t.availability, t.state("battery"), t.commandError, t.announceError, t.notifyResponse, t.config, t.configError,
+        t.availability, t.state("battery"), t.commandError, t.announceError, t.announceResult, t.signedAlarms, t.signedTimers, t.notifyResponse, t.config, t.configError,
         t.alarmError, t.alarmEvent, t.alarms, t.timerEvent, t.timers,
     )
 

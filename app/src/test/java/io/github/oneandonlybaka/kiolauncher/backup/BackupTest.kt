@@ -33,7 +33,7 @@ class BackupTest {
         sipEnabled = true, sipServer = "pbx.example", sipUser = "12", sipTransport = "tls", sipCert = "AAAA", sipDoorNumber = "30",
         doorCamera = "rtsp://cam.example/stream", doorCameraUser = "cam",
         sipDoorButtons = listOf("Door=#1"), sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true, intercomEnabled = true,
-        lockRemoteUnlock = true, mqttCertPin = "AA:BB", haUrl = "https://ha.example", assistPipeline = "p1", assistWakeWord = true,
+        lockRemoteUnlock = true, mqttCertPin = "AA:BB", haUrl = "https://ha.example", assistPipeline = "p1", assistDevice = "0a1b", assistWakeWord = true,
         assistWakeWordModel = WakeWord.entries.last { it.onDevice && it != Config().assistWakeWordModel }, assistWhenLocked = true, assistEchoCancel = true,
         playerEntity = "media_player.kitchen", motionEnabled = true, motionSensitivity = 3, motionWake = false, autoBrightness = true,
         autoBrightnessMin = 6, autoBrightnessMax = 90, proximityWake = true, clockShowTitle = true, weatherEntity = "weather.home",
@@ -70,6 +70,8 @@ class BackupTest {
         val own = Config(deviceId = "zz99zz99", deviceName = "Hall", mqttTopic = "hall")
         val config = Backup.apply(own, content(), replaces = false).config
         assertEquals(listOf("zz99zz99", "Hall", "hall"), listOf(config.deviceId, config.deviceName, config.mqttTopic))
+        // Nor does the voice assistant take it for the other one, in another room.
+        assertEquals("", config.assistDevice)
         assertEquals("broker.example", config.mqttHost)
     }
 

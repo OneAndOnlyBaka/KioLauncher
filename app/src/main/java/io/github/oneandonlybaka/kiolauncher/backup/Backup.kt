@@ -189,6 +189,8 @@ object Backup {
             take("device_id") { value -> value.textOrNull()?.takeIf(Topics::isValidDeviceId)?.let { copy(deviceId = it) } }
             take("device_name") { value -> line(value)?.takeIf { it.length <= MAX_NAME }?.let { copy(deviceName = it) } }
             take("mqtt_topic") { value -> value.textOrNull()?.takeIf(Topics::isValidPrefix)?.let { copy(mqttTopic = it) } }
+            // Home Assistant goes on seeing the same device.
+            take("assist_device") { value -> value.textOrNull()?.takeIf(ConfigJson::isDevice)?.let { copy(assistDevice = it) } }
         }
 
         fun addresses() {
@@ -267,7 +269,7 @@ object Backup {
     /** In the shared part, but Home Assistant may not set them, or not freely. */
     private val BY_HAND = setOf(
         "device_name", "dashboard_url", "rest_dashboard_url", "ha_url", "background",
-        "sip_door_number", "sip_door_buttons", "sip_targets", "timer_tone", "assist_wake_word_model",
+        "sip_door_number", "sip_door_buttons", "sip_targets", "timer_tone", "assist_wake_word_model", "assist_device",
     )
 
     /** The part beside the shared one. */

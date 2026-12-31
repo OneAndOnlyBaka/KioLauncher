@@ -190,8 +190,13 @@ class HaBridge(
     /** See [HaEntities.setState]. */
     fun setState(key: String, value: String) = entities.setState(key, value)
 
-    fun publishAnnounceResult(problem: String) {
-        entities.topics?.let { outbox.publish(it.announceError, problem, retain = false) }
+    /** Tells what became of [announcement], or of something that was none: [problem] is empty if it was heard. */
+    fun publishAnnounceResult(announcement: Announcement?, problem: String) {
+        val topics = entities.topics ?: return
+        outbox.publish(topics.announceError, problem, retain = false)
+        if (announcement != null && announcement.id.isNotEmpty()) {
+            outbox.publish(topics.announceResult, sealed(topics.announceResult, announcement.result(problem)), retain = false)
+        }
     }
 
     /** Reports what happened to a message: type is "action", "dismissed", "timeout" or "dropped". */
@@ -223,12 +228,12 @@ class HaBridge(
                 put("id", alarm.id)
                 put("name", alarm.name)
             }
-            outbox.publish(it.alarmEvent, payload.toString(), retain = false)
+            outbox.publish(it.alarmEvent, sealed(it.alarmEvent, payload.toString()), retain = false)
         }
     }
 
     fun publishTimerEvent(type: String, timer: KioTimer) {
-        entities.topics?.let { outbox.publish(it.timerEvent, TimerJson.event(type, timer), retain = false) }
+        entities.topics?.let { outbox.publish(it.timerEvent, sealed(it.timerEvent, TimerJson.event(type, timer)), retain = false) }
     }
 
     /** Takes over changed settings: the states of their entities, the gates, and the broker connection. */
@@ -284,7 +289,7 @@ class HaBridge(
         override fun notify(command: NotifyCommand) = notifications.get().handle(command)
         override fun clockItem(command: ClockItemCommand) = clockItems.handle(command)
         override fun announce(announcement: Announcement) = announcer.handle(announcement)
-        override fun announceRefused(problem: String) = publishAnnounceResult(problem)
+        override fun announceRefused(announcement: Announcement?, problem: String) = publishAnnounceResult(announcement, problem)
         override fun timer(command: TimerCommand) = timers.handle(command)
         override fun call(payload: String) = onCallCommand?.invoke(payload)
         override fun intercom(command: IntercomCommand) = onIntercomCommand?.invoke(command)

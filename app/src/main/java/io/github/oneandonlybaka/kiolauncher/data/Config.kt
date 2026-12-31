@@ -212,6 +212,9 @@ data class Config(
     val haUrl: String = "",
     /** Id of the Assist pipeline to use; empty: the preferred one. */
     val assistPipeline: String = "",
+
+    /** What Home Assistant calls this tablet in its list of devices; its integration sets it. Empty if nobody has. */
+    val assistDevice: String = "",
     /** Keep the microphone on and listen for the wake word. */
     val assistWakeWord: Boolean = false,
     /** Which word that is, and whether the tablet or Home Assistant listens for it. */

@@ -61,7 +61,7 @@ class HaCommandsTest {
         override fun notify(command: NotifyCommand) { done += "notify" }
         override fun clockItem(command: ClockItemCommand): String? = clockAnswer.also { done += "$command" }
         override fun announce(announcement: Announcement) { done += "announce" }
-        override fun announceRefused(problem: String) { done += "announce refused: $problem" }
+        override fun announceRefused(announcement: Announcement?, problem: String) { done += "announce refused: $problem" }
         override fun timer(command: TimerCommand) { done += "timer $command" }
         override fun call(payload: String): String? = callAnswer.also { done += "call $payload" }
         override fun intercom(command: IntercomCommand): String? { done += "intercom ${command::class.simpleName}"; return null }

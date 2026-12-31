@@ -184,6 +184,8 @@ androidComponents {
         val icons = tasks.register<MdiIcons>("${variant.name}MdiIcons") { pictures.from(iconPictures) }
         variant.sources.assets?.addGeneratedSourceDirectory(icons, MdiIcons::outputDir)
         if (variant.name == "debug") tasks.withType<Test>().configureEach {
+            // Several at a time; each takes about half a gigabyte.
+            maxParallelForks = 3
             // A test goes through all of them.
             val made = icons.flatMap { it.outputDir.file("icons/mdi.txt") }
             inputs.file(made).withPathSensitivity(PathSensitivity.NONE)

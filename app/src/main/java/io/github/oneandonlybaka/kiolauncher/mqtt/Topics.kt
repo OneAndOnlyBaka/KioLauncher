@@ -20,6 +20,10 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** The same with the tablet's signature, for the states in [Keys.SIGNED_STATES]. */
     fun signedState(key: String) = "$base/signed/$key"
 
+    /** Retained list of all alarms and of all timers with the tablet's signature, for a program that carries them to other tablets. */
+    val signedAlarms = "$base/signed/alarms"
+    val signedTimers = "$base/signed/timers"
+
     /** Command for one entity. */
     fun command(key: String) = "$base/set/$key"
 
@@ -39,6 +43,9 @@ class Topics(val deviceId: String, prefix: String = "") {
 
     /** What went wrong with the last announcement; empty if it was heard. */
     val announceError = "$base/announce/error"
+
+    /** Whether an announcement that came with an id was heard, signed; see Announcement.result. */
+    val announceResult = "$base/announce/result"
 
     /** The user's answer to a message, as JSON. Also feeds the event entity. */
     val notifyResponse = "$base/notify/response"

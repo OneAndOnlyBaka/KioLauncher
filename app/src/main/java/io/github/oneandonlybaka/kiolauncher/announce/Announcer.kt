@@ -60,8 +60,8 @@ class Announcer(
     private val assistantListens: () -> Boolean,
     /** Whether the intercom rings or somebody speaks over it. */
     private val intercomBusy: () -> Boolean,
-    /** What went wrong with the last announcement; empty if it was heard. */
-    private val onResult: (String) -> Unit,
+    /** What went wrong with an announcement; empty if it was heard. */
+    private val onResult: (Announcement, String) -> Unit,
 ) {
     private val cache = context.applicationContext.cacheDir
     private val audio = context.applicationContext.getSystemService(AudioManager::class.java)
@@ -76,24 +76,26 @@ class Announcer(
     fun start() {
         scope.launch {
             for (item in queue) {
-                val job = launch { onResult(runCatching { play(item) }.getOrElse(::problemOf)) }
+                val job = launch { onResult(item, runCatching { play(item) }.getOrElse(::problemOf)) }
                 current = job
                 job.join()
             }
         }
     }
 
-    private fun problemOf(error: Throwable) = if (error is CancellationException) "stopped" else error.message ?: "failed"
+    private fun problemOf(error: Throwable) = if (error is CancellationException) STOPPED else error.message ?: "failed"
 
     fun handle(item: Announcement) {
         if (item.stop) {
-            while (queue.tryReceive().isSuccess) {
-                // Drops what was still waiting.
+            // Drops what was still waiting.
+            while (true) {
+                val dropped = queue.tryReceive().getOrNull() ?: break
+                if (dropped.id.isNotEmpty()) onResult(dropped, STOPPED)
             }
             current?.cancel()
             if (item.message.isEmpty() && item.url.isEmpty()) return
         }
-        if (queue.trySend(item).isFailure) onResult("too many announcements waiting")
+        if (queue.trySend(item).isFailure) onResult(item, "too many announcements waiting")
     }
 
     /** Returns what went wrong, or an empty text. */
@@ -273,6 +275,7 @@ class Announcer(
         private const val LIMIT_MS = 120_000L
         private const val MAX_BYTES = 20L * 1024 * 1024
         private const val FETCH_BUFFER_BYTES = 16 * 1024
+        private const val STOPPED = "stopped"
         private const val NO_SPEECH = "Home Assistant gave no speech; is a speech engine set up?"
 
         // The media stream: its volume is the one Home Assistant sets as "Volume media".

@@ -63,6 +63,7 @@ object ConfigJson {
         put("assist_enabled", config.assistEnabled)
         put("ha_url", config.haUrl)
         put("assist_pipeline", config.assistPipeline)
+        put("assist_device", config.assistDevice)
         put("assist_wake_word", config.assistWakeWord)
         put("assist_wake_word_model", config.assistWakeWordModel.id)
         put("assist_when_locked", config.assistWhenLocked)
@@ -134,7 +135,7 @@ object ConfigJson {
         "rest_dashboard_url", "clock_style", "clock_color", "forest_color", "photo_seconds", "photo_captions", "idle_dim_seconds", "idle_dim_brightness",
         "screen_timeout_seconds", "night_schedule", "night_start", "night_end", "night_brightness", "night_clock_style",
         "night_clock_color", "idle_seconds", "timer_tone", "assist_enabled", "assist_wake_word",
-        "assist_wake_word_model", "assist_when_locked", "assist_echo_cancel", "player_entity", "assist_pipeline", "player_autostart", "timers_on_lock", "home_after_lock", "app_notifications",
+        "assist_wake_word_model", "assist_when_locked", "assist_echo_cancel", "player_entity", "assist_pipeline", "assist_device", "player_autostart", "timers_on_lock", "home_after_lock", "app_notifications",
         "pause_video_on_leave",
         "clock_lines", "sip_targets", "hidden_entities", "motion_enabled", "motion_sensitivity", "motion_wake",
         "auto_brightness", "auto_brightness_min", "auto_brightness_max", "proximity_wake", "clock_show_title",
@@ -263,6 +264,7 @@ object ConfigJson {
         "assist_when_locked" -> bool(value)?.let { config.copy(assistWhenLocked = it) }
         "assist_echo_cancel" -> bool(value)?.let { config.copy(assistEchoCancel = it) }
         "assist_pipeline" -> string(value)?.trim()?.takeIf { it.length <= MAX_PIPELINE_ID }?.let { config.copy(assistPipeline = it) }
+        "assist_device" -> string(value)?.takeIf(::isDevice)?.let { config.copy(assistDevice = it) }
         else -> null
     }
 
@@ -278,6 +280,10 @@ object ConfigJson {
     /** Far more than fit on the home page; without a limit one message could fill the stored settings. */
     private const val MAX_TILES = 200
     private const val MAX_PIPELINE_ID = 64
+    private val DEVICE = Regex("[A-Za-z0-9_-]{0,64}")
+
+    /** Whether this can be what Home Assistant calls a device; empty for none. */
+    fun isDevice(id: String) = DEVICE.matches(id)
     private const val MAX_CLOCK_LINES = 3
 
     /** For whoever takes call targets from elsewhere than Home Assistant: the setup page and a backup. */

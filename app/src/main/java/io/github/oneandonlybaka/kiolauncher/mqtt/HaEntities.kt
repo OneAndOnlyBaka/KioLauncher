@@ -120,13 +120,16 @@ internal class HaEntities(
 
     /** Only while holding [states]. */
     private fun publishSigned(t: Topics, key: String, value: String) {
+        if (key in Keys.SIGNED_STATES) publishSealed(t.signedState(key), buildJsonObject { put("state", value) }.toString())
+    }
+
+    /** [json], an object, with the tablet's signature, if it signs. Only while holding [states]. */
+    private fun publishSealed(topic: String, json: String) {
         val secret = signatureKey()
-        if (key !in Keys.SIGNED_STATES || !signs(secret)) return
+        if (!signs(secret)) return
         val now = clock()
         // Further ahead only after the clock was set back. Home Assistant would refuse such times, and has refused those before.
         lastSigned = if (lastSigned > now + Signature.WINDOW_MS) now else maxOf(now, lastSigned + 1)
-        val topic = t.signedState(key)
-        val json = buildJsonObject { put("state", value) }.toString()
         outbox.publish(topic, Signature.sealed(secret, topic, json, lastSigned), retain = true)
     }
 
@@ -134,8 +137,14 @@ internal class HaEntities(
 
     /** The list of timers is the detail of the sensor "Active timers" and goes with it. */
     private fun publishTimerList() = synchronized(states) {
-        if (Keys.TIMERS_ACTIVE !in withheld) topics?.let { outbox.publish(it.timers, timersJson, retain = true) }
+        if (Keys.TIMERS_ACTIVE !in withheld) topics?.let {
+            outbox.publish(it.timers, timersJson, retain = true)
+            publishSealed(it.signedTimers, timersJson)
+        }
     }
+
+    /** Only while holding [states]. */
+    private fun publishSignedAlarms(t: Topics) = publishSealed(t.signedAlarms, "{\"alarms\":$alarmsJson}")
 
     /** Keeps the alarm list and the entities of each alarm in Home Assistant in step with the tablet. */
     @Synchronized
@@ -145,6 +154,7 @@ internal class HaEntities(
         val d = device
         if (t != null && d != null) {
             outbox.publish(t.alarms, alarmsJson, retain = true)
+            synchronized(states) { publishSignedAlarms(t) }
             val wanted = list.flatMap { alarmEntities(t, d, it, sounds) }.toMap()
             (announcedAlarms.keys - wanted.keys).forEach(::clearOfAlarm)
             for ((topic, payload) in wanted) if (announcedAlarms[topic] != payload) outbox.publish(topic, payload, retain = true)
@@ -230,7 +240,7 @@ internal class HaEntities(
         val t = topics ?: return emptyList()
         val d = device ?: return emptyList()
         val alarmEntities = synchronized(this) { announcedAlarms.keys.toList() }
-        val kept = listOf(t.availability, t.config, t.alarms, t.timers) + states.keys.map(t::state) + Keys.SIGNED_STATES.map(t::signedState)
+        val kept = listOf(t.availability, t.config, t.alarms, t.timers, t.signedAlarms, t.signedTimers) + states.keys.map(t::state) + Keys.SIGNED_STATES.map(t::signedState)
         return discovery(t, d).map { it.first } + alarmEntities + kept
     }
 
@@ -267,6 +277,8 @@ internal class HaEntities(
         outbox.publish(t.availability, Topics.ONLINE, retain = true)
         synchronized(states) {
             for (key in Keys.SIGNED_STATES) if (key !in withheld) states[key]?.let { publishSigned(t, key, it) }
+            publishSignedAlarms(t)
+            if (Keys.TIMERS_ACTIVE !in withheld) publishSealed(t.signedTimers, timersJson)
         }
     }
 
@@ -319,6 +331,8 @@ internal class HaEntities(
             for (key in withheld) outbox.publish(t.state(key), "", retain = true)
             for (key in Keys.SIGNED_STATES) if (key in withheld || !signs(signatureKey())) outbox.publish(t.signedState(key), "", retain = true)
             if (Keys.TIMERS_ACTIVE in withheld) outbox.publish(t.timers, "", retain = true)
+            if (!signs(signatureKey())) outbox.publish(t.signedAlarms, "", retain = true)
+            if (Keys.TIMERS_ACTIVE in withheld || !signs(signatureKey())) outbox.publish(t.signedTimers, "", retain = true)
         }
         outbox.publish(t.config, configJson, retain = true)
     }

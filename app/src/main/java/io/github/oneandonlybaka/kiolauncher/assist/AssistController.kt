@@ -365,6 +365,8 @@ class AssistController(
                 phrase?.let { put("wake_word_phrase", it) }
             }
             if (config.assistPipeline.isNotBlank()) put("pipeline", config.assistPipeline)
+            // Tells Home Assistant which room "the light" is in, and which device a spoken timer runs on.
+            if (config.assistDevice.isNotEmpty()) put("device_id", config.assistDevice)
             conversation?.let { put("conversation_id", it) }
             put("timeout", if (wakeWord) WAKE_RUN_SECONDS else RUN_SECONDS)
         }

@@ -62,7 +62,7 @@ class SetupFormTest {
     fun everySettingIsOnThePage() {
         // The tiles are arranged on the home screen; the id never changes; the pipeline has no field on the tablet either;
         // access to a folder is granted by Android at the tablet; whether Home Assistant has signed once is kept by the launcher.
-        val elsewhere = setOf("tiles", "deviceId", "assistPipeline", "photoFolder", "signatureChecked")
+        val elsewhere = setOf("tiles", "deviceId", "assistPipeline", "assistDevice", "photoFolder", "signatureChecked")
         val before = Config(deviceId = "id", mqttTls = true, mqttHost = "broker", signedOnly = true, sipServer = "pbx", sipTransport = "tls")
         val tries = listOf(SetupForm.ON, "", "7", "30", "90", "http://ha.example/x", "weather.home", "media_player.hall", "#102030", "07:15", "name", "Name=1")
         val changed = HashSet<String>()

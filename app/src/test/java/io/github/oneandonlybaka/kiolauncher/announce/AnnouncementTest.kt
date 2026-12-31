@@ -27,6 +27,15 @@ class AnnouncementTest {
     }
 
     @Test
+    fun whoeverGivesAnIdIsToldWhatBecameOfIt() {
+        val asked = Announcement.parse("""{"message":"Dinner","id":"a1-b_2"}""")!!
+        assertEquals("a1-b_2", asked.id)
+        assertEquals("""{"id":"a1-b_2","heard":true}""", asked.result(""))
+        assertEquals("""{"id":"a1-b_2","heard":false,"problem":"stopped"}""", asked.result("stopped"))
+        for (id in listOf("\"a b\"", "\"${"a".repeat(65)}\"", "7", "null")) assertNull(id, Announcement.parse("""{"message":"Dinner","id":$id}"""))
+    }
+
+    @Test
     fun rejectsWhatCannotBePlayed() {
         assertNull(Announcement.parse("""{"volume":50}"""))
         assertNull(Announcement.parse("""{"url":"file:///sdcard/x.mp3"}"""))

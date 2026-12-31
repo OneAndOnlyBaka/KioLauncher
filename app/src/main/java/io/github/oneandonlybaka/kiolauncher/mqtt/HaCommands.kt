@@ -43,7 +43,7 @@ internal interface Panel {
     fun clockItem(command: ClockItemCommand): String?
 
     /** An announcement that is not played, and why. */
-    fun announceRefused(problem: String)
+    fun announceRefused(announcement: Announcement?, problem: String)
     fun timer(command: TimerCommand)
 
     /** Checks itself whether calls are allowed over MQTT. Returns what is wrong with the command, null, or [HaCommands.UNTOLD]. */
@@ -305,9 +305,9 @@ internal class HaCommands(
     private fun onAnnouncement(payload: String) {
         val announcement = Announcement.parse(payload)
         when {
-            announcement == null -> panel.announceRefused(NOT_UNDERSTOOD)
+            announcement == null -> panel.announceRefused(null, NOT_UNDERSTOOD)
             announceLimit.allow(uptime()) -> panel.announce(announcement)
-            else -> panel.announceRefused(TOO_MANY)
+            else -> panel.announceRefused(announcement, TOO_MANY)
         }
     }
 

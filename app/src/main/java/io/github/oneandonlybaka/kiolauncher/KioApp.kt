@@ -215,7 +215,7 @@ class KioApp : Application() {
             onWake = { display.screenOn() },
             assistantListens = { assist.state.value.visible },
             intercomBusy = { intercomBusy(intercom.call.value) },
-            onResult = { bridge.publishAnnounceResult(it) },
+            onResult = { item, problem -> bridge.publishAnnounceResult(item, problem) },
         )
     }
 

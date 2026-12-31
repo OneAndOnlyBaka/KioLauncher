@@ -26,7 +26,7 @@ class ConfigJsonBoundsTest {
         "clock_color", "forest_color", "photo_seconds", "photo_captions", "color_theme", "accent_color", "icon_pack", "idle_seconds", "clock_lines",
         "sip_targets", "sip_door_number", "sip_door_buttons", "hidden_entities", "idle_dim_seconds", "screen_timeout_seconds", "idle_dim_brightness",
         "night_schedule", "night_start", "night_end", "night_brightness", "night_clock_style", "night_clock_color", "timer_tone", "timers_on_lock",
-        "home_after_lock", "app_notifications", "pause_video_on_leave", "player_autostart", "assist_enabled", "ha_url", "assist_pipeline",
+        "home_after_lock", "app_notifications", "pause_video_on_leave", "player_autostart", "assist_enabled", "ha_url", "assist_pipeline", "assist_device",
         "assist_wake_word", "assist_wake_word_model", "assist_when_locked", "assist_echo_cancel", "player_entity", "motion_enabled", "motion_sensitivity",
         "motion_wake", "auto_brightness", "auto_brightness_min", "auto_brightness_max", "proximity_wake", "clock_show_title", "weather_entity",
         "hide_status_bar", "show_battery", "tiles",
@@ -244,6 +244,9 @@ class ConfigJsonBoundsTest {
         for (bad in listOf("a b", "a/b", "ä", "a".repeat(256))) assertEquals(bad, 1, errors("""{"icon_pack":"$bad"}""").size)
         assertEquals("a".repeat(64), ConfigJson.apply(Config(), """{"assist_pipeline":"${"a".repeat(64)}"}""").config.assistPipeline)
         assertEquals(1, errors("""{"assist_pipeline":"${"a".repeat(65)}"}""").size)
+        assertEquals("0a1b", ConfigJson.apply(Config(), """{"assist_device":"0a1b"}""").config.assistDevice)
+        assertEquals("", ConfigJson.apply(Config(assistDevice = "0a1b"), """{"assist_device":""}""").config.assistDevice)
+        for (wrong in listOf("\"${"a".repeat(65)}\"", "\"a b\"", "\"a/b\"", "7", "null")) assertEquals(wrong, 1, errors("""{"assist_device":$wrong}""").size)
         for (bad in listOf("media_player.A", "light.a", "media_player.", "media_player.a b", "media_player." + "a".repeat(81))) assertEquals(bad, 1, errors("""{"player_entity":"$bad"}""").size)
         for (bad in listOf("weather.A", "sensor.a", "weather.", "weather.a'")) assertEquals(bad, 1, errors("""{"weather_entity":"$bad"}""").size)
         for (key in listOf("night_clock_style", "night_clock_color")) {

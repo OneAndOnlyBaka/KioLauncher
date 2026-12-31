@@ -144,6 +144,27 @@ class HaEntitiesTest {
     }
 
     @Test
+    fun `the lists of alarms and timers go out signed as well, for other tablets`() {
+        key = Signature.newKey()
+        start(signing)
+        publishAlarms(Alarm(id = "work", name = "Work", hour = 7, minute = 0))
+        entities.publishTimers(listOf(KioTimer.started("pasta", "Pasta", 60_000, EPOCH)))
+        assertTrue(fits(t.signedAlarms, kept.getValue(t.signedAlarms), key))
+        assertTrue(fits(t.signedTimers, kept.getValue(t.signedTimers), key))
+        assertEquals(Json.parseToJsonElement(kept.getValue(t.alarms)), Json.parseToJsonElement(kept.getValue(t.signedAlarms)).jsonObject["alarms"])
+        assertTrue("Pasta" in kept.getValue(t.signedTimers))
+        // Hidden, the timers leave no trace; without signatures neither list is left.
+        entities.configure(signing.copy(hiddenEntities = setOf(Keys.TIMERS_ACTIVE)))
+        entities.announce()
+        assertNull(kept[t.signedTimers])
+        assertTrue(t.signedAlarms in kept)
+        entities.configure(config)
+        entities.announce()
+        assertNull(kept[t.signedAlarms])
+        assertNull(kept[t.signedTimers])
+    }
+
+    @Test
     fun `every signed state has a later time than the one before, also within a millisecond`() {
         key = Signature.newKey()
         start(signing)
@@ -328,7 +349,7 @@ class HaEntitiesTest {
         return sent.map { it.first }
     }
 
-    private val signedAgain by lazy { listOf(t.availability, t.signedState(Keys.LOCK), t.signedState(Keys.CALL)) }
+    private val signedAgain by lazy { listOf(t.availability, t.signedState(Keys.LOCK), t.signedState(Keys.CALL), t.signedAlarms, t.signedTimers) }
 
     @Test
     fun `an offline from somebody else is answered with the signed states only, once for many`() {
@@ -341,13 +362,13 @@ class HaEntitiesTest {
         })
         assertEquals(signedAgain.toSet(), sentSince { scope.advanceTimeBy(2) }.toSet())
         assertEquals("the states come after the tablet is there again", t.availability to "online", sent.first())
-        assertEquals(3, sent.size)
+        assertEquals(5, sent.size)
         assertTrue(fits(t.signedState(Keys.LOCK), kept.getValue(t.signedState(Keys.LOCK)), key))
         assertEquals("at most every ten seconds", emptyList<String>(), sentSince {
             entities.confirmSoon(after = 1_000)
             scope.advanceTimeBy(9_000)
         })
-        assertEquals(3, sentSince { scope.advanceTimeBy(1_001) }.size)
+        assertEquals(5, sentSince { scope.advanceTimeBy(1_001) }.size)
     }
 
     @Test
@@ -367,7 +388,7 @@ class HaEntitiesTest {
         connected = false
         assertEquals("not without a connection", emptyList<String>(), sentSince { scope.advanceTimeBy(300_000) })
         connected = true
-        assertEquals(3, sentSince { scope.advanceTimeBy(300_000) }.size)
+        assertEquals(5, sentSince { scope.advanceTimeBy(300_000) }.size)
         job.cancel()
     }
 

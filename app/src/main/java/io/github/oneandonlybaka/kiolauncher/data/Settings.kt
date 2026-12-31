@@ -131,6 +131,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         mqttCertPin = prefs[KEY_MQTT_CERT_PIN].orEmpty(),
         haUrl = prefs[KEY_HA_URL].orEmpty(),
         assistPipeline = prefs[KEY_ASSIST_PIPELINE].orEmpty(),
+        assistDevice = prefs[KEY_ASSIST_DEVICE].orEmpty(),
         assistWakeWord = prefs[KEY_ASSIST_WAKE_WORD] ?: DEFAULTS.assistWakeWord,
         assistWakeWordModel = WakeWord.entries.firstOrNull { it.id == prefs[KEY_ASSIST_WAKE_WORD_MODEL] } ?: DEFAULTS.assistWakeWordModel,
         assistWhenLocked = prefs[KEY_ASSIST_WHEN_LOCKED] ?: DEFAULTS.assistWhenLocked,
@@ -216,6 +217,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         prefs[KEY_MQTT_CERT_PIN] = config.mqttCertPin
         prefs[KEY_HA_URL] = config.haUrl
         prefs[KEY_ASSIST_PIPELINE] = config.assistPipeline
+        prefs[KEY_ASSIST_DEVICE] = config.assistDevice
         prefs[KEY_ASSIST_WAKE_WORD] = config.assistWakeWord
         prefs[KEY_ASSIST_WAKE_WORD_MODEL] = config.assistWakeWordModel.id
         prefs[KEY_ASSIST_WHEN_LOCKED] = config.assistWhenLocked
@@ -304,6 +306,7 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         val KEY_HA_URL = stringPreferencesKey("ha_url")
         val KEY_HA_URL_PINNED = booleanPreferencesKey("ha_url_pinned")
         val KEY_ASSIST_PIPELINE = stringPreferencesKey("assist_pipeline")
+        val KEY_ASSIST_DEVICE = stringPreferencesKey("assist_device")
         val KEY_ASSIST_WAKE_WORD = booleanPreferencesKey("assist_wake_word")
         val KEY_ASSIST_WAKE_WORD_MODEL = stringPreferencesKey("assist_wake_word_model")
         val KEY_ASSIST_WHEN_LOCKED = booleanPreferencesKey("assist_when_locked")
