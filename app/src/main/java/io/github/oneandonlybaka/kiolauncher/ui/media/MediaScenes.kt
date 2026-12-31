@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +33,9 @@ import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.media.Tile
 import io.github.oneandonlybaka.kiolauncher.notify.Gallery
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyMessage
+import io.github.oneandonlybaka.kiolauncher.ui.cardPadding
+import io.github.oneandonlybaka.kiolauncher.ui.cardSpacing
+import io.github.oneandonlybaka.kiolauncher.ui.lowDisplay
 import io.github.oneandonlybaka.kiolauncher.ui.notify.ActionButtons
 import io.github.oneandonlybaka.kiolauncher.ui.notify.DismissButton
 import io.github.oneandonlybaka.kiolauncher.ui.notify.TitleAndText
@@ -40,6 +44,7 @@ private const val SCRIM_ALPHA = 0.7f
 
 /** How much of a wide panel the call may take beside the pictures, and of an upright one below them. */
 private const val CALL_PART = 0.45f
+private const val CALL_PART_UPRIGHT = 0.56f
 
 /** A message with pictures or streams: these first, then what it says and asks. Takes nearly the whole panel. */
 @Composable
@@ -59,16 +64,34 @@ fun MediaMessage(
             .padding(16.dp),
     ) {
         Surface(Modifier.fillMaxSize(), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                MediaGrid(tiles, active, Modifier.weight(1f).fillMaxWidth())
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    TitleAndText(message, Modifier.weight(1f))
-                    DismissButton { app.notifications.dismiss(message) }
+            BoxWithConstraints(Modifier.padding(cardPadding())) {
+                // Below each other the buttons would leave a low display next to nothing of the pictures.
+                if (lowDisplay() && maxWidth > maxHeight) {
+                    Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+                        MediaGrid(tiles, active, Modifier.weight(1f).fillMaxHeight())
+                        Column(Modifier.width(this@BoxWithConstraints.maxWidth * CALL_PART).verticalScroll(rememberScrollState()), Arrangement.spacedBy(cardSpacing())) {
+                            Words(app, message)
+                        }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(cardSpacing())) {
+                        MediaGrid(tiles, active, Modifier.weight(1f).fillMaxWidth())
+                        Words(app, message)
+                    }
                 }
-                if (message.actions.isNotEmpty()) ActionButtons(message.actions) { app.notifications.answer(message, it) }
             }
         }
     }
+}
+
+/** What [message] says and asks. */
+@Composable
+private fun Words(app: KioApp, message: NotifyMessage) {
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        TitleAndText(message, Modifier.weight(1f))
+        DismissButton(message) { app.notifications.dismiss(message) }
+    }
+    ActionButtons(message) { app.notifications.answer(message, it) }
 }
 
 /**
@@ -95,7 +118,7 @@ fun CallScene(
                 CallColumn(Modifier.widthIn(max = width), sides)
             }
         } else {
-            val height = if (tiles.isEmpty()) maxHeight else maxHeight * CALL_PART
+            val height = if (tiles.isEmpty()) maxHeight else maxHeight * CALL_PART_UPRIGHT
             Column(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
                 if (tiles.isNotEmpty()) MediaGrid(tiles, active, Modifier.weight(1f).fillMaxWidth())
                 CallColumn(Modifier.heightIn(max = height), sides)
@@ -111,13 +134,7 @@ private fun CallColumn(modifier: Modifier, content: @Composable () -> Unit) {
 
 @Composable
 fun Question(app: KioApp, message: NotifyMessage) {
-    Surface(Modifier.widthIn(max = 620.dp), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                TitleAndText(message, Modifier.weight(1f))
-                DismissButton { app.notifications.dismiss(message) }
-            }
-            if (message.actions.isNotEmpty()) ActionButtons(message.actions) { app.notifications.answer(message, it) }
-        }
+    Surface(Modifier.widthIn(max = 620.dp).fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.padding(cardPadding()), verticalArrangement = Arrangement.spacedBy(cardSpacing())) { Words(app, message) }
     }
 }

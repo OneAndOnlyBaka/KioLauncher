@@ -444,8 +444,9 @@
     <string name="call_decline">Refuser</string>
     <string name="call_hang_up">Raccrocher</string>
     <string name="call_door">Ouvrir la porte</string>
-    <string name="call_mute">Micro coupé</string>
-    <string name="call_unmute">Micro activé</string>
+    <string name="call_mute">Couper le micro</string>
+    <string name="call_unmute">Activer le micro</string>
+    <string name="call_muted">Votre micro est coupé</string>
     <string name="call_locked">Déverrouillez la tablette pour répondre.</string>
     <string name="unlock">Déverrouiller</string>
     <string name="setup_web_transport">Transport</string>

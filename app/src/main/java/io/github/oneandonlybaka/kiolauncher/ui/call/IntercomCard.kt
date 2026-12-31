@@ -3,24 +3,14 @@ package io.github.oneandonlybaka.kiolauncher.ui.call
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -29,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +36,13 @@ import io.github.oneandonlybaka.kiolauncher.media.Tile
 import io.github.oneandonlybaka.kiolauncher.notify.Gallery
 import io.github.oneandonlybaka.kiolauncher.notify.Media
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyAction
+import io.github.oneandonlybaka.kiolauncher.ui.CardAction
+import io.github.oneandonlybaka.kiolauncher.ui.CardButtons
+import io.github.oneandonlybaka.kiolauncher.ui.CardText
+import io.github.oneandonlybaka.kiolauncher.ui.cardPadding
+import io.github.oneandonlybaka.kiolauncher.ui.cardSpacing
+import io.github.oneandonlybaka.kiolauncher.ui.oppositeGap
+import io.github.oneandonlybaka.kiolauncher.ui.TileLook
 
 /**
  * What is seen with [call]: first the doors, before the conversation without their sound, then with the picture that comes
@@ -105,19 +101,19 @@ private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<Int
     val canAsk = call.phase == IntercomPhase.Active && call.other == null && rooms.isNotEmpty()
     if (!canAsk) asking = false
     Surface(
-        modifier = Modifier.widthIn(max = 620.dp),
+        modifier = Modifier.widthIn(max = CALL_CARD_WIDTH).fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 6.dp,
     ) {
-        Column(Modifier.padding(28.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
-            Text(stateLine(call), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.padding(cardPadding()), Arrangement.spacedBy(cardSpacing()), Alignment.CenterHorizontally) {
+            StateLine(stateLine(call), muted = call.phase == IntercomPhase.Active && call.muted && !call.held)
             // Everybody who listens has a line, however long the names of the others are.
             val alone = call.partners.size == 1
             for (who in call.partners) {
                 Text(
                     who.name,
-                    style = if (alone) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
+                    style = if (alone) CardText.name else CardText.title,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     maxLines = if (alone) 2 else 1,
@@ -125,34 +121,24 @@ private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<Int
                 )
             }
             if (asking) {
-                Rooms(rooms, onRoom = { asking = false; does.call(it) }, onCancel = { asking = false })
+                AskList(
+                    rooms.map { room -> CardAction(room.id, room.name, wide = true) { asking = false; does.call(room) } },
+                    onCancel = { asking = false },
+                )
                 return@Column
             }
             notes(call).forEach {
-                Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                Text(it, style = CardText.note, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
-            if (canAnswer) for (who in call.partners) Actions(who.actions) { does.press(call, who, it) }
-            Buttons(call, canAnswer, does)
-            if (canAsk) {
-                TextButton(onClick = { asking = true }) { Text(stringResource(R.string.call_consult), style = MaterialTheme.typography.titleMedium) }
-            }
+            if (call.phase == IntercomPhase.Active) MutedNote(call.muted)
+            if (canAnswer) for (who in call.partners) Actions(who.id, who.actions) { does.press(call, who, it) }
+            Buttons(call, canAnswer, does, onAsk = { asking = true }.takeIf { canAsk })
             call.other?.let { SecondIntercomCall(call, it, canAnswer, does) }
             if (!canAnswer && call.phase != IntercomPhase.Over) {
                 LockedNote(ringing = call.phase == IntercomPhase.Ringing || call.other?.phase == IntercomPhase.Ringing, onUnlock)
             }
         }
     }
-}
-
-/** Who can be asked, in place of the card's buttons. */
-@Composable
-private fun Rooms(rooms: List<IntercomTarget>, onRoom: (IntercomTarget) -> Unit, onCancel: () -> Unit) {
-    Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()), Arrangement.spacedBy(10.dp)) {
-        for (room in rooms) {
-            FilledTonalButton(onClick = { onRoom(room) }, modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)) { NameLabel(room.name) }
-        }
-    }
-    TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium) }
 }
 
 /** The call behind [call]: who knocks or waits, and what to do about them. */
@@ -162,38 +148,28 @@ private fun SecondIntercomCall(call: IntercomCall, other: IntercomCall, canAnswe
     HorizontalDivider()
     Text(
         stringResource(if (knocking) R.string.call_knocking else R.string.call_holding, other.name),
-        style = MaterialTheme.typography.titleLarge,
+        style = CardText.state,
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
-    val small = Modifier.heightIn(min = 64.dp)
     if (knocking) {
-        if (canAnswer) for (who in other.partners) Actions(who.actions) { does.press(other, who, it) }
-        ButtonRow {
-            if (canAnswer && other.canTalk) AnswerButton({ does.answer(other) }, small)
-            FilledTonalButton(onClick = { does.decline(other) }, modifier = small) {
-                ButtonLabel(stringResource(if (other.canTalk) R.string.call_decline else R.string.dismiss))
-            }
-        }
-    } else if (call.phase == IntercomPhase.Active) {
-        ButtonRow {
-            if (canAnswer) Button(onClick = does::swap, modifier = small) { ButtonLabel(stringResource(R.string.call_swap)) }
-            if (canAnswer && does.canMerge(call)) FilledTonalButton(onClick = does::merge, modifier = small) { ButtonLabel(stringResource(R.string.intercom_merge)) }
-        }
+        if (canAnswer) for (who in other.partners) Actions(who.id, who.actions) { does.press(other, who, it) }
+        AnswerOrNot(other, canAnswer, does)
+    } else if (call.phase == IntercomPhase.Active && canAnswer) {
+        CardButtons(
+            listOfNotNull(
+                swapAction(does::swap),
+                if (does.canMerge(call)) CardAction("merge", stringResource(R.string.intercom_merge), "mdi:call-merge", onClick = does::merge) else null,
+            ),
+            of = idOf(other),
+        )
     }
 }
 
-/** Large buttons side by side, or below each other where long words leave no room for that. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ButtonRow(content: @Composable () -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) { content() }
-}
+/** What tells one call from the next, and stays while it lasts. */
+private fun idOf(call: IntercomCall) = call.partners.firstOrNull()?.id
 
 @Composable
 private fun stateLine(call: IntercomCall): String = when (call.phase) {
@@ -229,44 +205,39 @@ private fun notes(call: IntercomCall): List<String> {
     }
 }
 
+/** What Home Assistant sent along with the one called [id]. */
 @Composable
-private fun Actions(actions: List<NotifyAction>, onAction: (NotifyAction) -> Unit) {
-    // Two to a row, so that long names stay readable.
-    for (pair in actions.chunked(2)) {
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
-            for (action in pair) {
-                Button(onClick = { onAction(action) }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) { NameLabel(action.label) }
-            }
-        }
-    }
-}
+private fun Actions(id: String, actions: List<NotifyAction>, onAction: (NotifyAction) -> Unit) = CardButtons(
+    actions.map { action -> CardAction(action.id, action.label, look = TileLook.Prominent) { onAction(action) } },
+    of = id,
+)
 
+/** For a [call] that rings; one that cannot be spoken with is only put away. */
 @Composable
-private fun Buttons(call: IntercomCall, canAnswer: Boolean, does: IntercomCenter) {
-    val tall = Modifier.heightIn(min = 72.dp)
-    val red = ButtonDefaults.buttonColors(containerColor = HangUpRed, contentColor = Color.White)
-    ButtonRow {
-        when (call.phase) {
-            IntercomPhase.Ringing -> {
-                if (canAnswer && call.canTalk) AnswerButton({ does.answer(call) }, tall)
-                if (call.canTalk) Button(onClick = { does.decline(call) }, modifier = tall, colors = red) { ButtonLabel(stringResource(R.string.call_decline)) }
-                else FilledTonalButton(onClick = { does.decline(call) }, modifier = tall) { ButtonLabel(stringResource(R.string.dismiss)) }
-            }
-            IntercomPhase.Active -> {
-                if (call.sound == TalkSound.Both && !call.held && (canAnswer || !call.muted)) {
-                    FilledTonalButton(onClick = { does.mute(call, !call.muted) }, modifier = tall) {
-                        ButtonLabel(stringResource(if (call.muted) R.string.call_unmute else R.string.call_mute))
-                    }
-                }
-                if (call.other?.phase != IntercomPhase.Active && (canAnswer || !call.held)) {
-                    FilledTonalButton(onClick = { does.hold(call, !call.held) }, modifier = tall) {
-                        ButtonLabel(stringResource(if (call.held) R.string.call_resume else R.string.call_hold))
-                    }
-                }
-                Button(onClick = { does.hangUp(call) }, modifier = tall, colors = red) { ButtonLabel(stringResource(R.string.call_hang_up)) }
-            }
-            IntercomPhase.Dialing -> Button(onClick = { does.hangUp(call) }, modifier = tall, colors = red) { ButtonLabel(stringResource(R.string.call_hang_up)) }
-            IntercomPhase.Over -> Unit
-        }
+private fun AnswerOrNot(call: IntercomCall, canAnswer: Boolean, does: IntercomCenter) = CardButtons(
+    if (call.canTalk) listOfNotNull(if (canAnswer) answerAction { does.answer(call) } else null, declineAction { does.decline(call) })
+    else listOf(CardAction("dismiss", stringResource(R.string.dismiss), "mdi:close") { does.decline(call) }),
+    of = idOf(call),
+    gap = oppositeGap(),
+)
+
+/** @param onAsk null where nobody can be asked now. */
+@Composable
+private fun Buttons(call: IntercomCall, canAnswer: Boolean, does: IntercomCenter, onAsk: (() -> Unit)?) {
+    if (call.phase == IntercomPhase.Over) return
+    if (call.phase == IntercomPhase.Ringing) return AnswerOrNot(call, canAnswer, does)
+    val about = idOf(call) to call.phase
+    if (call.phase == IntercomPhase.Active) {
+        // Also while the sound is still being connected: whoever does not want to be heard must not have to wait for it.
+        val microphone = call.sound == TalkSound.Both || call.sound == TalkSound.Connecting
+        TalkButtons(
+            mute = if (microphone && (canAnswer || !call.muted)) muteAction(call.muted) { does.mute(call, it) } else null,
+            hold = if (call.other?.phase != IntercomPhase.Active && (canAnswer || !call.held)) holdAction(call.held) { does.hold(call, it) } else null,
+            onAsk = onAsk,
+            onHangUp = { does.hangUp(call) },
+            of = about,
+        )
+    } else {
+        TalkButtons(mute = null, hold = null, onAsk = null, onHangUp = { does.hangUp(call) }, of = about)
     }
 }

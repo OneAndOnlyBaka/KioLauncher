@@ -446,6 +446,7 @@
     <string name="call_door">Abrir porta</string>
     <string name="call_mute">Desligar microfone</string>
     <string name="call_unmute">Ligar microfone</string>
+    <string name="call_muted">O seu microfone está desligado</string>
     <string name="call_locked">Desbloqueie o tablet para atender.</string>
     <string name="unlock">Desbloquear</string>
     <string name="setup_web_transport">Transporte</string>

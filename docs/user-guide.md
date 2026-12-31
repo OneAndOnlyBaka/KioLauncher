@@ -248,10 +248,21 @@ without an answer disappears after its time; cards that are still waiting surviv
 
 A message can bring **pictures and live cameras** along. It then takes nearly the whole display: up to four pictures at once, the
 question and its buttons below. If there are more, touch the arrows at the sides or swipe. Home Assistant decides what is shown and in which order, and can
-bring a camera to the front that has just seen something move. Several such messages lie on top of each other, the newest in front; × closes one.
+bring a camera to the front that has just seen something move. Several such messages lie on top of each other, the newest in front, and cards that were there before wait beneath; × closes one.
 All cameras are silent. How to send them: [Pictures and cameras in a message](homeassistant.md#pictures-and-cameras-in-a-message).
 
 These pictures are shown over the lock as well: whoever stands in front of the panel sees them.
+
+A card can also show **how far something is**: a bar with a percentage, a time that runs down, or a spinner for something that takes as long as it takes. See
+[Progress and countdown in a message](homeassistant.md#progress-and-countdown-in-a-message). A countdown on a card makes no sound; for that there are
+[timers](homeassistant.md#timers).
+
+### The buttons on cards
+
+Messages, calls, alarms and timers have the same large buttons, all of one height. On a low or small upright display they are a little lower, the pictures of a
+message stand beside its text if the display is wider than high, and **Hang up** stands beside the microphone, so that it is seen without scrolling.
+
+A touch in the first moment (0.4 seconds) after a card appears, or after its buttons change or move, does nothing: it was meant for what was there before.
 
 ## Alarms
 
@@ -427,7 +438,7 @@ used. The telephone system has to show a certificate:
   number, a ninth line, a door button without keys, or `@` and `:` where they do not belong mark the field red, and
   it keeps what was stored until it is right.
 - During a call: **Microphone off**, **Hold**, **Hang up**, and **Ask somebody …** to call a second
-  party while the first waits. A second caller knocks and can be taken; **Switch** changes between
+  party while the first waits. While your microphone is off, its button is white and the card says so. A second caller knocks and can be taken; **Switch** changes between
   the two.
 - The call itself is sound only. A picture of who is at the door comes from a camera, see below.
 
@@ -460,7 +471,8 @@ Assistant" under Settings → Voice and sound and allow the microphone. It works
 
 - **It rings:** the display comes on, also over the lock and other apps, with the name, the picture of the door and the buttons
   Home Assistant sent, such as "Open". The buttons work without answering. **Decline** stops the ringing at this panel.
-- A conversation begins only when somebody touches **Answer** or calls; Home Assistant can do neither. **Microphone off**, **Hold** and **Hang up** do what they say. A conversation ends
+- A conversation begins only when somebody touches **Answer** or calls; Home Assistant can do neither. **Microphone off**, **Hold** and **Hang up** do what they say; the microphone
+  can be switched off while the sound is still being connected. A conversation ends
   after an hour at the latest.
 - **Calling:** **Call** in the head line lists the other panels, "Everybody" among them. That works only while the panel is unlocked.
 - **A second call** knocks and can be taken, the first waits. **Ask somebody …** calls another panel while the first waits. When one of the two ends, the one that waited goes on by itself, unless you had put it on hold yourself

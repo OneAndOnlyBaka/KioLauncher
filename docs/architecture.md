@@ -217,7 +217,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `ui/clock` | Clock styles, how each draws an item from Home Assistant (`ItemSkins`) and fits a text into its place (`Words`), the Black Forest scene, the table with photos, newspaper and pocket watch, alarm and timer pages, time and date formats |
 | `ui/lock` | Rest screen and pattern pad |
 | `ui/media` | Pictures and streams beside each other, with pages (`MediaGrid`, `GridShape`), and the scenes for a message and a call |
-| `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant |
+| `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant. Their buttons and sizes are in `ui/CardButtons.kt`; `ui/TapGuard.kt` decides which touches do not count because the buttons have only just appeared |
 | `ui/settings`, `ui/about`, `ui/theme`, `ui/dim` | Settings, licences, colour schemes, quick panel with the media row |
 | `apps` | Installed apps, tiles and their order, icon packs |
 | `mqtt` | Connection, topics, discovery payloads, `HaCommands`, which decides what a message may do, `HaEntities`, which reports to Home Assistant, and `HaBridge`, which ties both to the tablet |
@@ -700,7 +700,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 - What is read is bounded: 8 MB for a picture, 4 MB for one of a sequence. Stills are decoded one after the other, those of the camera at the door apart from the others, and one in a message
   that is too large or no picture is not fetched again while it is in sight. What the video player throws over a camera's answer is caught on its own thread (`VideoPlayer`), so nothing that goes wrong with a picture ends the launcher (`Pictures.keepShowing`). Pictures are decoded no larger than they are shown, and neither stored nor logged.
 - Streams run only while their page is in sight, the display is on and the launcher or its window over another app is in front.
-- Messages that only change pictures (`update`) have a limit of their own, so that they do not use up the room of real ones.
+- Messages that only change pictures or progress (`update`) have a limit of their own, so that they do not use up the room of real ones.
 - A stream whose picture stands still for five to ten seconds is ended: an old picture must not pass for what happens now (`VideoPlayer`).
 
 **Backup**

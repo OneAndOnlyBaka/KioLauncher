@@ -446,6 +446,7 @@
     <string name="call_door">Deur openen</string>
     <string name="call_mute">Microfoon uit</string>
     <string name="call_unmute">Microfoon aan</string>
+    <string name="call_muted">Je microfoon staat uit</string>
     <string name="call_locked">Ontgrendel de tablet om op te nemen.</string>
     <string name="unlock">Ontgrendelen</string>
     <string name="setup_web_transport">Transport</string>

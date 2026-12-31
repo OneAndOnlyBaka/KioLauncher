@@ -9,14 +9,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +31,14 @@ import androidx.compose.ui.unit.sp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyAction
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyMessage
+import io.github.oneandonlybaka.kiolauncher.ui.CardAction
+import io.github.oneandonlybaka.kiolauncher.ui.CardButtons
+import io.github.oneandonlybaka.kiolauncher.ui.CardText
+import io.github.oneandonlybaka.kiolauncher.ui.TileLook
+import io.github.oneandonlybaka.kiolauncher.ui.cardSpacing
+import io.github.oneandonlybaka.kiolauncher.ui.lowDisplay
+import io.github.oneandonlybaka.kiolauncher.ui.guardedBy
+import io.github.oneandonlybaka.kiolauncher.ui.rememberTapGuard
 
 /** How many cards are shown at once; of the others only their number. */
 private const val MAX_CARDS = 3
@@ -81,14 +86,14 @@ private fun Card(message: NotifyMessage, onAnswer: (NotifyAction) -> Unit, onDis
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.surfaceVariant, shape)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(if (lowDisplay()) 16.dp else 20.dp),
+        verticalArrangement = Arrangement.spacedBy(cardSpacing()),
     ) {
         Row(verticalAlignment = Alignment.Top) {
             TitleAndText(message, Modifier.weight(1f))
-            DismissButton(onDismiss)
+            DismissButton(message, onDismiss)
         }
-        if (message.actions.isNotEmpty()) ActionButtons(message.actions, onAnswer)
+        ActionButtons(message, onAnswer)
     }
 }
 
@@ -98,7 +103,7 @@ internal fun TitleAndText(message: NotifyMessage, modifier: Modifier = Modifier)
         if (message.title.isNotEmpty()) {
             Text(
                 message.title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = CardText.title,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -107,7 +112,7 @@ internal fun TitleAndText(message: NotifyMessage, modifier: Modifier = Modifier)
         if (message.message.isNotEmpty()) {
             Text(
                 message.message,
-                style = MaterialTheme.typography.titleMedium,
+                style = CardText.note,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
@@ -118,34 +123,27 @@ internal fun TitleAndText(message: NotifyMessage, modifier: Modifier = Modifier)
 }
 
 @Composable
-internal fun DismissButton(onDismiss: () -> Unit) {
+internal fun DismissButton(message: NotifyMessage, onDismiss: () -> Unit) {
     val close = stringResource(R.string.dismiss)
+    val guard = rememberTapGuard(message.id)
     Box(
         Modifier
-            .size(44.dp)
+            .size(64.dp)
+            .guardedBy(guard)
             .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onDismiss)
+            .clickable(role = Role.Button) { if (guard.allows()) onDismiss() }
             .semantics { contentDescription = close },
         contentAlignment = Alignment.Center,
     ) {
-        Text("×", fontSize = 28.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("×", fontSize = 36.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-/** The answers the message offers, side by side; the first is the one that stands out. */
+/** The answers the [message] offers; the first is the one that stands out. */
 @Composable
-internal fun ActionButtons(actions: List<NotifyAction>, onAnswer: (NotifyAction) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        actions.forEachIndexed { index, action ->
-            Button(
-                onClick = { onAnswer(action) },
-                colors = if (index == 0) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 64.dp),
-            ) {
-                Text(action.label, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
+internal fun ActionButtons(message: NotifyMessage, onAnswer: (NotifyAction) -> Unit) = CardButtons(
+    message.actions.mapIndexed { index, action ->
+        CardAction(action.id, action.label, look = if (index == 0) TileLook.Prominent else TileLook.Plain) { onAnswer(action) }
+    },
+    of = message.id,
+)
