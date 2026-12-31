@@ -23,6 +23,7 @@ internal class SetupPages(
     private val secrets: Secrets,
     private val mqttStatus: () -> MqttStatus,
     private val phoneStatus: () -> PhoneStatus,
+    private val phoneInstalled: () -> Boolean,
     private val signature: SignatureSetup,
     private val signatureCheck: () -> SignatureCheck?,
 ) {
@@ -197,6 +198,7 @@ internal class SetupPages(
     private fun isStored(secret: String) = when (secret) {
         SetupForm.MQTT_PASSWORD -> secrets.mqttPassword
         SetupForm.HA_TOKEN -> secrets.haToken
+        SetupForm.DOOR_CAMERA_PASSWORD -> secrets.doorCameraPassword
         else -> secrets.sipPassword
     }.value.isNotEmpty()
 
@@ -219,6 +221,7 @@ internal class SetupPages(
         MqttStatus.Off -> text(R.string.mqtt_status_off)
         MqttStatus.Connecting -> text(R.string.mqtt_status_connecting)
         MqttStatus.Connected -> text(R.string.mqtt_status_connected)
+        MqttStatus.ConnectedOld -> text(R.string.mqtt_status_connected_old)
         MqttStatus.Unprotected -> text(R.string.mqtt_status_plain)
         is MqttStatus.Failed -> text(R.string.mqtt_status_failed, status.reason)
     }
@@ -239,7 +242,7 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem}nav a{padding:.45rem .8rem;border-radi
 
     private fun menu(current: String?): String {
         if (current == null) return ""
-        val entries = SetupSection.entries.map { it.path to it.title } + (PhotoPage.PATH to R.string.clock_photos) + ("/certificate" to R.string.setup_cert_file)
+        val entries = SetupSection.shown(phoneInstalled()).map { it.path to it.title } + (PhotoPage.PATH to R.string.clock_photos) + ("/certificate" to R.string.setup_cert_file)
         return entries.joinToString("", "<nav>", "</nav>") { (path, title) ->
             "<a href=\"$path\"${if (path == current) " aria-current=\"page\"" else ""}>${text(title)}</a>"
         }

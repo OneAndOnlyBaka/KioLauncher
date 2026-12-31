@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.backup
 
+import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
+import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
+import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCert
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmJson
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
@@ -10,6 +14,7 @@ import io.github.oneandonlybaka.kiolauncher.data.ConfigJson
 import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
 import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.data.textOrNull
+import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -23,7 +28,7 @@ import kotlinx.serialization.json.put
 
 /** What was kept for one server and may not go to another. */
 enum class Forgotten {
-    MqttPassword, HaToken, SipPassword;
+    MqttPassword, HaToken, SipPassword, DoorCameraPassword;
 
     companion object {
         /** What was stored with [before] and has to go once [after] is in effect. */
@@ -33,13 +38,16 @@ enum class Forgotten {
             // So does allowing what was held back until now: the password and the token would go out readable at once.
             val nowAllowed = after.allowPlain && !before.allowPlain
             if (!sameBroker(before, after) || newCertificate || nowAllowed && Plaintext.Broker in Plaintext.wanted(after)) add(MqttPassword)
-            if (!DashboardUrl.origin(after.haUrl).equals(DashboardUrl.origin(before.haUrl), ignoreCase = true) ||
+            if (!DashboardUrl.sameOrigin(after.haUrl, before.haUrl) ||
                 nowAllowed && Plaintext.HomeAssistant in Plaintext.wanted(after)
             ) {
                 add(HaToken)
             }
             // Another way to the same server is no other server, unless it gives up the encryption.
-            if (before.sipServer != after.sipServer || before.sipTransport == "tls" && after.sipTransport != "tls") add(SipPassword)
+            val lessSafe = before.sipTransport == "tls" && after.sipTransport != "tls"
+            val newSystem = after.sipCert.isNotEmpty() && after.sipCert != before.sipCert
+            if (before.sipServer != after.sipServer || lessSafe || newSystem) add(SipPassword)
+            if (!DoorCameraAddress.sameServer(before.doorCamera, after.doorCamera)) add(DoorCameraPassword)
         }
 
         /** The same broker, reached no less protected than before. */
@@ -50,7 +58,7 @@ enum class Forgotten {
 
 /**
  * Settings and alarms as one JSON file, to put them back or on another tablet. Passwords, the
- * access token, the pattern and the accepted broker certificate are not in it, nor is
+ * access token, the pattern and the accepted certificates are not in it, nor is
  * where the photos come from: a folder or uploaded photos are only on one tablet. What is written
  * to a file is locked with a password, see [SealedBackup]; files from before that are still read.
  *
@@ -84,7 +92,10 @@ object Backup {
                 put("sip_server", config.sipServer)
                 put("sip_user", config.sipUser)
                 put("sip_transport", config.sipTransport)
+                put("door_camera", config.doorCamera)
+                put("door_camera_user", config.doorCameraUser)
                 put("sip_answer_locked", config.sipAnswerLocked)
+                put("intercom_enabled", config.intercomEnabled)
                 put("sip_remote_calls", config.sipRemoteCalls)
             })
             put("alarms", Json.parseToJsonElement(AlarmJson.encode(alarms)))
@@ -100,7 +111,9 @@ object Backup {
         val local = root["tablet"] as? JsonObject ?: return null
         return Content(
             deviceId = local["device_id"].textOrNull().orEmpty(),
-            alarms = AlarmJson.decodeList((root["alarms"] as? JsonArray ?: return null).toString()),
+            // A sound from a file names something on the tablet, as for the timer: never an address in the network to fetch it from.
+            alarms = AlarmJson.decodeList((root["alarms"] as? JsonArray ?: return null).toString())
+                .map { if (it.tone.isEmpty() || it.tone.startsWith("content://")) it else it.copy(tone = "") },
             settings = root["settings"] as? JsonObject ?: return null,
             local = local,
         )
@@ -113,7 +126,8 @@ object Backup {
      *   sees the same device. Otherwise it keeps its own id, name and topics.
      */
     fun apply(current: Config, content: Content, replaces: Boolean): Result {
-        val shared = ConfigJson.apply(current, JsonObject(content.settings - BY_HAND).toString())
+        // Each key is judged in one place, wherever the file has it: the shared part knows nothing of the tablet's own.
+        val shared = ConfigJson.apply(current, JsonObject(content.settings - BY_HAND - TABLET).toString())
         val fields = Fields(shared.config, content.settings + content.local)
         if (replaces) fields.identity()
         fields.addresses()
@@ -122,9 +136,13 @@ object Backup {
         // Without an address of its own Home Assistant is where the dashboard is, and there the token goes.
         val config = fields.config.let { it.copy(haUrl = DashboardUrl.homeAssistant(it.haUrl, it.dashboardUrl, current)) }
         return Result(
-            // A certificate was accepted for one broker; another one has to show its own.
-            config = if (Forgotten.sameBroker(current, config) && config.mqttTls) config else config.copy(mqttCertPin = ""),
-            skipped = (shared.errors.map { it.substringAfter('\'', it).substringBefore('\'').take(MAX_KEY) } + fields.skipped).take(MAX_SKIPPED),
+            // A certificate was accepted for one broker or telephone system; another one has to show its own.
+            config = config.copy(
+                mqttCertPin = if (Forgotten.sameBroker(current, config) && config.mqttTls) config.mqttCertPin else "",
+                sipCert = PhoneCert.kept(current, config),
+            ),
+            skipped = (shared.errors.map { it.substringAfter('\'', it).substringBefore('\'').take(MAX_KEY) } + fields.skipped)
+                .distinct().take(MAX_SKIPPED),
             forget = Forgotten.between(current, config),
         )
     }
@@ -134,7 +152,8 @@ object Backup {
         servers(apply(current, content, replaces = false).config) - servers(current).toSet()
 
     private fun servers(config: Config): List<String> = (
-        listOf(config.haUrl, config.dashboardUrl, config.restDashboardUrl).map(DashboardUrl::origin) + config.mqttHost + config.sipServer
+        listOf(config.haUrl, config.dashboardUrl, config.restDashboardUrl).map(DashboardUrl::origin) +
+            config.mqttHost + config.sipServer + DoorCameraAddress.server(config.doorCamera).orEmpty()
     ).filter { it.isNotEmpty() }.distinct()
 
     /** How deep lists and objects lie in each other; brackets in texts do not count. */
@@ -176,7 +195,7 @@ object Backup {
             take("mqtt_host") { value -> host(value)?.let { copy(mqttHost = it) } }
             take("mqtt_port") { value -> (value as? JsonPrimitive)?.intOrNull?.takeIf { it in PORTS }?.let { copy(mqttPort = it) } }
             take("mqtt_tls") { value -> bool(value)?.let { copy(mqttTls = it) } }
-            take("mqtt_user") { value -> line(value)?.let { copy(mqttUser = it) } }
+            take("mqtt_user") { value -> line(value)?.takeIf { it.length <= SetupForm.MAX_USER }?.let { copy(mqttUser = it) } }
             take("dashboard_url") { value -> address(value)?.let { copy(dashboardUrl = it) } }
             take("rest_dashboard_url") { value -> address(value)?.let { copy(restDashboardUrl = it) } }
             take("ha_url") { value -> address(value)?.let { copy(haUrl = it) } }
@@ -188,16 +207,30 @@ object Backup {
         }
 
         fun telephone() {
+            take("sip_targets") { value ->
+                (value as? JsonArray)?.map { line(it) ?: return@take null }
+                    ?.takeIf { lines ->
+                        lines.size <= ConfigJson.MAX_CALL_TARGETS && lines.all { it.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } &&
+                            CallTarget.parse(lines).size == lines.size
+                    }
+                    ?.let { copy(sipTargets = it) }
+            }
+            // A sound chosen at the tablet may be a file; a message from Home Assistant may not name one, a backup may.
+            take("timer_tone") { value -> line(value)?.takeIf { it.isEmpty() || it.startsWith("content://") }?.let { copy(timerTone = it) } }
             take("sip_enabled") { value -> bool(value)?.let { copy(sipEnabled = it) } }
-            take("sip_server") { value -> host(value)?.let { copy(sipServer = it) } }
+            take("sip_server") { value -> host(value)?.takeIf { '@' !in it }?.let { copy(sipServer = it) } }
             take("sip_user") { value ->
                 line(value)?.takeIf { user -> user.length <= MAX_NAME && user.none { it.isWhitespace() || it == '@' || it == ':' } }?.let { copy(sipUser = it) }
             }
             take("sip_transport") { value -> value.textOrNull()?.takeIf { it in TRANSPORTS }?.let { copy(sipTransport = it) } }
-            take("sip_answer_locked") { value -> bool(value)?.let { copy(sipAnswerLocked = it) } }
-            take("sip_door_number") { value -> line(value)?.let { copy(sipDoorNumber = it) } }
+            take("sip_door_number") { value ->
+                line(value)?.takeIf { it.length <= SetupForm.MAX_DOOR_NUMBER && it.none(Char::isWhitespace) }?.let { copy(sipDoorNumber = it) }
+            }
+            take("door_camera") { value -> line(value)?.takeIf(DoorCameraAddress::isValid)?.let { copy(doorCamera = it) } }
+            take("door_camera_user") { value -> line(value)?.takeIf { it.length <= DoorCameraAddress.MAX_NAME }?.let { copy(doorCameraUser = it) } }
             take("sip_door_buttons") { value ->
-                (value as? JsonArray)?.map { line(it) ?: return@take null }?.takeIf { it.size <= MAX_BUTTONS }?.let { copy(sipDoorButtons = it) }
+                (value as? JsonArray)?.map { line(it) ?: return@take null }
+                    ?.takeIf { it.size <= MAX_BUTTONS && DoorButton.parse(it).size == it.size }?.let { copy(sipDoorButtons = it) }
             }
         }
 
@@ -206,7 +239,10 @@ object Backup {
             take("allow_plain") { value -> bool(value)?.let { copy(allowPlain = allowPlain && it) } }
             take("remote_config") { value -> bool(value)?.let { copy(remoteConfig = remoteConfig && it) } }
             take("lock_remote_unlock") { value -> bool(value)?.let { copy(lockRemoteUnlock = lockRemoteUnlock && it) } }
+            take("intercom_enabled") { value -> bool(value)?.let { copy(intercomEnabled = intercomEnabled && it) } }
             take("sip_remote_calls") { value -> bool(value)?.let { copy(sipRemoteCalls = sipRemoteCalls && it) } }
+            // What a locked panel still does is widened at the tablet only.
+            take("sip_answer_locked") { value -> bool(value)?.let { copy(sipAnswerLocked = sipAnswerLocked && it) } }
             take("assist_wake_word_model") { value ->
                 // One that sends the microphone to Home Assistant all the time is chosen by hand.
                 WakeWord.entries.firstOrNull { it.id == value.textOrNull() }?.takeIf { it.onDevice || it == assistWakeWordModel }?.let { copy(assistWakeWordModel = it) }
@@ -218,7 +254,9 @@ object Backup {
         private fun line(value: JsonElement): String? =
             value.textOrNull()?.trim()?.takeIf { text -> text.length <= MAX_LINE && text.none { it.isISOControl() } }
 
-        private fun host(value: JsonElement): String? = line(value)?.takeIf { text -> text.none { it.isWhitespace() || it == '/' } }
+        /** As the setup page takes it: the same field must not be looser through a file. */
+        private fun host(value: JsonElement): String? =
+            line(value)?.takeIf { text -> text.length <= SetupForm.MAX_HOST && text.none { it.isWhitespace() || it == '/' } }
 
         private fun address(value: JsonElement): String? = line(value)?.let(DashboardUrl::normalize)
     }
@@ -229,7 +267,14 @@ object Backup {
     /** In the shared part, but Home Assistant may not set them, or not freely. */
     private val BY_HAND = setOf(
         "device_name", "dashboard_url", "rest_dashboard_url", "ha_url", "background",
-        "sip_door_number", "sip_door_buttons", "assist_wake_word_model",
+        "sip_door_number", "sip_door_buttons", "sip_targets", "timer_tone", "assist_wake_word_model",
+    )
+
+    /** The part beside the shared one. */
+    private val TABLET = setOf(
+        "device_id", "mqtt_topic", "mqtt_host", "mqtt_port", "mqtt_tls", "allow_plain", "mqtt_user", "remote_config", "lock_remote_unlock",
+        "sip_enabled", "sip_server", "sip_user", "sip_transport", "sip_answer_locked", "sip_remote_calls", "intercom_enabled",
+        "door_camera", "door_camera_user",
     )
     private val TRANSPORTS = setOf("udp", "tcp", "tls")
     private val PORTS = 1..65535
@@ -238,6 +283,6 @@ object Backup {
     private const val MAX_DEPTH = 20
     private const val MAX_KEY = 40
     private const val MAX_SKIPPED = 10
-    private const val MAX_BUTTONS = 50
+    internal const val MAX_BUTTONS = 50
     private val pretty = Json { prettyPrint = true }
 }

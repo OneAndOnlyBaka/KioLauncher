@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.data.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,9 @@ class PhoneLink(
 ) {
     val status = MutableStateFlow<PhoneStatus>(PhoneStatus.Off)
     val call = MutableStateFlow<PhoneCall?>(null)
+
+    /** The telephone system's certificate, while signing in fails over it. */
+    val certificate = MutableStateFlow<PhoneCertificate?>(null)
 
     /** Whether the telephone app is there to be used. */
     val installed = MutableStateFlow(false)
@@ -104,7 +108,7 @@ class PhoneLink(
         look()
         scope.launch(Dispatchers.Main) {
             val account = settings.config
-                .map { PhoneLine(it.sipEnabled, it.sipServer.trim(), it.sipUser.trim(), it.sipTransport, "") }
+                .map { PhoneLine(it.sipEnabled, it.sipServer.trim(), it.sipUser.trim(), it.sipTransport, "", it.sipCert) }
                 .distinctUntilChanged()
             combine(account, secrets.sipPassword, installed) { line, password, _ -> line.copy(password = password) }
                 .collect {
@@ -159,6 +163,7 @@ class PhoneLink(
     private fun lost(now: PhoneStatus) {
         remote = null
         call.value = null
+        certificate.value = null
         needsSetup.value = false
         status.value = now
     }
@@ -169,8 +174,11 @@ class PhoneLink(
         val before = call.value
         val now = state.call
         status.value = state.status
+        certificate.value = state.certificate
         needsSetup.value = !state.microphone || !state.network
         call.value = now
+        // Only the course of the call, never who it is with: the phone app logs its side, and the two can be compared.
+        if (now?.phase != before?.phase) Log.i(TAG, "call: ${before?.phase} to ${now?.phase}")
         val rings = now?.phase == CallPhase.Ringing && before?.phase != CallPhase.Ringing
         val knocks = now?.other?.phase == CallPhase.Ringing && before?.other?.phase != CallPhase.Ringing
         if (rings || knocks) onRing()
@@ -226,4 +234,8 @@ class PhoneLink(
     fun door(keys: String, number: String) = tell("door", keys, number)
 
     fun setMuted(muted: Boolean) = tell("mute", flag = muted)
+
+    private companion object {
+        const val TAG = "KioPhone"
+    }
 }

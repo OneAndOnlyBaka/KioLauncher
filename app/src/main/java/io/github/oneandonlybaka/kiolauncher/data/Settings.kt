@@ -2,6 +2,7 @@
 package io.github.oneandonlybaka.kiolauncher.data
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -18,9 +19,12 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
-/** Persistent launcher settings. Single store for changes made on the tablet, on the setup page and over MQTT. */
-class Settings(context: Context) {
-    private val store = context.applicationContext.dataStore
+/**
+ * Persistent launcher settings. Single store for changes made on the tablet, on the setup page and over MQTT.
+ * The store can be handed in, so that reading and writing are tested without a tablet.
+ */
+class Settings internal constructor(private val store: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.applicationContext.dataStore)
 
     val config: Flow<Config> = store.data.map(::read).distinctUntilChanged()
 
@@ -40,7 +44,10 @@ class Settings(context: Context) {
     }
 
     suspend fun update(transform: (Config) -> Config) {
-        store.edit { prefs -> write(prefs, transform(read(prefs))) }
+        store.edit { prefs ->
+            val before = read(prefs)
+            write(prefs, transform(before).doubtingSignature(before))
+        }
     }
 
     /**
@@ -111,10 +118,14 @@ class Settings(context: Context) {
         sipServer = prefs[KEY_SIP_SERVER].orEmpty(),
         sipUser = prefs[KEY_SIP_USER].orEmpty(),
         sipTransport = prefs[KEY_SIP_TRANSPORT] ?: DEFAULTS.sipTransport,
+        sipCert = prefs[KEY_SIP_CERT].orEmpty(),
         sipDoorNumber = prefs[KEY_SIP_DOOR_NUMBER].orEmpty(),
+        doorCamera = prefs[KEY_DOOR_CAMERA].orEmpty(),
+        doorCameraUser = prefs[KEY_DOOR_CAMERA_USER].orEmpty(),
         sipDoorButtons = prefs[KEY_SIP_DOOR_BUTTONS]?.takeIf { it.isNotEmpty() }?.split('\n').orEmpty(),
         sipTargets = prefs[KEY_SIP_TARGETS]?.takeIf { it.isNotEmpty() }?.split('\n').orEmpty(),
         sipAnswerLocked = prefs[KEY_SIP_ANSWER_LOCKED] ?: DEFAULTS.sipAnswerLocked,
+        intercomEnabled = prefs[KEY_INTERCOM_ENABLED] ?: DEFAULTS.intercomEnabled,
         sipRemoteCalls = prefs[KEY_SIP_REMOTE_CALLS] ?: DEFAULTS.sipRemoteCalls,
         lockRemoteUnlock = prefs[KEY_LOCK_REMOTE_UNLOCK] ?: DEFAULTS.lockRemoteUnlock,
         mqttCertPin = prefs[KEY_MQTT_CERT_PIN].orEmpty(),
@@ -192,10 +203,14 @@ class Settings(context: Context) {
         prefs[KEY_SIP_SERVER] = config.sipServer
         prefs[KEY_SIP_USER] = config.sipUser
         prefs[KEY_SIP_TRANSPORT] = config.sipTransport
+        prefs[KEY_SIP_CERT] = config.sipCert
         prefs[KEY_SIP_DOOR_NUMBER] = config.sipDoorNumber
+        prefs[KEY_DOOR_CAMERA] = config.doorCamera
+        prefs[KEY_DOOR_CAMERA_USER] = config.doorCameraUser
         prefs[KEY_SIP_DOOR_BUTTONS] = config.sipDoorButtons.joinToString("\n")
         prefs[KEY_SIP_TARGETS] = config.sipTargets.joinToString("\n")
         prefs[KEY_SIP_ANSWER_LOCKED] = config.sipAnswerLocked
+        prefs[KEY_INTERCOM_ENABLED] = config.intercomEnabled
         prefs[KEY_SIP_REMOTE_CALLS] = config.sipRemoteCalls
         prefs[KEY_LOCK_REMOTE_UNLOCK] = config.lockRemoteUnlock
         prefs[KEY_MQTT_CERT_PIN] = config.mqttCertPin
@@ -253,10 +268,14 @@ class Settings(context: Context) {
         val KEY_SIP_SERVER = stringPreferencesKey("sip_server")
         val KEY_SIP_USER = stringPreferencesKey("sip_user")
         val KEY_SIP_TRANSPORT = stringPreferencesKey("sip_transport")
+        val KEY_SIP_CERT = stringPreferencesKey("sip_cert")
         val KEY_SIP_DOOR_NUMBER = stringPreferencesKey("sip_door_number")
+        val KEY_DOOR_CAMERA = stringPreferencesKey("door_camera")
+        val KEY_DOOR_CAMERA_USER = stringPreferencesKey("door_camera_user")
         val KEY_SIP_DOOR_BUTTONS = stringPreferencesKey("sip_door_buttons")
         val KEY_SIP_TARGETS = stringPreferencesKey("sip_targets")
         val KEY_SIP_ANSWER_LOCKED = booleanPreferencesKey("sip_answer_locked")
+        val KEY_INTERCOM_ENABLED = booleanPreferencesKey("intercom_enabled")
         val KEY_SIP_REMOTE_CALLS = booleanPreferencesKey("sip_remote_calls")
         val KEY_LOCK_REMOTE_UNLOCK = booleanPreferencesKey("lock_remote_unlock")
         val KEY_MQTT_CERT_PIN = stringPreferencesKey("mqtt_cert_pin")
@@ -306,6 +325,13 @@ class Settings(context: Context) {
         val KEY_SHOW_BATTERY = booleanPreferencesKey("show_battery")
     }
 }
+
+/**
+ * Home Assistant finds the key by the beginning of the tablet's topics. When that changes, it has to show anew that it
+ * can sign and check, or the entities that believe the tablet's signature only would stand still.
+ */
+internal fun Config.doubtingSignature(before: Config): Config =
+    if (deviceId == before.deviceId && mqttTopic == before.mqttTopic) this else copy(signatureChecked = false)
 
 /**
  * Whether only signed commands are taken, from what is stored. An installation from before there were signatures has

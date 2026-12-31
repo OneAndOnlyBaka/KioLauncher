@@ -9,6 +9,8 @@ import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -28,8 +30,9 @@ class BackupTest {
         idleDimBrightness = 7, screenTimeoutSeconds = 90, nightSchedule = true, nightStart = "21:00", nightEnd = "07:00",
         nightBrightness = 9, nightClockStyle = null, nightClockColor = null, timerTone = "content://1", timersOnLock = false,
         homeAfterLock = true, appNotifications = false, pauseVideoOnLeave = false, playerAutostart = true, assistEnabled = true,
-        sipEnabled = true, sipServer = "pbx.example", sipUser = "12", sipTransport = "tls", sipDoorNumber = "30",
-        sipDoorButtons = listOf("Door=#1"), sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true,
+        sipEnabled = true, sipServer = "pbx.example", sipUser = "12", sipTransport = "tls", sipCert = "AAAA", sipDoorNumber = "30",
+        doorCamera = "rtsp://cam.example/stream", doorCameraUser = "cam",
+        sipDoorButtons = listOf("Door=#1"), sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true, intercomEnabled = true,
         lockRemoteUnlock = true, mqttCertPin = "AA:BB", haUrl = "https://ha.example", assistPipeline = "p1", assistWakeWord = true,
         assistWakeWordModel = WakeWord.entries.last { it.onDevice && it != Config().assistWakeWordModel }, assistWhenLocked = true, assistEchoCancel = true,
         playerEntity = "media_player.kitchen", motionEnabled = true, motionSensitivity = 3, motionWake = false, autoBrightness = true,
@@ -52,7 +55,7 @@ class BackupTest {
         val restored = values(result.config)
         val changed = values(full).filter { (name, value) -> restored[name] != value }.keys
         assertEquals(
-            setOf("lockEnabled", "mqttCertPin", "allowPlain", "signedOnly", "signatureChecked", "remoteConfig", "sipRemoteCalls", "lockRemoteUnlock", "photoFolder"),
+            setOf("lockEnabled", "mqttCertPin", "sipCert", "allowPlain", "signedOnly", "signatureChecked", "remoteConfig", "sipRemoteCalls", "intercomEnabled", "lockRemoteUnlock", "photoFolder"),
             changed,
         )
         // Nothing about signatures is in the file, and putting one back leaves them as they are on the tablet.
@@ -93,6 +96,7 @@ class BackupTest {
         fun forget(from: Config) = Backup.apply(full, content(from), replaces = true).forget
         assertEquals(setOf(Forgotten.HaToken), forget(full.copy(haUrl = "http://ha.example")))
         assertEquals(setOf(Forgotten.SipPassword), forget(full.copy(sipServer = "other.example")))
+        assertEquals(setOf(Forgotten.DoorCameraPassword), forget(full.copy(doorCamera = "rtsp://other.example/stream")))
         val other = Backup.apply(full, content(full.copy(mqttHost = "other.example")), replaces = true)
         assertEquals(setOf(Forgotten.MqttPassword), other.forget)
         assertEquals("", other.config.mqttCertPin)
@@ -115,7 +119,7 @@ class BackupTest {
     fun newServersAreNamed() {
         assertEquals(emptyList<String>(), Backup.newServers(full, content()))
         assertEquals(listOf("other.example"), Backup.newServers(full, content(full.copy(mqttHost = "other.example"))))
-        assertEquals(listOf("https://ha.example", "broker.example", "pbx.example"), Backup.newServers(Config(), content()))
+        assertEquals(listOf("https://ha.example", "broker.example", "pbx.example", "rtsp://cam.example:554"), Backup.newServers(Config(), content()))
     }
 
     @Test
@@ -139,11 +143,40 @@ class BackupTest {
 
     @Test
     fun aFileGivesNoPermissions() {
-        val strict = Config(remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false, allowPlain = false)
-        val open = content(Config(remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, allowPlain = true))
+        val strict = Config(remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false, intercomEnabled = false, allowPlain = false)
+        val open = content(Config(remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, intercomEnabled = true, allowPlain = true))
         val config = Backup.apply(strict, open, replaces = true).config
-        assertFalse(config.remoteConfig || config.lockRemoteUnlock || config.sipRemoteCalls || config.allowPlain)
+        assertFalse(config.remoteConfig || config.lockRemoteUnlock || config.sipRemoteCalls || config.intercomEnabled || config.allowPlain)
         assertFalse(Backup.apply(Config(allowPlain = true), content(Config()), replaces = true).config.allowPlain)
+    }
+
+    @Test
+    fun aFileDoesNotWidenWhatALockedPanelDoes() {
+        val strict = Config(sipAnswerLocked = false)
+        assertFalse(Backup.apply(strict, content(Config(sipAnswerLocked = true)), replaces = true).config.sipAnswerLocked)
+        assertFalse(Backup.apply(Config(sipAnswerLocked = true), content(strict), replaces = true).config.sipAnswerLocked)
+    }
+
+    @Test
+    fun aFileIsNoLooserThanTheSetupPage() {
+        fun restored(config: Config) = Backup.apply(Config(), content(config), replaces = true)
+        assertEquals("", restored(Config(sipServer = "pbx.example@evil.example")).config.sipServer)
+        assertEquals("", restored(Config(sipDoorNumber = "30 31")).config.sipDoorNumber)
+        assertEquals("", restored(Config(doorCamera = "rtsp://user:secret@cam.example/")).config.doorCamera)
+        assertEquals("", restored(Config(doorCameraUser = "u".repeat(101))).config.doorCameraUser)
+        assertEquals("", restored(Config(sipDoorNumber = "3".repeat(65))).config.sipDoorNumber)
+        assertEquals(emptyList<String>(), restored(Config(sipDoorButtons = listOf("Door=#1", "no keys"))).config.sipDoorButtons)
+        assertEquals("", restored(Config(mqttHost = "b".repeat(256))).config.mqttHost)
+        assertEquals("", restored(Config(mqttUser = "u".repeat(256))).config.mqttUser)
+        assertTrue("sip_server" in restored(Config(sipServer = "a@b")).skipped)
+    }
+
+    @Test
+    fun anAlarmFromAFileRingsNoAddressInTheNetwork() {
+        fun tone(stored: String) = Backup.parse(Backup.encode(full, listOf(Alarm("a", hour = 6, minute = 0, tone = stored))))!!.alarms.single().tone
+        assertEquals("content://media/internal/audio/media/7", tone("content://media/internal/audio/media/7"))
+        assertEquals("", tone("https://elsewhere.example/sound.mp3"))
+        assertEquals("", tone("file:///data/x"))
     }
 
     @Test
@@ -170,5 +203,137 @@ class BackupTest {
         for (text in listOf("", "[]", "{}", "no", """{"kiolauncher_backup":1}""", Backup.encode(full, alarms).replace("\"kiolauncher_backup\": 1", "\"kiolauncher_backup\": 2"))) {
             assertNull(Backup.parse(text))
         }
+    }
+
+    /** A file somebody wrote by hand: only what is given stands in it. */
+    private fun written(tablet: String = "{}", settings: String = "{}", more: String = "\"alarms\":[]") =
+        Backup.parse("""{"kiolauncher_backup":1,"settings":$settings,"tablet":$tablet,$more}""")!!
+
+    @Test
+    fun whatIsSetAtTheTabletOnlyIsTakenFromNoPartOfAFile() {
+        val on = """{"lock_enabled":true,"signed_only":true,"signature_checked":true,"photo_folder":"uploads","mqtt_cert_pin":"AA:BB","sip_cert":"AAAA","sipCert":"AAAA",
+            "pattern":"1234","recovery_password":"x","mqtt_password":"x","ha_token":"x","sip_password":"x","signature_key":"x","setup_identity":"x"}"""
+        for (content in listOf(written(tablet = on), written(settings = on), written(on, on))) {
+            assertEquals(Config(), Backup.apply(Config(), content, replaces = true).config)
+        }
+        val strict = Config(lockEnabled = true, signedOnly = true, signatureChecked = true, photoFolder = "uploads", mqttTls = true, mqttCertPin = "AA:BB",
+            sipTransport = "tls", sipCert = "AAAA")
+        val off = """{"lock_enabled":false,"signed_only":false,"signature_checked":false,"photo_folder":"","mqtt_cert_pin":"","sip_cert":""}"""
+        assertEquals(strict, Backup.apply(strict, written(off, off), replaces = true).config)
+    }
+
+    @Test
+    fun permissionsAreGivenInNoPartOfAFileAndInNoWayOfWritingThem() {
+        val keys = listOf("allow_plain", "remote_config", "lock_remote_unlock", "sip_remote_calls", "sip_answer_locked", "intercom_enabled")
+        val strict = Config(allowPlain = false, remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false, sipAnswerLocked = false)
+        for (value in listOf("true", "\"true\"", "\"on\"", "1", "null", "[true]", "{\"a\":true}")) {
+            val all = keys.joinToString(",", "{", "}") { "\"$it\":$value" }
+            for (content in listOf(written(tablet = all), written(settings = all), written(all, all))) {
+                assertEquals(value, strict, Backup.apply(strict, content, replaces = true).config)
+                assertEquals(value, strict, Backup.apply(strict, content, replaces = false).config)
+            }
+        }
+        // Taking them away works from either part.
+        val open = Config(allowPlain = true, remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, sipAnswerLocked = true, intercomEnabled = true)
+        val none = keys.joinToString(",", "{", "}") { "\"$it\":false" }
+        assertEquals(strict, Backup.apply(open, written(tablet = none), replaces = false).config)
+        assertEquals(strict, Backup.apply(open, written(settings = none), replaces = false).config)
+    }
+
+    @Test
+    fun aSecondTabletKeepsItsIdentityWhereverTheFileNamesAnother() {
+        val own = Config(deviceId = "ab12cd34", deviceName = "Hall", mqttTopic = "hall")
+        val other = """{"device_id":"ef56ab78","device_name":"Kitchen","mqtt_topic":"kitchen"}"""
+        for (content in listOf(written(tablet = other), written(settings = other))) {
+            assertEquals(own, Backup.apply(own, content, replaces = false).config)
+            assertEquals(Config(deviceId = "ef56ab78", deviceName = "Kitchen", mqttTopic = "kitchen"), Backup.apply(own, content, replaces = true).config)
+        }
+    }
+
+    @Test
+    fun aValueOfTheWrongKindIsNamedAndChangesNothing() {
+        val wrong = listOf(
+            "mqtt_host" to "\"a b\"", "mqtt_host" to "\"a/b\"", "mqtt_host" to "\"a\\u0000b\"", "mqtt_host" to "[\"a\"]", "mqtt_host" to "null",
+            "mqtt_port" to "0", "mqtt_port" to "65536", "mqtt_port" to "-1", "mqtt_port" to "1.5", "mqtt_port" to "\"x\"", "mqtt_port" to "true",
+            "mqtt_tls" to "\"true\"", "mqtt_tls" to "1", "mqtt_user" to "\"a\\nb\"",
+            "dashboard_url" to "\"javascript:alert(1)\"", "dashboard_url" to "\"file:///sdcard/x.html\"", "rest_dashboard_url" to "\"ftp://x\"",
+            "ha_url" to "\"intent://x\"", "ha_url" to "\"https://\"", "ha_url" to "{}",
+            "sip_enabled" to "\"yes\"", "sip_transport" to "\"ws\"", "sip_user" to "\"a@b\"", "sip_server" to "\"a b\"",
+            "sip_door_buttons" to (1..51).joinToString(",", "[", "]") { "\"Door $it=#1\"" }, "sip_door_buttons" to "[1]", "sip_door_buttons" to "\"Door=#1\"",
+            "sip_targets" to (1..9).joinToString(",", "[", "]") { "\"Room $it=2$it\"" }, "sip_targets" to "[\"nobody\"]", "sip_targets" to "{}",
+            "timer_tone" to "\"https://elsewhere.example/a.mp3\"", "timer_tone" to "\"file:///data/x\"", "background" to "\"local\"",
+            "assist_wake_word_model" to "\"nobody\"",
+            "device_id" to "\"a/b\"", "device_id" to "\"\"", "device_name" to "\"${"n".repeat(65)}\"", "mqtt_topic" to "\"a/#\"",
+        )
+        for ((key, value) in wrong) {
+            for (content in listOf(written(tablet = "{\"$key\":$value}"), written(settings = "{\"$key\":$value}"))) {
+                val result = Backup.apply(Config(), content, replaces = true)
+                assertEquals("$key: ${value.take(40)}", listOf(key), result.skipped)
+                assertEquals("$key: ${value.take(40)}", Config(), result.config)
+            }
+        }
+    }
+
+    @Test
+    fun whatBelongsToTheTabletPartIsJudgedOnceInTheSharedPartToo() {
+        val tablet = (Json.parseToJsonElement(Backup.encode(full, alarms)) as JsonObject)["tablet"] as JsonObject
+        val moved = Backup.apply(Config(), written(settings = tablet.toString()), replaces = true)
+        assertEquals(emptyList<String>(), moved.skipped)
+        assertEquals(Backup.apply(Config(), written(tablet = tablet.toString()), replaces = true).config, moved.config)
+        for (key in tablet.keys) {
+            for (content in listOf(written(settings = "{\"$key\":{}}"), written("{\"$key\":{}}", "{\"$key\":{}}"))) {
+                assertEquals(key, listOf(key), Backup.apply(Config(), content, replaces = true).skipped)
+            }
+        }
+        assertEquals(listOf("nothing_known"), Backup.apply(Config(), written(settings = """{"nothing_known":1}"""), replaces = true).skipped)
+    }
+
+    @Test
+    fun aRangeTheWrongWayRoundIsNamedOnce() {
+        val result = Backup.apply(Config(), written(settings = """{"auto_brightness_min":"x","auto_brightness_max":0}"""), replaces = true)
+        assertEquals(result.skipped.distinct(), result.skipped)
+    }
+
+    @Test
+    fun aFileThatIsCutOffOrShapedOtherwiseIsNoBackup() {
+        val text = Backup.encode(full, alarms)
+        for (length in text.indices step 5) assertNull("$length", Backup.parse(text.take(length)))
+        assertNull(Backup.parse(text + text))
+        fun shaped(version: String = "1", settings: String = "{}", tablet: String = "{}", alarms: String = "[]") =
+            Backup.parse("""{"kiolauncher_backup":$version,"settings":$settings,"tablet":$tablet,"alarms":$alarms}""")
+        assertTrue(shaped() != null)
+        for (version in listOf("0", "-1", "2", "1.5", "true", "null", "[1]", "{}")) assertNull(version, shaped(version = version))
+        assertNull(shaped(settings = "[]"))
+        assertNull(shaped(settings = "\"x\""))
+        assertNull(shaped(tablet = "[]"))
+        assertNull(shaped(tablet = "null"))
+        assertNull(shaped(alarms = "{}"))
+        assertNull(shaped(alarms = "null"))
+        assertNull(Backup.parse("""{"kiolauncher_backup":1,"settings":{},"tablet":{}}"""))
+        // Alarms that are none are left out; the rest of the file still counts.
+        assertEquals(0, shaped(alarms = "[1,\"x\",{\"id\":7},[]]")!!.alarms.size)
+    }
+
+    @Test
+    fun anAcceptedCertificateStaysWithItsBrokerOnly() {
+        val trusting = Config(mqttHost = "broker.example", mqttPort = 8883, mqttTls = true, mqttCertPin = "AA:BB")
+        fun pin(file: Config) = Backup.apply(trusting, content(file), replaces = true).config.mqttCertPin
+        assertEquals("AA:BB", pin(trusting.copy(mqttCertPin = "", deviceName = "Other")))
+        assertEquals("", pin(trusting.copy(mqttHost = "elsewhere.example")))
+        assertEquals("", pin(trusting.copy(mqttPort = 8884)))
+        assertEquals("", pin(trusting.copy(mqttTls = false)))
+    }
+
+    @Test
+    fun anAcceptedCertificateStaysWithItsTelephoneSystemOnly() {
+        val trusting = Config(sipServer = "pbx.example:5061", sipTransport = "tls", sipCert = "AAAA")
+        fun cert(file: Config) = Backup.apply(trusting, content(file), replaces = true).config.sipCert
+        assertEquals("AAAA", cert(trusting.copy(sipCert = "", deviceName = "Other")))
+        // Nor is one taken from a file.
+        assertEquals("AAAA", cert(trusting.copy(sipCert = "BBBB")))
+        assertEquals("", cert(trusting.copy(sipServer = "elsewhere.example:5061")))
+        assertEquals("", cert(trusting.copy(sipServer = "pbx.example:5062")))
+        assertEquals("", cert(trusting.copy(sipTransport = "tcp")))
+        assertFalse(Backup.encode(trusting, alarms).contains("AAAA"))
     }
 }

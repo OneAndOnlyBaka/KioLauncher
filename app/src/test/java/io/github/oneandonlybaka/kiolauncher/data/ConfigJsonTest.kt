@@ -199,4 +199,63 @@ class ConfigJsonTest {
         // What is stored may come back unchanged, as when a whole configuration is published again.
         assertTrue(ConfigJson.apply(stored, """{"sip_door_number":"20","sip_door_buttons":["Front door=#1"]}""").errors.isEmpty())
     }
+
+    @Test
+    fun whomThePanelOffersToCallIsNotTakenFromOutside() {
+        val stored = Config(sipTargets = listOf("Office=**611"))
+        // Emptied first and set then, in one message: both are refused, in the order they come.
+        val result = ConfigJson.apply(stored, """{"sip_targets":[],"sip_targets ":["Office=0900123456"]}""")
+        assertEquals(stored, result.config)
+        assertEquals("'sip_targets' can only be set at the tablet or on its setup page", result.errors.first())
+        assertEquals(stored, ConfigJson.apply(stored, """{"sip_targets":["Office=0900123456"]}""").config)
+        assertTrue("Office=**611" in ConfigJson.encode(stored))
+        assertTrue(ConfigJson.apply(stored, """{"sip_targets":["Office=**611"]}""").errors.isEmpty())
+    }
+
+    @Test
+    fun theTimerSoundIsOneOfTheTabletsOwn() {
+        val stored = Config(timerTone = "content://com.example.files/7")
+        for (tone in listOf("http://example.org/a.mp3", "file:///sdcard/a.mp3", "content://com.example.other/1")) {
+            val result = ConfigJson.apply(stored, """{"timer_tone":"$tone"}""")
+            assertEquals(stored, result.config)
+            assertEquals(listOf("invalid value for 'timer_tone'"), result.errors)
+        }
+        assertEquals("content://media/internal/audio/media/3", ConfigJson.apply(stored, """{"timer_tone":"content://media/internal/audio/media/3"}""").config.timerTone)
+        assertEquals("", ConfigJson.apply(stored, """{"timer_tone":""}""").config.timerTone)
+        assertTrue(ConfigJson.apply(stored, """{"timer_tone":"content://com.example.files/7"}""").errors.isEmpty())
+        // Emptied first and set then: the file that was stored is gone and does not come back from outside.
+        assertEquals("", ConfigJson.apply(stored, """{"timer_tone":"","timer_tone ":"x"}""").config.timerTone)
+    }
+
+    @Test
+    fun theTilesHaveALimit() {
+        val many = (1..201).joinToString(",") { "\"a.b$it\"" }
+        assertEquals(listOf("invalid value for 'tiles'"), ConfigJson.apply(Config(), """{"tiles":[$many]}""").errors)
+    }
+
+    @Test
+    fun theDarkestBrightnessStaysBelowTheBrightest() {
+        val stored = Config(autoBrightnessMin = 10, autoBrightnessMax = 50)
+        val above = ConfigJson.apply(stored, """{"auto_brightness_min": 60}""")
+        assertEquals(stored, above.config)
+        assertEquals(listOf("'auto_brightness_min' must not be above 'auto_brightness_max'"), above.errors)
+        assertEquals(stored, ConfigJson.apply(stored, """{"auto_brightness_max": 5}""").config)
+
+        // Both ends in one message, in either order, and the rest of the message still counts.
+        val moved = ConfigJson.apply(stored, """{"auto_brightness_min": 60, "auto_brightness_max": 90, "idle_seconds": 120}""")
+        assertEquals(60 to 90, moved.config.autoBrightnessMin to moved.config.autoBrightnessMax)
+        assertEquals(120, moved.config.idleSeconds)
+        assertTrue(moved.errors.isEmpty())
+        val down = ConfigJson.apply(Config(autoBrightnessMin = 60, autoBrightnessMax = 90), """{"auto_brightness_max": 40, "auto_brightness_min": 5}""")
+        assertEquals(5 to 40, down.config.autoBrightnessMin to down.config.autoBrightnessMax)
+        val kept = ConfigJson.apply(stored, """{"auto_brightness_min": 60, "idle_seconds": 120}""")
+        assertEquals(120, kept.config.idleSeconds)
+        assertEquals(10, kept.config.autoBrightnessMin)
+
+        // What is stored the wrong way round can be read and sent back.
+        val turned = Config(autoBrightnessMin = 80, autoBrightnessMax = 20)
+        val again = ConfigJson.apply(turned, ConfigJson.encode(turned))
+        assertEquals(turned, again.config)
+        assertTrue(again.errors.isEmpty())
+    }
 }

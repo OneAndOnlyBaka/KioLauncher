@@ -68,4 +68,60 @@ class SpeechFeaturesTest {
         }
         return windows
     }
+
+    @Test
+    fun `silence is silence in every band`() {
+        val windows = features(ShortArray(16_000), 16_000)
+        assertEquals(98, windows.size)
+        for (window in windows) assertArrayEquals(IntArray(SpeechFeatures.CHANNELS), window)
+    }
+
+    @Test
+    fun `the loudest sound there is stays within the scale`() {
+        for (level in listOf<Short>(Short.MAX_VALUE, Short.MIN_VALUE)) {
+            val flat = features(ShortArray(8_000) { level }, 8_000)
+            val square = features(ShortArray(8_000) { if (it / 8 % 2 == 0) level else (-(level + 1)).toShort() }, 8_000)
+            for (window in flat + square) {
+                assertEquals(SpeechFeatures.CHANNELS, window.size)
+                assertEquals(true, window.all { it in 0..0xFFFF })
+            }
+            assertEquals(true, square.any { window -> window.any { it > 0 } })
+        }
+    }
+
+    @Test
+    fun `too little sound for a window gives nothing and is not lost`() {
+        val features = SpeechFeatures()
+        var windows = 0
+        features.process(ShortArray(0), 0) { windows++ }
+        features.process(sound, SpeechFeatures.WINDOW - 1) { windows++ }
+        assertEquals(0, windows)
+        features.process(sound, 1) { windows++ }
+        assertEquals(1, windows)
+        // From then on one for every step, however the sound is cut up.
+        features.process(sound, SpeechFeatures.STEP - 1) { windows++ }
+        assertEquals(1, windows)
+        features.process(sound, 1 + 3 * SpeechFeatures.STEP) { windows++ }
+        assertEquals(5, windows)
+        features.process(sound, -5) { windows++ }
+        assertEquals(5, windows)
+    }
+
+    @Test
+    fun `square roots at the ends of the scale`() {
+        assertEquals(0xFFFFL, SpeechFeatures.squareRoot(0xFFFF_FFFFL))
+        assertEquals(0x1_0000L, SpeechFeatures.squareRoot(0x1_0000_0000L))
+        assertEquals(46_341L, SpeechFeatures.squareRoot(Int.MAX_VALUE.toLong()))
+        assertEquals(3_037_000_500L, SpeechFeatures.squareRoot(Long.MAX_VALUE))
+        for (value in 0L..5_000L) assertEquals("$value", Math.round(sqrt(value.toDouble())), SpeechFeatures.squareRoot(value))
+    }
+
+    @Test
+    fun `the length of a number in bits`() {
+        assertEquals(0, SpeechFeatures.bitLength(0))
+        assertEquals(1, SpeechFeatures.bitLength(1))
+        assertEquals(15, SpeechFeatures.bitLength(32_767))
+        assertEquals(16, SpeechFeatures.bitLength(32_768))
+        assertEquals(32, SpeechFeatures.bitLength(-1))
+    }
 }

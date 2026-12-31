@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.data
 
+import io.github.oneandonlybaka.kiolauncher.alarm.RemoteTone
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import io.github.oneandonlybaka.kiolauncher.device.NightSchedule
-import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.weather.Weather
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -13,9 +13,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import java.math.BigDecimal
 
 /**
  * The remotely readable and settable part of the settings as JSON.
@@ -94,13 +94,26 @@ object ConfigJson {
             val updated = set(config, key, value)
             if (updated == null) errors += refusal(key, value) else config = updated
         }
+        // Judged at the end, so that both ends can move in one message in either order. A range that is stored
+        // the wrong way round already comes back as it is: a configuration that was read can be sent again.
+        val range = config.autoBrightnessMin to config.autoBrightnessMax
+        if (range.first > range.second && range != current.autoBrightnessMin to current.autoBrightnessMax) {
+            config = config.copy(autoBrightnessMin = current.autoBrightnessMin, autoBrightnessMax = current.autoBrightnessMax)
+            errors += "'auto_brightness_min' must not be above 'auto_brightness_max'"
+        }
         return Result(config, errors)
     }
+
+    /**
+     * One setting by the same rules, or null for a value that is not taken. For the setup page, which takes its
+     * fields one by one and judges what belongs together itself.
+     */
+    internal fun one(current: Config, key: String, value: JsonElement): Config? = set(current, key, value)
 
     private fun refusal(key: String, value: JsonElement): String = when (key) {
         in LOCAL_ONLY -> "'$key' can only be set at the tablet or on its setup page"
         in SAME_SERVER if string(value)?.let(DashboardUrl::normalize) != null ->
-            "'$key' can only be moved to another server at the tablet or on its setup page"
+            "'$key' can only be given another server, user name or password at the tablet or on its setup page"
         in KEYS -> "invalid value for '$key'"
         else -> "unknown key '$key'"
     }
@@ -108,10 +121,11 @@ object ConfigJson {
     /**
      * Shown in the JSON but not taken from it. The address of Home Assistant decides where the
      * access token is sent, and the number and codes of the door intercom decide whom the panel
-     * calls by itself and what opens the door, so whoever can publish to the broker must not be
-     * able to change them.
+     * calls by itself and what opens the door, and the names to call decide where a touch on a
+     * familiar name leads, with the microphone open. So whoever can publish to the broker must not
+     * be able to change them.
      */
-    private val LOCAL_ONLY = setOf("ha_url", "sip_door_number", "sip_door_buttons")
+    private val LOCAL_ONLY = setOf("ha_url", "sip_door_number", "sip_door_buttons", "sip_targets")
 
     private val SAME_SERVER = setOf("dashboard_url", "rest_dashboard_url")
 
@@ -146,6 +160,7 @@ object ConfigJson {
         "ha_url" -> string(value)?.trim() == config.haUrl
         "sip_door_number" -> string(value)?.trim() == config.sipDoorNumber
         "sip_door_buttons" -> lines(value) == config.sipDoorButtons
+        "sip_targets" -> lines(value) == config.sipTargets
         else -> false
     }
 
@@ -156,9 +171,12 @@ object ConfigJson {
         "rest_display" -> choice(value, RestDisplay.entries, RestDisplay::id)?.let { config.copy(restDisplay = it) }
         "rest_dashboard_url" -> string(value)?.let(DashboardUrl::normalize)?.takeIf { DashboardUrl.remoteAllowed(it, config, rest = true) }
             ?.let { config.copy(restDashboardUrl = it) }
-        "device_name" -> string(value)?.trim()?.takeIf { it.length in 1..MAX_DEVICE_NAME }?.let { config.copy(deviceName = it) }
+        // What is stored may come back, as with everything else: at the tablet a name can be emptied or made longer.
+        "device_name" -> string(value)?.trim()
+            ?.takeIf { it == config.deviceName || (it.length in 1..MAX_DEVICE_NAME && it.none(Char::isISOControl)) }
+            ?.let { config.copy(deviceName = it) }
         "tiles" -> lines(value)
-            ?.takeIf { list -> list.all { !it.isNullOrEmpty() && PACKAGE.matches(it) } }
+            ?.takeIf { list -> list.size <= MAX_TILES && list.all { !it.isNullOrEmpty() && PACKAGE.matches(it) } }
             ?.let { config.copy(tiles = it.filterNotNull().distinct()) }
         "icon_pack" -> string(value)?.trim()?.takeIf { it.isEmpty() || PACKAGE.matches(it) }?.let { config.copy(iconPack = it) }
         "hide_status_bar" -> bool(value)?.let { config.copy(hideStatusBar = it) }
@@ -224,20 +242,13 @@ object ConfigJson {
     }
 
     private fun setSound(config: Config, key: String, value: JsonElement): Config? = when (key) {
-        "timer_tone" -> string(value)?.let { config.copy(timerTone = it) }
+        "timer_tone" -> string(value)?.takeIf { RemoteTone.allowed(it, config.timerTone) }?.let { config.copy(timerTone = it) }
         "timers_on_lock" -> bool(value)?.let { config.copy(timersOnLock = it) }
         "home_after_lock" -> bool(value)?.let { config.copy(homeAfterLock = it) }
         "app_notifications" -> bool(value)?.let { config.copy(appNotifications = it) }
         "pause_video_on_leave" -> bool(value)?.let { config.copy(pauseVideoOnLeave = it) }
         "player_autostart" -> bool(value)?.let { config.copy(playerAutostart = it) }
         "player_entity" -> string(value)?.trim()?.takeIf { it.isEmpty() || PLAYER_ENTITY.matches(it) }?.let { config.copy(playerEntity = it) }
-        // Whom the panel offers to call. The account and the door intercom are never set over MQTT.
-        "sip_targets" -> lines(value)
-            ?.takeIf { lines ->
-                lines.size <= MAX_CALL_TARGETS && lines.all { it != null && it.length <= MAX_CALL_TARGET_LENGTH && '\n' !in it } &&
-                    CallTarget.parse(lines.filterNotNull()).size == lines.size
-            }
-            ?.let { config.copy(sipTargets = it.filterNotNull()) }
         else -> null
     }
 
@@ -263,20 +274,36 @@ object ConfigJson {
     /** Stands for "leave the clock as it is" at night. */
     private const val SAME = "same"
     private const val MAX_DEVICE_NAME = 64
+
+    /** Far more than fit on the home page; without a limit one message could fill the stored settings. */
+    private const val MAX_TILES = 200
     private const val MAX_PIPELINE_ID = 64
     private const val MAX_CLOCK_LINES = 3
-    private const val MAX_CALL_TARGETS = 8
-    private const val MAX_CALL_TARGET_LENGTH = 100
+
+    /** For whoever takes call targets from elsewhere than Home Assistant: the setup page and a backup. */
+    const val MAX_CALL_TARGETS = 8
+    const val MAX_CALL_TARGET_LENGTH = 100
     private const val MAX_HIDDEN_ENTITIES = 100
     private val MOTION_SENSITIVITIES = 1..3
     private val PERCENT = 0..100
+
+    // Short, and the exponent of three digits at most: no number is worked out at length only to be refused.
+    private val NUMBER = Regex("-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]{1,3})?")
+    private const val MAX_NUMBER_LENGTH = 40
 
     private fun bool(value: JsonElement): Boolean? = (value as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
 
     private fun string(value: JsonElement): String? = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    private fun int(value: JsonElement): Int? =
-        (value as? JsonPrimitive)?.takeIf { !it.isString && it.booleanOrNull == null }?.intOrNull
+    /**
+     * A whole number, also as a template on a number helper in Home Assistant writes it: `120.0`, `1.2e2`.
+     * Read as it is written, not through a floating-point number, which would round `120.0000000000000000000001` to 120.
+     */
+    private fun int(value: JsonElement): Int? {
+        val text = (value as? JsonPrimitive)?.takeIf { !it.isString }?.content ?: return null
+        if (text.length > MAX_NUMBER_LENGTH || !NUMBER.matches(text)) return null
+        return runCatching { BigDecimal(text).intValueExact() }.getOrNull()
+    }
 
     private fun percent(value: JsonElement): Int? = int(value)?.takeIf { it in PERCENT }
 

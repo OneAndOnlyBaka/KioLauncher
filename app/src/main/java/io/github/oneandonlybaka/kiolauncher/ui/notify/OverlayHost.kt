@@ -29,6 +29,9 @@ class OverlayHost(private val appContext: Context) : LifecycleOwner, SavedStateR
     private var view: ComposeView? = null
     private var manager: WindowManager? = null
 
+    /** The service the window was opened through; null if it was opened without one. */
+    private var openedBy: KioAccessibilityService? = null
+
     override val lifecycle: Lifecycle get() = registry
     override val savedStateRegistry: SavedStateRegistry get() = saved.savedStateRegistry
 
@@ -37,12 +40,29 @@ class OverlayHost(private val appContext: Context) : LifecycleOwner, SavedStateR
         registry.currentState = Lifecycle.State.CREATED
     }
 
+    /**
+     * Whether the window covers the whole display, as pictures need it, or only its cards. Everything it covers
+     * takes the touches away from the app beneath.
+     */
+    fun cover(whole: Boolean) {
+        val current = view ?: return
+        val params = current.layoutParams as? WindowManager.LayoutParams ?: return
+        val size = if (whole) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT
+        if (params.width == size) return
+        params.width = size
+        params.height = size
+        runCatching { manager?.updateViewLayout(current, params) }
+    }
+
     val isShowing: Boolean get() = view != null
 
     /** Returns false if the launcher has no way to draw over other apps. */
     fun show(content: @Composable () -> Unit): Boolean {
-        if (view != null) return true
         val service = KioAccessibilityService.current
+        // Android takes the windows of the service away when it stops it, without a word. And once it is back its
+        // window is the better one: Android's own settings hide the other kind.
+        if (openedBy !== service) hide()
+        if (view != null) return true
         val context: Context
         val type: Int
         when {
@@ -74,6 +94,7 @@ class OverlayHost(private val appContext: Context) : LifecycleOwner, SavedStateR
             registry.currentState = Lifecycle.State.RESUMED
             view = created
             manager = wm
+            openedBy = service
         }.isSuccess
     }
 
@@ -83,5 +104,6 @@ class OverlayHost(private val appContext: Context) : LifecycleOwner, SavedStateR
         runCatching { manager?.removeViewImmediate(current) }
         view = null
         manager = null
+        openedBy = null
     }
 }

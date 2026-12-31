@@ -30,12 +30,37 @@ data class KioTimer(
     val paused: Boolean get() = pausedLeft != null
     fun left(now: Long): Long = (pausedLeft ?: (endsAt - now)).coerceAtLeast(0)
 
+    /** Held at [now] with what is left; one that is held already or rings stays as it is. */
+    fun pausedAt(now: Long): KioTimer = if (paused || ringing) this else copy(pausedLeft = left(now))
+
+    /** Running again from [now] with what was left; one that was not held stays as it is. */
+    fun resumedAt(now: Long): KioTimer = pausedLeft?.let { copy(endsAt = now + it, pausedLeft = null) } ?: this
+
+    /**
+     * [extra] milliseconds longer. One that rings starts again with just that. Never more is left than the
+     * longest timer has: adding again and again is no way around [MAX_DURATION].
+     */
+    fun extendedAt(extra: Long, now: Long): KioTimer {
+        val added = extra.coerceIn(0, MAX_DURATION)
+        return when {
+            ringing -> copy(endsAt = now + added, ringing = false)
+            pausedLeft != null -> copy(pausedLeft = (pausedLeft + added).coerceAtMost(MAX_DURATION))
+            else -> copy(endsAt = (endsAt + added).coerceAtMost(now + MAX_DURATION))
+        }
+    }
+
     companion object {
         const val MIN_DURATION = 1000L
         const val MAX_DURATION = 24 * 3600 * 1000L
         const val MAX_TIMERS = 20
         const val MAX_NAME = 40
         fun isValidId(id: String) = id.matches(Regex("[a-z0-9_]{1,24}"))
+
+        /** A timer started at [now]. It runs as long as it says: [duration] is brought within the limits for both. */
+        fun started(id: String, name: String, duration: Long, now: Long): KioTimer {
+            val length = duration.coerceIn(MIN_DURATION, MAX_DURATION)
+            return KioTimer(id, name, length, now + length)
+        }
     }
 }
 
@@ -55,7 +80,7 @@ object TimerJson {
     fun parseDuration(value: JsonPrimitive?): Long? {
         value ?: return null
         val seconds = if (value.isString) {
-            val parts = value.content.trim().split(":").map { it.toLongOrNull() ?: return null }
+            val parts = value.content.trim().split(":").map(::part).map { it ?: return null }
             when (parts.size) {
                 1 -> parts[0]
                 2 -> parts[0] * MINUTE + parts[1]
@@ -65,8 +90,12 @@ object TimerJson {
         } else {
             value.longOrNull ?: return null
         }
-        return (seconds * 1000).takeIf { it in KioTimer.MIN_DURATION..KioTimer.MAX_DURATION }
+        // Looked at before it is multiplied: a number big enough would come out small again.
+        return seconds.takeIf { it in KioTimer.MIN_DURATION / 1000..KioTimer.MAX_DURATION / 1000 }?.times(1000)
     }
+
+    /** One part of "HH:MM:SS": figures only, so that "1:-30" is no half minute, and few enough to be added up. */
+    private fun part(text: String): Long? = text.takeIf { it.length in 1..MAX_PART_DIGITS && it.all { c -> c in '0'..'9' } }?.toLong()
 
     private fun obj(payload: String) = runCatching { Json.parseToJsonElement(payload) as? JsonObject }.getOrNull()
 
@@ -154,4 +183,5 @@ object TimerJson {
     /** Seconds in a minute and in an hour. */
     private const val MINUTE = 60
     private const val HOUR = 3600
+    private const val MAX_PART_DIGITS = 6
 }

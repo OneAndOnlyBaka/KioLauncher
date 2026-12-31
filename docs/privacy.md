@@ -1,7 +1,7 @@
 # Privacy
 
 What KioLauncher learns about the people around the tablet, where that goes, and what is a problem
-today. It comes from reading the code and looking at one tablet; it is no legal advice and no
+today. It comes from reading the code and looking at a tablet; it is no legal advice and no
 independent audit. How data is protected against attackers is in
 [known security problems](security.md).
 
@@ -45,14 +45,23 @@ memory and neither stored nor sent.
 **What to do:** do not give the permission if you do not use the function, or switch the remote
 settings off.
 
+### The intercom tells who speaks with whom
+
+With the [intercom](homeassistant.md#intercom) on, the broker and Home Assistant learn which panel called which, when somebody answered and how long it
+took, at which door it rang, and which button was pressed at which panel, for instance that the door was opened there; Home Assistant keeps all that in its history. The sound between panels goes from tablet to tablet, encrypted; Home Assistant does not hear it. The sound of
+a door goes through Home Assistant or straight to its camera, as Home Assistant sets it up. Neither is recorded by the launcher. Somebody in a joint conversation can listen without saying so,
+but everybody who takes part is named on the card.
+
+**What to do:** exclude the intercom's sensor and event entity from the `recorder` if you want no history.
+
 ### Everybody in front of the panel can read along
 
-Also while locked, the panel shows messages from Home Assistant, callers, running timers and, if
+Also while locked, the panel shows messages from Home Assistant, callers, running timers, the lines and items Home Assistant puts on the clock and, if
 chosen, the read-only dashboard or the photos of the clock style "Photos", with the town and day they were taken and the file name of one that cannot be read. If the dashboard was open when the panel locked, that view stays
-readable. Of other apps it shows only how many notifications wait, never
+readable. It shows the pictures and cameras Home Assistant sends with a message too, and during a call the camera at the door. Of other apps it shows only how many notifications wait, never
 from whom or what about.
 
-**What to do:** send nothing private as a message. "Show running timers while locked" and
+**What to do:** send nothing private as a message or to the clock, and no camera whose picture is not for everybody in the room. "Show running timers while locked" and
 "Show other apps' notifications" can be switched off; choose the clock instead of the dashboard for the locked panel, choose photos that everybody may see, switch "Write place and date on the photos" off if these are nobody's business, and
 switch on "Go to the start page when locking" so that the view last open does not stay in sight.
 
@@ -68,7 +77,7 @@ enter another one.
 ### An old backup file can be read by whoever has it
 
 Backups are locked with a password you choose. Files made by version 0.1.0 and before are not. They hold no
-passwords, but the addresses of your servers, user names, phone numbers, door codes, alarms and vacations.
+passwords, unless one was written into an address, but the addresses of your servers, user names, phone numbers, door codes, alarms and vacations.
 They may lie in the cloud storage of an app Android's file picker offered, or in the download folder of the
 computer or phone that opened the page of "Setup by browser".
 
@@ -78,13 +87,16 @@ computer or phone that opened the page of "Setup by browser".
 
 | To | What | When |
 |---|---|---|
-| MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages | Once a broker is entered |
-| Home Assistant | Speech for the assistant, sentences to be spoken, requests for weather, music and the photos of a chosen album | When the function is used; the list of stations and playlists also at the start and every six hours, while Home Assistant may change settings; speech after the wake word, or all the time if Home Assistant listens for it |
+| MQTT broker, and from there Home Assistant | Sensor values and states, settings without secrets (including dashboard addresses, with a user name and password if one was written into them, numbers to call and the door codes), alarms, names of the radio stations and playlists in Music Assistant (as choices for an alarm), timers, callers, answers to messages, what happens at the intercom | Once a broker is entered |
+| Home Assistant | Speech for the assistant, sentences to be spoken, requests for weather, music, the photos of a chosen album, and the pictures and cameras named in a message | When the function is used; the list of stations and playlists also at the start and every six hours, while Home Assistant may change settings; speech after the wake word, or all the time if Home Assistant listens for it |
+| Other panels | With the intercom: the sound of a conversation, straight from tablet to tablet; before that, by way of the broker, the addresses of the tablet in your network | During a conversation |
+| Home Assistant, and the camera of a door | With the intercom: the sound from the panel's microphone. If a relay (TURN) is set up in Home Assistant, it may go through that | While somebody speaks with a door |
 | Telephone system | Calls and their sound, no video | With the telephone set up |
-| The place you choose for a backup | Settings, tiles and alarms, locked with a password; without passwords, token, pattern, pictures and the choice of the photos | When you save a backup |
+| The camera at the door | Requests for its picture, with its user name and password if it asks | During calls with the door intercom, and when you check the picture in the settings |
+| The place you choose for a backup | Settings, tiles and alarms, locked with a password; without passwords (except one written into an address), token, pattern, pictures and the choice of the photos | When you save a backup |
 | The place you choose for the file `kiolauncher.jinja`, and Home Assistant once it is there | The key for [signed commands](homeassistant.md#signed-commands) and the beginning of the tablet's topics | When you save the file at the tablet or download it from the setup page |
 | The browser signed in to the setup page | All settings, numbers to call and door codes included, never stored passwords; the key for signed commands, as one line on the page and in the file if it is downloaded; the names of uploaded photos and of the folders among the media of Home Assistant; the backup if it is downloaded | While the page is on |
-| Any address named in a background or announcement | A request that reveals the network's address | When Home Assistant sends such an address |
+| Any address named in a message, background or announcement | A request that reveals the network's address | When Home Assistant sends such an address |
 
 **Beyond your network** data goes where these servers send it. If the assistant in Home Assistant
 uses a cloud service for speech, that service gets the recordings; the panel does not say so. The
@@ -99,13 +111,14 @@ only. That was one moment, not a recording of all traffic.
 
 ## What stays on the tablet
 
-Settings, alarms, timers, unanswered messages, the background picture, uploaded photos, up to 500 photos of an album in Home Assistant, which photos were chosen and which was shown last, the list of radio stations
+Settings, alarms, timers, unanswered messages, items on the clock until their time is over, the names of the panels the intercom can call, the background picture, uploaded photos, up to 500 photos of an album in Home Assistant, which photos were chosen and which was shown last, the list of radio stations
 and playlists (their names also go to the broker, see above), and the dashboard's login and cache. All of it is private
 to the apps, passwords, the token and the key for signed commands are encrypted in addition (of the pattern and the password for a forgotten pattern only hashes are kept), and Android backups are off. Of signed commands the tablet keeps only the time of the last one it took. Messages
 are deleted once answered, closed or timed out.
 
 The phone app keeps neither calls nor the account. Versions before 26 December 2026 kept a list of
-calls; updating deletes it.
+calls; updating deletes it. Both apps note in Android's own log when a call rings, is answered and ends, without number
+or name. Android overwrites that log as it fills; reading it takes a computer connected by ADB, or a bug report.
 
 The launcher does not ask for location, contacts or for access to all files. For the clock style "Photos" you can give it one folder to read
 in Android's file picker. The launcher sends no photos anywhere, and their names only to the browser signed in to the setup page, never over MQTT. A folder that

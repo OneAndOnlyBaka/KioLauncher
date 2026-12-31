@@ -66,8 +66,9 @@ class IconPacks(context: Context) {
 
         /** `ComponentInfo{com.example/com.example.Main}` to package and class; null for anything else. */
         fun component(text: String): Pair<String, String>? {
-            val inner = text.trim().removePrefix("ComponentInfo{").removeSuffix("}")
-            if (inner.length == text.trim().length) return null
+            val whole = text.trim()
+            if (!whole.startsWith("ComponentInfo{") || !whole.endsWith("}")) return null
+            val inner = whole.removePrefix("ComponentInfo{").removeSuffix("}")
             val slash = inner.indexOf('/')
             if (slash <= 0 || slash == inner.length - 1) return null
             val packageName = inner.substring(0, slash)

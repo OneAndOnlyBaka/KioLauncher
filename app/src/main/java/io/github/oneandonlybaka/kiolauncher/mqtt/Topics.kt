@@ -17,6 +17,9 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** Retained current value of one entity. */
     fun state(key: String) = "$base/state/$key"
 
+    /** The same with the tablet's signature, for the states in [Keys.SIGNED_STATES]. */
+    fun signedState(key: String) = "$base/signed/$key"
+
     /** Command for one entity. */
     fun command(key: String) = "$base/set/$key"
 
@@ -27,6 +30,9 @@ class Topics(val deviceId: String, prefix: String = "") {
 
     /** Messages from Home Assistant, see NotifyJson. */
     val notify = "$base/notify"
+
+    /** One item for the clock, see ClockItemJson. */
+    val clockItem = "$base/clock/item"
 
     /** Something to speak or play, see Announcement. */
     val announce = "$base/announce"
@@ -52,7 +58,7 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** A vacation for several alarms at once; see VacationCommand.parse. */
     val alarmVacation = "$base/alarm/vacation"
 
-    /** "snooze" or "dismiss" for the alarm that is ringing. */
+    /** "snooze" or "dismiss" for the alarm that is ringing; "dismiss" also for snoozed ones. */
     val alarmCommand = "$base/alarm/command"
 
     /** What was wrong with the last message on [alarmSet] or [alarmVacation]; empty if nothing. */
@@ -76,13 +82,22 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** answer, hangup, door, or JSON to dial or send key tones; see CallCommand.parse. */
     val callCommand = "$base/call/command"
 
+    /** Rings, ends, whom to call, and what panels say to each other; see IntercomJson.parse. */
+    val intercomCommand = "$base/intercom/command"
+
+    /** JSON events of the intercom: somebody answered, pressed a button or calls. Feeds an event entity. */
+    val intercomEvent = "$base/intercom/event"
+
+    /** What this panel says to the other about how to reach it, for Home Assistant to pass on. */
+    val intercomSignal = "$base/intercom/signal"
+
     /** Retained JSON with the list of timers; attributes of the "active timers" sensor. */
     val timers = "$base/timers"
 
     /** Everything the launcher listens to. */
     val subscriptions = listOf(
-        commandFilter, configSet, notify, HA_STATUS,
-        alarmSet, alarmVacation, alarmCommand, timerSet, timerCommand, announce, callCommand,
+        commandFilter, configSet, notify, HA_STATUS, availability,
+        alarmSet, alarmVacation, alarmCommand, timerSet, timerCommand, announce, callCommand, clockItem, intercomCommand,
     )
 
     /** Returns the entity key if [topic] is a command topic of this device. */

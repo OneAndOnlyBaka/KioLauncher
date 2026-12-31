@@ -26,10 +26,11 @@ import kotlinx.serialization.json.JsonElement
 data class WeatherNow(val condition: String, val temperature: Double?, val unit: String) {
     /** "7 °C", "7,5 °C"; null if Home Assistant gave no temperature. */
     fun temperatureText(locale: Locale = Locale.getDefault()): String? {
-        val value = temperature ?: return null
+        val value = temperature?.takeIf { it.isFinite() } ?: return null
         // Western figures everywhere, as on the clocks; only the decimal comma follows the language.
         val comma = DecimalFormatSymbols.getInstance(locale).decimalSeparator.let { it == ',' || it == '\u066B' }
-        val plain = String.format(Locale.ROOT, "%.1f", value).removeSuffix("0").trimEnd('.')
+        // Just below zero rounds to "-0.0", which is no temperature anybody reads.
+        val plain = String.format(Locale.ROOT, "%.1f", value).removeSuffix("0").trimEnd('.').let { if (it == "-0") "0" else it }
         val number = if (comma) plain.replace('.', ',') else plain
         return if (unit.isBlank()) "$number°" else "$number $unit"
     }

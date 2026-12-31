@@ -20,6 +20,7 @@ data class LightCommand(
 ) {
     companion object {
         const val MAX_TRANSITION_SECONDS = 3600.0
+        private val PARTS = listOf("state", "brightness", "transition")
 
         /** Returns null if the payload is not a usable command. Plain "ON"/"OFF" is accepted too. */
         fun parse(payload: String): LightCommand? {
@@ -29,6 +30,8 @@ data class LightCommand(
                 "OFF" -> return LightCommand(false, null, 0.0)
             }
             val root = runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
+            // A part that is there but is a list or an object is wrong, not missing: the rest would be carried out without it.
+            if (PARTS.any { root[it] != null && root[it] !is JsonPrimitive }) return null
             val on = when ((root["state"] as? JsonPrimitive)?.content?.uppercase()) {
                 "ON" -> true
                 "OFF" -> false
@@ -36,7 +39,8 @@ data class LightCommand(
                 else -> return null
             }
             val brightness = (root["brightness"] as? JsonPrimitive)?.let {
-                it.doubleOrNull?.toInt()?.takeIf { v -> v in 0..100 } ?: return null
+                // Judged before the fraction is cut off, which would bring -0.9 and 100.9 into the scale. NaN is in no range.
+                it.doubleOrNull?.takeIf { v -> v in 0.0..100.0 }?.toInt() ?: return null
             }
             val transition = (root["transition"] as? JsonPrimitive)?.let {
                 it.doubleOrNull?.takeIf { v -> v in 0.0..MAX_TRANSITION_SECONDS } ?: return null

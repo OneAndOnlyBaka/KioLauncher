@@ -15,7 +15,7 @@ and dim the display and ask you questions.
 
 [Watch the demo on YouTube](https://youtu.be/ecyBDRMvpUg) (2:22)
 
-> **Honest status:** this is one person's project. It runs on one tablet and one small smart display
+> **Honest status:** this is one person's project. It runs on two tablets and one small smart display
 > and has not been tried on others. See
 > [what it cannot do](#what-it-cannot-do-yet) before you plan around it.
 
@@ -24,10 +24,15 @@ and dim the display and ask you questions.
 | | |
 |---|---|
 | ![Black Forest clock](docs/img/clock-forest.png) | **A rest screen worth looking at.** [Eight clocks](#eight-clocks), among them a Black Forest shield clock in a thicket where animals pass and the woods take on the weather Home Assistant reports. Or a dashboard that is shown live but cannot be touched. |
+| ![A washing machine, a countdown and an open window on four of the clocks](docs/img/clock-items.png) | **Home Assistant writes on the clock.** A washing machine with its progress, a countdown for the oven, an open window in the colour of a warning, with any Material Design icon that is not a brand, drawn in the manner of each clock. |
 | ![Photos on a table with a newspaper and a pocket watch](docs/img/clock-photos.png) | **A photo frame.** Prints of your photos fall onto a table, with place and date on the white border, beside a newspaper with date, weather and news and a pocket watch. The photos come from a folder on the tablet, an album in Home Assistant, or your phone. |
-| ![Message with answers](docs/img/message.png) | **Questions from Home Assistant.** Cards with answer buttons, shown over whatever app is running and over the lock. Your answer triggers an automation. |
+| ![Messages with answers and progress](docs/img/message.png) | **Questions from Home Assistant.** Cards with answer buttons, progress or a countdown, shown over whatever app is running and over the lock. Your answer triggers an automation. The buttons are large and all of one size, and on a small display a card shrinks until all of it is seen. |
+| ![Three cameras in one message, with a countdown and two answers](docs/img/cameras.png) | **Pictures and live cameras in a message.** Several at once, in the order Home Assistant gives, and beside a telephone call if they are meant for it. |
+| ![A door rings: its picture, two buttons, answer and decline](docs/img/intercom.png) | **An intercom without a telephone system.** A doorbell in Home Assistant rings with picture, conversation and buttons of your own, and panels call each other, also several at once. Two blueprints set it up. A conversation begins by a touch only. |
+| ![Telephone call with door buttons](docs/img/call-active.png) | **Or your SIP door intercom.** An optional phone app: a call from the door shows as a card, and buttons send the codes that open the door or switch the light. With hold and a second call. |
 | ![Alarms and timers](docs/img/alarms.png) | **A real alarm clock.** Alarms by weekday or date that ring without network, with a tone or with a radio station or playlist from Music Assistant. If the music does not come, the tone rings. |
-| ![Door call](docs/img/call-active.png) | **The door intercom on the panel.** An optional SIP phone app: a call from the door shows as a card, and buttons send the codes that open the door or switch the light. |
+| ![Quick panel with brightness and the music that plays](docs/img/quick-panel.png) | **A quick panel, one swipe from the top edge.** Brightness, night mode, and what plays, with previous, play or pause, and next. |
+| ![Pattern pad over the clock](docs/img/lock-pattern.png) | **A pattern lock** that keeps guests and children out, with messages, alarms and calls still answerable, and a password for the day the pattern is forgotten. |
 
 **Home Assistant**
 
@@ -48,7 +53,6 @@ and dim the display and ask you questions.
 
 **Music, films and voice**
 
-- A **quick panel**, one swipe from the top edge, shows what plays, with previous, play or pause, and next.
 - **Films stop, music goes on** when you leave an app for the launcher.
 - **Voice assistant:** Home Assistant's Assist by button, by automation or by a wake word the tablet recognises
   itself. Announcements are spoken or played on the tablet.
@@ -57,7 +61,6 @@ and dim the display and ask you questions.
 
 - **Setup by browser:** nearly all settings, photos and the backup, on an encrypted page the tablet offers when you ask it to.
 - **Backup** of settings, tiles and alarms to a file with a password, for the same or another tablet.
-- **A pattern lock** that keeps guests and children out, with messages, alarms and calls still answerable, and a password for the day the pattern is forgotten.
 - Works without ADB through Android's accessibility service, or with ADB by one script.
 - Eight languages, 12 and 24 hour clocks, seven colour schemes, icon packs.
 
@@ -106,24 +109,24 @@ the tablet to it, for shops and signs as much as for homes.
 | | KioLauncher with Home Assistant | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
 | **Waking up with light** | An automation [brightens the lamps in the room](docs/homeassistant.md#lights-with-the-alarm), before the alarm or with it | A sunrise on the screen | – |
-| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet; [calls](docs/homeassistant.md#telephone) through your SIP telephone system | Built-in voice and video calls between kiosks | Spoken text from Home Assistant |
-| **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), such as the door camera when the bell rings | Views of its own in the app | Any page; Home Assistant can load another one |
+| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet; calls between panels, sound only, through [Home Assistant](docs/homeassistant.md#intercom) or your [SIP telephone system](docs/homeassistant.md#telephone) | Built-in voice and video calls between kiosks, announcements to all of them | Spoken text from Home Assistant |
+| **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), such as the door camera when the bell rings | Views of its own in the app | Any page, which Home Assistant can change; plays many RTSP camera streams |
 | **Several tablets** | [Settings sent by Home Assistant](docs/homeassistant.md#settings-from-home-assistant), the same to each | Built-in fleet management | Settings sent by Home Assistant, or Fully Cloud, partly by subscription |
 | **Stopping the alarm by voice** | [Sentences you choose](docs/homeassistant.md#stopping-the-alarm-by-voice) in Home Assistant | Built-in stop word | – |
-| **Music in several rooms** | Music Assistant, with the tablet as one of its players (Squeezelite) | Built-in Music Assistant player, AirPlay; can control Sonos | Plays media files sent by Home Assistant |
+| **Music in several rooms** | Music Assistant, with the tablet as one of its players (Squeezelite) | Built-in Music Assistant player, AirPlay and DLNA; a music library of its own; can control Sonos | Plays media files sent by Home Assistant |
 
 **What is on the tablet, and how it is made**
 
 | | KioLauncher | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
-| **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too | A locked-down browser; can be the home screen too, with a page of apps |
+| **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too, though not on Fire tablets with Fire OS | A locked-down browser; can be the home screen too, with a page of apps |
 | **Connection** | MQTT with discovery; nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
-| **Cards from Home Assistant** | Up to four answer buttons, over other apps and the lock | Pictures and Markdown; reports a tap on the card | Text over the screen |
-| **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, spoken phrase, skipping from the screensaver | – |
-| **Door intercom** | SIP phone app of its own, with up to six door buttons, hold and a second call | SIP through plugins made by others | – |
-| **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Clock, animated weather, night sky, photos, Immich | Websites, photos, videos, a simple clock |
-| **Licence** | GPL: use, change and pass on, also commercially | CC BY-NC-ND 4.0: free for personal use, source is public, no passing on of changed versions; plugins are allowed | Commercial: 8.90 € plus tax once per device for the PLUS features, among them kiosk mode, screensaver and what Home Assistant needs; free to try |
-| **Sent to the developer** | Nothing | Anonymized usage data and crash reports, can be switched off | Crash reports and a licence check; no usage data |
+| **Cards from Home Assistant** | Up to four answer buttons, pictures and live cameras, progress and countdowns, over other apps and the lock | Pictures, Markdown, icons, size and sound of your choice; reports whether the card was tapped or ran out | Text over the screen |
+| **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, sunrise, spoken phrase, set by voice, skipping one ring from the screensaver or Home Assistant | – |
+| **Door intercom** | A doorbell in Home Assistant with picture, conversation and up to four buttons; or a SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold and a second call | SIP and some video doorbells through plugins made by others | – |
+| **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Four kinds of clock, animated weather, night sky, photos, Immich, cameras, dashboards, websites | Websites, photos, videos, a simple clock |
+| **Licence** | GPL: use, change and pass on, also commercially | CC BY-NC-ND 4.0: free for personal use, not for businesses; source is public, no passing on of changed versions; plugins are allowed | Commercial: 8.90 € plus tax once per device for the PLUS features, among them kiosk mode, screensaver and what Home Assistant needs; free to try |
+| **Sent to the developer** | Nothing | Anonymized usage data and crash reports, can be switched off | Crash reports, with the main settings and the system log, and a licence check; no usage data |
 | **Android** | 11 or newer | 7 or newer, with guides for many devices | 7 or newer |
 
 **Take KioLauncher** if Home Assistant is the centre of your home and you like to build things there, if the
@@ -132,18 +135,24 @@ analytics matters to you. **Take Kiosk Satellite** if you want as much as possib
 automations of your own, or if your device is older than Android 11. **Take Fully Kiosk Browser** if the tablet should
 mainly show a web page and be locked to it. Both have been tried on far more devices; what is untested here is listed in the next section.
 
-<sub>As of December 2026, Kiosk Satellite 2026.12.42 and Fully Kiosk Browser 62, from their own documentation. Something wrong or out of date? Please
+<sub>As of December 2026, Kiosk Satellite 2026.12.45 and Fully Kiosk Browser 62, from their own documentation. Something wrong or out of date? Please
 [open an issue](https://github.com/OneAndOnlyBaka/KioLauncher/issues).</sub>
 
 ## What it cannot do yet
 
-- **Tested on one tablet** (Android 17, landscape). It also runs on a small smart display with
-  LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 and portrait should work but have not been tried. Tablets differ; expect to find things.
+- **Tested on two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display with
+  LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 have not been tried. Of portrait, only the cards for messages, calls and timers and the items on the clocks have been looked at, in an emulator. Tablets differ; expect to find things.
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
-  Installing with Obtainium has been tried on two devices, updating both apps from 0.1.0 to 0.2.0 on one.
+  Installing with Obtainium has been tried on two devices, updating both apps on two tablets.
+  The launcher does not look for updates itself.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
-  telephone system or a real door intercom. No video. On the test tablet, echo is handled by
+  telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video in the call itself. On the test tablet, echo is handled by
   letting only one side be heard at a time.
+- **The intercom through Home Assistant** has been tried on one tablet and in an emulator with programs that stand in for a doorbell and other panels,
+  not with a real doorbell and not between two tablets. A door speaks with one panel at a time, up to four can speak together, and between panels there
+  is sound only. It needs Home Assistant 2026.11, signed commands and a tablet with an ARM processor.
+- **Pictures and cameras** in messages and calls have been tried on one tablet and in an emulator, through Home Assistant,
+  but only with cameras made for the test, not with real ones.
 - **Pausing a film** when its app is left has been tried with small test apps, not with a streaming
   service, and guesses what is a film where the app does not say.
 - **The sleep timer** has been tried in an emulator with one music player. Apps that do not react to being paused
@@ -153,12 +162,13 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **The wake word** knows three English phrases and has been tried with a computer voice, not yet
   measured with people, distance and noise.
 - **Encrypted MQTT** has been tested only with a broker certificate of its own, accepted at the
-  tablet. **Device owner mode**, which holds the pattern lock more firmly, has been tried in emulators only.
+  tablet. **Device owner mode**, which holds the pattern lock more firmly, has been tried briefly on one tablet,
+  not in daily use.
 - **Security depends on your broker where signed commands are off.** The launcher accepts only commands Home Assistant has signed, which takes
   a file in Home Assistant before anything can be controlled; where that is switched off, it takes what anybody sends who may publish to the
   tablet's topics: commands, door buttons and, if you allow it, unlocking. [Signed commands](docs/homeassistant.md#signed-commands)
-  close that for everybody who can only publish to the tablet's topics (who may also write Home Assistant's discovery topics can still have a command signed, see [security](docs/security.md)); they have been tried in an emulator against one Home Assistant only. Secrets, the Home
-  Assistant address, the door intercom's number and codes, and starting or answering calls are
+  close that for everybody who can only publish to the tablet's topics (who may also write Home Assistant's discovery topics can still have a command signed, see [security](docs/security.md)); they have been tried on one tablet and in an emulator, against Home Assistant set up for the test. Secrets, the Home
+  Assistant address, the door intercom's number and codes, starting or answering calls, and the switch of the intercom are
   kept out of its reach. Read the
   [known security problems](docs/security.md) and what to do about them.
 - **The translations** other than English and German are machine-made and unreviewed.
@@ -180,7 +190,7 @@ Report **security problems** privately, with
 | [Quickstart](docs/quickstart.md) | From the APK to a panel Home Assistant can switch, in about fifteen minutes |
 | [User guide](docs/user-guide.md) | Every function and setting, with pictures, limits and troubleshooting |
 | [Home Assistant guide](docs/homeassistant.md) | Entities, MQTT topics, example automations |
-| [Software architecture](docs/architecture.md) | How it is built, with diagrams, and why; what protects the tablet |
+| [Software architecture](docs/architecture.md) | How it is built, with diagrams, and why; [which data flows where](docs/architecture.md#data-streams); what protects the tablet |
 | [Known security problems](docs/security.md) | What is a problem today, who can use it, what to do about it |
 | [Privacy](docs/privacy.md) | What the panel learns about the people around it and where that goes |
 | [Cyber Resilience Act](docs/cra.md) | Whether the EU's CRA applies to the launcher, and how it measures up to the requirements anyway |
@@ -201,6 +211,10 @@ about updates, without an app store. With Obtainium on the tablet, these links a
 
 - [Add the launcher to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%7D%22%7D)
 - [Add the phone app to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%7D%22%7D)
+
+Between releases there can be builds to try out a change, published as pre-releases; Obtainium shows them only if
+you [ask for them](docs/quickstart.md#builds-to-try-out). Everything is signed with one key, whose certificate has the
+SHA-256 fingerprint `A6:7D:F6:3B:B0:0E:B6:7E:43:68:4E:08:28:CE:52:F4:A6:A9:B4:2F:38:35:00:CB:62:A7:C8:DA:31:C0:41:DD`.
 
 Both ways are explained in the [quickstart](docs/quickstart.md#1-get-the-app). Or [build it yourself](#building).
 

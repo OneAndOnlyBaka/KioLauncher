@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Runs before every "git push" once "git config core.hooksPath dev/hooks" is set. Refuses the branch that holds
+# the detailed history from before the project was public, and has dev/check-push.sh look at every new commit.
+set -uo pipefail
+remote=$1
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [[ $local_sha == "$zero" ]] && continue   # deleting something on the remote
+    # By its name, and by what it holds: any commit of it, or one that builds on it, under whatever name.
+    old=$(git rev-parse -q --verify refs/heads/local-history || true)
+    if [[ $local_ref == refs/heads/local-history || $remote_ref == refs/heads/local-history ]] ||
+        { [[ -n $old ]] && { git merge-base --is-ancestor "$old" "$local_sha" 2>/dev/null || git merge-base --is-ancestor "$local_sha" "$old" 2>/dev/null; }; }; then
+        echo "pre-push: local-history holds the history from before the project was public and is never pushed" >&2
+        exit 1
+    fi
+    if [[ $remote_sha == "$zero" ]]; then range=("$local_sha" --not "--remotes=$remote")
+    else range=("$remote_sha..$local_sha"); fi
+    "$(git rev-parse --show-toplevel)/dev/check-push.sh" "${range[@]}" >&2 || status=1
+done
+exit $status

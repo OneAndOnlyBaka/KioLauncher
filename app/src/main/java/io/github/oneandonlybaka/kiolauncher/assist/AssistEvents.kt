@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.assist
 
+import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.data.text
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -57,6 +58,32 @@ object AssistEvents {
             "tts-end" -> data.obj("tts_output")?.text("url")?.let(AssistEvent::Speech)
             "run-end" -> AssistEvent.RunEnd
             "error" -> AssistEvent.Failed(data.text("code").orEmpty(), data.text("message").orEmpty())
+            else -> null
+        }
+    }
+}
+
+/** Where a spoken answer is fetched. Home Assistant names it, so it is no more trusted than any other message. */
+object SpeechAddress {
+    private const val MAX_LENGTH = 2_000
+    private val ENCRYPTED = Regex("https://[^/?#]+.*", RegexOption.IGNORE_CASE)
+    private val PLAIN = Regex("http://[^/?#]+.*", RegexOption.IGNORE_CASE)
+
+    /**
+     * The address to play for what Home Assistant at [home] names as its [answer], or null if that is not played.
+     * A path is taken from Home Assistant itself. A full address is one in the network and nothing else: the
+     * player would also open a file or another app's data. Without encryption it is fetched only where Home
+     * Assistant itself is reached that way and that is allowed, so the spoken text does not cross readable
+     * although the conversation did not. This judges the address that is named: where its server sends the player
+     * on is not looked at.
+     */
+    fun of(home: String, allowPlain: Boolean, answer: String): String? {
+        val address = answer.trim()
+        return when {
+            address.length > MAX_LENGTH || address.any { it.isISOControl() } -> null
+            address.startsWith("/") -> home.trimEnd('/') + address
+            ENCRYPTED.matches(address) -> address
+            PLAIN.matches(address) -> address.takeIf { allowPlain && Plaintext.isPlain(home) }
             else -> null
         }
     }

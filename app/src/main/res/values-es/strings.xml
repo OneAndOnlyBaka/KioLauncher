@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Sin configurar.</string>
     <string name="mqtt_status_connecting">Conectando…</string>
     <string name="mqtt_status_connected">Conectado.</string>
+    <string name="mqtt_status_connected_old">Conectado, con el antiguo MQTT 3: a este broker no se le puede pedir que no entregue los mensajes demasiado largos.</string>
     <string name="mqtt_status_failed">Sin conexión: %1$s. Se reintenta automáticamente.</string>
     <string name="mqtt_status_plain">Sin conexión: sin cifrado (TLS), cualquiera en la red podría leer la contraseña. Activa TLS o permite las conexiones sin cifrar.</string>
     <string name="mqtt_status_short_offline">MQTT sin conexión</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Une al menos 4 puntos</string>
     <string name="pattern_lock">Bloqueo por patrón</string>
     <string name="pattern_lock_hint">Bloquea el launcher cuando se apaga la pantalla, tras un tiempo de inactividad o desde Home Assistant. También protege estos ajustes. Mantiene alejados a invitados y niños; no sustituye al cifrado del dispositivo.</string>
+    <string name="lock_launcher_only">Ahora mismo el bloqueo solo retiene el launcher: se puede seguir llegando a otras apps y a los ajustes de Android por las barras del sistema. Activa el servicio de accesibilidad de KioLauncher para cerrarlo.</string>
     <string name="pattern_lock_use">Usar el bloqueo por patrón</string>
     <string name="pattern_lock_none">Aún no hay ningún patrón</string>
     <string name="pattern_set">Definir patrón</string>
@@ -424,13 +426,13 @@
     <string name="news_photo_unreadable">Foto ilegible: %1$s</string>
     <string name="phone">Teléfono (SIP)</string>
     <string name="phone_enabled">Usar el teléfono</string>
-    <string name="phone_hint">Registra la tableta en una centralita telefónica (Asterisk, FRITZ!Box): las llamadas, por ejemplo de un portero automático, aparecen entonces en el launcher. Solo sonido. Necesita la app «KioLauncher Phone» instalada junto al launcher.</string>
+    <string name="phone_hint">Registra la tableta en una centralita telefónica (Asterisk, FRITZ!Box): las llamadas, por ejemplo de un portero automático, aparecen entonces en el launcher. Solo sonido.</string>
     <string name="phone_status_off">Sin registrar.</string>
     <string name="phone_status_connecting">Registrando…</string>
     <string name="phone_status_ready">Registrado.</string>
     <string name="phone_status_failed">Error al registrarse: %1$s</string>
     <string name="phone_server">Dirección de la centralita telefónica</string>
-    <string name="phone_server_hint">Con «:puerto» si no es el 5060.</string>
+    <string name="phone_server_hint">Con «:puerto» si no es 5060, o 5061 con TLS.</string>
     <string name="phone_targets">A quién llamar</string>
     <string name="phone_targets_hint">Uno por línea como Nombre=Número, por ejemplo Puerta principal=**610.</string>
     <string name="phone_answer_locked">Aceptar llamadas también con la tableta bloqueada</string>
@@ -442,9 +444,11 @@
     <string name="call_decline">Rechazar</string>
     <string name="call_hang_up">Colgar</string>
     <string name="call_door">Abrir puerta</string>
-    <string name="call_mute">Micrófono apagado</string>
-    <string name="call_unmute">Micrófono encendido</string>
+    <string name="call_mute">Apagar micrófono</string>
+    <string name="call_unmute">Encender micrófono</string>
+    <string name="call_muted">Tu micrófono está apagado</string>
     <string name="call_locked">Desbloquea la tableta para responder.</string>
+    <string name="unlock">Desbloquear</string>
     <string name="setup_web_transport">Transporte</string>
     <string name="setup_web_clock">Reloj</string>
     <string name="setup_web_clock_color">Color del reloj</string>
@@ -460,6 +464,16 @@
     <string name="phone_door_number_hint">La extensión que tiene el portero en la centralita telefónica, por ejemplo 20. Sus llamadas se llaman entonces «Portero automático», y solo ellas muestran los botones de abajo.</string>
     <string name="phone_door_buttons">Botones para el portero automático</string>
     <string name="phone_door_buttons_hint">Uno por línea como Nombre=Teclas, por ejemplo Puerta principal=#1, Garaje=#2, Luz=#3. Durante una llamada, el botón envía los tonos de las teclas; en «Llamar», llama él mismo brevemente al portero para enviarlos.</string>
+    <string name="door_camera">Cámara de la puerta</string>
+    <string name="door_camera_hint">Se muestra durante las llamadas del portero automático. La tableta consulta la cámara directamente, por ejemplo rtsp://camera.local/stream o http://camera.local/snapshot.jpg. El usuario y la contraseña van en sus propios campos, no en la dirección.</string>
+    <string name="door_camera_refused">La cámara rechaza el nombre de usuario y la contraseña.</string>
+    <string name="door_camera_check">Comprobar la imagen</string>
+    <string name="door_camera_check_end">Cerrar la imagen</string>
+    <string name="pictures_previous">Imágenes anteriores</string>
+    <string name="pictures_next">Imágenes siguientes</string>
+    <string name="pictures_none">Sin imagen. Se vuelve a intentar.</string>
+    <string name="pictures_unusable">Esta imagen no se puede mostrar.</string>
+    <string name="pictures_no_access">Sin acceso a Home Assistant. Comprueba la dirección y el token de acceso en los ajustes.</string>
     <string name="call_door_station">Portero automático</string>
     <string name="call_on_hold">Retenida · %1$s</string>
     <string name="call_hold">Retener</string>
@@ -485,7 +499,7 @@
     <string name="ha_access_hint">Necesario para el asistente de voz, el tiempo, las alarmas con música, los anuncios y el título en reproducción.</string>
     <string name="lock_allowed">Permitido con bloqueo</string>
     <string name="phone_remote_calls">Home Assistant puede llamar y contestar llamadas</string>
-    <string name="phone_remote_calls_hint">Desactivado: por MQTT se puede terminar una llamada, ponerla en espera y enviarle códigos de puerta, pero no iniciarla ni contestarla. Ambas cosas abren el micrófono: actívalo solo si nadie ajeno puede llegar a tu broker.</string>
+    <string name="phone_remote_calls_hint">Mientras esté desactivado, por MQTT se puede terminar una llamada, ponerla en espera y enviarle códigos de puerta, pero no iniciarla ni contestarla. Ambas cosas abren el micrófono: actívalo solo si nadie ajeno puede llegar a tu broker.</string>
     <string name="mqtt_cert_unknown">Android no conoce el certificado del broker. Compara esta huella con la de tu broker antes de aceptarlo: %1$s</string>
     <string name="mqtt_cert_trust">Confiar en este certificado</string>
     <string name="mqtt_cert_trusted">Se confía en el certificado propio del broker: %1$s</string>
@@ -520,8 +534,13 @@
     <string name="signed_only_off">Se aceptan órdenes sin firmar: quien tenga acceso al broker puede controlar esta tableta.</string>
     <string name="signature_key_title">Clave para Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant puede desbloquear</string>
-    <string name="lock_remote_unlock_hint">Desactivado: el bloqueo solo se abre con el patrón. Home Assistant puede seguir bloqueando.</string>
+    <string name="lock_remote_unlock_hint">Si está desactivado, el bloqueo solo se abre con el patrón. Home Assistant puede bloquear en cualquier caso.</string>
     <string name="mqtt_cert_changed">El broker muestra un certificado distinto del que aceptaste. Si no lo has cambiado tú, puede que alguien esté escuchando: no lo aceptes. Nueva huella: %1$s</string>
+    <string name="phone_cert_unknown">La centralita muestra un certificado creado por ella misma. Compara esta huella con la de tu centralita antes de aceptarlo: %1$s</string>
+    <string name="phone_cert_changed">La centralita muestra un certificado distinto del que aceptaste. Si no lo has cambiado tú, puede que alguien esté escuchando: no lo aceptes. Nueva huella: %1$s</string>
+    <string name="phone_cert_trusted">Se confía en el certificado propio de la centralita: %1$s</string>
+    <string name="phone_cert_authority">El certificado de la centralita procede de una autoridad que Android no conoce, se hizo para otra dirección o ha caducado. Instala el certificado de la autoridad en los ajustes de Android, introduce la dirección que figura en el certificado y luego apaga y enciende el teléfono. Huella: %1$s</string>
+    <string name="phone_cert_expired">El certificado de la centralita ha caducado o aún no es válido. Renuévalo allí y comprueba la fecha de la tableta. Huella: %1$s</string>
     <string name="certificate_unknown">Android no confía en el certificado de %1$s. Si procede de una autoridad propia, instala el certificado de esa autoridad en los ajustes de Android (Seguridad → Cifrado y credenciales → Instalar un certificado → Certificado de CA). Aceptar el certificado del broker no sirve para esta dirección.</string>
     <string name="certificate_date">El certificado de %1$s ha caducado o aún no es válido. Comprueba la fecha y la hora de este dispositivo y, si son correctas, renueva el certificado en el servidor.</string>
     <string name="certificate_name">El certificado de %1$s se emitió para otro nombre. Comprueba la dirección o configura en el servidor un certificado que contenga este nombre.</string>
@@ -601,4 +620,21 @@
     <string name="entity_last_boot">Último arranque</string>
     <string name="entity_version">Versión del lanzador</string>
     <string name="entity_foreground_app">Aplicación en primer plano</string>
+    <string name="intercom">Intercomunicador</string>
+    <string name="intercom_hint">Home Assistant puede hacer que aquí suene una puerta u otro panel, con su imagen, sonido en ambos sentidos y botones. El micrófono solo se abre cuando alguien toca «Responder» o llama desde aquí, y solo hasta que cuelga.</string>
+    <string name="intercom_enabled">Intercomunicador a través de Home Assistant</string>
+    <string name="intercom_needs_signature">Solo funciona mientras la tableta acepte únicamente órdenes firmadas. Si no, cualquiera con acceso al broker podría llamar con un nombre falso y escuchar.</string>
+    <string name="intercom_unavailable">No es posible en esta tableta: el intercomunicador necesita un procesador ARM.</string>
+    <string name="intercom_no_microphone">El lanzador no puede usar el micrófono: oyes al otro lado, pero no te oye.</string>
+    <string name="intercom_connecting">Conectando …</string>
+    <string name="intercom_listen_only">Puedes oír, pero no hablar.</string>
+    <string name="intercom_no_sound">No llega sonido de aquí.</string>
+    <string name="intercom_unanswered">Nadie ha respondido</string>
+    <string name="intercom_busy">Ocupado</string>
+    <string name="intercom_declined">Rechazada</string>
+    <string name="intercom_failed">Sin conexión</string>
+    <string name="intercom_merge">Unir</string>
+    <string name="intercom_away">La otra parte te ha puesto en espera.</string>
+    <string name="entity_intercom">Intercomunicador</string>
+    <string name="entity_intercom_event">Evento del intercomunicador</string>
 </resources>

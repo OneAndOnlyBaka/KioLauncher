@@ -35,16 +35,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.oneandonlybaka.kiolauncher.R
+import io.github.oneandonlybaka.kiolauncher.board.BoardLine
+import io.github.oneandonlybaka.kiolauncher.board.ClockBoard
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
@@ -73,22 +79,25 @@ private const val DRAG_DP_PER_PERCENT = 4
 /** The value of the dragged brightness while no finger is dragging. */
 private const val NOT_DRAGGING = -1
 
-/** The clock stands at one of this many places, in rows of [BURN_IN_COLUMNS], a new one every minute. */
-private const val BURN_IN_PLACES = 8
-private const val BURN_IN_COLUMNS = 4
+/** More timers than this are only counted in the newspaper. */
+private const val TIMER_ADS = 4
+
+/** Free room left and right of the clock. */
+private val CLOCK_MARGIN = 32.dp
 
 /** How dark the plate is on which something is written over a picture. */
 private const val PLATE_ALPHA = 0.72f
 
 /** What the clock of the rest screen shows besides the time. */
 private class ClockExtras(
-    val lines: List<String>,
+    val lines: List<BoardLine>,
     val weather: Pair<String, String>?,
     val temperature: String?,
     val alarm: LocalDateTime?,
     val timers: List<KioTimer>,
     val message: NotifyMessage?,
     val warnings: List<String>,
+    val dark: Boolean,
 )
 
 /**
@@ -105,7 +114,10 @@ fun RestScreen(
     photoFrame: PhotoFrame,
     /** The newest message, for the style that has a newspaper to print it in. */
     message: NotifyMessage? = null,
-    extras: List<String>,
+    /** The lines below the clock at a moment, in milliseconds, for a clock of a style. */
+    board: (style: ClockStyle, now: Long) -> List<BoardLine>,
+    /** The display is dark, though the launcher still draws. */
+    dark: Boolean = false,
     weather: Pair<String, String>? = null,
     temperature: String? = null,
     alarm: LocalDateTime? = null,
@@ -134,9 +146,11 @@ fun RestScreen(
             .background(if (pageHeld) Color.Transparent else Color.Black),
     ) {
         val nowMillis = remember(now) { System.currentTimeMillis() }
+        val upright = LocalConfiguration.current.run { screenWidthDp < screenHeightDp }
         val dashboardShown = pageHeld || config.restDisplay == RestDisplay.Dashboard && restDashboard.error == null && !restDashboard.refused
         val forest = config.clockStyle == ClockStyle.Forest && !dashboardShown
         val photos = config.clockStyle == ClockStyle.Photos && !dashboardShown
+        val corner = if (locked) DpSize.Zero else toolsCorner(forest)
         if (pageHeld) {
             // Nothing to draw: the page itself shows through.
         } else if (dashboardShown) {
@@ -145,9 +159,9 @@ fun RestScreen(
         } else {
             // While the pattern is being drawn nothing behind it moves: the pad must follow the finger.
             val still = locked && askPattern
-            val shown = ClockExtras(extras, weather, temperature, alarm, timers, message, warnings)
+            val shown = ClockExtras(board(config.clockStyle, nowMillis), weather, temperature, alarm, timers, message, warnings, dark)
             if (photos) RestPhotos(photoFrame, config.photoCaptions, now, nowMillis, still, shown)
-            else RestClock(config = config, color = color, now = now, nowMillis = nowMillis, forest = forest, still = still, extras = shown, clearEnd = clearEnd)
+            else RestClock(config = config, color = color, now = now, nowMillis = nowMillis, forest = forest, still = still, extras = shown, clearEnd = clearEnd, corner = corner, upright = upright)
         }
 
         TouchLayer(
@@ -167,6 +181,7 @@ fun RestScreen(
             color = if (photos) Color.White else color,
             forest = forest,
             onPhotos = photos,
+            timersClear = Modifier.clearOf(corner, upright),
             onTools = onTools.takeIf { !locked },
         )
 
@@ -174,12 +189,6 @@ fun RestScreen(
             PatternPrompt(color = Color.White, blockedSeconds = blockedSeconds, onPattern = onPattern, onCancel = { askPattern = false }, onForgotten = onForgotten)
         }
     }
-}
-
-/** How far the clock is moved in this minute, so that it does not burn into the panel. */
-internal fun burnInShift(minute: Int): DpOffset {
-    val place = minute % BURN_IN_PLACES
-    return DpOffset(((place % BURN_IN_COLUMNS) * 6 - 9).dp, ((place / BURN_IN_COLUMNS) * 8 - 4).dp)
 }
 
 /** The table with the photos. They change only while it is in sight. */
@@ -199,7 +208,12 @@ private fun RestPhotos(frame: PhotoFrame, captions: Boolean, now: LocalDateTime,
         },
         table.unreadable?.let { stringResource(R.string.news_photo_unreadable, it) },
     )
-    val ads = extras.timers.sortedBy { it.left(nowMillis) }.map { timerAd(it, nowMillis) } + extras.lines
+    // What is urgent comes before the timers: the last ones go when the page is full.
+    val (urgent, others) = extras.lines.partition { it.tone.urgent }
+    val timers = extras.timers.sortedBy { it.left(nowMillis) }
+    val ads = urgent + timers.take(TIMER_ADS).map { BoardLine(timerAd(it, nowMillis), icon = ClockBoard.TIMER_ICON) } +
+        listOfNotNull((timers.size - TIMER_ADS).takeIf { it > 0 }?.let { BoardLine("+$it", icon = ClockBoard.TIMER_ICON) }) + others
+    val shift = burnInShift(now)
     // The same page while nothing on it changes, so that it is not set anew every second.
     val page = remember(extras.message, troubles, ads) { FrontPage.of(extras.message?.title, extras.message?.message, troubles, ads) }
     val words = extras.weather?.let { Weather.conditionText(it.first) }?.let { stringResource(it) }
@@ -209,7 +223,8 @@ private fun RestPhotos(frame: PhotoFrame, captions: Boolean, now: LocalDateTime,
         captions = captions,
         weather = extras.weather?.let { NewsWeather(it.first, words, extras.temperature) },
         page = page,
-        shift = burnInShift(now.minute),
+        shift = { shift.value },
+        still = still || extras.dark,
         modifier = Modifier.fillMaxSize(),
     )
 }
@@ -230,8 +245,11 @@ private fun RestClock(
     still: Boolean,
     extras: ClockExtras,
     clearEnd: Dp,
+    corner: DpSize,
+    upright: Boolean,
 ) {
-    val shift = burnInShift(now.minute)
+    val place = burnInShift(now)
+    val shift = { place.value }
     if (forest) {
         // The woods fill the whole screen; the clock writes timers and lines beside itself.
         BigClock(
@@ -243,15 +261,17 @@ private fun RestClock(
             temperature = extras.temperature,
             alarm = extras.alarm,
             still = still,
+            dark = extras.dark,
             forest = Color(config.forestColor.rgb),
             timers = extras.timers,
             nowMillis = nowMillis,
             clearEnd = clearEnd,
             shift = shift,
+            corner = corner,
             modifier = Modifier.fillMaxSize(),
         )
     } else {
-        ClockAboveTimers(config = config, color = color, now = now, nowMillis = nowMillis, still = still, extras = extras, clearEnd = clearEnd, shift = shift)
+        ClockAboveTimers(config = config, color = color, now = now, nowMillis = nowMillis, still = still, extras = extras, clearEnd = clearEnd, shift = shift, corner = corner, upright = upright)
     }
 }
 
@@ -264,7 +284,9 @@ private fun ClockAboveTimers(
     still: Boolean,
     extras: ClockExtras,
     clearEnd: Dp,
-    shift: DpOffset,
+    shift: () -> IntOffset,
+    corner: DpSize,
+    upright: Boolean,
 ) {
     Column(
         Modifier
@@ -281,6 +303,9 @@ private fun ClockAboveTimers(
             temperature = extras.temperature,
             alarm = extras.alarm,
             still = still,
+            dark = extras.dark,
+            // The clock has a margin itself, moves by up to 9 dp, and beside a card it is far from the corner.
+            corner = DpSize((corner.width - CLOCK_MARGIN + 9.dp - clearEnd).coerceAtLeast(0.dp), corner.height),
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -288,8 +313,10 @@ private fun ClockAboveTimers(
                 // timers they end at the edge of the clock's room instead of crossing the lines.
                 .then(if (extras.timers.isNotEmpty()) Modifier.clipToBounds() else Modifier)
                 .padding(end = clearEnd)
-                .padding(horizontal = 32.dp, vertical = 20.dp)
-                .offset(x = shift.x, y = shift.y),
+                .padding(horizontal = CLOCK_MARGIN, vertical = 20.dp)
+                // Upright the lines take the whole width and end above the corner. Timers do that for them.
+                .padding(bottom = if (upright && extras.timers.isEmpty()) corner.height else 0.dp)
+                .offset { shift() },
         )
         // The timers take their own room, so the clock never runs into them.
         // With the dark night clock the timers keep back as well.
@@ -297,10 +324,23 @@ private fun ClockAboveTimers(
             timers = extras.timers,
             now = nowMillis,
             color = if (config.clockStyle == ClockStyle.Minimal) color.copy(alpha = 0.5f) else color,
-            modifier = Modifier.padding(bottom = 20.dp),
+            modifier = Modifier.clearOf(corner, upright).padding(bottom = 20.dp),
         )
     }
 }
+
+/** The way to alarms and timers with its margin, as large as its words are in the language of the tablet. */
+@Composable
+private fun toolsCorner(forest: Boolean): DpSize {
+    val hand = if (forest) ForestType.written(Color.White) else TextStyle.Default
+    val words = rememberTextMeasurer().measure(stringResource(R.string.clock_tools), MaterialTheme.typography.titleMedium.merge(hand), maxLines = 1)
+    // The margin around the button and the one inside it, and a little air.
+    return with(LocalDensity.current) { DpSize(words.size.width.toDp() + 16.dp + 12.dp + 12.dp, maxOf(words.size.height.toDp(), 48.dp) + 16.dp) }
+}
+
+/** Keeps what stands at the bottom in the middle clear of the [corner]: narrower where the panel lies, higher where it stands. */
+private fun Modifier.clearOf(corner: DpSize, upright: Boolean): Modifier =
+    if (upright) padding(bottom = corner.height) else padding(horizontal = corner.width)
 
 /**
  * Takes every touch, so nothing below can be operated ("read only"). A tap is passed on; a drag
@@ -350,6 +390,8 @@ private fun BoxScope.RestOverlays(
     forest: Boolean,
     /** Bright pictures lie below: what is written over them needs a dark plate. */
     onPhotos: Boolean,
+    /** Keeps the timers clear of the way to them. */
+    timersClear: Modifier,
     onTools: (() -> Unit)?,
 ) {
     // The shield clock has a lettering of its own; what lies over it is written in it as well.
@@ -371,7 +413,7 @@ private fun BoxScope.RestOverlays(
         timers = timersOverDashboard,
         now = nowMillis,
         color = color,
-        modifier = Modifier.align(Alignment.BottomCenter).then(inSafeArea).padding(bottom = 20.dp),
+        modifier = Modifier.align(Alignment.BottomCenter).then(inSafeArea).then(timersClear).padding(bottom = 20.dp),
     )
     if (onTools != null) {
         TextButton(onClick = onTools, modifier = Modifier.align(Alignment.BottomEnd).then(inSafeArea).padding(16.dp)) {

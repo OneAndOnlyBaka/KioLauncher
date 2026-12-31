@@ -67,6 +67,8 @@ fun LauncherRoot(vm: HomeViewModel, app: KioApp, host: LauncherHost) {
         val apps by vm.apps.collectAsStateWithLifecycle()
         val tiles by vm.tiles.collectAsStateWithLifecycle()
         val config = themeConfig ?: return@KioTheme
+        // Nothing to touch before it is known whether the launcher is locked: a tile would start its app.
+        if (!vm.lock.decided.collectAsStateWithLifecycle().value) return@KioTheme
         LauncherContent(vm, app, host, config, apps, tiles)
     }
 }

@@ -64,6 +64,7 @@ class SetupServer(
     uploads: PhotoUploads,
     mqttStatus: () -> MqttStatus,
     phoneStatus: () -> PhoneStatus,
+    private val phoneInstalled: () -> Boolean,
     private val signature: SignatureSetup,
     signatureCheck: () -> SignatureCheck?,
     private val offer: () -> SetupOffer,
@@ -90,7 +91,7 @@ class SetupServer(
     private val certificate = SetupCertificate(context, secrets)
     @Volatile private var identity: Pair<Identity, SSLSocketFactory>? = null
     private var session: String? = null
-    private var failures = 0
+    private val tries = CodeTries(MAX_FAILURES)
 
     /** Counts how often the page was switched off, so that one being switched on notices it. */
     private var stops = 0
@@ -104,7 +105,7 @@ class SetupServer(
     /** A backup that was sent and waits for the answer whether it may replace everything, with an id of its own. */
     private var waiting: Pair<String, Backup.Content>? = null
     @Volatile private var lastUse = 0L
-    private val pages = SetupPages(context, secrets, mqttStatus, phoneStatus, signature, signatureCheck)
+    private val pages = SetupPages(context, secrets, mqttStatus, phoneStatus, phoneInstalled, signature, signatureCheck)
     private val photos = PhotoPage(context, settings, album, uploads, ::tellTheTablet)
 
     /** Opens the page. Returns false if there is no certificate or no port to be had. */
@@ -150,7 +151,7 @@ class SetupServer(
         identity = own
         session = null
         waiting = null
-        failures = 0
+        tries.reset()
         lastUse = System.nanoTime()
         val waiting = ArrayBlockingQueue<Runnable>(WAITING_REQUESTS)
         val pool = ThreadPoolExecutor(WORKERS, WORKERS, 30, TimeUnit.SECONDS, waiting, ThreadPoolExecutor.AbortPolicy())
@@ -174,9 +175,25 @@ class SetupServer(
         state.value = null
     }
 
+    private fun fromAnotherDevice(at: InetAddress?, from: InetAddress?, shown: List<String>) =
+        // Any address of the tablet's own counts, shown or not: an app can send from the one of another network.
+        arrivesFromAnotherDevice(
+            at?.hostAddress,
+            from?.hostAddress,
+            fromHere = from == null || from.isLoopbackAddress || runCatching { NetworkInterface.getByInetAddress(from) }.getOrNull() != null,
+            shown,
+        )
+
     private fun accept(server: ServerSocket, pool: ThreadPoolExecutor) {
         while (!server.isClosed) {
             val client = runCatching { server.accept() }.getOrNull() ?: continue
+            // The page is for the addresses the tablet shows. Whoever arrives another way (another app on the tablet
+            // over localhost, an address reachable from outside) gets no answer, and so no tries at the code either.
+            // An app on the tablet can also come by the tablet's address in the network: then it is the sender too.
+            if (!fromAnotherDevice(client.localAddress, client.inetAddress, state.value?.addresses.orEmpty())) {
+                runCatching { client.close() }
+                continue
+            }
             // More at once than a person with a browser causes is turned away.
             runCatching { pool.execute { serve(client) } }.onFailure { runCatching { client.close() } }
         }
@@ -237,7 +254,7 @@ class SetupServer(
     private fun answer(request: HttpRequest): Pair<ByteArray, (() -> Unit)?> {
         val current = state.value ?: return SetupHttp.response(HTTP_NOT_FOUND) to null
         val signedIn = signedIn(request)
-        val section = SetupSection.entries.firstOrNull { it.path == request.path }
+        val section = SetupSection.shown(phoneInstalled()).firstOrNull { it.path == request.path }
         return when {
             request.method == "GET" -> show(request.path, section, signedIn, current) to null
             request.method != "POST" -> SetupHttp.response(HTTP_NOT_FOUND) to null
@@ -399,17 +416,18 @@ class SetupServer(
     private fun logIn(request: HttpRequest, expected: String): Pair<ByteArray, (() -> Unit)?> {
         // The tablet shows it in two groups, and some type the gap as well.
         val code = SetupHttp.form(request)["code"].orEmpty().filterNot(Char::isWhitespace)
-        if (same(expected, code)) {
+        // Counted before it is looked at: tries that arrive together are not more than one after the other would be.
+        if (tries.begin() && same(expected, code)) {
             val token = token()
-            synchronized(lock) { session = token; failures = 0 }
+            synchronized(lock) { session = token }
+            tries.reset()
             lastUse = System.nanoTime()
             val headers = listOf("Location: /", "Set-Cookie: $COOKIE=$token; Secure; HttpOnly; SameSite=Strict; Path=/")
             return SetupHttp.response(HTTP_SEE_OTHER, headers = headers) to null
         }
         // Guessing is slow, and after a few tries it is over until somebody is at the tablet again.
         Thread.sleep(WRONG_CODE_DELAY_MS)
-        val over = synchronized(lock) { ++failures >= MAX_FAILURES }
-        return SetupHttp.response(HTTP_FORBIDDEN, pages.login(wrong = true)) to (if (over) ::stop else null)
+        return SetupHttp.response(HTTP_FORBIDDEN, pages.login(wrong = true)) to (if (tries.used) ::stop else null)
     }
 
     private fun save(section: SetupSection, request: HttpRequest): Pair<ByteArray, (() -> Unit)?> {
@@ -437,6 +455,7 @@ class SetupServer(
             result.secrets[SetupForm.MQTT_PASSWORD]?.let(secrets::setMqttPassword)
             result.secrets[SetupForm.HA_TOKEN]?.let(secrets::setHaToken)
             result.secrets[SetupForm.SIP_PASSWORD]?.let(secrets::setSipPassword)
+            result.secrets[SetupForm.DOOR_CAMERA_PASSWORD]?.let(secrets::setDoorCameraPassword)
             tellTheTablet()
             forgotten.any { kept(it).value.isEmpty() }
         }
@@ -452,13 +471,7 @@ class SetupServer(
         Forgotten.MqttPassword -> secrets.mqttPassword
         Forgotten.HaToken -> secrets.haToken
         Forgotten.SipPassword -> secrets.sipPassword
-    }
-
-    /** A form post must come from the page itself, not from some other site open in the same browser. */
-    private fun sameOrigin(request: HttpRequest): Boolean {
-        val origin = request.headers["origin"] ?: return true
-        val from = runCatching { URI(origin) }.getOrNull() ?: return false
-        return from.scheme == "https" && from.authority != null && from.authority.equals(request.headers["host"], ignoreCase = true)
+        Forgotten.DoorCameraPassword -> secrets.doorCameraPassword
     }
 
     private fun same(a: String, b: String) = MessageDigest.isEqual(a.toByteArray(), b.toByteArray())
@@ -512,4 +525,37 @@ class SetupServer(
         const val HTTP_FORBIDDEN = 403
         const val HTTP_NOT_FOUND = 404
     }
+}
+
+/**
+ * Whether a connection that arrived [at] one of the tablet's addresses [from] somewhere is one the setup page answers:
+ * it came to an address the tablet [shown] and from another device. An app on the tablet arrives over localhost, or
+ * by the tablet's address in the network, and is then the sender too.
+ */
+internal fun arrivesFromAnotherDevice(at: String?, from: String?, fromHere: Boolean, shown: List<String>): Boolean =
+    at != null && at in shown && from != null && !fromHere && from !in shown
+
+/** A form post must come from the page itself, not from some other site open in the same browser. */
+internal fun sameOrigin(request: HttpRequest): Boolean {
+    val origin = request.headers["origin"] ?: return true
+    val from = runCatching { URI(origin) }.getOrNull() ?: return false
+    return from.scheme == "https" && from.authority != null && from.authority.equals(request.headers["host"], ignoreCase = true)
+}
+
+/** How often a code may be tried before somebody has to be at the tablet again. */
+internal class CodeTries(private val most: Int) {
+    private var count = 0
+
+    /** Whether another code may be looked at. It counts as a wrong one until [reset] says otherwise. */
+    @Synchronized
+    fun begin(): Boolean = count < most && run { count++; true }
+
+    /** After the right code, and when the page is switched on with a new one. */
+    @Synchronized
+    fun reset() {
+        count = 0
+    }
+
+    /** No try is left. */
+    val used: Boolean @Synchronized get() = count >= most
 }

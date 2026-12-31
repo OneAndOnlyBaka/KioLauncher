@@ -52,16 +52,21 @@ class SettingsPartsTest {
 
     @Test
     fun phoneTroubleCountsOnlyWhileThePhoneIsOn() {
-        for (status in listOf(PhoneStatus.Failed("no route"), PhoneStatus.Missing)) {
-            val on = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = true, status, phoneNeedsSetup = false)
-            val off = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = false, status, phoneNeedsSetup = true)
-            assertEquals(setOf(Section.Phone), on)
-            assertEquals(emptySet<Section>(), off)
-        }
+        val failed = PhoneStatus.Failed("no route")
+        val on = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = true, failed, phoneNeedsSetup = false)
+        val off = sectionsNeedingAttention(MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = false, failed, phoneNeedsSetup = true)
+        assertEquals(setOf(Section.Phone), on)
+        assertEquals(emptySet<Section>(), off)
         val needsSetup = sectionsNeedingAttention(
             MqttStatus.Off, plaintext = false, deviceInOrder, phoneEnabled = true, PhoneStatus.Ready, phoneNeedsSetup = true,
         )
         assertEquals(setOf(Section.Phone), needsSetup)
+    }
+
+    @Test
+    fun theTelephoneIsOfferedOnlyWithItsApp() {
+        assertEquals(Section.entries, sectionsShown(phoneInstalled = true))
+        assertEquals(Section.entries - Section.Phone, sectionsShown(phoneInstalled = false))
     }
 
     @Test
@@ -77,7 +82,28 @@ class SettingsPartsTest {
     }
 
     @Test
+    fun fieldsTakeNoDigitsOfOtherScripts() {
+        // Arabic-Indic, Devanagari and full-width digits: digits to Unicode, but no stored time or number is written with them.
+        assertEquals("", ShortInput.Number.accepted("\u0661\u0662\u0969\uFF14"))
+        assertEquals(":", ShortInput.Time.accepted("\u0662\u0662:\u0660\u0660"))
+        assertEquals("2:30", ShortInput.Time.accepted("\u06622:3\uFF100"))
+    }
+
+    @Test
     fun plainFieldTakesEverything() {
         assertEquals(" Küche 1 ", ShortInput.Plain.accepted(" Küche 1 "))
+    }
+
+    @Test
+    fun aLockThatHoldsTheLauncherOnlyMarksTheLock() {
+        val bare = DeviceStatus(ControlTier.None, canSetBrightness = true)
+        val sections = sectionsNeedingAttention(
+            MqttStatus.Connected, plaintext = false, bare, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false, lockInUse = true,
+        )
+        assertEquals(setOf(Section.Device, Section.Lock), sections)
+        val unused = sectionsNeedingAttention(
+            MqttStatus.Connected, plaintext = false, bare, phoneEnabled = false, PhoneStatus.Off, phoneNeedsSetup = false, lockInUse = false,
+        )
+        assertEquals(setOf(Section.Device), unused)
     }
 }

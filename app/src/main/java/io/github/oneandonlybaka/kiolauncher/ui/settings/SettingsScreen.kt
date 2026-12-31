@@ -57,6 +57,7 @@ import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.device.ControlTier
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
+import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.mqtt.SensorCaps
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
@@ -86,6 +87,9 @@ internal enum class Section(@param:StringRes val title: Int) {
     Device(R.string.settings_device),
 }
 
+/** The areas the menu offers. The telephone is an app of its own; without it there is nothing to set. */
+internal fun sectionsShown(phoneInstalled: Boolean): List<Section> = Section.entries.filter { it != Section.Phone || phoneInstalled }
+
 /**
  * @param hasMqttPassword whether a broker password is stored (it is never shown).
  * @param onSave new settings, and the new broker password or null to keep the stored one. Called
@@ -100,7 +104,7 @@ fun SettingsScreen(
     onImportImage: (Uri, done: (Boolean) -> Unit) -> Unit,
     device: DeviceStatus,
     onRemoveDeviceOwner: () -> Unit,
-    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
+    onSave: (Config, TypedSecrets) -> Unit,
     onBack: () -> Unit,
     lock: LockController,
     tones: List<Tone>,
@@ -117,10 +121,14 @@ fun SettingsScreen(
     val section = rememberSaveable { mutableStateOf(Section.Connection) }
     val scrolls = remember { mutableMapOf<Section, ScrollState>() }
     val backupNotice = remember { BackupNotice() }
+    val phoneInstalled by kioApp().phone.installed.collectAsStateWithLifecycle()
+    val sections = sectionsShown(phoneInstalled)
+    // The telephone app was removed while its area was open.
+    LaunchedEffect(sections) { if (section.value !in sections) section.value = Section.Connection }
     key(generation) {
         SettingsForm(
             config, hasMqttPassword, hasHaToken, mqttStatus, onImportImage, device, onRemoveDeviceOwner, onSave, onBack,
-            lock, tones, sensors, hasFrontCamera, iconPacks, caps, section, backupNotice,
+            lock, tones, sensors, hasFrontCamera, iconPacks, caps, sections, section, backupNotice,
             scroll = scrolls.getOrPut(section.value) { ScrollState(0) },
             // Once for each stored state at most: a value the form cannot show as it is stored
             // would otherwise have it rebuilt over and over.
@@ -143,7 +151,7 @@ private fun SettingsForm(
     onImportImage: (Uri, done: (Boolean) -> Unit) -> Unit,
     device: DeviceStatus,
     onRemoveDeviceOwner: () -> Unit,
-    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
+    onSave: (Config, TypedSecrets) -> Unit,
     onBack: () -> Unit,
     lock: LockController,
     tones: List<Tone>,
@@ -151,6 +159,7 @@ private fun SettingsForm(
     hasFrontCamera: Boolean,
     iconPacks: List<IconPack>,
     caps: SensorCaps,
+    sections: List<Section>,
     sectionState: MutableState<Section>,
     backupNotice: BackupNotice,
     scroll: ScrollState,
@@ -166,7 +175,9 @@ private fun SettingsForm(
     val phoneNeedsSetup by app.phone.needsSetup.collectAsStateWithLifecycle()
     // Commands that need no signature, or a key Home Assistant has not shown yet, are open ends like an unencrypted connection.
     val unsigned = config.mqttHost.isNotBlank() && !(config.signedOnly && config.signatureChecked)
-    val attention = sectionsNeedingAttention(mqttStatus, Plaintext.wanted(config).isNotEmpty() || unsigned, device, form.sipEnabled, phoneStatus, phoneNeedsSetup)
+    val attention = sectionsNeedingAttention(mqttStatus, Plaintext.wanted(config).isNotEmpty() || unsigned, device, form.sipEnabled, phoneStatus, phoneNeedsSetup,
+        lockInUse = form.lockEnabled && form.hasPattern,
+    )
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -178,16 +189,16 @@ private fun SettingsForm(
                 .padding(horizontal = 32.dp),
         ) {
             Header(onBack)
-            MenuAndPane(section, attention, onSelect = { section = it }) { paneModifier ->
+            MenuAndPane(sections, section, attention, onSelect = { section = it }) { paneModifier ->
                 SectionPane(section, scroll, onEditing = { editing = it }, paneModifier) {
                     when (section) {
                         Section.Connection -> ConnectionSection(form, mqttStatus, hasMqttPassword, hasHaToken, config.deviceId)
                         Section.Home -> HomeSection(form, iconPacks, onImportImage)
                         Section.Rest -> RestSection(form)
                         Section.Display -> DisplaySection(form, caps, hasFrontCamera)
-                        Section.Lock -> LockSection(form, lock)
-                        Section.Sound -> SoundSection(form, tones)
-                        Section.Phone -> PhoneSection(form, app.phone, app.secrets)
+                        Section.Lock -> LockSection(form, lock, device.tier, phoneInstalled = Section.Phone in sections)
+                        Section.Sound -> SoundSection(form, tones, app)
+                        Section.Phone -> PhoneSection(form, config, app.phone, app.secrets)
                         Section.Device -> DeviceSection(form, device, sensors, hasFrontCamera, onRemoveDeviceOwner) { BackupPart(config, backupNotice) }
                     }
                 }
@@ -211,7 +222,7 @@ private fun AutoSave(
     form: SettingsFormState,
     config: Config,
     editing: Boolean,
-    onSave: (Config, mqttPassword: String?, haToken: String?, sipPassword: String?) -> Unit,
+    onSave: (Config, TypedSecrets) -> Unit,
     onStale: () -> Unit,
 ) {
     // Measured against the stored settings this form knows, not against the latest: what a restored
@@ -223,20 +234,27 @@ private fun AutoSave(
     var sentPassword by remember { mutableStateOf<String?>(null) }
     var sentToken by remember { mutableStateOf<String?>(null) }
     var sentSipPassword by remember { mutableStateOf("") }
+    var sentCameraPassword by remember { mutableStateOf("") }
     val newPassword = form.mqttPassword.takeIf { form.mqttPasswordEdited && it != sentPassword }
     val newToken = form.haToken.takeIf { form.haTokenEdited && it != sentToken }
     val newSipPassword = form.sipPassword.takeIf { it.isNotEmpty() && it != sentSipPassword }
-    val pending = draft != sent || newPassword != null || newToken != null || newSipPassword != null
+    // With another server the stored one is dropped, see HomeViewModel.saveSettings; what still stands in the field is meant for the new one.
+    // Beside an address that is not finished it waits, or it would be stored for the camera before.
+    val otherCamera = !DoorCameraAddress.sameServer(sent.doorCamera, draft.doorCamera)
+    val newCameraPassword = form.doorCameraPassword.takeIf { form.doorCameraValid && it.isNotEmpty() && (it != sentCameraPassword || otherCamera) }
+    val typed = TypedSecrets(newPassword, newToken, newSipPassword, newCameraPassword)
+    val pending = draft != sent || typed != TypedSecrets()
     val commit by rememberUpdatedState {
         if (pending) {
             if (newSipPassword != null) sentSipPassword = newSipPassword
+            if (newCameraPassword != null) sentCameraPassword = newCameraPassword
             if (newPassword != null) sentPassword = newPassword
             if (newToken != null) sentToken = newToken
             sent = draft
-            onSave(form.draft(config), newPassword, newToken, newSipPassword)
+            onSave(form.draft(config), typed)
         }
     }
-    LaunchedEffect(draft, form.mqttPassword, form.haToken, form.sipPassword, editing, form.mqttTopicTyping) {
+    LaunchedEffect(draft, form.mqttPassword, form.haToken, form.sipPassword, form.doorCameraPassword, editing, form.mqttTopicTyping) {
         if (editing) delay(TYPING_PAUSE_MS)
         // Half a prefix would announce the tablet in Home Assistant under that name.
         if (form.mqttTopicTyping) awaitCancellation()
@@ -257,6 +275,12 @@ private fun AutoSave(
     }
 }
 
+/** Passwords and token typed anew; null for what stays as it is stored. */
+data class TypedSecrets(val mqttPassword: String? = null, val haToken: String? = null, val sipPassword: String? = null, val doorCameraPassword: String? = null) {
+    /** Not the secrets themselves, wherever this ends up in a message. */
+    override fun toString() = "TypedSecrets"
+}
+
 /** The sections in which something is missing or failing; they get a dot in the menu. */
 internal fun sectionsNeedingAttention(
     mqttStatus: MqttStatus,
@@ -265,11 +289,14 @@ internal fun sectionsNeedingAttention(
     phoneEnabled: Boolean,
     phoneStatus: PhoneStatus,
     phoneNeedsSetup: Boolean,
+    lockInUse: Boolean = false,
 ): Set<Section> = buildSet {
     // Unencrypted connections stay marked while they are allowed too: it is a state to get out of.
     if (mqttStatus is MqttStatus.Failed || plaintext) add(Section.Connection)
     if (device.tier == ControlTier.None || !device.canSetBrightness || device.systemLockSecure) add(Section.Device)
-    val phoneTroubled = phoneNeedsSetup || phoneStatus is PhoneStatus.Failed || phoneStatus == PhoneStatus.Missing
+    // Some systems switch the accessibility service off after an update: the lock then holds the launcher only.
+    if (lockInUse && device.tier == ControlTier.None) add(Section.Lock)
+    val phoneTroubled = phoneNeedsSetup || phoneStatus is PhoneStatus.Failed
     if (phoneEnabled && phoneTroubled) add(Section.Phone)
 }
 
@@ -297,6 +324,7 @@ private fun Header(onBack: () -> Unit) {
 /** @param pane the chosen section, to be laid out with the modifier it is given. */
 @Composable
 private fun MenuAndPane(
+    sections: List<Section>,
     selected: Section,
     attention: Set<Section>,
     onSelect: (Section) -> Unit,
@@ -313,14 +341,14 @@ private fun MenuAndPane(
                         .padding(bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    MenuEntries(selected, attention, Modifier.fillMaxWidth(), onSelect)
+                    MenuEntries(sections, selected, attention, Modifier.fillMaxWidth(), onSelect)
                 }
                 pane(Modifier.weight(1f))
             }
         } else {
             Column {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MenuEntries(selected, attention, Modifier, onSelect)
+                    MenuEntries(sections, selected, attention, Modifier, onSelect)
                 }
                 pane(Modifier.weight(1f))
             }
@@ -329,8 +357,14 @@ private fun MenuAndPane(
 }
 
 @Composable
-private fun MenuEntries(selected: Section, attention: Set<Section>, entryModifier: Modifier, onSelect: (Section) -> Unit) {
-    for (entry in Section.entries) {
+private fun MenuEntries(
+    sections: List<Section>,
+    selected: Section,
+    attention: Set<Section>,
+    entryModifier: Modifier,
+    onSelect: (Section) -> Unit,
+) {
+    for (entry in sections) {
         MenuEntry(stringResource(entry.title), entry == selected, entry in attention, entryModifier) { onSelect(entry) }
     }
 }

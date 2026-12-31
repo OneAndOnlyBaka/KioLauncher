@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 /** How often the prompt asks how long input is still blocked after wrong patterns. */
 private const val BLOCKED_POLL_MS = 500L
 
-/** Without input for this long the pad is put away again. */
+/** Without input for this long the pad is put away again, counted from the end of a pause. */
 private const val IDLE_CLOSE_MS = 20_000L
 
 /** Dimmed layer with the pattern pad; used on the lock screen and before opening the settings. */
@@ -48,6 +48,8 @@ fun PatternPrompt(
     onCancel: () -> Unit,
     /** Takes the password that removes a forgotten pattern; null where none has been set. */
     onForgotten: (suspend (String) -> Boolean)? = null,
+    /** Whether the pad goes on being shown during a pause after wrong patterns, so that everybody sees why it does not open. */
+    staysWhilePaused: Boolean = true,
 ) {
     var typing by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
@@ -63,10 +65,15 @@ fun PatternPrompt(
     }
     // No input for a while: put the pad away again.
     var attempts by remember { mutableIntStateOf(0) }
-    LaunchedEffect(attempts) {
+    // Not during a pause after wrong patterns: whoever looks at the panel then sees why it does not open.
+    val paused = blocked > 0
+    LaunchedEffect(attempts, paused) {
+        if (paused && staysWhilePaused) return@LaunchedEffect
         delay(IDLE_CLOSE_MS)
         onCancel()
     }
+    // When the pause is over the pad asks afresh, not with the complaint about the pattern before it.
+    LaunchedEffect(paused) { if (!paused) wrong = false }
     Box(
         Modifier
             .fillMaxSize()

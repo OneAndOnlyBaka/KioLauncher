@@ -29,6 +29,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import io.github.oneandonlybaka.kiolauncher.device.WakeWish
 import io.github.oneandonlybaka.kiolauncher.device.KioAdminReceiver
 import io.github.oneandonlybaka.kiolauncher.device.LocalNetwork
 import io.github.oneandonlybaka.kiolauncher.device.LockGuard
@@ -118,7 +119,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         dashboard = DashboardController(this)
         restDashboard = DashboardController(this)
-        handleWake(intent)
+        handleWake()
         skipSystemLockScreen()
         // Before the first picture, so that the bar does not have to slide out. Who wants it gets it
         // back as soon as the settings are read.
@@ -177,7 +178,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleWake(intent)
+        handleWake()
         // Locked, the launcher stays on the page it will be unlocked to.
         if (intent.hasCategory(Intent.CATEGORY_HOME) && !vm.lock.locked.value) vm.goHome()
     }
@@ -247,8 +248,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Home Assistant switched the display on: light it up and skip a swipe-only lock screen. */
-    private fun handleWake(intent: Intent) {
-        if (!intent.getBooleanExtra(EXTRA_WAKE, false)) return
+    private fun handleWake() {
+        if (!WakeWish.take()) return
         // Only while the display is dark, and taken back as soon as it is lit (see below): left
         // standing, it lights the display again whenever this window is shown anew, even while
         // the tablet is just being sent to sleep.
@@ -271,8 +272,5 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** Dialogs and popups; [WindowManager.LayoutParams.TYPE_BASE_APPLICATION] is the launcher itself. */
         private val OWN_WINDOWS = WindowManager.LayoutParams.TYPE_APPLICATION..WindowManager.LayoutParams.LAST_SUB_WINDOW
-
-        /** Intent extra: the launcher was started to switch the display on. */
-        const val EXTRA_WAKE = "io.github.oneandonlybaka.kiolauncher.WAKE"
     }
 }

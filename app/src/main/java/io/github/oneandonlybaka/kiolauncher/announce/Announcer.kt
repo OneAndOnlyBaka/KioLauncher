@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.announce
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -53,6 +56,10 @@ class Announcer(
     private val secrets: Secrets,
     private val scope: CoroutineScope,
     private val onWake: () -> Unit,
+    /** Whether somebody is talking with the voice assistant right now. */
+    private val assistantListens: () -> Boolean,
+    /** Whether the intercom rings or somebody speaks over it. */
+    private val intercomBusy: () -> Boolean,
     /** What went wrong with the last announcement; empty if it was heard. */
     private val onResult: (String) -> Unit,
 ) {
@@ -60,6 +67,11 @@ class Announcer(
     private val audio = context.applicationContext.getSystemService(AudioManager::class.java)
     private val queue = Channel<Announcement>(capacity = 8)
     private var current: Job? = null
+
+    private val _playing = MutableStateFlow(false)
+
+    /** Whether a sound or a sentence is coming out of the speaker right now. */
+    val playing: StateFlow<Boolean> = _playing
 
     fun start() {
         scope.launch {
@@ -103,10 +115,17 @@ class Announcer(
             // Asked for first: the voice takes a moment, and the chime should not wait for it.
             val speech = if (item.message.isEmpty() || socket == null) null else speechUrl(socket, home, config, item)
             if (item.message.isNotEmpty() && speech == null && item.url.isEmpty()) return NO_SPEECH
+            // What is played here must not be taken for what somebody says to the assistant: a message could
+            // otherwise speak a command into a conversation. So it waits for the conversation, though not for ever.
+            withTimeoutOrNull(ASSISTANT_WAIT_MS) { while (assistantListens() || intercomBusy()) delay(ASSISTANT_POLL_MS) }
+            // Longer than that is a long conversation: what was to be said is old by its end, and would be heard at the other end now.
+            if (intercomBusy()) return "the intercom is in use"
+            _playing.value = true
             audio.requestAudioFocus(focus)
             duck?.lower()
             return playSoundAndSpeech(item, home, speech)
         } finally {
+            _playing.value = false
             withContext(NonCancellable) {
                 audio.abandonAudioFocusRequest(focus)
                 volumeBefore?.let { audio.setStreamVolume(AudioManager.STREAM_MUSIC, it, 0) }
@@ -128,8 +147,8 @@ class Announcer(
     private suspend fun playSoundAndSpeech(item: Announcement, home: HomeAccess, speech: String?): String {
         var problem = ""
         if (item.url.isNotEmpty()) {
-            // The token goes along only to Home Assistant itself, never to another server.
-            val soundToken = home.token.takeIf { item.url.startsWith("/") && it.isNotEmpty() }
+            // The token goes along only to Home Assistant itself, never to another server, and there only for its sounds.
+            val soundToken = home.token.takeIf { Announcement.tokenAllowed(item.url) && it.isNotEmpty() }
             if (!playUrl(Announcement.resolve(home.url, item.url), soundToken)) problem = "the sound could not be played"
         }
         if (item.message.isNotEmpty()) {
@@ -203,7 +222,8 @@ class Announcer(
     private suspend fun fetch(url: String, token: String?, file: File): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             val request = Request.Builder().url(url).apply { if (token != null) header("Authorization", "Bearer $token") }.build()
-            client.newCall(request).execute().use { response ->
+            // With the token no redirect is followed: it would carry the token to a path that was not checked.
+            (if (token != null) direct else client).newCall(request).execute().use { response ->
                 if (!response.isSuccessful) error("answer ${response.code}")
                 val source = response.body.byteStream()
                 file.outputStream().use { out ->
@@ -247,6 +267,8 @@ class Announcer(
     }
 
     companion object {
+        private const val ASSISTANT_WAIT_MS = 60_000L
+        private const val ASSISTANT_POLL_MS = 250L
         private const val TAG = "KioAnnounce"
         private const val LIMIT_MS = 120_000L
         private const val MAX_BYTES = 20L * 1024 * 1024
@@ -262,5 +284,6 @@ class Announcer(
         private val client by lazy {
             OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).stayEncrypted().build()
         }
+        private val direct by lazy { client.newBuilder().followRedirects(false).followSslRedirects(false).build() }
     }
 }

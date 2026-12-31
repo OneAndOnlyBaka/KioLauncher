@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.mqtt
 
+import io.github.oneandonlybaka.kiolauncher.data.textOrNull
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import java.net.URI
 
 /** What Home Assistant can put in front on the panel. */
@@ -28,11 +29,14 @@ data class ShowCommand(val page: ShowPage, val path: String? = null) {
             val text = payload.trim()
             if (!text.startsWith("{")) return page(text)?.let { ShowCommand(it) }
             val json = runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
-            val page = page((json["page"] as? JsonPrimitive)?.content ?: ShowPage.Dashboard.id) ?: return null
+            // A template writes null where it has nothing to say; anything else that is no text is a mistake, not the dashboard.
+            val page = when (val value = json["page"]) {
+                null, JsonNull -> ShowPage.Dashboard
+                else -> page(value.textOrNull() ?: return null) ?: return null
+            }
             val path = when (val value = json["path"]) {
-                null -> null
-                is JsonPrimitive -> value.content.trim().takeIf { it.isNotEmpty() }?.let { if (validPath(it)) it else return null }
-                else -> return null
+                null, JsonNull -> null
+                else -> (value.textOrNull() ?: return null).trim().takeIf { it.isNotEmpty() }?.let { if (validPath(it)) it else return null }
             }
             if (path != null && page != ShowPage.Dashboard) return null
             return ShowCommand(page, path)

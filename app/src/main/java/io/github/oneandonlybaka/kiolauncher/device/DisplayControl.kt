@@ -25,6 +25,27 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** How the launcher is allowed to control the tablet. */
+/** Set when the launcher itself wants the display lit; its activity takes the wish when it comes to the front. */
+internal object WakeWish {
+    private val askedAt = java.util.concurrent.atomic.AtomicLong(NEVER)
+
+    fun ask() = askedAt.set(SystemClock.elapsedRealtime())
+
+    fun forget() = askedAt.set(NEVER)
+
+    /**
+     * Whether the display was asked for just now; asked once, it is used up. A wish that Android did not carry out
+     * (it may refuse to bring an app to the front, silently) must not light the display at some later intent from another app.
+     */
+    fun take(): Boolean {
+        val at = askedAt.getAndSet(NEVER)
+        return at != NEVER && SystemClock.elapsedRealtime() - at <= VALID_MS
+    }
+
+    private const val NEVER = Long.MIN_VALUE
+    private const val VALID_MS = 5_000L
+}
+
 enum class ControlTier {
     /** Set up once via ADB: clean display off, no system lock screen in the way. */
     DeviceOwner,
@@ -42,7 +63,7 @@ data class DisplayState(val on: Boolean, val brightness: Int)
  * Switches the display on and off and sets its brightness, using whichever [ControlTier] is available.
  * The real state (also after a touch or the power button) is published in [state].
  */
-class DisplayControl(context: Context, private val scope: CoroutineScope) {
+class DisplayControl(context: Context, private val scope: CoroutineScope) : Dimmable {
     private val context = context.applicationContext
     private val power = this.context.getSystemService(PowerManager::class.java)
     private val policy = this.context.getSystemService(DevicePolicyManager::class.java)
@@ -64,11 +85,10 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
         return asked != 0L && SystemClock.elapsedRealtime() - asked < ASKED_OFF_MS
     }
 
-    /** True while a brightness transition is running. */
-    val fading: Boolean get() = fade?.isActive == true
+    override val fading: Boolean get() = fade?.isActive == true
 
     private val _state = MutableStateFlow(DisplayState(power.isInteractive, readBrightness()))
-    val state: StateFlow<DisplayState> = _state
+    override val state: StateFlow<DisplayState> = _state
 
     val tier: ControlTier
         get() = when {
@@ -78,7 +98,7 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
         }
 
     /** Whether the user has allowed the launcher to change the brightness. */
-    val canSetBrightness: Boolean get() = Settings.System.canWrite(context)
+    override val canSetBrightness: Boolean get() = Settings.System.canWrite(context)
 
     fun start() {
         val filter = IntentFilter().apply {
@@ -101,6 +121,16 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /**
+     * Gives up device owner rights; the display can then only be switched off via the accessibility service. Android
+     * keeps its lock screen switched off after that and shows no setting for it, so it is switched on again before.
+     */
+    fun giveUpDeviceOwner() {
+        runCatching { policy.setKeyguardDisabled(admin, false) }
+        @Suppress("DEPRECATION")
+        runCatching { policy.clearDeviceOwnerApp(context.packageName) }
+    }
+
     /** Applies a command from Home Assistant or the launcher. Returns false if nothing could be done. */
     fun apply(command: LightCommand): Boolean {
         var done = false
@@ -118,28 +148,37 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
         return done
     }
 
-    /** Switches the display on. Does nothing if it is already on, so a running app is not interrupted. */
+    /**
+     * Switches the display on. If it is on already, a running app is not interrupted, but the time until the
+     * display goes dark starts anew: what asked for the display may come a second before it would have.
+     */
     fun screenOn() {
-        if (power.isInteractive) return
-        bringToFront()
+        if (power.isInteractive) light() else bringToFront()
     }
 
-    /** Puts the launcher in front of whatever is showing, and switches the display on if it is off. */
-    fun bringToFront() {
-        @Suppress("DEPRECATION")
-        val lock = power.newWakeLock(
-            PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+    /**
+     * Lights the display. Letting go counts for Android like a touch, so its display timeout starts from there,
+     * also when the display was on before.
+     */
+    private fun light() = wakeLock.acquire(WAKE_HOLD_MS)
+
+    @Suppress("DEPRECATION")
+    private val wakeLock by lazy {
+        power.newWakeLock(
+            PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
             "kiolauncher:wake",
-        )
-        if (!power.isInteractive) lock.acquire(WAKE_HOLD_MS)
+        ).apply { setReferenceCounted(false) }
+    }
+
+    /** Puts the launcher in front of whatever is showing, and switches the display on or keeps it on. */
+    fun bringToFront() {
+        light()
         // Brings the launcher to the front; the activity also asks the system to turn the screen on.
+        // Told within the launcher, not in the intent: any app can send the activity an intent.
+        WakeWish.ask()
         runCatching {
-            context.startActivity(
-                Intent(context, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    .putExtra(MainActivity.EXTRA_WAKE, true),
-            )
-        }
+            context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure { WakeWish.forget() }
     }
 
     fun screenOff(): Boolean {
@@ -157,7 +196,7 @@ class DisplayControl(context: Context, private val scope: CoroutineScope) {
     }
 
     /** Sets the brightness in percent, optionally fading there over [transitionSeconds]. */
-    fun setBrightness(percent: Int, transitionSeconds: Double = 0.0): Boolean {
+    override fun setBrightness(percent: Int, transitionSeconds: Double): Boolean {
         if (!canSetBrightness) return false
         fade?.cancel()
         val target = percent.coerceIn(0, 100)

@@ -29,7 +29,8 @@ internal class Limited(private val input: InputStream, private var left: Long) :
  */
 internal class Multipart(private val input: InputStream, boundary: String, size: Int = BUFFER) {
     private val delimiter = "\r\n--$boundary".toByteArray(Charsets.ISO_8859_1)
-    private val buffer = ByteArray(maxOf(size, delimiter.size * 2))
+    // Room for a whole boundary line, so that it can always be judged in one piece.
+    private val buffer = ByteArray(maxOf(size, delimiter.size * 2 + LINE_REST))
     private var start = 0
     private var end = 0
 
@@ -72,7 +73,16 @@ internal class Multipart(private val input: InputStream, boundary: String, size:
             if (out != null && length <= most) out.write(buffer, start, sure)
             start += sure
             if (at >= 0) {
-                start += delimiter.size
+                val behind = start + delimiter.size
+                val lineEnd = lineEnd(behind)
+                if (lineEnd == UNDECIDED && fill()) continue
+                // A form that ends inside its last boundary: the part before it is whole.
+                start = when {
+                    lineEnd == UNDECIDED -> end
+                    // The two dashes of the last boundary are left for whoever reads on.
+                    buffer[behind] == DASH -> behind
+                    else -> lineEnd
+                }
                 found = true
                 return length <= most
             }
@@ -106,13 +116,39 @@ internal class Multipart(private val input: InputStream, boundary: String, size:
         return got > 0
     }
 
+    /** Where the next boundary line begins, or one that may still become one with what arrives next; -1 if there is none. */
     private fun find(): Int {
         for (at in start..end - delimiter.size) {
             var same = 0
             while (same < delimiter.size && buffer[at + same] == delimiter[same]) same++
-            if (same == delimiter.size) return at
+            if (same == delimiter.size && lineEnd(at + same) != NO_BOUNDARY) return at
         }
         return -1
+    }
+
+    /**
+     * Where the line break behind a boundary is, if what stands [from] there on is the rest of a boundary line: two
+     * dashes or none, blanks or none, the line break. Anything else makes it a line of the part that only begins
+     * like the boundary. [UNDECIDED] while the rest has not arrived.
+     */
+    private fun lineEnd(from: Int): Int {
+        var at = from
+        if (at < end && buffer[at] == DASH) {
+            if (at + 1 == end) return UNDECIDED
+            if (buffer[at + 1] != DASH) return NO_BOUNDARY
+            at += 2
+        }
+        val blanks = at
+        while (at < end && (buffer[at] == SPACE || buffer[at] == TAB)) {
+            if (++at - blanks > MAX_BLANKS) return NO_BOUNDARY
+        }
+        return when {
+            at == end -> UNDECIDED
+            buffer[at] != RETURN -> NO_BOUNDARY
+            at + 1 == end -> UNDECIDED
+            buffer[at + 1] == NEWLINE -> at
+            else -> NO_BOUNDARY
+        }
     }
 
     private fun value(disposition: String, name: String): String? =
@@ -122,6 +158,17 @@ internal class Multipart(private val input: InputStream, boundary: String, size:
         private const val BUFFER = 64 * 1024
         private const val MAX_HEAD = 4 * 1024
         private const val HEAD_END = "\r\n\r\n"
+        private const val MAX_BLANKS = 32
+
+        /** What can follow the boundary in its line: two dashes, the blanks, the line break. */
+        private const val LINE_REST = 2 + MAX_BLANKS + 2
+        private const val NO_BOUNDARY = -1
+        private const val UNDECIDED = -2
+        private const val DASH = '-'.code.toByte()
+        private const val SPACE = ' '.code.toByte()
+        private const val TAB = '\t'.code.toByte()
+        private const val RETURN = '\r'.code.toByte()
+        private const val NEWLINE = '\n'.code.toByte()
 
         /** The boundary named in the request's head; null if it is no such form. */
         fun boundary(request: HttpRequest): String? =

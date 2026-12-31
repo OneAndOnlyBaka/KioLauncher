@@ -33,6 +33,7 @@ data class ShownInside(val page: ShownPage = ShownPage.Other, val view: String =
 
         /** Sign-in, and addresses that let in whoever knows them. */
         private val PRIVATE = listOf("/auth/", "/api/")
+        private val STROKES = Regex("/{2,}")
 
         /**
          * The view that [address] stands for: its path, if it is a page of the dashboard's server.
@@ -41,8 +42,11 @@ data class ShownInside(val page: ShownPage = ShownPage.Other, val view: String =
          */
         fun view(address: String, dashboardUrl: String): String {
             if (!DashboardUrl.sameServer(address, dashboardUrl)) return ""
-            val path = runCatching { URI(address).rawPath }.getOrNull().orEmpty()
-            return if (path.length > MAX_VIEW || PRIVATE.any { (path + "/").startsWith(it) }) "" else path
+            val uri = runCatching { URI(address) }.getOrNull() ?: return ""
+            val path = uri.rawPath.orEmpty()
+            // As a lenient server would read it, `%61` as `a` and several strokes as one: the check must not be easier to pass than the server.
+            val read = uri.path.orEmpty().replace(STROKES, "/") + "/"
+            return if (path.length > MAX_VIEW || PRIVATE.any(read::startsWith)) "" else path
         }
     }
 }

@@ -31,4 +31,22 @@ class ViewSwitchTest {
         assertNull(ViewSwitch.script("$server//other/flat", "$server/home/news"))
         assertNull(ViewSwitch.script("", "$server/home/news"))
     }
+
+    @Test
+    fun whatIsNoAddressIsLoadedAndBreaksNothing() {
+        val shown = "$server/home/news"
+        for (wanted in listOf(
+            "$server/home/a b", "$server/home/%zz\\x", "$server/home/\u2028", "http://ha.local:port/home", "http://ha_local:8123/home", "http://:8123/home",
+            "javascript:alert(1)", "about:blank", "//ha.local:8123/home/flat", "/lovelace/flat", "http://elsewhere@other:8123/home/flat",
+        )) {
+            assertNull(wanted, ViewSwitch.script(wanted, shown))
+            assertNull(wanted, ViewSwitch.script(shown, wanted))
+        }
+    }
+
+    @Test
+    fun theSameServerMayBeWrittenInCapitals() {
+        val script = ViewSwitch.script("HTTP://HA.LOCAL:8123/lovelace/flat#part", "$server/home/news")!!
+        assertTrue("\"/lovelace/flat\"" in script)
+    }
 }

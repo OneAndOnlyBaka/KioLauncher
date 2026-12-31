@@ -4,9 +4,11 @@ package io.github.oneandonlybaka.kiolauncher.alarm
 import io.github.oneandonlybaka.kiolauncher.data.text
 import io.github.oneandonlybaka.kiolauncher.data.textOrNull
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import java.util.Locale
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -86,25 +88,47 @@ data class AlarmMusic(val uri: String, val name: String, val type: String) {
 
 object AlarmSchedule {
     /** When [alarm] rings next after [now], or null if it is off or its one-off date has passed. */
-    fun next(alarm: Alarm, now: LocalDateTime): LocalDateTime? {
+    fun next(alarm: Alarm, now: LocalDateTime): LocalDateTime? = next(alarm, now.toLocalDate()) { it.isAfter(now) }
+
+    /**
+     * The same, counted in moments on the clock of [zone], where one day of the year lacks an hour and another has
+     * one twice. It is the time on the alarm that is returned; [moment] says when that is. Comparing clock times
+     * instead goes wrong in those hours: a time in the hour that comes twice would be due again and again, and
+     * never ring, if the alarm was set during it.
+     */
+    fun next(alarm: Alarm, after: Instant, zone: ZoneId): LocalDateTime? =
+        next(alarm, after.atZone(zone).toLocalDate()) { moment(it, zone).isAfter(after) }
+
+    /**
+     * The moment at which the clock of [zone] shows [time]. A time it skips, as it is put forward, counts as the
+     * moment of the jump: the alarm rings no later than asked for, and one set after the jump is for the next day.
+     * Of a time that comes twice it is the first.
+     */
+    fun moment(time: LocalDateTime, zone: ZoneId): Instant =
+        zone.rules.getTransition(time)?.takeIf { it.isGap }?.instant ?: time.atZone(zone).toInstant()
+
+    private fun next(alarm: Alarm, today: LocalDate, toCome: (LocalDateTime) -> Boolean): LocalDateTime? {
         if (!alarm.enabled) return null
         if (!alarm.repeating) {
             val date = alarm.date
-            if (date != null) return date.atTime(alarm.time).takeIf { it.isAfter(now) }
-            val today = now.toLocalDate().atTime(alarm.time)
-            return if (today.isAfter(now)) today else today.plusDays(1)
+            if (date != null) return date.atTime(alarm.time).takeIf(toCome)
+            val sameDay = today.atTime(alarm.time)
+            return if (toCome(sameDay)) sameDay else sameDay.plusDays(1)
         }
-        val today = now.toLocalDate()
         // A pause can be longer than the days searched: look on from its end.
         val afterPause = alarm.pause?.until?.plusDays(1)?.takeIf { it.isAfter(today) }
-        return listOfNotNull(today, afterPause).firstNotNullOfOrNull { firstFrom(it, alarm, now) }
+        return listOfNotNull(today, afterPause).firstNotNullOfOrNull { firstFrom(it, alarm, toCome) }
     }
 
-    private fun firstFrom(start: LocalDate, alarm: Alarm, now: LocalDateTime): LocalDateTime? =
+    private fun firstFrom(start: LocalDate, alarm: Alarm, toCome: (LocalDateTime) -> Boolean): LocalDateTime? =
         (0L..DAYS_SEARCHED).asSequence().map(start::plusDays)
             .filter { it.dayOfWeek in alarm.days && it != alarm.skip && alarm.pause?.contains(it) != true }
             .map { it.atTime(alarm.time) }
-            .firstOrNull { it.isAfter(now) }
+            .firstOrNull(toCome)
+
+    /** The moment at which [alarm] became due after [from] and not later than [now]; null if it did not. */
+    fun dueAt(alarm: Alarm, from: Instant, now: Instant, zone: ZoneId): Instant? =
+        next(alarm, from, zone)?.let { moment(it, zone) }?.takeIf { !it.isAfter(now) }
 
     /** The last day of the pause that is on at [today], the latest if alarms differ; null if none is paused. */
     fun pausedUntil(alarms: List<Alarm>, today: LocalDate): LocalDate? =
@@ -114,17 +138,27 @@ object AlarmSchedule {
     fun next(alarms: List<Alarm>, now: LocalDateTime): Pair<Alarm, LocalDateTime>? =
         alarms.mapNotNull { alarm -> next(alarm, now)?.let { alarm to it } }.minByOrNull { it.second }
 
+    /** The alarm that rings first after [after] on the clock of [zone], with the moment it does. */
+    fun next(alarms: List<Alarm>, after: Instant, zone: ZoneId): Pair<Alarm, Instant>? =
+        alarms.mapNotNull { alarm -> next(alarm, after, zone)?.let { alarm to moment(it, zone) } }.minByOrNull { it.second }
+
     /**
      * Tidies an alarm at [now]: a one-off alarm whose time has passed is switched off,
      * and a skipped date or a pause that lies in the past is forgotten.
      */
-    fun settle(alarm: Alarm, now: LocalDateTime): Alarm {
+    fun settle(alarm: Alarm, now: LocalDateTime): Alarm = settle(alarm, now.toLocalDate()) { it.isAfter(now) }
+
+    /** The same on the clock of [zone], see [next]. */
+    fun settle(alarm: Alarm, now: Instant, zone: ZoneId): Alarm =
+        settle(alarm, now.atZone(zone).toLocalDate()) { moment(it, zone).isAfter(now) }
+
+    private fun settle(alarm: Alarm, today: LocalDate, toCome: (LocalDateTime) -> Boolean): Alarm {
         var result = alarm
         val skip = alarm.skip
-        if (skip != null && !skip.atTime(alarm.time).isAfter(now)) result = result.copy(skip = null)
+        if (skip != null && !toCome(skip.atTime(alarm.time))) result = result.copy(skip = null)
         val pause = alarm.pause
-        if (pause != null && (!alarm.repeating || now.toLocalDate().isAfter(pause.until))) result = result.copy(pause = null)
-        if (!alarm.repeating && alarm.enabled && alarm.date != null && next(alarm, now) == null) {
+        if (pause != null && (!alarm.repeating || today.isAfter(pause.until))) result = result.copy(pause = null)
+        if (!alarm.repeating && alarm.enabled && alarm.date != null && next(alarm, today, toCome) == null) {
             result = result.copy(enabled = false)
         }
         return result
@@ -205,6 +239,9 @@ object AlarmJson {
         }
         return Result(alarm, errors)
     }
+
+    /** Whether [json] asks for its alarm to be removed. Takes `"true"` as text too, as `enabled` does. */
+    fun deletes(json: JsonObject): Boolean = (json["delete"] as? JsonPrimitive)?.booleanOrNull == true
 
     /** `06:30`, or a time with seconds, of which only hour and minute are used. */
     private fun parseTime(text: String): LocalTime? =

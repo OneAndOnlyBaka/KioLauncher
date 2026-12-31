@@ -45,6 +45,7 @@
     <string name="mqtt_status_off">Not set up.</string>
     <string name="mqtt_status_connecting">Connecting…</string>
     <string name="mqtt_status_connected">Connected.</string>
+    <string name="mqtt_status_connected_old">Connected, in the older MQTT 3: this broker cannot be told to hold back messages that are too long.</string>
     <string name="mqtt_status_failed">Not connected: %1$s. Trying again automatically.</string>
     <string name="mqtt_status_plain">Not connected: without encryption (TLS) anybody in the network could read the password. Switch TLS on, or allow unencrypted connections.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -85,6 +86,7 @@
     <string name="pattern_too_short">Connect at least 4 dots</string>
     <string name="pattern_lock">Pattern lock</string>
     <string name="pattern_lock_hint">Locks the launcher when the display switches off, after idling, or from Home Assistant. Also protects these settings. It keeps guests and children out; it does not replace device encryption.</string>
+    <string name="lock_launcher_only">Right now the lock holds the launcher only: other apps and Android\'s settings can still be reached through the system bars. Switch on the KioLauncher accessibility service to close that.</string>
     <string name="pattern_lock_use">Use the pattern lock</string>
     <string name="pattern_lock_none">No pattern set yet</string>
     <string name="pattern_set">Set pattern</string>
@@ -425,13 +427,13 @@
     <string name="news_photo_unreadable">Photo unreadable: %1$s</string>
     <string name="phone">Telephone (SIP)</string>
     <string name="phone_enabled">Use the telephone</string>
-    <string name="phone_hint">Signs the tablet in at a telephone system (Asterisk, FRITZ!Box): calls, from a door station for instance, then appear in the launcher. Sound only. Needs the app “KioLauncher Phone” installed beside the launcher.</string>
+    <string name="phone_hint">Signs the tablet in at a telephone system (Asterisk, FRITZ!Box): calls, from a door station for instance, then appear in the launcher. Sound only.</string>
     <string name="phone_status_off">Not signed in.</string>
     <string name="phone_status_connecting">Signing in …</string>
     <string name="phone_status_ready">Signed in.</string>
     <string name="phone_status_failed">Signing in failed: %1$s</string>
     <string name="phone_server">Address of the telephone system</string>
-    <string name="phone_server_hint">With “:port” if it is not 5060.</string>
+    <string name="phone_server_hint">With “:port” unless it is 5060, or 5061 with TLS.</string>
     <string name="phone_targets">Whom to call</string>
     <string name="phone_targets_hint">One per line as Name=Number, for example Front door=**610.</string>
     <string name="phone_answer_locked">Take calls while the tablet is locked as well</string>
@@ -445,7 +447,9 @@
     <string name="call_door">Open door</string>
     <string name="call_mute">Microphone off</string>
     <string name="call_unmute">Microphone on</string>
+    <string name="call_muted">Your microphone is off</string>
     <string name="call_locked">Unlock the tablet to answer.</string>
+    <string name="unlock">Unlock</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Clock</string>
     <string name="setup_web_clock_color">Colour of the clock</string>
@@ -461,6 +465,16 @@
     <string name="phone_door_number_hint">The extension the intercom has at the telephone system, for example 20. Its calls are then named “Door intercom”, and only they show the buttons below.</string>
     <string name="phone_door_buttons">Buttons for the door intercom</string>
     <string name="phone_door_buttons_hint">One per line as Name=Keys, for example Front door=#1, Garage=#2, Light=#3. During a call the button sends the key tones; under “Call” it calls the intercom briefly by itself to send them.</string>
+    <string name="door_camera">Camera at the door</string>
+    <string name="door_camera_hint">Shown during calls from the door intercom. The tablet asks the camera directly, for example rtsp://camera.local/stream or http://camera.local/snapshot.jpg. User and password go into their own fields, not into the address.</string>
+    <string name="door_camera_refused">The camera refuses user name and password.</string>
+    <string name="door_camera_check">Check the picture</string>
+    <string name="door_camera_check_end">Close the picture</string>
+    <string name="pictures_previous">Previous pictures</string>
+    <string name="pictures_next">Next pictures</string>
+    <string name="pictures_none">No picture. Trying again.</string>
+    <string name="pictures_unusable">This picture cannot be shown.</string>
+    <string name="pictures_no_access">No access to Home Assistant. Please check the address and the access token in the settings.</string>
     <string name="call_door_station">Door intercom</string>
     <string name="call_on_hold">On hold · %1$s</string>
     <string name="call_hold">Hold</string>
@@ -486,7 +500,7 @@
     <string name="ha_access_hint">Needed for the voice assistant, the weather, music alarms, announcements and the playing title.</string>
     <string name="lock_allowed">Allowed while locked</string>
     <string name="phone_remote_calls">Home Assistant may start and answer calls</string>
-    <string name="phone_remote_calls_hint">Off: over MQTT a call can be ended, put on hold and given door codes, but not started or answered. Either opens the microphone, so switch it on only if nobody you do not trust can reach your broker.</string>
+    <string name="phone_remote_calls_hint">While this is off, over MQTT a call can be ended, put on hold and given door codes, but not started or answered. Either opens the microphone, so switch it on only if nobody you do not trust can reach your broker.</string>
     <string name="mqtt_cert_unknown">Android does not know the broker\'s certificate. Compare this fingerprint with the one at your broker before you accept it: %1$s</string>
     <string name="mqtt_cert_trust">Trust this certificate</string>
     <string name="mqtt_cert_trusted">Trusting the broker\'s own certificate %1$s</string>
@@ -521,8 +535,13 @@
     <string name="signed_only_off">Unsigned commands are accepted: whoever has access to the broker can control this tablet.</string>
     <string name="signature_key_title">Key for Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant may unlock</string>
-    <string name="lock_remote_unlock_hint">Off: the lock opens with the pattern only. Home Assistant can still lock.</string>
+    <string name="lock_remote_unlock_hint">When this is off, the lock opens with the pattern only. Home Assistant can lock either way.</string>
     <string name="mqtt_cert_changed">The broker shows a different certificate than the one you accepted. If you did not replace it yourself, somebody may be listening in: do not accept it. New fingerprint: %1$s</string>
+    <string name="phone_cert_unknown">The telephone system shows a certificate it made itself. Compare this fingerprint with the one at your telephone system before you accept it: %1$s</string>
+    <string name="phone_cert_changed">The telephone system shows a different certificate than the one you accepted. If you did not replace it yourself, somebody may be listening in: do not accept it. New fingerprint: %1$s</string>
+    <string name="phone_cert_trusted">Trusting the telephone system\'s own certificate %1$s</string>
+    <string name="phone_cert_authority">The telephone system\'s certificate was issued by an authority Android does not know, was made for another address, or has expired. Install the certificate of the authority in Android\'s settings, enter the address that the certificate names, then switch the telephone off and on. Fingerprint: %1$s</string>
+    <string name="phone_cert_expired">The telephone system\'s certificate has expired or is not valid yet. Renew it there, and check the tablet\'s date. Fingerprint: %1$s</string>
     <string name="certificate_unknown">Android does not trust the certificate of %1$s. If it comes from an authority of your own, install that authority\'s certificate in Android\'s settings (Security → Encryption &amp; credentials → Install a certificate → CA certificate). Accepting the broker\'s certificate does not cover this address.</string>
     <string name="certificate_date">The certificate of %1$s has expired or is not valid yet. Check the date and time of this device, and otherwise renew the certificate on the server.</string>
     <string name="certificate_name">The certificate of %1$s was issued for a different name. Check the address, or have the server use a certificate that contains this name.</string>
@@ -604,4 +623,21 @@
     <string name="entity_last_boot">Last boot</string>
     <string name="entity_version">Launcher version</string>
     <string name="entity_foreground_app">Foreground app</string>
+    <string name="intercom">Intercom</string>
+    <string name="intercom_hint">Home Assistant can let a door or another panel ring here, with its picture, sound in both directions and buttons. The microphone opens only when somebody touches “Answer” or calls from here, and only until they hang up.</string>
+    <string name="intercom_enabled">Intercom through Home Assistant</string>
+    <string name="intercom_needs_signature">Works only while the tablet accepts nothing but signed commands. Otherwise anybody at the broker could ring under a false name and listen in.</string>
+    <string name="intercom_unavailable">Not possible on this tablet: the intercom needs an ARM processor.</string>
+    <string name="intercom_no_microphone">The launcher may not use the microphone: you hear the other side, but it does not hear you.</string>
+    <string name="intercom_connecting">Connecting …</string>
+    <string name="intercom_listen_only">You can hear, but not speak.</string>
+    <string name="intercom_no_sound">No sound from here.</string>
+    <string name="intercom_unanswered">Nobody answered</string>
+    <string name="intercom_busy">Busy</string>
+    <string name="intercom_declined">Declined</string>
+    <string name="intercom_failed">No connection</string>
+    <string name="intercom_merge">Join together</string>
+    <string name="intercom_away">The other side has put you on hold.</string>
+    <string name="entity_intercom">Intercom</string>
+    <string name="entity_intercom_event">Intercom event</string>
 </resources>

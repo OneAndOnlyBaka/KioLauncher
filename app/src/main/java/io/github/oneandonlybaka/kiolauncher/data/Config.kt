@@ -167,13 +167,24 @@ data class Config(
     val assistEnabled: Boolean = false,
     /** The built-in telephone: signed in at a SIP telephone system. The password is in [Secrets]. */
     val sipEnabled: Boolean = false,
-    /** Host of the telephone system, with ":port" if it is not 5060. */
+    /** Host of the telephone system, with ":port" if it is not 5060, or 5061 with TLS. */
     val sipServer: String = "",
     val sipUser: String = "",
     /** udp, tcp or tls. */
     val sipTransport: String = "udp",
+    /**
+     * The telephone system's own certificate (the whole of it, Base64) that somebody accepted at the tablet or on the
+     * setup page; empty for none. Never set over MQTT: it decides who may be the telephone system.
+     */
+    val sipCert: String = "",
     /** The number of the door intercom at the telephone system; empty if there is none. */
     val sipDoorNumber: String = "",
+    /**
+     * Address of the camera at the door, asked directly: rtsp or http(s); empty for none. Neither readable nor settable
+     * over MQTT, as some cameras want their key in it. Its password is in [Secrets].
+     */
+    val doorCamera: String = "",
+    val doorCameraUser: String = "",
     /** Buttons that send key tones to the intercom, one `Name=Keys` each, e.g. `Front door=#1`. */
     val sipDoorButtons: List<String> = emptyList(),
     /** Whom the panel can call, one `Name=Number` each. */
@@ -182,6 +193,11 @@ data class Config(
     val sipAnswerLocked: Boolean = true,
     /** Whether Home Assistant may start and answer calls. Off by default and never set over MQTT: either opens the microphone. */
     val sipRemoteCalls: Boolean = false,
+    /**
+     * Whether Home Assistant may let doors and other panels ring here. Off by default and never set over MQTT; works only
+     * with [signedOnly]. Even then the microphone opens by a touch only.
+     */
+    val intercomEnabled: Boolean = false,
     /** Whether Home Assistant may lift the pattern lock. Off by default and never set over MQTT: messages are not signed. */
     val lockRemoteUnlock: Boolean = false,
     /**

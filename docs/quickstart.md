@@ -22,7 +22,7 @@ Download `KioLauncher-v….apk` from the [Releases](https://github.com/OneAndOnl
 
 [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their release page and tells you
 about updates. Installing both apps this way has been tried on one tablet (Android 17), the launcher alone also on a
-device with Android 11; an update has not, as there has been only one release.
+device with Android 11, and an update of both apps on two tablets.
 
 1. Install Obtainium on the tablet, from its GitHub page or from F-Droid.
 2. Open this page on the tablet and touch [Add the launcher to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%7D%22%7D). Obtainium asks whether to import the app: touch **Continue**.
@@ -43,6 +43,45 @@ Obtainium project, which has statistics and advertising of its own. To do withou
 Update both apps together: the launcher works only with a phone app signed with the same key. An app you built
 yourself has another key than the release, so Android refuses the update. Save a
 [backup](user-guide.md#backup-and-moving-to-another-tablet), uninstall your build, and set the permissions and passwords anew.
+
+#### Builds to try out
+
+Between releases there can be builds to try a change before it is released: **feature builds** (`v0.3.0-feature.1`)
+with something new, and **bug builds** (`v0.2.4-bug.1`) with a fix. GitHub lists them as pre-releases. They are signed
+with the same key as the releases, so they install over a release and the next release installs over them, and they
+are tried less than a release.
+
+- **Releases only**, which is what the links above set up: nothing to do. "Include prereleases" is off, and
+  Obtainium does not see the builds at all.
+- **Every build:** open the app in Obtainium, touch the pencil (the gear opens Android's page
+  about the app), switch on **Include prereleases** and go back with the arrow, which saves it. Leave "Fallback to older releases" on. Obtainium then offers whatever was published last, build or release.
+  New: [launcher with every build](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D),
+  [phone app with every build](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D).
+- **Bug builds, but no feature builds:** switch on **Include prereleases** and enter
+  `^KioLauncher v\d+\.\d+\.\d+(-bug\.\d+)?$` under **Filter release titles by regex**. The expression lets
+  the releases and the bug builds through; with `feature` in place of `bug` it is the other way round.
+  New: [launcher with bug builds](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EKioLauncher%20v%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%28-bug%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%29%3F%24%5C%22%7D%22%7D),
+  [phone app with bug builds](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EKioLauncher%20v%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%28-bug%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%29%3F%24%5C%22%7D%22%7D).
+
+Set the launcher and the phone app the same way, and update both together.
+
+Obtainium goes by what was published last, not by the higher number: after a release, a build of the version before
+it is not offered. Going back to an older version is not possible without uninstalling, which Android demands: save a
+[backup](user-guide.md#backup-and-moving-to-another-tablet) first.
+
+This has been tried on one tablet with Obtainium 1.7.5: the launcher's links for releases, every build and bug builds each offered the right version,
+and the links for bug builds updated both apps from one build to the next. The expression with
+`feature`, entered by hand, updated both apps on another tablet from one feature build to the next, and settings,
+permissions and the telephone's account were kept. The phone app's other links have not been tried.
+
+#### Is it the real one?
+
+Releases and builds are signed with one key. Its certificate has the SHA-256 fingerprint
+
+    A6:7D:F6:3B:B0:0E:B6:7E:43:68:4E:08:28:CE:52:F4:A6:A9:B4:2F:38:35:00:CB:62:A7:C8:DA:31:C0:41:DD
+
+which `apksigner verify --print-certs KioLauncher-v….apk` shows for a downloaded file. Android itself refuses an
+update that is signed with another key.
 
 ### Building it yourself
 
@@ -123,15 +162,20 @@ In Home Assistant, open the tablet's device page.
 
 - Switch the **Display** light off and on, and change its brightness.
 - Send a message with answer buttons. Under **Developer tools → Actions** choose `mqtt.publish`
-  and enter (replace `abcd1234` with the tablet's id, which is part of every topic of the device):
+  and enter (replace `abcd1234`, both times, with the tablet's id, which is part of every topic of the device):
 
   ```yaml
   topic: kiolauncher/abcd1234/notify
   payload: >-
-    {"id": "door", "title": "Front door", "message": "Somebody rang the bell.",
-     "actions": [{"id": "open", "label": "Open"}, {"id": "ignore", "label": "Ignore"}],
-     "wake": true}
+    {% from 'kiolauncher.jinja' import kio_sign %}
+    {{ kio_sign('kiolauncher/abcd1234/notify',
+                {"id": "door", "title": "Front door", "message": "Somebody rang the bell.",
+                 "actions": [{"id": "open", "label": "Open"}, {"id": "ignore", "label": "Ignore"}],
+                 "wake": true}) }}
   ```
+
+  `kio_sign` comes from the file of step 3 and signs the message; without it the tablet refuses. Only if you switched
+  "Only accept signed commands" off, the part in braces from `{"id"` to `true}` is enough as the payload.
 
   ![Message card with two answers](img/message.png)
 

@@ -63,7 +63,7 @@ class SettingCommandTest {
     @Test
     fun nothingElseIsASetting() {
         for (key in listOf(
-            "remote_config", "lock_enabled", "lock_remote_unlock", "sip_remote_calls", "mqtt_cert_pin", "ha_url",
+            "remote_config", "lock_enabled", "lock_remote_unlock", "sip_remote_calls", "intercom_enabled", "mqtt_cert_pin", "sip_cert", "ha_url",
             "sip_door_number", "sip_door_buttons", "mqtt_host", "mqtt_user", "device_id", "dashboard_url", "lock", "",
         )) {
             assertNull(key, SettingCommand.parse(key, "true"))

@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Nicht eingerichtet.</string>
     <string name="mqtt_status_connecting">Verbindung wird aufgebaut …</string>
     <string name="mqtt_status_connected">Verbunden.</string>
+    <string name="mqtt_status_connected_old">Verbunden, im älteren MQTT 3: Diesem Broker lässt sich nicht sagen, dass er zu lange Nachrichten zurückhalten soll.</string>
     <string name="mqtt_status_failed">Nicht verbunden: %1$s. Neuer Versuch läuft automatisch.</string>
     <string name="mqtt_status_plain">Nicht verbunden: Ohne Verschlüsselung (TLS) könnte jeder im Netzwerk das Passwort mitlesen. Schalte TLS ein oder erlaube unverschlüsselte Verbindungen.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Verbinde mindestens 4 Punkte</string>
     <string name="pattern_lock">Muster-Sperre</string>
     <string name="pattern_lock_hint">Sperrt den Launcher, wenn das Display ausgeht, nach Leerlauf oder über Home Assistant. Schützt auch diese Einstellungen. Hält Gäste und Kinder fern; ersetzt keine Geräteverschlüsselung.</string>
+    <string name="lock_launcher_only">Im Moment sperrt die Sperre nur den Launcher: Andere Apps und die Android-Einstellungen sind über die Systemleisten weiter erreichbar. Aktiviere die KioLauncher-Bedienungshilfe, um das zu schließen.</string>
     <string name="pattern_lock_use">Muster-Sperre verwenden</string>
     <string name="pattern_lock_none">Noch kein Muster festgelegt</string>
     <string name="pattern_set">Muster festlegen</string>
@@ -424,13 +426,13 @@
     <string name="news_photo_unreadable">Foto nicht lesbar: %1$s</string>
     <string name="phone">Telefon (SIP)</string>
     <string name="phone_enabled">Telefon verwenden</string>
-    <string name="phone_hint">Meldet das Tablet an einer Telefonanlage an (Asterisk, FRITZ!Box): Anrufe, etwa von der Türsprechstelle, erscheinen dann im Launcher. Nur Ton. Braucht die App „KioLauncher Telefon“ neben dem Launcher.</string>
+    <string name="phone_hint">Meldet das Tablet an einer Telefonanlage an (Asterisk, FRITZ!Box): Anrufe, etwa von der Türsprechstelle, erscheinen dann im Launcher. Nur Ton.</string>
     <string name="phone_status_off">Nicht angemeldet.</string>
     <string name="phone_status_connecting">Anmeldung läuft …</string>
     <string name="phone_status_ready">Angemeldet.</string>
     <string name="phone_status_failed">Anmeldung fehlgeschlagen: %1$s</string>
     <string name="phone_server">Adresse der Telefonanlage</string>
-    <string name="phone_server_hint">Mit „:Port“, wenn es nicht 5060 ist.</string>
+    <string name="phone_server_hint">Mit „:Port“, wenn es nicht 5060 ist, bei TLS 5061.</string>
     <string name="phone_targets">Anrufziele</string>
     <string name="phone_targets_hint">Eines pro Zeile als Name=Nummer, zum Beispiel Haustür=**610.</string>
     <string name="phone_answer_locked">Anrufe auch bei gesperrtem Tablet annehmen</string>
@@ -444,7 +446,9 @@
     <string name="call_door">Tür öffnen</string>
     <string name="call_mute">Mikrofon aus</string>
     <string name="call_unmute">Mikrofon an</string>
+    <string name="call_muted">Dein Mikrofon ist aus</string>
     <string name="call_locked">Zum Annehmen das Tablet entsperren.</string>
+    <string name="unlock">Entsperren</string>
     <string name="setup_web_transport">Übertragung</string>
     <string name="setup_web_clock">Uhr</string>
     <string name="setup_web_clock_color">Farbe der Uhr</string>
@@ -460,6 +464,16 @@
     <string name="phone_door_number_hint">Die Nebenstelle, unter der die Sprechanlage an der Telefonanlage hängt, zum Beispiel 20. Ihre Anrufe heißen dann „Türsprechanlage“, und nur bei ihnen erscheinen die Knöpfe unten.</string>
     <string name="phone_door_buttons">Knöpfe für die Türsprechanlage</string>
     <string name="phone_door_buttons_hint">Einer pro Zeile als Name=Tasten, zum Beispiel Haustür=#1, Garage=#2, Licht=#3. Im Gespräch sendet der Knopf die Tastentöne; unter „Anrufen“ ruft er die Sprechanlage dafür kurz selbst an.</string>
+    <string name="door_camera">Kamera an der Tür</string>
+    <string name="door_camera_hint">Erscheint bei Anrufen der Türsprechanlage. Das Tablet fragt die Kamera direkt, zum Beispiel rtsp://camera.local/stream oder http://camera.local/snapshot.jpg. Benutzername und Passwort gehören in die eigenen Felder, nicht in die Adresse.</string>
+    <string name="door_camera_refused">Die Kamera lehnt Benutzername und Passwort ab.</string>
+    <string name="door_camera_check">Bild prüfen</string>
+    <string name="door_camera_check_end">Bild schließen</string>
+    <string name="pictures_previous">Vorige Bilder</string>
+    <string name="pictures_next">Nächste Bilder</string>
+    <string name="pictures_none">Kein Bild. Neuer Versuch läuft.</string>
+    <string name="pictures_unusable">Dieses Bild lässt sich nicht anzeigen.</string>
+    <string name="pictures_no_access">Kein Zugang zu Home Assistant. Bitte Adresse und Zugriffstoken in den Einstellungen prüfen.</string>
     <string name="call_door_station">Türsprechanlage</string>
     <string name="call_on_hold">Gehalten · %1$s</string>
     <string name="call_hold">Halten</string>
@@ -485,7 +499,7 @@
     <string name="ha_access_hint">Wird für den Sprachassistenten, das Wetter, Musik-Wecker, Durchsagen und den laufenden Titel gebraucht.</string>
     <string name="lock_allowed">Gesperrt erlaubt</string>
     <string name="phone_remote_calls">Home Assistant darf anrufen und Anrufe annehmen</string>
-    <string name="phone_remote_calls_hint">Aus: Über MQTT lässt sich ein Anruf beenden, halten und mit Türcodes versehen, aber nicht beginnen oder annehmen. Beides öffnet das Mikrofon – nur einschalten, wenn niemand Fremdes deinen Broker erreicht.</string>
+    <string name="phone_remote_calls_hint">Solange dies aus ist, lässt sich über MQTT ein Anruf beenden, halten und mit Türcodes versehen, aber nicht beginnen oder annehmen. Beides öffnet das Mikrofon – nur einschalten, wenn niemand Fremdes deinen Broker erreicht.</string>
     <string name="mqtt_cert_unknown">Android kennt das Zertifikat des Brokers nicht. Vergleiche diesen Fingerabdruck mit dem an deinem Broker, bevor du es annimmst: %1$s</string>
     <string name="mqtt_cert_trust">Diesem Zertifikat vertrauen</string>
     <string name="mqtt_cert_trusted">Dem eigenen Zertifikat des Brokers wird vertraut: %1$s</string>
@@ -520,8 +534,13 @@
     <string name="signed_only_off">Unsignierte Befehle werden angenommen: Wer Zugang zum Broker hat, kann dieses Tablet steuern.</string>
     <string name="signature_key_title">Schlüssel für Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant darf entsperren</string>
-    <string name="lock_remote_unlock_hint">Aus: Die Sperre öffnet sich nur mit dem Muster. Sperren kann Home Assistant weiterhin.</string>
+    <string name="lock_remote_unlock_hint">Ohne diesen Schalter öffnet sich die Sperre nur mit dem Muster. Sperren kann Home Assistant immer.</string>
     <string name="mqtt_cert_changed">Der Broker zeigt ein anderes Zertifikat als das angenommene. Wenn du es nicht selbst getauscht hast, hört vielleicht jemand mit: dann nicht annehmen. Neuer Fingerabdruck: %1$s</string>
+    <string name="phone_cert_unknown">Die Telefonanlage zeigt ein selbst ausgestelltes Zertifikat. Vergleiche diesen Fingerabdruck mit dem an deiner Telefonanlage, bevor du es annimmst: %1$s</string>
+    <string name="phone_cert_changed">Die Telefonanlage zeigt ein anderes Zertifikat als das angenommene. Wenn du es nicht selbst getauscht hast, hört vielleicht jemand mit: dann nicht annehmen. Neuer Fingerabdruck: %1$s</string>
+    <string name="phone_cert_trusted">Dem eigenen Zertifikat der Telefonanlage wird vertraut: %1$s</string>
+    <string name="phone_cert_authority">Das Zertifikat der Telefonanlage stammt von einer Stelle, die Android nicht kennt, gilt für eine andere Adresse oder ist abgelaufen. Installiere das Zertifikat der Stelle in den Android-Einstellungen, trage die Adresse ein, die im Zertifikat steht, und schalte dann das Telefon aus und wieder ein. Fingerabdruck: %1$s</string>
+    <string name="phone_cert_expired">Das Zertifikat der Telefonanlage ist abgelaufen oder noch nicht gültig. Erneuere es dort und prüfe das Datum des Tablets. Fingerabdruck: %1$s</string>
     <string name="certificate_unknown">Android vertraut dem Zertifikat von %1$s nicht. Stammt es von einer eigenen Zertifizierungsstelle, installiere deren Zertifikat in den Android-Einstellungen (Sicherheit → Verschlüsselung &amp; Anmeldedaten → Zertifikat installieren → CA-Zertifikat). Das angenommene Zertifikat des Brokers gilt hier nicht.</string>
     <string name="certificate_date">Das Zertifikat von %1$s ist abgelaufen oder noch nicht gültig. Prüfe Datum und Uhrzeit dieses Geräts und erneuere sonst das Zertifikat auf dem Server.</string>
     <string name="certificate_name">Das Zertifikat von %1$s wurde für einen anderen Namen ausgestellt. Prüfe die Adresse oder richte auf dem Server ein Zertifikat ein, das diesen Namen enthält.</string>
@@ -601,4 +620,21 @@
     <string name="entity_last_boot">Letzter Neustart</string>
     <string name="entity_version">Launcher-Version</string>
     <string name="entity_foreground_app">Aktive App</string>
+    <string name="intercom">Sprechanlage</string>
+    <string name="intercom_hint">Home Assistant kann hier eine Tür oder ein anderes Panel klingeln lassen, mit Bild, Ton in beide Richtungen und Knöpfen. Das Mikrofon öffnet sich nur, wenn jemand „Annehmen“ antippt oder von hier aus ruft, und nur bis zum Auflegen.</string>
+    <string name="intercom_enabled">Sprechanlage über Home Assistant</string>
+    <string name="intercom_needs_signature">Arbeitet nur, solange das Tablet ausschließlich signierte Befehle annimmt. Sonst könnte jeder am Broker unter falschem Namen klingeln und mithören.</string>
+    <string name="intercom_unavailable">Auf diesem Tablet nicht möglich: Die Sprechanlage braucht einen ARM-Prozessor.</string>
+    <string name="intercom_no_microphone">Der Launcher darf das Mikrofon nicht verwenden: Du hörst die Gegenseite, sie hört dich nicht.</string>
+    <string name="intercom_connecting">Verbindung wird aufgebaut …</string>
+    <string name="intercom_listen_only">Du kannst hören, aber nicht sprechen.</string>
+    <string name="intercom_no_sound">Von hier kommt kein Ton.</string>
+    <string name="intercom_unanswered">Niemand hat angenommen</string>
+    <string name="intercom_busy">Besetzt</string>
+    <string name="intercom_declined">Abgelehnt</string>
+    <string name="intercom_failed">Keine Verbindung</string>
+    <string name="intercom_merge">Zusammenlegen</string>
+    <string name="intercom_away">Die Gegenseite hat dich in die Warteschleife gelegt.</string>
+    <string name="entity_intercom">Sprechanlage</string>
+    <string name="entity_intercom_event">Ereignis der Sprechanlage</string>
 </resources>

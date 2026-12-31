@@ -12,10 +12,12 @@ if a library is added that has no licence assigned in `Licenses.kt`.
 
 | Licence | Libraries |
 |---|---|
-| Apache License 2.0 | AndroidX and Jetpack Compose, Kotlin and kotlinx libraries, JetBrains annotations, HiveMQ MQTT Client, Netty, RxJava 2, Dagger, Guava (ListenableFuture), JCTools, JSpecify, javax.inject, OkHttp, Okio, LiteRT (formerly TensorFlow Lite) |
+| Apache License 2.0 | AndroidX with Jetpack Compose and Media3, Kotlin and kotlinx libraries, JetBrains annotations, HiveMQ MQTT Client, Netty, RxJava 2, Dagger, Guava, JCTools, JSpecify, javax.inject, OkHttp, Okio, LiteRT (formerly TensorFlow Lite) |
 | Apache License 2.0 | The wake word models Okay Nabu, Hey Jarvis and Hey Mycroft by Kevin Ahrendt, `app/src/main/assets/wakeword/`, unchanged, taken from github.com/esphome/micro-wake-word-models. `SpeechFeatures.kt` is a Kotlin version of TensorFlow's microfrontend (Copyright The TensorFlow Authors) |
+| Apache License 2.0 | The outlines of the Material Design Icons (Pictogrammers, version 7.4.47, pictogrammers.com), used for the symbols of clock items; taken from the package `org.webjars.npm:mdi__svg` when the app is built, without the icons marked as brands or logos. The repository holds none of them |
 | GNU General Public License 3.0 | Linphone SDK (liblinphone and the libraries it brings along, Belledonne Communications), the SIP library in the separate telephone app (`phone/`), not in the launcher itself; taken as a built library from download.linphone.org/maven_repository, source at gitlab.linphone.org/BC/public/linphone-sdk |
 | BSD 3-Clause | Protocol Buffers, bundled in `androidx.datastore:datastore-preferences-external-protobuf` (Copyright 2008 Google Inc.); `FixedFft.kt` is a Kotlin version of a part of KISS FFT (Copyright 2003-2010 Mark Borgerding) |
+| BSD 3-Clause | WebRTC (Copyright The WebRTC project authors) with the libraries it brings along, among them BoringSSL, Opus, libvpx and libyuv, for the sound of the intercom; taken as the built library `io.github.webrtc-sdk:android` from Maven Central, source at github.com/webrtc-sdk/webrtc |
 | MIT No Attribution | Reactive Streams |
 | SIL Open Font License 1.1 | The typeface UnifrakturMaguntia (Copyright 2010 j. 'mach' wust, 2009 Peter Wiegel), used by the Black Forest clock; `app/src/main/res/font/unifraktur_maguntia.ttf`, unchanged, taken from github.com/google/fonts |
 | Creative Commons Attribution 4.0 | The names and positions of places by GeoNames (geonames.org), used to write on a photo where it was taken; `app/src/main/assets/places/`, selected and shortened by `scripts/place_names.py` from `allCountries.zip`, `cities500.zip` and `alternateNamesV2.zip` of 28 December 2026 |
@@ -79,7 +81,7 @@ androidx.compose.ui:ui-util-android:1.13.0
 androidx.compose.ui:ui-util:1.13.0
 androidx.compose.ui:ui:1.13.0
 androidx.compose:compose-bom:2026.11.01
-androidx.concurrent:concurrent-futures:1.1.0
+androidx.concurrent:concurrent-futures:1.2.0
 androidx.core:core-ktx:1.19.1
 androidx.core:core-viewtree:1.0.0
 androidx.core:core:1.19.1
@@ -97,6 +99,7 @@ androidx.datastore:datastore-preferences-proto:1.3.0
 androidx.datastore:datastore-preferences:1.3.0
 androidx.datastore:datastore:1.3.0
 androidx.emoji2:emoji2:1.7.0
+androidx.exifinterface:exifinterface:1.3.6
 androidx.graphics:graphics-path:1.1.0
 androidx.graphics:graphics-shapes-android:1.0.1
 androidx.graphics:graphics-shapes:1.0.1
@@ -119,6 +122,15 @@ androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1
 androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.1
 androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.1
 androidx.lifecycle:lifecycle-viewmodel:2.11.1
+androidx.media3:media3-common:1.11.1
+androidx.media3:media3-container:1.11.1
+androidx.media3:media3-database:1.11.1
+androidx.media3:media3-datasource:1.11.1
+androidx.media3:media3-decoder:1.11.1
+androidx.media3:media3-exoplayer-hls:1.11.1
+androidx.media3:media3-exoplayer-rtsp:1.11.1
+androidx.media3:media3-exoplayer:1.11.1
+androidx.media3:media3-extractor:1.11.1
 androidx.navigationevent:navigationevent-android:1.1.0
 androidx.navigationevent:navigationevent-compose-android:1.1.0
 androidx.navigationevent:navigationevent-compose:1.1.0
@@ -139,7 +151,9 @@ androidx.window:window:1.5.0
 com.google.ai.edge.litert:litert-api:1.4.2
 com.google.ai.edge.litert:litert:1.4.2
 com.google.dagger:dagger:2.42
-com.google.guava:listenablefuture:1.0
+com.google.guava:failureaccess:1.0.2
+com.google.guava:guava:33.3.1-android
+com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
 com.hivemq:hivemq-mqtt-client:1.4.2
 com.squareup.okhttp3:okhttp-android:5.5.1
 com.squareup.okhttp3:okhttp:5.5.1

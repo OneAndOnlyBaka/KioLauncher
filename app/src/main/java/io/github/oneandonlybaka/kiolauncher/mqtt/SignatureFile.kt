@@ -36,6 +36,22 @@ object SignatureFile {
     fun verified(topic: String) =
         "{% from '$NAME' import kio_valid %}{{ (value | from_json).state if kio_valid('$topic', value, 0) == 'yes' else 'wrong key' }}"
 
+    /**
+     * What an entity makes of a state the tablet signed on [topic]: the state if it is good, otherwise [refused].
+     * Good is what was signed within the last minute and not before the one the entity has: that one's time
+     * is kept as an attribute, see [stateTime]. After its start Home Assistant finds states at the broker that are older;
+     * it says that it is there, and the tablet signs them anew.
+     *
+     * Made of nothing but `kio_valid`, so that a file saved by an earlier version will do.
+     */
+    fun state(topic: String, refused: String) = judge(topic) + "{{ d.state if good else $refused }}"
+
+    /** The attributes that go with [state]. */
+    fun stateTime(topic: String) = judge(topic) + "{{ {'signed': d.t if good else last} | to_json }}"
+
+    private fun judge(topic: String) = "{% from '$NAME' import kio_valid %}{% set last = this.attributes.get('signed', 0) %}" +
+        "{% set d = value | from_json(default={}) %}{% set good = kio_valid('$topic', value) == 'yes' and d.t >= last %}"
+
     private val TEMPLATE = """
 {#- KioLauncher: signs commands to the tablets and checks their answers. The keys are secret: do not share this file. -#}
 {%- macro _kio_mac(topic, time, text) -%}

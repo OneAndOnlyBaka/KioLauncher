@@ -47,7 +47,8 @@ object Signature {
      * the signature, exactly as it is sent, so that the other side need not write it anew.
      */
     fun sealed(key: String, topic: String, json: String, now: Long): String {
-        val text = json.trimEnd().removeSuffix("}") + ",\"t\":$now"
+        val fields = json.trimEnd().removeSuffix("}")
+        val text = fields + (if (fields.trim() == "{") "" else ",") + "\"t\":$now"
         return text + ",\"s\":\"${mac(key, topic, now, text)}\"}"
     }
 
@@ -121,7 +122,7 @@ class SignatureGate(latest: Long = Long.MIN_VALUE) {
         val envelope = Signature.open(payload) ?: return Verdict.Unsigned
         if (key.isEmpty() || !Signature.same(Signature.mac(key, topic, envelope.time, envelope.text), envelope.mac)) return Verdict.Forged
         // Not by subtracting first: the time is any number at all.
-        if (envelope.time !in now - Signature.WINDOW_MS..now + Signature.WINDOW_MS) return Verdict.OffTime((now - envelope.time) / MS)
+        if (envelope.time !in now - Signature.WINDOW_MS..now + Signature.WINDOW_MS) return Verdict.OffTime(apart(now, envelope.time) / MS)
         seen.entries.removeAll { (_, time) -> (time < now - Signature.WINDOW_MS).also { if (it) forgotten = maxOf(forgotten, time) } }
         if (envelope.time < now - running || envelope.time <= forgotten || envelope.mac in seen) return Verdict.Repeated
         seen[envelope.mac] = envelope.time
@@ -129,6 +130,12 @@ class SignatureGate(latest: Long = Long.MIN_VALUE) {
     }
 
     private companion object {
+        /** [now] minus [time], stopping at the largest and the smallest number: wrapped round, a time long past would be reported as one to come. */
+        fun apart(now: Long, time: Long): Long {
+            val apart = now - time
+            return if ((now xor time) < 0 && (now xor apart) < 0) (if (now < 0) Long.MIN_VALUE else Long.MAX_VALUE) else apart
+        }
+
         const val MS = 1000L
     }
 }

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import java.time.LocalDateTime
 
-private val CARD = Color(0xFF1B1F27)
+internal val FLIP_CARD = Color(0xFF1B1F27)
 
 /** The time on four split-flap cards, each [cardHeight] high. */
 @Composable
@@ -39,28 +39,34 @@ private fun FlipCards(now: LocalDateTime, color: Color, cardHeight: Dp) {
     Row(horizontalArrangement = Arrangement.spacedBy(cardHeight * 0.08f), verticalAlignment = Alignment.CenterVertically) {
         for ((index, ch) in hhmm(now).filter { it != ':' }.withIndex()) {
             if (index == 2) Box(Modifier.width(cardHeight * 0.1f))
-            Box(
-                Modifier
-                    .height(cardHeight)
-                    .width(cardHeight * 0.68f)
-                    .clip(RoundedCornerShape(cardHeight * 0.1f))
-                    .background(CARD),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    ch.toString().trim(),
-                    color = color,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = with(LocalDensity.current) { (cardHeight * 0.72f).toSp() },
-                )
-                // The fold line of the split-flap card.
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(cardHeight * 0.02f)
-                        .background(Color.Black.copy(alpha = 0.7f)),
-                )
-            }
+            FlipCard(ch.toString().trim(), color, cardHeight)
         }
+    }
+}
+
+/** One card with a sign on it and the fold across its middle. */
+@Composable
+internal fun FlipCard(sign: String, color: Color, cardHeight: Dp) {
+    Box(
+        Modifier
+            .height(cardHeight)
+            .width(cardHeight * 0.68f)
+            .clip(RoundedCornerShape(cardHeight * 0.1f))
+            .background(FLIP_CARD),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            sign,
+            color = color,
+            fontWeight = FontWeight.Bold,
+            fontSize = with(LocalDensity.current) { (cardHeight * 0.72f).toSp() },
+        )
+        // The fold line of the split-flap card.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(cardHeight * 0.02f)
+                .background(Color.Black.copy(alpha = 0.7f)),
+        )
     }
 }

@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Nie skonfigurowano.</string>
     <string name="mqtt_status_connecting">Łączenie…</string>
     <string name="mqtt_status_connected">Połączono.</string>
+    <string name="mqtt_status_connected_old">Połączono, w starszym MQTT 3: temu brokerowi nie można nakazać wstrzymywania zbyt długich wiadomości.</string>
     <string name="mqtt_status_failed">Brak połączenia: %1$s. Ponowna próba nastąpi automatycznie.</string>
     <string name="mqtt_status_plain">Brak połączenia: bez szyfrowania (TLS) każdy w sieci mógłby odczytać hasło. Włącz TLS albo zezwól na połączenia nieszyfrowane.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Połącz co najmniej 4 punkty</string>
     <string name="pattern_lock">Blokada wzorem</string>
     <string name="pattern_lock_hint">Blokuje launcher po wyłączeniu ekranu, po okresie bezczynności lub na polecenie z Home Assistant. Chroni też te ustawienia. Powstrzymuje gości i dzieci; nie zastępuje szyfrowania urządzenia.</string>
+    <string name="lock_launcher_only">Na razie blokada obejmuje tylko launcher: do innych aplikacji i ustawień Androida nadal można dotrzeć przez paski systemowe. Włącz usługę ułatwień dostępu KioLauncher, aby to zamknąć.</string>
     <string name="pattern_lock_use">Używaj blokady wzorem</string>
     <string name="pattern_lock_none">Nie ustawiono jeszcze wzoru</string>
     <string name="pattern_set">Ustaw wzór</string>
@@ -424,13 +426,13 @@
     <string name="news_photo_unreadable">Nie można odczytać zdjęcia: %1$s</string>
     <string name="phone">Telefon (SIP)</string>
     <string name="phone_enabled">Używaj telefonu</string>
-    <string name="phone_hint">Rejestruje tablet w centrali telefonicznej (Asterisk, FRITZ!Box): połączenia, na przykład z bramofonu, pojawiają się wtedy w launcherze. Tylko dźwięk. Wymaga aplikacji „KioLauncher Phone” zainstalowanej obok launchera.</string>
+    <string name="phone_hint">Rejestruje tablet w centrali telefonicznej (Asterisk, FRITZ!Box): połączenia, na przykład z bramofonu, pojawiają się wtedy w launcherze. Tylko dźwięk.</string>
     <string name="phone_status_off">Nie zarejestrowano.</string>
     <string name="phone_status_connecting">Rejestrowanie …</string>
     <string name="phone_status_ready">Zarejestrowano.</string>
     <string name="phone_status_failed">Rejestracja nie powiodła się: %1$s</string>
     <string name="phone_server">Adres centrali telefonicznej</string>
-    <string name="phone_server_hint">Z „:port”, jeśli jest inny niż 5060.</string>
+    <string name="phone_server_hint">Z „:port”, jeśli to nie 5060, a przy TLS 5061.</string>
     <string name="phone_targets">Do kogo dzwonić</string>
     <string name="phone_targets_hint">Po jednym w wierszu jako Nazwa=Numer, na przykład Drzwi wejściowe=**610.</string>
     <string name="phone_answer_locked">Odbieraj połączenia także przy zablokowanym tablecie</string>
@@ -444,7 +446,9 @@
     <string name="call_door">Otwórz drzwi</string>
     <string name="call_mute">Wyłącz mikrofon</string>
     <string name="call_unmute">Włącz mikrofon</string>
+    <string name="call_muted">Twój mikrofon jest wyłączony</string>
     <string name="call_locked">Odblokuj tablet, aby odebrać.</string>
+    <string name="unlock">Odblokuj</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Zegar</string>
     <string name="setup_web_clock_color">Kolor zegara</string>
@@ -460,6 +464,16 @@
     <string name="phone_door_number_hint">Numer wewnętrzny domofonu w centrali telefonicznej, na przykład 20. Połączenia z niego mają wtedy nazwę „Domofon” i tylko przy nich widoczne są poniższe przyciski.</string>
     <string name="phone_door_buttons">Przyciski domofonu</string>
     <string name="phone_door_buttons_hint">Po jednym w wierszu jako Nazwa=Klawisze, na przykład Drzwi wejściowe=#1, Garaż=#2, Światło=#3. Podczas rozmowy przycisk wysyła tony klawiszy; w sekcji „Zadzwoń” sam na chwilę łączy się z domofonem, aby je wysłać.</string>
+    <string name="door_camera">Kamera przy drzwiach</string>
+    <string name="door_camera_hint">Widoczna podczas połączeń z domofonu. Tablet łączy się z kamerą bezpośrednio, na przykład rtsp://camera.local/stream lub http://camera.local/snapshot.jpg. Nazwę użytkownika i hasło należy wpisać w osobnych polach, nie w adresie.</string>
+    <string name="door_camera_refused">Kamera odrzuca nazwę użytkownika i hasło.</string>
+    <string name="door_camera_check">Sprawdź obraz</string>
+    <string name="door_camera_check_end">Zamknij obraz</string>
+    <string name="pictures_previous">Poprzednie obrazy</string>
+    <string name="pictures_next">Następne obrazy</string>
+    <string name="pictures_none">Brak obrazu. Trwa ponowna próba.</string>
+    <string name="pictures_unusable">Nie można wyświetlić tego obrazu.</string>
+    <string name="pictures_no_access">Brak dostępu do Home Assistant. Sprawdź adres i token dostępu w ustawieniach.</string>
     <string name="call_door_station">Domofon</string>
     <string name="call_on_hold">Zawieszone · %1$s</string>
     <string name="call_hold">Zawieś</string>
@@ -485,7 +499,7 @@
     <string name="ha_access_hint">Potrzebny dla asystenta głosowego, pogody, budzików z muzyką, komunikatów i odtwarzanego utworu.</string>
     <string name="lock_allowed">Dozwolone przy blokadzie</string>
     <string name="phone_remote_calls">Home Assistant może dzwonić i odbierać połączenia</string>
-    <string name="phone_remote_calls_hint">Wyłączone: przez MQTT można zakończyć połączenie, zawiesić je i wysłać kody drzwi, ale nie rozpocząć ani odebrać. Jedno i drugie otwiera mikrofon – włącz tylko wtedy, gdy nikt obcy nie ma dostępu do brokera.</string>
+    <string name="phone_remote_calls_hint">Dopóki jest wyłączone, przez MQTT można zakończyć połączenie, zawiesić je i wysłać kody drzwi, ale nie rozpocząć ani odebrać. Jedno i drugie otwiera mikrofon – włącz tylko wtedy, gdy nikt obcy nie ma dostępu do brokera.</string>
     <string name="mqtt_cert_unknown">Android nie zna certyfikatu brokera. Zanim go zaakceptujesz, porównaj ten odcisk z odciskiem na brokerze: %1$s</string>
     <string name="mqtt_cert_trust">Zaufaj temu certyfikatowi</string>
     <string name="mqtt_cert_trusted">Własny certyfikat brokera jest zaufany: %1$s</string>
@@ -520,8 +534,13 @@
     <string name="signed_only_off">Niepodpisane polecenia są przyjmowane: kto ma dostęp do brokera, może sterować tym tabletem.</string>
     <string name="signature_key_title">Klucz dla Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant może odblokować</string>
-    <string name="lock_remote_unlock_hint">Wyłączone: blokadę otwiera tylko wzór. Home Assistant nadal może blokować.</string>
+    <string name="lock_remote_unlock_hint">Gdy wyłączone, blokadę otwiera tylko wzór. Home Assistant może blokować w każdym przypadku.</string>
     <string name="mqtt_cert_changed">Broker pokazuje inny certyfikat niż zaakceptowany. Jeśli nie został wymieniony przez ciebie, ktoś może podsłuchiwać: nie akceptuj go. Nowy odcisk: %1$s</string>
+    <string name="phone_cert_unknown">Centrala telefoniczna pokazuje certyfikat, który sama wystawiła. Zanim go zaakceptujesz, porównaj ten odcisk z odciskiem w centrali: %1$s</string>
+    <string name="phone_cert_changed">Centrala telefoniczna pokazuje inny certyfikat niż zaakceptowany. Jeśli nie został wymieniony przez ciebie, ktoś może podsłuchiwać: nie akceptuj go. Nowy odcisk: %1$s</string>
+    <string name="phone_cert_trusted">Własny certyfikat centrali telefonicznej jest zaufany: %1$s</string>
+    <string name="phone_cert_authority">Certyfikat centrali telefonicznej pochodzi od urzędu, którego Android nie zna, został wystawiony dla innego adresu albo wygasł. Zainstaluj certyfikat urzędu w ustawieniach Androida, wpisz adres podany w certyfikacie, a potem wyłącz i włącz telefon. Odcisk: %1$s</string>
+    <string name="phone_cert_expired">Certyfikat centrali telefonicznej wygasł albo jeszcze nie jest ważny. Odnów go w centrali i sprawdź datę na tablecie. Odcisk: %1$s</string>
     <string name="certificate_unknown">Android nie ufa certyfikatowi %1$s. Jeśli pochodzi z własnego urzędu, zainstaluj certyfikat tego urzędu w ustawieniach Androida (Zabezpieczenia → Szyfrowanie i dane logowania → Zainstaluj certyfikat → Certyfikat CA). Zaakceptowanie certyfikatu brokera nie obejmuje tego adresu.</string>
     <string name="certificate_date">Certyfikat %1$s wygasł lub nie jest jeszcze ważny. Sprawdź datę i godzinę na tym urządzeniu, a jeśli są poprawne, odnów certyfikat na serwerze.</string>
     <string name="certificate_name">Certyfikat %1$s wystawiono dla innej nazwy. Sprawdź adres albo ustaw na serwerze certyfikat, który zawiera tę nazwę.</string>
@@ -601,4 +620,21 @@
     <string name="entity_last_boot">Ostatnie uruchomienie</string>
     <string name="entity_version">Wersja launchera</string>
     <string name="entity_foreground_app">Aplikacja na pierwszym planie</string>
+    <string name="intercom">Interkom</string>
+    <string name="intercom_hint">Home Assistant może tu zadzwonić z drzwi lub z innego panelu, z obrazem, dźwiękiem w obie strony i przyciskami. Mikrofon włącza się tylko wtedy, gdy ktoś dotknie „Odbierz” lub zadzwoni stąd, i tylko do rozłączenia.</string>
+    <string name="intercom_enabled">Interkom przez Home Assistant</string>
+    <string name="intercom_needs_signature">Działa tylko wtedy, gdy tablet przyjmuje wyłącznie podpisane polecenia. W przeciwnym razie każdy z dostępem do brokera mógłby zadzwonić pod fałszywą nazwą i podsłuchiwać.</string>
+    <string name="intercom_unavailable">Niemożliwe na tym tablecie: interkom wymaga procesora ARM.</string>
+    <string name="intercom_no_microphone">Launcher nie może używać mikrofonu: słyszysz drugą stronę, ale ona nie słyszy ciebie.</string>
+    <string name="intercom_connecting">Łączenie …</string>
+    <string name="intercom_listen_only">Możesz słuchać, ale nie mówić.</string>
+    <string name="intercom_no_sound">Stąd nie ma dźwięku.</string>
+    <string name="intercom_unanswered">Nikt nie odebrał</string>
+    <string name="intercom_busy">Zajęte</string>
+    <string name="intercom_declined">Odrzucono</string>
+    <string name="intercom_failed">Brak połączenia</string>
+    <string name="intercom_merge">Połącz razem</string>
+    <string name="intercom_away">Druga strona zawiesiła rozmowę.</string>
+    <string name="entity_intercom">Interkom</string>
+    <string name="entity_intercom_event">Zdarzenie interkomu</string>
 </resources>

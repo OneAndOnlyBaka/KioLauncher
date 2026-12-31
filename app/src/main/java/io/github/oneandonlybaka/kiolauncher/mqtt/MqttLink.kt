@@ -6,8 +6,10 @@ import android.os.Looper
 import com.hivemq.client.mqtt.MqttClient
 import com.hivemq.client.mqtt.MqttGlobalPublishFilter
 import com.hivemq.client.mqtt.datatypes.MqttQos
+import com.hivemq.client.mqtt.MqttClientBuilderBase
+import com.hivemq.client.mqtt.lifecycle.MqttClientDisconnectedContext
 import com.hivemq.client.mqtt.mqtt3.Mqtt3AsyncClient
-import com.hivemq.client.mqtt.mqtt3.Mqtt3ClientBuilder
+import com.hivemq.client.mqtt.mqtt5.Mqtt5AsyncClient
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicReference
 import javax.net.ssl.HttpsURLConnection
@@ -28,11 +30,20 @@ data class MqttParams(
     val subscriptions: List<String>,
 )
 
+/** Whether messages can be sent and arrive. */
+val MqttStatus.connected: Boolean get() = this == MqttStatus.Connected || this == MqttStatus.ConnectedOld
+
 sealed interface MqttStatus {
     /** No broker configured. */
     data object Off : MqttStatus
     data object Connecting : MqttStatus
     data object Connected : MqttStatus
+
+    /**
+     * Connected to a broker that speaks only MQTT 3. Everything works, but such a broker cannot be told
+     * how long a message may be, so it would deliver one of any length.
+     */
+    data object ConnectedOld : MqttStatus
 
     /** Not tried: it would not be encrypted, and nobody has allowed that. */
     data object Unprotected : MqttStatus
@@ -46,20 +57,81 @@ sealed interface MqttStatus {
     data class Failed(val reason: String, val certificate: String? = null) : MqttStatus
 }
 
+/** The few things the launcher does with a connection, whichever version of MQTT it speaks. */
+private interface Wire {
+    fun connect()
+    fun publish(topic: String, payload: ByteArray, retain: Boolean): CompletableFuture<*>
+    fun subscribe(filters: List<String>, onMessage: (topic: String, payload: ByteArray, retained: Boolean) -> Unit)
+    fun disconnect()
+}
+
+private class Wire5(private val client: Mqtt5AsyncClient) : Wire {
+    override fun connect() {
+        client.connectWith()
+            .cleanStart(true)
+            .keepAlive(MqttLink.KEEP_ALIVE_SECONDS)
+            // The broker is told what the tablet takes, and delivers nothing longer: no command needs more,
+            // and a message of many megabytes, retained, would otherwise arrive again with every connection.
+            .restrictions().maximumPacketSize(MqttLink.MAX_PACKET_BYTES).applyRestrictions()
+            .send()
+    }
+
+    override fun publish(topic: String, payload: ByteArray, retain: Boolean): CompletableFuture<*> =
+        client.publishWith().topic(topic).payload(payload).qos(MqttQos.AT_LEAST_ONCE).retain(retain).send()
+
+    override fun subscribe(filters: List<String>, onMessage: (String, ByteArray, Boolean) -> Unit) {
+        client.publishes(MqttGlobalPublishFilter.ALL) { onMessage(it.topic.toString(), it.payloadAsBytes, it.isRetain) }
+        for (filter in filters) client.subscribeWith().topicFilter(filter).qos(MqttQos.AT_LEAST_ONCE).send()
+    }
+
+    override fun disconnect() {
+        client.disconnect()
+    }
+}
+
+private class Wire3(private val client: Mqtt3AsyncClient) : Wire {
+    override fun connect() {
+        client.connectWith().cleanSession(true).keepAlive(MqttLink.KEEP_ALIVE_SECONDS).send()
+    }
+
+    override fun publish(topic: String, payload: ByteArray, retain: Boolean): CompletableFuture<*> =
+        client.publishWith().topic(topic).payload(payload).qos(MqttQos.AT_LEAST_ONCE).retain(retain).send()
+
+    override fun subscribe(filters: List<String>, onMessage: (String, ByteArray, Boolean) -> Unit) {
+        client.publishes(MqttGlobalPublishFilter.ALL) { onMessage(it.topic.toString(), it.payloadAsBytes, it.isRetain) }
+        for (filter in filters) client.subscribeWith().topicFilter(filter).qos(MqttQos.AT_LEAST_ONCE).send()
+    }
+
+    override fun disconnect() {
+        client.disconnect()
+    }
+}
+
 /**
- * One broker connection that reconnects by itself.
+ * One broker connection that comes back by itself. It speaks MQTT 5, where the tablet can say how long a
+ * message may be; a broker that knows only MQTT 3 is spoken to in that.
  * Callbacks arrive on the MQTT client's threads; handlers must be quick and thread-safe.
  */
 class MqttLink(
     private val onConnected: () -> Unit,
-    private val onMessage: (topic: String, payload: String) -> Unit,
+    /** [retained]: kept by the broker from some earlier time, not sent just now. */
+    private val onMessage: (topic: String, payload: String, retained: Boolean) -> Unit,
 ) {
     private val _status = MutableStateFlow<MqttStatus>(MqttStatus.Off)
     val status: StateFlow<MqttStatus> = _status
 
     private val timer = Handler(Looper.getMainLooper())
     private var params: MqttParams? = null
-    @Volatile private var client: Mqtt3AsyncClient? = null
+    @Volatile private var wire: Wire? = null
+
+    /** Tries in vain since the last connection, for the pause before the next one. */
+    private var attempts = 0
+
+    /** The next try speaks MQTT 3: the one before, in MQTT 5, got no connection. */
+    private var old = false
+
+    /** This broker has taken MQTT 5 since the settings were made: whatever fails later, it is not the version. */
+    private var spoke5 = false
 
     /**
      * Connects with [newParams], or disconnects if null and says [without] it as the status. Does nothing if unchanged. What is
@@ -72,31 +144,45 @@ class MqttLink(
             if (newParams == null) _status.value = without
             return
         }
-        val left = params?.takeIf { _status.value == MqttStatus.Connected }?.let { farewell(it.willTopic, retired) }.orEmpty()
+        val left = params?.takeIf { _status.value.connected }?.let { farewell(it.willTopic, retired) }.orEmpty()
         params = newParams
-        val parted = client?.let { part(it, left) }
-        client = null
+        val parted = wire?.let { part(it, left) }
+        wire = null
+        attempts = 0
+        old = false
+        spoke5 = false
         if (newParams == null) {
             _status.value = without
             return
         }
         _status.value = MqttStatus.Connecting
-        val created = build(newParams)
-        client = created
-        val connect = { created.connectWith().cleanSession(true).keepAlive(KEEP_ALIVE_SECONDS).send() }
         if (parted == null) {
-            connect()
+            attempt(newParams)
         } else {
             // Both use the same client id: the broker would drop the old connection for the new one.
-            parted.whenComplete { _, _ -> if (client === created) connect() }
+            parted.whenComplete { _, _ -> attempt(newParams) }
+        }
+    }
+
+    /** One try to connect with [wanted], if that is still what is wanted. */
+    @Synchronized
+    private fun attempt(wanted: MqttParams) {
+        // The settings may have changed meanwhile: the password must not go to the old broker, or go without encryption, once more.
+        if (params !== wanted) return
+        // An address the library refuses must neither end the launcher nor leave "connecting" standing for ever.
+        runCatching {
+            val created = build(wanted, old)
+            wire = created
+            created.connect()
+        }.onFailure {
+            wire = null
+            _status.value = MqttStatus.Failed(it.message ?: it.javaClass.simpleName)
         }
     }
 
     /** Leaves [last] on the broker, topic by topic, and disconnects [old] once that is confirmed, or after a while. */
-    private fun part(old: Mqtt3AsyncClient, last: Map<String, String>): CompletableFuture<Void> {
-        val sent = last.map { (topic, payload) ->
-            old.publishWith().topic(topic).payload(payload.toByteArray()).qos(MqttQos.AT_LEAST_ONCE).retain(true).send()
-        }
+    private fun part(old: Wire, last: Map<String, String>): CompletableFuture<Void> {
+        val sent = last.map { (topic, payload) -> old.publish(topic, payload.toByteArray(), retain = true) }
         val parted = CompletableFuture<Void>()
         CompletableFuture.allOf(*sent.toTypedArray()).whenComplete { _, _ -> parted.complete(null) }
         // CompletableFuture has a timeout of its own only from Android 12 on.
@@ -104,87 +190,108 @@ class MqttLink(
         return parted.thenRun { runCatching { old.disconnect() } }
     }
 
-    /** Publishes if connected; returns false if there is no connection right now. */
+    /**
+     * Publishes if connected; returns false if there is no connection right now. Not while [configure] leaves a
+     * broker, or an "online" could follow the farewell and stay there.
+     */
+    @Synchronized
     fun publish(topic: String, payload: String, retain: Boolean): Boolean {
-        val current = client ?: return false
-        if (_status.value != MqttStatus.Connected) return false
-        current.publishWith()
-            .topic(topic)
-            .payload(payload.toByteArray(Charsets.UTF_8))
-            .qos(MqttQos.AT_LEAST_ONCE)
-            .retain(retain)
-            .send()
+        val current = wire ?: return false
+        if (!_status.value.connected) return false
+        current.publish(topic, payload.toByteArray(Charsets.UTF_8), retain)
         return true
     }
 
-    private fun build(params: MqttParams): Mqtt3AsyncClient {
-        lateinit var self: Mqtt3AsyncClient
+    private fun build(params: MqttParams, old: Boolean): Wire {
+        lateinit var self: Wire
         val unknownCertificate = AtomicReference<String?>()
-        val builder = MqttClient.builder()
-            .useMqttVersion3()
-            .identifier(params.clientId)
-            .serverHost(params.host)
-            .serverPort(params.port)
-            .willPublish()
-            .topic(params.willTopic)
-            .payload(Topics.OFFLINE.toByteArray())
-            .qos(MqttQos.AT_LEAST_ONCE)
-            .retain(true)
-            .applyWillPublish()
-            .addConnectedListener {
-                if (client !== self) {
-                    // Superseded by a newer configuration: this connection may be one that is no longer allowed.
-                    runCatching { self.disconnect() }
-                    return@addConnectedListener
+        var wasConnected = false
+        val connected: () -> Unit = {
+            // Decided and noted in one step: settings that change at this moment must not inherit what this connection found.
+            val current = synchronized(this) {
+                (wire === self).also {
+                    if (it) {
+                        attempts = 0
+                        if (!old) spoke5 = true
+                        _status.value = if (old) MqttStatus.ConnectedOld else MqttStatus.Connected
+                    }
                 }
-                _status.value = MqttStatus.Connected
-                subscribe(self, params.subscriptions)
+            }
+            if (!current) {
+                // Superseded by a newer configuration: this connection may be one that is no longer allowed.
+                runCatching { self.disconnect() }
+            } else {
+                wasConnected = true
+                // Clean session: subscriptions and the receiver are gone after every reconnect.
+                self.subscribe(params.subscriptions) { topic, payload, retained ->
+                    // No command is anywhere near this long. A broker spoken to in MQTT 5 has not sent it at all.
+                    if (payload.size <= MAX_PACKET_BYTES) onMessage(topic, String(payload, Charsets.UTF_8), retained)
+                }
                 onConnected()
             }
-            .addDisconnectedListener { context ->
-                if (client !== self) {
-                    context.reconnector.reconnect(false)
-                    return@addDisconnectedListener
-                }
-                // Left on, the library would keep the subscriptions of the lost connection and add those
-                // of [subscribe]: after each reconnect every command would be carried out once more.
-                context.reconnector.resubscribeIfSessionExpired(false)
-                // The library would reconnect by itself without asking again. Meanwhile the settings may have
-                // changed, and then the password must not go to the old broker, or go without encryption, once more.
-                val due = CompletableFuture<Unit>()
-                timer.postDelayed({ due.complete(Unit) }, reconnectDelayMs(context.reconnector.attempts))
-                context.reconnector.reconnectWhen(due) { _, _ -> if (client !== self) context.reconnector.reconnect(false) }
+        }
+        val disconnected = { context: MqttClientDisconnectedContext ->
+            // The library does not come back by itself: every try is a new client, made from the settings of that moment.
+            context.reconnector.reconnect(false)
+            if (wire === self) {
                 val cause = context.cause
                 _status.value = MqttStatus.Failed(cause.message ?: cause.javaClass.simpleName, unknownCertificate.getAndSet(null))
+                val pause = synchronized(this) {
+                    // A broker that knows only MQTT 3 ends a connection begun in MQTT 5, each in its own way. So the two
+                    // take turns until one gets through; after a connection that was lost, MQTT 5 is tried first again.
+                    // Not where the broker was not reached at all, or has spoken MQTT 5 before: a tablet whose network
+                    // comes back would otherwise stay with the older version, and without its limit for long messages.
+                    this.old = !wasConnected && !old && !spoke5 && !unreached(cause)
+                    reconnectDelayMs(attempts++)
+                }
+                timer.postDelayed({ if (wire === self) attempt(params) }, pause)
             }
-        if (params.tls) useTls(builder, params.certPin, onUnknownCertificate = unknownCertificate::set)
-        if (params.user.isNotEmpty()) {
-            builder.simpleAuth()
-                .username(params.user)
-                .password(params.password.toByteArray(Charsets.UTF_8))
-                .applySimpleAuth()
         }
-        self = builder.buildAsync()
+        self = if (old) {
+            val builder = shared(MqttClient.builder().useMqttVersion3(), params, unknownCertificate, connected, disconnected)
+                .willPublish().topic(params.willTopic).payload(Topics.OFFLINE.toByteArray()).qos(MqttQos.AT_LEAST_ONCE).retain(true).applyWillPublish()
+            if (params.user.isNotEmpty()) {
+                builder.simpleAuth().username(params.user).password(params.password.toByteArray(Charsets.UTF_8)).applySimpleAuth()
+            }
+            Wire3(builder.buildAsync())
+        } else {
+            val builder = shared(MqttClient.builder().useMqttVersion5(), params, unknownCertificate, connected, disconnected)
+                .willPublish().topic(params.willTopic).payload(Topics.OFFLINE.toByteArray()).qos(MqttQos.AT_LEAST_ONCE).retain(true).applyWillPublish()
+            if (params.user.isNotEmpty()) {
+                builder.simpleAuth().username(params.user).password(params.password.toByteArray(Charsets.UTF_8)).applySimpleAuth()
+            }
+            Wire5(builder.buildAsync())
+        }
         return self
     }
 
-    /** Clean session: subscriptions and the receiver are gone after every reconnect. */
-    private fun subscribe(client: Mqtt3AsyncClient, filters: List<String>) {
-        client.publishes(MqttGlobalPublishFilter.ALL) { message ->
-            onMessage(message.topic.toString(), String(message.payloadAsBytes, Charsets.UTF_8))
-        }
-        for (filter in filters) {
-            client.subscribeWith()
-                .topicFilter(filter)
-                .qos(MqttQos.AT_LEAST_ONCE)
-                .send()
-        }
+    /** Whether [cause] says that no connection to the broker's port came about, which no other version of MQTT would mend. */
+    private fun unreached(cause: Throwable): Boolean = generateSequence(cause) { it.cause }.take(MAX_CAUSES).any {
+        it is java.net.ConnectException || it is java.net.UnknownHostException || it is java.net.NoRouteToHostException ||
+            it is java.net.SocketTimeoutException || it is java.nio.channels.UnresolvedAddressException
+    }
+
+    /** What both versions of MQTT are told alike: where the broker is, what to trust, and whom to tell what happens. */
+    private fun <B : MqttClientBuilderBase<B>> shared(
+        builder: B,
+        params: MqttParams,
+        unknownCertificate: AtomicReference<String?>,
+        connected: () -> Unit,
+        disconnected: (MqttClientDisconnectedContext) -> Unit,
+    ): B {
+        val based = builder
+            .identifier(params.clientId)
+            .serverHost(params.host)
+            .serverPort(params.port)
+            .addConnectedListener { connected() }
+            .addDisconnectedListener { disconnected(it) }
+        return if (params.tls) useTls(based, params.certPin, onUnknownCertificate = unknownCertificate::set) else based
     }
 
     /** Trusts what Android trusts and the certificate with the fingerprint [certPin], if there is one. */
-    private fun useTls(builder: Mqtt3ClientBuilder, certPin: String, onUnknownCertificate: (String) -> Unit) {
+    private fun <B : MqttClientBuilderBase<B>> useTls(builder: B, certPin: String, onUnknownCertificate: (String) -> Unit): B {
         val names = HttpsURLConnection.getDefaultHostnameVerifier()
-        builder.sslConfig()
+        return builder.sslConfig()
             // Older Android versions would still offer 1.0 and 1.1.
             .protocols(TLS_VERSIONS)
             .trustManagerFactory(CertPin.trust(certPin, onUnknownCertificate))
@@ -205,7 +312,11 @@ class MqttLink(
         fun farewell(availability: String, retired: List<String>): Map<String, String> =
             mapOf(availability to Topics.OFFLINE) + retired.associateWith { "" }
 
-        private const val KEEP_ALIVE_SECONDS = 30
+        internal const val KEEP_ALIVE_SECONDS = 30
+
+        /** The longest message the tablet takes. The settings as a whole, the longest there is, stay far below. */
+        internal const val MAX_PACKET_BYTES = 64 * 1024
+        private const val MAX_CAUSES = 8
         private const val PARTING_MS = 3_000L
         private val TLS_VERSIONS = listOf("TLSv1.3", "TLSv1.2")
         private const val RECONNECT_FIRST_MS = 1_000L

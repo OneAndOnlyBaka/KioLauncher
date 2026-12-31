@@ -57,6 +57,10 @@ object Keys {
     const val PHONE = "phone"
     const val CALL_ANSWER = "call_answer"
     const val CALL_HANG_UP = "call_hang_up"
+
+    /** What the intercom does: idle, ringing, dialing or active. */
+    const val INTERCOM = "intercom"
+    const val INTERCOM_EVENT = "intercom_event"
     const val NEXT_ALARM = "next_alarm"
     const val ALARMS_PAUSED = "alarms_paused_until"
     const val ALARM_EVENT = "alarm_event"
@@ -86,4 +90,7 @@ object Keys {
     const val TEMPERATURE = "temperature"
     const val HUMIDITY = "humidity"
     const val PRESSURE = "pressure"
+
+    /** What an automation may open a door or switch an alarm system on: Home Assistant can make sure these come from the tablet. */
+    val SIGNED_STATES = setOf(LOCK, MOTION, CALL, CALLER, CALL_OTHER, INTERCOM)
 }

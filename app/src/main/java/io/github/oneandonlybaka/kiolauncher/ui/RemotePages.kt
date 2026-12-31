@@ -4,6 +4,7 @@ package io.github.oneandonlybaka.kiolauncher.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowCommand
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShownInside
@@ -39,7 +40,7 @@ class RemotePages(private val vm: HomeViewModel, private val dashboard: Dashboar
 
     /** Where the dashboard is, also after somebody has moved on inside it; never a page of the sign-in. */
     private fun openView(): String =
-        dashboard.shownAddress.takeIf { ShownInside.view(it, dashboard.url).isNotEmpty() } ?: dashboard.url
+        dashboard.shownAddress.takeIf { ShownInside.view(it, dashboard.url).isNotEmpty() }?.let { DashboardUrl.withLoginOf(dashboard.url, it) } ?: dashboard.url
 
     /**
      * Whether the locked panel may go on showing the dashboard page it was left on: it was open in

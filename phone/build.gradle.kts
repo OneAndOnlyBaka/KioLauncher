@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.oneandonlybaka.kiolauncher.phone"
         minSdk = 30
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.2.3"
+        versionCode = rootProject.extra["kioVersionCode"] as Int
+        versionName = rootProject.extra["kioVersionName"] as String
         // The SIP library brings native code for four kinds of processor; tablets are ARM.
         ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -53,4 +53,5 @@ android {
 dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.linphone.sdk)
+    testImplementation(libs.junit)
 }

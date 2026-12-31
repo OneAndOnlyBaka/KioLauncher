@@ -11,6 +11,7 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.os.Process
+import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneWire
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,12 +42,14 @@ class PhoneService : Service() {
         super.onCreate()
         PhoneCore.forgetCalls(this)
         phone = Phone(applicationContext, scope)
-        scope.launch { combine(phone.status, phone.call) { _, _ -> }.collect { tell() } }
-        // The permissions are given in another window; nothing reports that, so it is looked up.
+        scope.launch { combine(phone.status, phone.call, phone.certificate) { _, _, _ -> }.collect { tell() } }
+        // The permissions are given in another window; nothing reports that, so it is looked up. So is whether the
+        // call shown is still what it is said to be.
         scope.launch {
             var network = phone.hasNetwork
             while (true) {
-                delay(PERMISSION_POLL_MS)
+                delay(POLL_MS)
+                phone.check()
                 // With the home network just opened, the telephone system can be reached now.
                 if (!network && phone.hasNetwork) phone.retry()
                 network = phone.hasNetwork
@@ -57,37 +60,50 @@ class PhoneService : Service() {
 
     override fun onBind(intent: Intent?): IBinder = inbox.binder
 
-    override fun onUnbind(intent: Intent?): Boolean {
-        client = null
-        told = null
-        // The launcher is gone (closed, updated or crashed): no telephone without it.
-        phone.close()
-        return false
+    override fun onDestroy() {
+        super.onDestroy()
+        end()
     }
 
-    override fun onDestroy() {
+    /** Signs out and ends the process: the next start gets one of its own, see [PhoneCore.create]. */
+    private fun end() {
         phone.close()
         scope.cancel()
-        super.onDestroy()
+        Process.killProcess(Process.myPid())
     }
 
-    private fun trusted(uid: Int): Boolean {
-        if (uid == Process.myUid()) return true
-        return packageManager.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH &&
-            packageManager.getPackagesForUid(uid)?.contains(PhoneWire.LAUNCHER) == true
-    }
+    private fun trusted(uid: Int): Boolean = isLauncher(
+        own = uid == Process.myUid(),
+        sameKey = packageManager.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH,
+        packages = packageManager.getPackagesForUid(uid),
+    )
 
     private fun take(message: Message) {
         if (!trusted(message.sendingUid)) return
         when (message.what) {
             PhoneWire.HELLO -> {
-                client = message.replyTo
+                val launcher = message.replyTo
+                client = launcher
                 told = null
+                watch(launcher)
                 tell()
             }
             PhoneWire.LINE -> phone.line(PhoneWire.line(message.data))
             PhoneWire.COMMAND -> carryOut(message.data)
         }
+    }
+
+    /**
+     * Ends the telephone when the launcher's process ends. [onUnbind] is no sign of that: any app may bind, and Android
+     * calls it when such an app lets go while the launcher holds on, but not while such an app still holds on. It
+     * would get nothing, but would keep a telephone signed in and ringing that has nobody left to show or end a call.
+     * For it Android starts the service anew, without an account.
+     */
+    private fun watch(launcher: Messenger?) {
+        val binder = launcher?.binder ?: return
+        runCatching { binder.linkToDeath({ scope.launch { if (client?.binder === binder) end() } }, 0) }
+            // It ended before its greeting was read, so nothing would report that any more.
+            .onFailure { end() }
     }
 
     private fun carryOut(command: Bundle) {
@@ -109,13 +125,29 @@ class PhoneService : Service() {
     /** Sends the whole state to the launcher, if it differs from what it was told last. */
     private fun tell() {
         val to = client ?: return
-        val state = PhoneWire.State(phone.status.value, phone.call.value, phone.hasMicrophone, phone.hasNetwork)
+        val state = PhoneWire.State(
+            phone.status.value, phone.call.value, phone.hasMicrophone, phone.hasNetwork, certificate = phone.certificate.value,
+        )
         if (state == told) return
         val sent = runCatching { to.send(Message.obtain(null, PhoneWire.STATE).apply { data = PhoneWire.state(state) }) }.isSuccess
-        if (sent) told = state else client = null
+        if (sent) {
+            told = state
+        } else {
+            // Tried again at the next look. Whether the launcher has ended is for [watch] to say.
+            Log.w(TAG, "launcher not reached")
+        }
     }
 
     private companion object {
-        const val PERMISSION_POLL_MS = 3_000L
+        const val POLL_MS = 3_000L
+        const val TAG = "KioPhone"
     }
 }
+
+/**
+ * Whether whoever sent a message is served: the telephone app itself ([own]), or the launcher signed with the
+ * same key. The key alone is not enough, and neither is the name: another app of the same maker is not the
+ * launcher, and anybody can give an app the launcher's name on a tablet that does not have it yet.
+ */
+internal fun isLauncher(own: Boolean, sameKey: Boolean, packages: Array<String>?): Boolean =
+    own || (sameKey && packages?.contains(PhoneWire.LAUNCHER) == true)

@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Non configuré.</string>
     <string name="mqtt_status_connecting">Connexion…</string>
     <string name="mqtt_status_connected">Connecté.</string>
+    <string name="mqtt_status_connected_old">Connecté, avec l\'ancien MQTT 3 : on ne peut pas demander à ce broker de retenir les messages trop longs.</string>
     <string name="mqtt_status_failed">Non connecté : %1$s. Nouvel essai automatique.</string>
     <string name="mqtt_status_plain">Non connecté : sans chiffrement (TLS), toute personne sur le réseau pourrait lire le mot de passe. Activez TLS ou autorisez les connexions non chiffrées.</string>
     <string name="mqtt_status_short_offline">MQTT hors ligne</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Reliez au moins 4 points</string>
     <string name="pattern_lock">Verrouillage par schéma</string>
     <string name="pattern_lock_hint">Verrouille le lanceur lorsque l\'écran s\'éteint, après une période d\'inactivité ou depuis Home Assistant. Protège aussi ces paramètres. Il tient à l\'écart les invités et les enfants ; il ne remplace pas le chiffrement de l\'appareil.</string>
+    <string name="lock_launcher_only">Pour l\'instant, le verrouillage ne retient que le lanceur : les autres applis et les paramètres d\'Android restent accessibles par les barres système. Activez le service d\'accessibilité de KioLauncher pour y remédier.</string>
     <string name="pattern_lock_use">Utiliser le verrouillage par schéma</string>
     <string name="pattern_lock_none">Aucun schéma défini</string>
     <string name="pattern_set">Définir un schéma</string>
@@ -424,13 +426,13 @@
     <string name="news_photo_unreadable">Photo illisible : %1$s</string>
     <string name="phone">Téléphone (SIP)</string>
     <string name="phone_enabled">Utiliser le téléphone</string>
-    <string name="phone_hint">Enregistre la tablette auprès d\'un standard téléphonique (Asterisk, FRITZ!Box) : les appels, provenant par exemple d\'un portier, apparaissent alors dans le lanceur. Son uniquement. Nécessite l\'appli « KioLauncher Phone » installée à côté du lanceur.</string>
+    <string name="phone_hint">Enregistre la tablette auprès d\'un standard téléphonique (Asterisk, FRITZ!Box) : les appels, provenant par exemple d\'un portier, apparaissent alors dans le lanceur. Son uniquement.</string>
     <string name="phone_status_off">Non enregistré.</string>
     <string name="phone_status_connecting">Enregistrement…</string>
     <string name="phone_status_ready">Enregistré.</string>
     <string name="phone_status_failed">Échec de l\'enregistrement : %1$s</string>
     <string name="phone_server">Adresse du standard téléphonique</string>
-    <string name="phone_server_hint">Avec « :port » s\'il ne s\'agit pas de 5060.</string>
+    <string name="phone_server_hint">Avec « :port » si ce n\'est pas 5060, ou 5061 avec TLS.</string>
     <string name="phone_targets">Destinataires des appels</string>
     <string name="phone_targets_hint">Un par ligne sous la forme Nom=Numéro, par exemple Porte d\'entrée=**610.</string>
     <string name="phone_answer_locked">Prendre les appels même lorsque la tablette est verrouillée</string>
@@ -442,9 +444,11 @@
     <string name="call_decline">Refuser</string>
     <string name="call_hang_up">Raccrocher</string>
     <string name="call_door">Ouvrir la porte</string>
-    <string name="call_mute">Micro coupé</string>
-    <string name="call_unmute">Micro activé</string>
+    <string name="call_mute">Couper le micro</string>
+    <string name="call_unmute">Activer le micro</string>
+    <string name="call_muted">Votre micro est coupé</string>
     <string name="call_locked">Déverrouillez la tablette pour répondre.</string>
+    <string name="unlock">Déverrouiller</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Horloge</string>
     <string name="setup_web_clock_color">Couleur de l\'horloge</string>
@@ -460,6 +464,16 @@
     <string name="phone_door_number_hint">Le poste de l\'interphone sur le standard téléphonique, par exemple 20. Ses appels sont alors nommés « Interphone », et eux seuls affichent les boutons ci-dessous.</string>
     <string name="phone_door_buttons">Boutons pour l\'interphone</string>
     <string name="phone_door_buttons_hint">Un par ligne sous la forme Nom=Touches, par exemple Porte d\'entrée=#1, Garage=#2, Lumière=#3. Pendant un appel, le bouton envoie les tonalités des touches ; sous « Appeler », il appelle brièvement l\'interphone de lui-même pour les envoyer.</string>
+    <string name="door_camera">Caméra de la porte</string>
+    <string name="door_camera_hint">Affichée pendant les appels de l\'interphone. La tablette interroge la caméra directement, par exemple rtsp://camera.local/stream ou http://camera.local/snapshot.jpg. Le nom d\'utilisateur et le mot de passe vont dans leurs propres champs, pas dans l\'adresse.</string>
+    <string name="door_camera_refused">La caméra refuse le nom d\'utilisateur et le mot de passe.</string>
+    <string name="door_camera_check">Vérifier l\'image</string>
+    <string name="door_camera_check_end">Fermer l\'image</string>
+    <string name="pictures_previous">Images précédentes</string>
+    <string name="pictures_next">Images suivantes</string>
+    <string name="pictures_none">Pas d\'image. Nouvel essai en cours.</string>
+    <string name="pictures_unusable">Cette image ne peut pas être affichée.</string>
+    <string name="pictures_no_access">Pas d\'accès à Home Assistant. Vérifiez l\'adresse et le jeton d\'accès dans les paramètres.</string>
     <string name="call_door_station">Interphone</string>
     <string name="call_on_hold">En attente · %1$s</string>
     <string name="call_hold">Mettre en attente</string>
@@ -485,7 +499,7 @@
     <string name="ha_access_hint">Nécessaire pour l\'assistant vocal, la météo, les réveils en musique, les annonces et le titre en cours.</string>
     <string name="lock_allowed">Autorisé quand verrouillé</string>
     <string name="phone_remote_calls">Home Assistant peut passer et prendre des appels</string>
-    <string name="phone_remote_calls_hint">Désactivé : par MQTT, un appel peut être terminé, mis en attente et recevoir des codes de porte, mais pas lancé ni pris. Les deux ouvrent le micro : à activer seulement si aucune personne non fiable n\'atteint votre broker.</string>
+    <string name="phone_remote_calls_hint">Tant que c\'est désactivé, par MQTT, un appel peut être terminé, mis en attente et recevoir des codes de porte, mais pas lancé ni pris. Les deux ouvrent le micro : à activer seulement si aucune personne non fiable n\'atteint votre broker.</string>
     <string name="mqtt_cert_unknown">Android ne connaît pas le certificat du broker. Comparez cette empreinte avec celle de votre broker avant de l\'accepter : %1$s</string>
     <string name="mqtt_cert_trust">Faire confiance à ce certificat</string>
     <string name="mqtt_cert_trusted">Le certificat propre au broker est accepté : %1$s</string>
@@ -520,8 +534,13 @@
     <string name="signed_only_off">Les commandes non signées sont acceptées : quiconque a accès au broker peut commander cette tablette.</string>
     <string name="signature_key_title">Clé pour Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant peut déverrouiller</string>
-    <string name="lock_remote_unlock_hint">Désactivé : le verrou ne s\'ouvre qu\'avec le schéma. Home Assistant peut toujours verrouiller.</string>
+    <string name="lock_remote_unlock_hint">Sans cette option, le verrou ne s\'ouvre qu\'avec le schéma. Home Assistant peut verrouiller dans tous les cas.</string>
     <string name="mqtt_cert_changed">Le broker présente un autre certificat que celui que vous avez accepté. Si vous ne l\'avez pas remplacé vous-même, quelqu\'un écoute peut-être : ne l\'acceptez pas. Nouvelle empreinte : %1$s</string>
+    <string name="phone_cert_unknown">Le standard téléphonique présente un certificat qu\'il a créé lui-même. Comparez cette empreinte avec celle de votre standard téléphonique avant de l\'accepter : %1$s</string>
+    <string name="phone_cert_changed">Le standard téléphonique présente un autre certificat que celui que vous avez accepté. Si vous ne l\'avez pas remplacé vous-même, quelqu\'un écoute peut-être : ne l\'acceptez pas. Nouvelle empreinte : %1$s</string>
+    <string name="phone_cert_trusted">Le certificat propre au standard téléphonique est accepté : %1$s</string>
+    <string name="phone_cert_authority">Le certificat du standard téléphonique vient d\'une autorité qu\'Android ne connaît pas, a été établi pour une autre adresse ou a expiré. Installez le certificat de l\'autorité dans les paramètres d\'Android, saisissez l\'adresse indiquée dans le certificat, puis désactivez et réactivez le téléphone. Empreinte : %1$s</string>
+    <string name="phone_cert_expired">Le certificat du standard téléphonique a expiré ou n\'est pas encore valable. Renouvelez-le et vérifiez la date de la tablette. Empreinte : %1$s</string>
     <string name="certificate_unknown">Android ne fait pas confiance au certificat de %1$s. S\'il vient de votre propre autorité, installez le certificat de celle-ci dans les paramètres d\'Android (Sécurité → Chiffrement et identifiants → Installer un certificat → Certificat CA). Accepter le certificat du broker ne suffit pas pour cette adresse.</string>
     <string name="certificate_date">Le certificat de %1$s a expiré ou n\'est pas encore valide. Vérifiez la date et l\'heure de cet appareil, sinon renouvelez le certificat sur le serveur.</string>
     <string name="certificate_name">Le certificat de %1$s a été émis pour un autre nom. Vérifiez l\'adresse ou configurez sur le serveur un certificat qui contient ce nom.</string>
@@ -601,4 +620,21 @@
     <string name="entity_last_boot">Dernier démarrage</string>
     <string name="entity_version">Version du lanceur</string>
     <string name="entity_foreground_app">Application au premier plan</string>
+    <string name="intercom">Interphone</string>
+    <string name="intercom_hint">Home Assistant peut faire sonner ici une porte ou un autre panneau, avec son image, le son dans les deux sens et des boutons. Le microphone ne s\'ouvre que lorsque quelqu\'un touche « Répondre » ou appelle d\'ici, et seulement jusqu\'à ce qu\'il raccroche.</string>
+    <string name="intercom_enabled">Interphone via Home Assistant</string>
+    <string name="intercom_needs_signature">Ne fonctionne que si la tablette n\'accepte que des commandes signées. Sinon, toute personne ayant accès au broker pourrait sonner sous un faux nom et écouter.</string>
+    <string name="intercom_unavailable">Impossible sur cette tablette : l\'interphone a besoin d\'un processeur ARM.</string>
+    <string name="intercom_no_microphone">Le lanceur ne peut pas utiliser le microphone : tu entends l\'autre côté, mais il ne t\'entend pas.</string>
+    <string name="intercom_connecting">Connexion …</string>
+    <string name="intercom_listen_only">Tu peux entendre, mais pas parler.</string>
+    <string name="intercom_no_sound">Aucun son d\'ici.</string>
+    <string name="intercom_unanswered">Personne n\'a répondu</string>
+    <string name="intercom_busy">Occupé</string>
+    <string name="intercom_declined">Refusé</string>
+    <string name="intercom_failed">Pas de connexion</string>
+    <string name="intercom_merge">Réunir</string>
+    <string name="intercom_away">L\'autre côté vous a mis en attente.</string>
+    <string name="entity_intercom">Interphone</string>
+    <string name="entity_intercom_event">Événement de l\'interphone</string>
 </resources>

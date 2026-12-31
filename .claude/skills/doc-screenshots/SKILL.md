@@ -30,7 +30,9 @@ test-backend skill.
 . .claude/skills/tablet/tablet.sh; export KIO_SHOTS=<scratchpad>/d; mkdir -p "$KIO_SHOTS"
 save_config "$KIO_SHOTS/before.json"
 wake; lang en-GB null
-pub config/set '{"tiles":[…system apps…],"sip_door_buttons":["Front door=#1","Garage=#2","Light=#3"],"sip_targets":["Kitchen=600","Office=601"]}'
+pub config/set '{"tiles":[…system apps…]}'
+# Door buttons ("Front door=#1", "Garage=#2", "Light=#3") and call targets ("Kitchen=600", "Office=601") are
+# tablet-only: enter them in Settings → Telephone on the screen, and put the old ones back there afterwards.
 pub alarm/set '{"id":"doc1","name":"Work","time":"06:45","days":["mon","tue","wed","thu","fri"],"enabled":true}'
 ```
 
@@ -38,8 +40,11 @@ pub alarm/set '{"id":"doc1","name":"Work","time":"06:45","days":["mon","tue","we
 |---|---|
 | `home.png` | `tiles` |
 | `clock-<style>.png` | `clock forest` … for all eight styles; `photos` needs pictures made for this (no private photos, nothing with a logo), uploaded on the setup page or in a folder |
+| `clock-items.png` | Four clocks at half size on one picture, each with three items sent to `clock/item` (`docs/homeassistant.md`, Items on the clock); remove them by `id` afterwards |
 | `lock-pattern.png` | `clock forest`, tap the clock, wait one second (later the pad fades) |
-| `message.png` | `pub notify` with a title, a text and two actions; remove it with the same id and an empty message |
+| `message.png` | On a clock, so that no app icons show: two `pub notify`, one of them with `progress`, each with a title, a text and two actions; remove them with the same ids and an empty message |
+| `cameras.png` | A `notify` with three cameras of the test Home Assistant, a countdown and two answers. The cameras show generated pictures (`-loop 1 -i picture.png` in `dev/.data/cameras/mediamtx.yml`; put the file back afterwards), never a real camera |
+| `quick-panel.png` | Swipe down from the top edge on the start page. What plays is invented: `POST /api/states/media_player.kitchen` in the test Home Assistant and `player_entity` |
 | `home-timers.png` | two `pub timer/set`, then `tiles` |
 | `alarms.png` | tap **Alarm** in the head line |
 | `call-ringing.png`, `call-active.png` | door call from the test backend, then `pub call/command answer` |

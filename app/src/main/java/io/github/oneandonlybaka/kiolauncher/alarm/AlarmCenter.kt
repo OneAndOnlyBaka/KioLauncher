@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.alarm
 
-import android.content.Context
 import io.github.oneandonlybaka.kiolauncher.data.replaceWith
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -11,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -23,6 +23,34 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
+/** What `alarm/command` asks for. */
+internal sealed interface AlarmCommand {
+    data object Snooze : AlarmCommand
+
+    /** Without [id] for what rings or, if nothing does, for every snoozed alarm, see [AlarmEnds.dismissed]. */
+    data class Dismiss(val id: String?) : AlarmCommand
+
+    companion object {
+        /**
+         * `{"command":"snooze"}`, `{"command":"dismiss"}` or `{"command":"dismiss","id":"weekdays"}`; a plain word
+         * works too. Null if it is none of them.
+         */
+        fun parse(payload: String): AlarmCommand? {
+            val json = runCatching { Json.parseToJsonElement(payload) as? JsonObject }.getOrNull()
+            val command = (json?.get("command") as? JsonPrimitive)?.content ?: payload.trim()
+            return when (command.lowercase()) {
+                "snooze" -> Snooze
+                // An id that cannot be one is refused and not passed over: the command would stop another alarm.
+                "dismiss", "stop", "off" -> when (val id = json?.get("id")) {
+                    null, JsonNull -> Dismiss(null)
+                    else -> (id as? JsonPrimitive)?.takeIf { it.isString && Alarm.isValidId(it.content) }?.let { Dismiss(it.content) }
+                }
+                else -> null
+            }
+        }
+    }
+}
+
 /** The alarm that rings next and when. [snoozed] marks a snoozed alarm coming back. */
 data class NextAlarm(val alarm: Alarm, val at: LocalDateTime, val snoozed: Boolean) {
     /** Whether the head line and the clock show it: an alarm days away only distracts there. */
@@ -33,25 +61,59 @@ data class NextAlarm(val alarm: Alarm, val at: LocalDateTime, val snoozed: Boole
     }
 }
 
+/** How an alarm that rings ends without anybody having answered it, and the event that reports it. */
+internal enum class AlarmEnd(val event: String) { COMES_BACK("snoozed"), GIVES_UP("dismissed") }
+
+/** What [AlarmCenter] decides about alarms that end; apart from it, so that it can be tested without a tablet. */
+internal object AlarmEnds {
+    /** Not for ever: perhaps nobody is at home. */
+    const val MAX_RETURNS = 2
+
+    /**
+     * The alarms a "dismiss" ends, of the one that rings ([ringing]) and those waiting to come back ([snoozed]).
+     * Without [id] it is for what rings; only if nothing does, for every snooze: a snoozed alarm is not always the
+     * next one, and would come back although it was switched off. Alarms that have not rung are never among them.
+     */
+    fun dismissed(id: String?, ringing: String?, snoozed: Set<String>): Set<String> = when {
+        id != null -> setOfNotNull(id.takeIf { it == ringing || it in snoozed })
+        ringing != null -> setOf(ringing)
+        else -> snoozed
+    }
+
+    /** What becomes of [alarm] when nobody answered it, having come back [returns] times for that reason already. */
+    fun unanswered(alarm: Alarm, returns: Int): AlarmEnd =
+        if (alarm.insist && returns < MAX_RETURNS) AlarmEnd.COMES_BACK else AlarmEnd.GIVES_UP
+
+    /**
+     * What becomes of the alarm that rings as [due] starts to: it makes way as if nobody had answered it to the
+     * end, so that Home Assistant hears of its end and oversleep protection is not lost. Null if nothing rings, or
+     * if it is the same alarm, which just rings on.
+     */
+    fun displaced(ringing: Alarm?, due: Alarm, returns: Int): AlarmEnd? =
+        ringing?.takeIf { it.id != due.id }?.let { unanswered(it, returns) }
+}
+
 /**
  * The launcher's own alarm clock. Alarms live in a file on the tablet and are scheduled with
  * Android's alarm service, so they ring without Home Assistant, without Wi-Fi and after a restart.
  *
  * An alarm nobody answers falls silent after a while. One with [Alarm.insist] first gets [insisting],
- * and then comes back a few times as if it had been snoozed.
+ * and then comes back a few times as if it had been snoozed. One that still rings when another becomes due
+ * ends the same way, see [AlarmEnds.displaced].
  *
  * [onEvent] reports "ringing", "unanswered", "snoozed" and "dismissed"; [onRing] is called when an alarm starts.
  */
 class AlarmCenter(
-    context: Context,
+    /** Where the alarms are kept. */
+    private val file: File,
     private val scope: CoroutineScope,
     private val wakeups: Wakeups,
     private val onEvent: (type: String, alarm: Alarm) -> Unit,
     private val onRing: (Alarm) -> Unit,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val zoneNow: () -> ZoneId = ZoneId::systemDefault,
 ) {
-    private val file = File(context.filesDir, "alarms.json")
-    private val zone get() = ZoneId.systemDefault()
+    private val zone get() = zoneNow()
 
     private val _alarms = MutableStateFlow<List<Alarm>>(emptyList())
     val alarms: StateFlow<List<Alarm>> = _alarms
@@ -93,14 +155,14 @@ class AlarmCenter(
     @Synchronized
     fun check() {
         val nowMillis = clock()
-        val now = local(nowMillis)
-        val from = local(checkedUntil)
+        // In moments, not in clock times: those jump when summer time begins or ends, see [AlarmSchedule.next].
+        val now = Instant.ofEpochMilli(nowMillis)
+        val from = Instant.ofEpochMilli(checkedUntil)
         var due: Alarm? = null
         var dueAt = Long.MIN_VALUE
 
         for (alarm in _alarms.value) {
-            val at = AlarmSchedule.next(alarm, from)?.takeIf { !it.isAfter(now) } ?: continue
-            val millis = at.atZone(zone).toInstant().toEpochMilli()
+            val millis = AlarmSchedule.dueAt(alarm, from, now, zone)?.toEpochMilli() ?: continue
             if (millis > dueAt) {
                 due = alarm
                 dueAt = millis
@@ -119,8 +181,8 @@ class AlarmCenter(
 
         // One-off alarms that just rang switch themselves off; old skip dates are forgotten.
         _alarms.value = _alarms.value.map { alarm ->
-            val rang = !alarm.repeating && alarm.enabled && AlarmSchedule.next(alarm, from)?.isAfter(now) == false
-            AlarmSchedule.settle(if (rang) alarm.copy(enabled = false) else alarm, now)
+            val rang = !alarm.repeating && AlarmSchedule.dueAt(alarm, from, now, zone) != null
+            AlarmSchedule.settle(if (rang) alarm.copy(enabled = false) else alarm, now, zone)
         }
 
         // An alarm missed by more than a few minutes (tablet was off) is not rung late.
@@ -129,7 +191,17 @@ class AlarmCenter(
         schedule()
     }
 
+    /** One alarm makes way for another: whoever looks on is not to believe in between that it is quiet. */
+    private var givingWay = false
+
     private fun ring(alarm: Alarm) {
+        val before = _ringing.value
+        givingWay = true
+        try {
+            AlarmEnds.displaced(before, alarm, returns[before?.id] ?: 0)?.let { end(before!!, it) }
+        } finally {
+            givingWay = false
+        }
         // Before the alarm itself, so that music is not started only to be cut off.
         _insisting.value = alarm.insist && alarm.id in returns
         _ringing.value = alarm
@@ -154,12 +226,17 @@ class AlarmCenter(
     @Synchronized
     private fun giveUp(alarm: Alarm) {
         if (_ringing.value !== alarm) return
-        val before = returns[alarm.id] ?: 0
-        if (alarm.insist && before < MAX_RETURNS) {
-            comeBack(alarm)
-            returns = returns + (alarm.id to before + 1)
-        } else {
-            dismiss()
+        end(alarm, AlarmEnds.unanswered(alarm, returns[alarm.id] ?: 0))
+    }
+
+    private fun end(alarm: Alarm, end: AlarmEnd) {
+        when (end) {
+            AlarmEnd.COMES_BACK -> {
+                val before = returns[alarm.id] ?: 0
+                comeBack(alarm)
+                returns = returns + (alarm.id to before + 1)
+            }
+            AlarmEnd.GIVES_UP -> dismiss(alarm.id)
         }
     }
 
@@ -170,26 +247,35 @@ class AlarmCenter(
         comeBack(alarm)
     }
 
-    private fun comeBack(alarm: Alarm) {
+    private fun fallSilent() {
+        if (givingWay) return
         _ringing.value = null
         _insisting.value = false
         silence?.cancel()
+    }
+
+    private fun comeBack(alarm: Alarm) {
+        fallSilent()
         snoozed = snoozed + (alarm.id to clock() + alarm.snoozeMinutes * MINUTE_MS)
         onEvent("snoozed", alarm)
         save()
         schedule()
     }
 
-    /** Stops the ringing alarm, or cancels a snoozed one that is waiting to come back. */
+    /**
+     * Stops the ringing alarm; if none rings, every snoozed one that is waiting to come back. With [id] that
+     * alarm only, see [AlarmEnds.dismissed].
+     */
     @Synchronized
-    fun dismiss() {
-        val alarm = _ringing.value ?: _next.value?.takeIf { it.snoozed }?.alarm ?: return
-        _ringing.value = null
-        _insisting.value = false
-        silence?.cancel()
-        snoozed = snoozed - alarm.id
-        returns = returns - alarm.id
-        onEvent("dismissed", alarm)
+    fun dismiss(id: String? = null) {
+        val rang = _ringing.value
+        val ids = AlarmEnds.dismissed(id, rang?.id, snoozed.keys)
+        if (ids.isEmpty()) return
+        val ended = ids.mapNotNull { one -> rang?.takeIf { it.id == one } ?: _alarms.value.firstOrNull { it.id == one } }
+        if (rang?.id in ids) fallSilent()
+        snoozed = snoozed - ids
+        returns = returns - ids
+        ended.forEach { onEvent("dismissed", it) }
         save()
         schedule()
     }
@@ -259,7 +345,7 @@ class AlarmCenter(
     /** Leaves out the next occurrence of a repeating alarm, or takes that back. */
     fun skipNext(id: String, skip: Boolean) = edit(id) { alarm ->
         if (!skip) alarm.copy(skip = null)
-        else alarm.copy(skip = AlarmSchedule.next(alarm.copy(enabled = true, skip = null), local(clock()))?.toLocalDate())
+        else alarm.copy(skip = AlarmSchedule.next(alarm.copy(enabled = true, skip = null), Instant.ofEpochMilli(clock()), zone)?.toLocalDate())
     }
 
     /** The repeating alarms [ids] stay silent during [pause], and no others do. */
@@ -291,7 +377,7 @@ class AlarmCenter(
         val json = runCatching { Json.parseToJsonElement(payload) as? JsonObject }.getOrNull()
             ?: return listOf("expected a JSON object")
         val id = (json["id"] as? JsonPrimitive)?.content
-        if ((json["delete"] as? JsonPrimitive)?.booleanOrNull == true) {
+        if (AlarmJson.deletes(json)) {
             if (id == null) return listOf("id: missing")
             delete(id)
             return emptyList()
@@ -299,10 +385,13 @@ class AlarmCenter(
         val skip = (json["skip_next"] as? JsonPrimitive)?.booleanOrNull
         val base = _alarms.value.firstOrNull { it.id == id }
         val result = AlarmJson.merge(base, JsonObject(json - "skip_next"))
-        val alarm = result.alarm ?: return result.errors
+        val merged = result.alarm ?: return result.errors
+        // Decided here and not in [AlarmJson]: the stored alarms and a backup are read with it too, and may name a file.
+        val toneAllowed = RemoteTone.allowed(merged.tone, stored = base?.tone.orEmpty())
+        val alarm = if (toneAllowed) merged else merged.copy(tone = base?.tone.orEmpty())
         if (!upsert(alarm)) return listOf("too many alarms")
         if (skip != null) skipNext(alarm.id, skip)
-        return result.errors
+        return if (toneAllowed) result.errors else result.errors + "tone: only a sound of the tablet's own, see the alarm's sound in Home Assistant"
     }
 
     /** A vacation from Home Assistant, see [VacationCommand.parse]. Returns what was wrong with the message. */
@@ -326,28 +415,26 @@ class AlarmCenter(
         return emptyList()
     }
 
-    /** `{"command":"snooze"}` or `{"command":"dismiss"}`; a plain word works too. Returns whether it was a command. */
+    /** See [AlarmCommand.parse]. Returns whether it was a command. */
     fun handleCommand(payload: String): Boolean {
-        val command = runCatching { ((Json.parseToJsonElement(payload) as? JsonObject)?.get("command") as? JsonPrimitive)?.content }
-            .getOrNull() ?: payload.trim()
-        when (command.lowercase()) {
-            "snooze" -> snooze()
-            "dismiss", "stop", "off" -> dismiss()
-            else -> return false
+        when (val command = AlarmCommand.parse(payload) ?: return false) {
+            AlarmCommand.Snooze -> snooze()
+            is AlarmCommand.Dismiss -> dismiss(command.id)
         }
         return true
     }
 
     private fun schedule() {
         val now = clock()
-        val regular = AlarmSchedule.next(_alarms.value, local(now))?.let { (alarm, at) -> NextAlarm(alarm, at, snoozed = false) }
+        val regular = AlarmSchedule.next(_alarms.value, Instant.ofEpochMilli(now), zone)
+            ?.let { (alarm, at) -> NextAlarm(alarm, local(at.toEpochMilli()), snoozed = false) to at.toEpochMilli() }
         val back = snoozed.minByOrNull { it.value }?.let { (id, at) ->
-            _alarms.value.firstOrNull { it.id == id }?.let { NextAlarm(it, local(at), snoozed = true) }
+            _alarms.value.firstOrNull { it.id == id }?.let { NextAlarm(it, local(at), snoozed = true) to at }
         }
-        val next = listOfNotNull(regular, back).minByOrNull { it.at }
-        _next.value = next
+        val next = listOfNotNull(regular, back).minByOrNull { it.second }
+        _next.value = next?.first
         _pausedUntil.value = AlarmSchedule.pausedUntil(_alarms.value, local(now).toLocalDate())
-        wakeups.set(Wakeups.SLOT_ALARM, next?.at?.atZone(zone)?.toInstant()?.toEpochMilli(), asAlarmClock = true)
+        wakeups.set(Wakeups.SLOT_ALARM, next?.second, asAlarmClock = true)
     }
 
     private fun local(millis: Long): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), zone)
@@ -378,9 +465,6 @@ class AlarmCenter(
         const val MISSED_AFTER_MS = 10 * MINUTE_MS
         const val SILENCE_AFTER_MS = 10 * MINUTE_MS
         const val UNANSWERED_AFTER_MS = 3 * MINUTE_MS
-
-        /** Not for ever: perhaps nobody is at home. */
-        const val MAX_RETURNS = 2
         val BY_TIME = compareBy<Alarm>({ it.hour }, { it.minute }, { it.id })
         const val LOOK_BACK_MS = 24 * 60 * MINUTE_MS
     }

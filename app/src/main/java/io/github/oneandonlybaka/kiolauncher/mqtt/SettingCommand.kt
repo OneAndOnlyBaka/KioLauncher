@@ -17,10 +17,11 @@ typealias ConfigChange = (Config) -> Config
 /**
  * The settings that have an entity of their own in Home Assistant and arrive on `set/<key>`.
  * Whether remote settings are allowed at all is decided by the caller. The dashboard address is
- * not among them: it is checked against what is stored, see [HaBridge].
+ * not among them: it is checked against what is stored, see [HaCommands].
  */
 object SettingCommand {
     private val CLOCK_LINE_KEYS = (1..Keys.CLOCK_LINES).map(Keys::clockLine).toSet()
+    private val PLAIN_NUMBER = Regex("[0-9]+(\\.[0-9]+)?")
 
     /** The change [value] makes; null if [key] is no such setting or the value is not accepted. */
     fun parse(key: String, value: String): ConfigChange? = when (key) {
@@ -45,8 +46,12 @@ object SettingCommand {
     private fun <T> choice(entries: List<T>, id: (T) -> String, value: String, set: Config.(T) -> Config): ConfigChange? =
         entries.firstOrNull { id(it) == value }?.let { chosen -> change { set(chosen) } }
 
-    /** Home Assistant sends the value of a number entity with a decimal point. */
-    private fun seconds(value: String): Int? = value.trim().toDoubleOrNull()?.toInt()
+    /**
+     * Home Assistant sends the value of a number entity with a decimal point. "NaN" and what is just below zero
+     * are no times: cut to a whole number they would be 0, which stands for "never". Figures and one point only:
+     * Java would read `0x1p4`, `30d` and `1e1` as numbers too.
+     */
+    private fun seconds(value: String): Int? = value.trim().takeIf(PLAIN_NUMBER::matches)?.toDoubleOrNull()?.toInt()
 
     private fun idleSeconds(value: String): Int? = seconds(value)?.takeIf { it in 0..Config.MAX_IDLE_SECONDS }
 

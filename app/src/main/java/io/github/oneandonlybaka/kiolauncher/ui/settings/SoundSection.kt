@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -17,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.alarm.Tone
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
@@ -26,10 +28,14 @@ import io.github.oneandonlybaka.kiolauncher.ui.clock.toneTitle
 
 /** The voice assistant, the music player and the sound of the timers. */
 @Composable
-internal fun SoundSection(form: SettingsFormState, tones: List<Tone>) {
+internal fun SoundSection(form: SettingsFormState, tones: List<Tone>, app: KioApp) {
     SectionTitle(stringResource(R.string.assist))
     Hint(stringResource(R.string.assist_hint))
     Assist(form)
+
+    SectionTitle(stringResource(R.string.intercom))
+    Hint(stringResource(R.string.intercom_hint))
+    Intercom(form, app)
 
     SectionTitle(stringResource(R.string.player))
     Player(autostart = form.playerAutostart, onAutostart = { form.playerAutostart = it })
@@ -64,6 +70,21 @@ private fun Assist(form: SettingsFormState) {
         SwitchRow(stringResource(R.string.assist_echo_cancel), form.assistEchoCancel) { form.assistEchoCancel = it }
         Hint(stringResource(R.string.assist_echo_cancel_hint))
     }
+}
+
+@Composable
+private fun Intercom(form: SettingsFormState, app: KioApp) {
+    val possible = remember { app.line.available }
+    // What is on can always be switched off.
+    SwitchRow(stringResource(R.string.intercom_enabled), form.intercomEnabled, enabled = possible || form.intercomEnabled) { form.intercomEnabled = it }
+    val problem = when {
+        !possible -> R.string.intercom_unavailable
+        !form.intercomEnabled -> return
+        !form.signedOnly -> R.string.intercom_needs_signature
+        !app.assist.hasMicrophone -> R.string.intercom_no_microphone
+        else -> return
+    }
+    Text(stringResource(problem), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 }
 
 @Composable

@@ -186,11 +186,11 @@ private fun SettingsPage(
                 vm.removeDeviceOwner()
                 host.deviceStatusChanged()
             },
-            onSave = { form, password, token, sipPassword ->
+            onSave = { form, typed ->
                 // The settings save by themselves and stay open; a permission is
                 // asked for at the moment the function that needs it is switched on.
                 val before = config
-                vm.saveSettings(form, password, token, sipPassword)
+                vm.saveSettings(form, typed)
                 askForNewPermission(vm, host, before, form)
             },
             onBack = onBack,
@@ -207,6 +207,7 @@ private fun SettingsPage(
 private fun askForNewPermission(vm: HomeViewModel, host: LauncherHost, before: Config, form: Config) {
     if (form.assistEnabled && !before.assistEnabled && !vm.assist.hasMicrophone) host.askMicrophoneForAssist()
     else if (form.sipEnabled && !before.sipEnabled && !vm.assist.hasMicrophone) host.askMicrophoneForPhone()
+    else if (form.intercomEnabled && !before.intercomEnabled && !vm.assist.hasMicrophone) host.askMicrophoneForPhone()
     else if (form.motionEnabled && !before.motionEnabled && !vm.motion.hasPermission) host.askCamera()
 }
 

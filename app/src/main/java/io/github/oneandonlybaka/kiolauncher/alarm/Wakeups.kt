@@ -11,15 +11,26 @@ import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.MainActivity
 
 /**
- * Asks Android to wake the launcher at a given time, also from deep sleep. Each [slot] holds one
- * pending wake-up; setting it again replaces the previous one.
+ * Wakes the launcher at a given time. Each slot holds one pending wake-up; setting it again replaces the
+ * previous one. An interface, so that alarms and timers are tested without a tablet.
  */
-class Wakeups(context: Context) {
+fun interface Wakeups {
+    /** [asAlarmClock] announces the time to the system as the next alarm (status bar icon, most reliable). */
+    fun set(slot: Int, atMillis: Long?, asAlarmClock: Boolean)
+
+    companion object {
+        const val SLOT_ALARM = 1
+        const val SLOT_TIMER = 2
+        const val SLOT_SLEEP = 3
+    }
+}
+
+/** Asks Android's alarm service, which wakes the tablet also from deep sleep. */
+class AndroidWakeups(context: Context) : Wakeups {
     private val context = context.applicationContext
     private val manager = context.getSystemService(AlarmManager::class.java)
 
-    /** [asAlarmClock] announces the time to the system as the next alarm (status bar icon, most reliable). */
-    fun set(slot: Int, atMillis: Long?, asAlarmClock: Boolean) {
+    override fun set(slot: Int, atMillis: Long?, asAlarmClock: Boolean) {
         val fire = PendingIntent.getBroadcast(
             context, slot, Intent(context, RingReceiver::class.java).setAction("io.github.oneandonlybaka.kiolauncher.RING_$slot"),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
@@ -39,12 +50,6 @@ class Wakeups(context: Context) {
                 else -> manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, fire)
             }
         }
-    }
-
-    companion object {
-        const val SLOT_ALARM = 1
-        const val SLOT_TIMER = 2
-        const val SLOT_SLEEP = 3
     }
 }
 

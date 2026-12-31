@@ -4,21 +4,28 @@ package io.github.oneandonlybaka.kiolauncher.mqtt
 import android.content.Context
 import io.github.oneandonlybaka.kiolauncher.R
 
+/** The names of entities in the language of the tablet. */
+internal interface Names {
+    /** Null for an entity without a translated name. */
+    fun of(key: String): String?
+    fun alarm(name: String): String
+    fun alarmSound(name: String): String
+}
+
 /**
  * What the entities are called in Home Assistant: the words of the tablet's language. Their ids
  * there are built from the English names in [Discovery] and stay the same in every language.
  */
-class EntityNames(private val context: Context) {
-    /** Null for an entity without a translated name. */
-    fun of(key: String): String? {
+internal class EntityNames(private val context: Context) : Names {
+    override fun of(key: String): String? {
         NAMES[key]?.let { return context.getString(it) }
         val line = key.removePrefix(Keys.CLOCK_LINE_PREFIX).toIntOrNull()?.takeIf { key == Keys.clockLine(it) } ?: return null
         return context.getString(R.string.entity_clock_line, line)
     }
 
-    fun alarm(name: String): String = context.getString(R.string.entity_alarm, name)
+    override fun alarm(name: String): String = context.getString(R.string.entity_alarm, name)
 
-    fun alarmSound(name: String): String = context.getString(R.string.entity_alarm_sound, name)
+    override fun alarmSound(name: String): String = context.getString(R.string.entity_alarm_sound, name)
 
     companion object {
         internal val NAMES = mapOf(
@@ -59,6 +66,8 @@ class EntityNames(private val context: Context) {
             Keys.PHONE to R.string.entity_phone,
             Keys.CALL_ANSWER to R.string.entity_call_answer,
             Keys.CALL_HANG_UP to R.string.entity_call_hang_up,
+            Keys.INTERCOM to R.string.entity_intercom,
+            Keys.INTERCOM_EVENT to R.string.entity_intercom_event,
             Keys.NEXT_ALARM to R.string.entity_next_alarm,
             Keys.ALARMS_PAUSED to R.string.entity_alarms_paused,
             Keys.ALARM_EVENT to R.string.entity_alarm_event,

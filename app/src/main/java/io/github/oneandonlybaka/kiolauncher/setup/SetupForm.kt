@@ -13,7 +13,10 @@ import io.github.oneandonlybaka.kiolauncher.data.DashboardUrl
 import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.Plaintext
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
+import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.CertPin
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCert
+import io.github.oneandonlybaka.kiolauncher.sip.PhoneCertificate
 import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
@@ -24,7 +27,6 @@ import io.github.oneandonlybaka.kiolauncher.ui.settings.colorThemeLabel
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /** The areas of the settings, as on the tablet; each is a page with a form of its own. */
@@ -36,7 +38,12 @@ internal enum class SetupSection(val path: String, @param:StringRes val title: I
     Lock("/lock", R.string.settings_lock),
     Sound("/sound", R.string.settings_sound),
     Phone("/phone", R.string.phone),
-    Device("/device", R.string.settings_device),
+    Device("/device", R.string.settings_device);
+
+    companion object {
+        /** The areas the page offers: as on the tablet, the telephone only while its app is installed. */
+        fun shown(phoneInstalled: Boolean): List<SetupSection> = entries.filter { it != Phone || phoneInstalled }
+    }
 }
 
 /** What there is to choose from on this tablet. A setting for something it does not have is not offered. */
@@ -51,14 +58,20 @@ data class SetupOffer(
     val hasProximity: Boolean = false,
     val hasCamera: Boolean = false,
     val hasPattern: Boolean = false,
+    /** Whether the telephone app is installed. */
+    val hasPhone: Boolean = false,
+    /** Whether the intercom works on this tablet. */
+    val hasIntercom: Boolean = false,
     /** Fingerprint of the certificate the broker shows, if it is one nobody has accepted. */
     val brokerCertificate: String? = null,
+    /** The certificate over which signing in at the telephone system fails. */
+    val phoneCertificate: PhoneCertificate? = null,
     val hasMicrophonePermission: Boolean = true,
     val hasCameraPermission: Boolean = true,
 ) {
     /** Whether something is switched on that Android does not allow yet. Only somebody at the tablet can. */
     fun lacksPermission(config: Config) =
-        (config.assistEnabled || config.sipEnabled) && !hasMicrophonePermission || config.motionEnabled && !hasCameraPermission
+        (config.assistEnabled || config.sipEnabled || config.intercomEnabled) && !hasMicrophonePermission || config.motionEnabled && !hasCameraPermission
 }
 
 /** A text of the launcher, or one that comes from the tablet, such as the name of a sound. */
@@ -100,18 +113,20 @@ internal object SetupForm {
     const val MQTT_PASSWORD = "mqtt_password"
     const val HA_TOKEN = "ha_token"
     const val SIP_PASSWORD = "sip_password"
+    const val DOOR_CAMERA_PASSWORD = "door_camera_password"
 
     /** What the page never sends back to the browser. */
-    val SECRETS = setOf(MQTT_PASSWORD, HA_TOKEN, SIP_PASSWORD)
+    val SECRETS = setOf(MQTT_PASSWORD, HA_TOKEN, SIP_PASSWORD, DOOR_CAMERA_PASSWORD)
+    private const val BRIGHTNESS_MIN = "auto_brightness_min"
     private const val BRIGHTNESS_MAX = "auto_brightness_max"
 
     private val SIP_TRANSPORTS = listOf("udp", "tcp", "tls")
-    private const val MAX_NAME = 64
-    private const val MAX_HOST = 255
-    private const val MAX_USER = 255
+    internal const val MAX_NAME = 64
+    internal const val MAX_HOST = 255
+    internal const val MAX_USER = 255
     private const val MAX_PASSWORD = 1024
     private const val MAX_TOKEN = 4096
-    private const val MAX_DOOR_NUMBER = 64
+    internal const val MAX_DOOR_NUMBER = 64
     private const val MAX_LINE = 2_000
     private const val MAX_LINES = 50
     private const val CLOCK_LINES = 3
@@ -149,7 +164,9 @@ internal object SetupForm {
             val next = if (allowed) field.write(config, value.trim()) else null
             if (next == null) errors += field.name else config = next
         }
-        if (section == SetupSection.Display && BRIGHTNESS_MAX in sent && config.autoBrightnessMax < config.autoBrightnessMin) errors += BRIGHTNESS_MAX
+        // Asked only where the two were on the page: a tablet without the sensor shows neither, whatever is stored.
+        val limits = rows(section, current, offer).any { it is SetupField && it.name == BRIGHTNESS_MAX } && (BRIGHTNESS_MIN in sent || BRIGHTNESS_MAX in sent)
+        if (limits && config.autoBrightnessMax < config.autoBrightnessMin) errors += BRIGHTNESS_MAX
         return if (errors.isEmpty()) Result(settled(current, config), secrets, errors) else Result(current, emptyMap(), errors)
     }
 
@@ -159,6 +176,7 @@ internal object SetupForm {
         val sameBroker = now.mqttTls && now.mqttHost == before.mqttHost && now.mqttPort == before.mqttPort
         return now.copy(
             mqttCertPin = if (sameBroker) now.mqttCertPin else "",
+            sipCert = PhoneCert.kept(before, now),
             haUrl = DashboardUrl.homeAssistant(now.haUrl, now.dashboardUrl, before),
         )
     }
@@ -168,9 +186,9 @@ internal object SetupForm {
         SetupSection.Home -> home(config, offer)
         SetupSection.Rest -> rest(config)
         SetupSection.Display -> display(offer)
-        SetupSection.Lock -> lock(offer)
+        SetupSection.Lock -> lock(config, offer)
         SetupSection.Sound -> sound(config, offer)
-        SetupSection.Phone -> phone()
+        SetupSection.Phone -> phone(config, offer)
         SetupSection.Device -> device(offer)
     }
 
@@ -303,7 +321,7 @@ internal object SetupForm {
         add(Heading(R.string.dimming))
         if (offer.hasLight) {
             add(flag("auto_brightness", R.string.auto_brightness, R.string.auto_brightness_hint) { it.autoBrightness })
-            add(number("auto_brightness_min", R.string.auto_brightness_min) { it.autoBrightnessMin })
+            add(number(BRIGHTNESS_MIN, R.string.auto_brightness_min) { it.autoBrightnessMin })
             add(number(BRIGHTNESS_MAX, R.string.auto_brightness_max) { it.autoBrightnessMax })
         }
         if (offer.hasProximity) add(flag("proximity_wake", R.string.proximity_wake) { it.proximityWake })
@@ -332,7 +350,7 @@ internal object SetupForm {
         add(choice("night_clock_color", R.string.setup_web_clock_color, same + COLORS) { it.nightClockColor?.id ?: SAME })
     }
 
-    private fun lock(offer: SetupOffer): List<SetupRow> = buildList {
+    private fun lock(config: Config, offer: SetupOffer): List<SetupRow> = buildList {
         add(Heading(R.string.pattern_lock))
         add(Note(Caption(R.string.pattern_lock_hint)))
         // The pattern itself is drawn at the tablet; without one there is nothing to switch on.
@@ -343,7 +361,7 @@ internal object SetupForm {
         add(Heading(R.string.lock_allowed))
         add(flag("timers_on_lock", R.string.timers_on_lock) { it.timersOnLock })
         add(flag("assist_when_locked", R.string.assist_when_locked) { it.assistWhenLocked })
-        add(switch("sip_answer_locked", R.string.phone_answer_locked, read = { it.sipAnswerLocked }) { copy(sipAnswerLocked = it) })
+        if (offer.hasPhone || config.intercomEnabled) add(switch("sip_answer_locked", R.string.phone_answer_locked, read = { it.sipAnswerLocked }) { copy(sipAnswerLocked = it) })
         add(switch("lock_remote_unlock", R.string.lock_remote_unlock, R.string.lock_remote_unlock_hint, { it.lockRemoteUnlock }) { copy(lockRemoteUnlock = it) })
     }
 
@@ -362,18 +380,43 @@ internal object SetupForm {
             read = { it.assistWakeWordModel.id },
         ) { c, id -> WakeWord.entries.firstOrNull { it.id == id }?.let { c.copy(assistWakeWordModel = it) } },
         flag("assist_echo_cancel", R.string.assist_echo_cancel, R.string.assist_echo_cancel_hint) { it.assistEchoCancel },
+        Heading(R.string.intercom),
+        Note(Caption(R.string.intercom_hint)),
+        if (offer.hasIntercom || config.intercomEnabled) {
+            switch("intercom_enabled", R.string.intercom_enabled, R.string.intercom_needs_signature, { it.intercomEnabled }) { copy(intercomEnabled = it) }
+        } else Note(Caption(R.string.intercom_unavailable)),
         Heading(R.string.player),
         flag("player_autostart", R.string.player_autostart) { it.playerAutostart },
         text("player_entity", R.string.assist_player_entity, R.string.assist_player_entity_hint) { it.playerEntity },
         Heading(R.string.timers),
-        choice(
+        SetupField(
             "timer_tone",
-            R.string.timer_tone,
-            withCurrent(listOf("" to Caption(R.string.tone_default)) + offer.tones.map { it.first to Caption(plain = it.second) }, config.timerTone, Caption(R.string.tone_file)),
-        ) { it.timerTone },
+            Caption(R.string.timer_tone),
+            FieldKind.Choice,
+            options = withCurrent(listOf("" to Caption(R.string.tone_default)) + offer.tones.map { it.first to Caption(plain = it.second) }, config.timerTone, Caption(R.string.tone_file)),
+            // Not by the rules for Home Assistant: whatever is on offer here is a sound of the tablet, wherever it lies.
+            read = { it.timerTone },
+        ) { c, text -> c.copy(timerTone = text) },
     )
 
-    private fun phone(): List<SetupRow> = listOf(
+    /** As for the broker: accepted by the fingerprint that was on the page. */
+    private fun phoneCertificate(accepted: String, shown: PhoneCertificate?): List<SetupRow> = buildList {
+        val fingerprint = shown?.let { PhoneCert.fingerprint(it.encoded) }.orEmpty()
+        if (shown != null) add(Note(Caption(PhoneCert.explanation(shown, accepted), listOf(fingerprint))))
+        if (shown != null && PhoneCert.acceptable(shown, accepted)) {
+            val choices = listOf("" to Caption(plain = "–"), fingerprint to Caption(R.string.mqtt_cert_trust))
+            add(
+                SetupField("sip_cert", Caption(R.string.mqtt_cert_trust), FieldKind.Choice, options = choices) { c, text ->
+                    if (text.isEmpty()) c else c.copy(sipCert = shown.encoded)
+                },
+            )
+        } else if (accepted.isNotEmpty()) {
+            add(Note(Caption(R.string.phone_cert_trusted, listOf(CertPin.short(PhoneCert.fingerprint(accepted))))))
+            add(switch("sip_cert_forget", R.string.mqtt_cert_forget, read = { false }) { if (it) copy(sipCert = "") else this })
+        }
+    }
+
+    private fun phone(config: Config, offer: SetupOffer): List<SetupRow> = listOf(
         Heading(R.string.phone),
         switch("sip_enabled", R.string.phone_enabled, read = { it.sipEnabled }) { copy(sipEnabled = it) },
         SetupField("sip_server", Caption(R.string.phone_server), FieldKind.Url, Caption(R.string.phone_server_hint), read = { it.sipServer }) { c, text ->
@@ -390,14 +433,24 @@ internal object SetupForm {
             options = SIP_TRANSPORTS.map { it to Caption(plain = it.uppercase()) },
             read = { it.sipTransport },
         ) { c, text -> c.copy(sipTransport = text) },
+        *(if (config.sipTransport == "tls") phoneCertificate(config.sipCert, PhoneCert.relevant(offer.phoneCertificate, config.sipServer, config.sipCert)) else emptyList()).toTypedArray(),
         SetupField("sip_door_number", Caption(R.string.phone_door_number), FieldKind.Text, Caption(R.string.phone_door_number_hint), read = { it.sipDoorNumber }) { c, text ->
             text.takeIf { it.length <= MAX_DOOR_NUMBER && it.none(Char::isWhitespace) }?.let { c.copy(sipDoorNumber = it) }
         },
         lines("sip_door_buttons", R.string.phone_door_buttons, R.string.phone_door_buttons_hint, { it.sipDoorButtons }) { entered ->
             entered.takeIf { DoorButton.parse(it).size == it.size }?.let { copy(sipDoorButtons = it) }
         },
+        SetupField("door_camera", Caption(R.string.door_camera), FieldKind.Url, Caption(R.string.door_camera_hint), read = { it.doorCamera }) { c, text ->
+            text.takeIf(DoorCameraAddress::isValid)?.let { c.copy(doorCamera = it) }
+        },
+        SetupField("door_camera_user", Caption(R.string.mqtt_user), FieldKind.Text, read = { it.doorCameraUser }) { c, text ->
+            text.takeIf { it.length <= DoorCameraAddress.MAX_NAME }?.let { c.copy(doorCameraUser = it) }
+        },
+        SetupField(DOOR_CAMERA_PASSWORD, Caption(R.string.mqtt_password), FieldKind.Secret),
         lines("sip_targets", R.string.phone_targets, R.string.phone_targets_hint, { it.sipTargets }) { entered ->
-            entered.takeIf { CallTarget.parse(it).size == it.size }?.let { copy(sipTargets = it) }
+            // No more and no longer than Home Assistant may send and a backup brings back.
+            entered.takeIf { it.size <= ConfigJson.MAX_CALL_TARGETS && it.all { line -> line.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } && CallTarget.parse(it).size == it.size }
+                ?.let { copy(sipTargets = it) }
         },
         switch("sip_remote_calls", R.string.phone_remote_calls, R.string.phone_remote_calls_hint, { it.sipRemoteCalls }) { copy(sipRemoteCalls = it) },
     )
@@ -470,5 +523,5 @@ internal object SetupForm {
 
     /** This with [key] set to [value] by the rules for Home Assistant; null if they do not allow it. */
     private fun Config.with(key: String, value: JsonElement): Config? =
-        ConfigJson.apply(this, JsonObject(mapOf(key to value)).toString()).takeIf { it.errors.isEmpty() }?.config
+        ConfigJson.one(this, key, value)
 }

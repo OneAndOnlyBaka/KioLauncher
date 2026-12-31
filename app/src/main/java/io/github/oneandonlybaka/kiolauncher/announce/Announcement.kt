@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.announce
 
+import io.github.oneandonlybaka.kiolauncher.data.HaPath
 import io.github.oneandonlybaka.kiolauncher.data.text
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -29,7 +30,12 @@ data class Announcement(
 ) {
     companion object {
         private const val MAX_MESSAGE = 1000
-        private const val MAX_URL = 1000
+
+        /** A language tag, or the id of a speech engine. */
+        private const val MAX_NAME = 100
+
+        /** Where Home Assistant keeps sounds; some of it is handed out only with the token. */
+        private val SOUND_PATHS = listOf("/local/", "/media/", "/api/tts_proxy/")
 
         fun parse(payload: String): Announcement? {
             val text = payload.trim()
@@ -38,7 +44,8 @@ data class Announcement(
             val json = runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
             fun string(key: String) = json.text(key)?.trim().orEmpty()
             val url = string("url")
-            if (url.isNotEmpty() && !validUrl(url)) return null
+            if (url.isNotEmpty() && !HaPath.isAddress(url)) return null
+            if (string("language").length > MAX_NAME || string("engine").length > MAX_NAME) return null
             val result = Announcement(
                 message = string("message").take(MAX_MESSAGE),
                 url = url,
@@ -51,12 +58,9 @@ data class Announcement(
             return result.takeIf { it.stop || it.message.isNotEmpty() || it.url.isNotEmpty() }
         }
 
-        private fun validUrl(url: String): Boolean {
-            if (url.length > MAX_URL || url.any { it.isWhitespace() || it.isISOControl() }) return false
-            return url.startsWith("http://") || url.startsWith("https://") || (url.startsWith("/") && !url.startsWith("//"))
-        }
+        /** Whether the access token may go along when the sound at [url] is fetched. */
+        fun tokenAllowed(url: String): Boolean = HaPath.tokenAllowed(url, SOUND_PATHS)
 
-        /** A path is taken from the Home Assistant server at [base]; a full address stays as it is. */
-        fun resolve(base: String, url: String): String = if (url.startsWith("/")) base.trimEnd('/') + url else url
+        fun resolve(base: String, url: String): String = HaPath.resolve(base, url)
     }
 }

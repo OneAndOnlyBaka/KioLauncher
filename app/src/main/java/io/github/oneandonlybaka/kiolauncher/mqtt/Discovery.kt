@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.mqtt
 
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomEvent
 import io.github.oneandonlybaka.kiolauncher.data.ClockColor
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
@@ -60,7 +61,9 @@ object Discovery {
         signature: Boolean = false,
         /** Whether everything Home Assistant sends is to be signed, see [SignatureFile]. */
         signed: Boolean = false,
-    ): List<Pair<String, String>> = Entities(topics, device, hidden, catalog, translate, signed).apply {
+        /** Whether the entities of [Keys.SIGNED_STATES] believe the tablet's signature only. */
+        signedStates: Boolean = false,
+    ): List<Pair<String, String>> = Entities(topics, device, hidden, catalog, translate, signed, signedStates).apply {
         dashboard()
         announcements()
         pageSwitching()
@@ -74,6 +77,7 @@ object Discovery {
         music(player)
         voiceAssistant()
         telephone()
+        intercom()
         alarmsAndTimers()
         messageResponse()
         power()
@@ -197,15 +201,28 @@ object Discovery {
         private val catalog: MutableList<Pair<String, String>>?,
         private val translate: (String) -> String?,
         private val signed: Boolean,
+        private val signedStates: Boolean,
     ) {
         val messages = ArrayList<Pair<String, String>>()
 
         private fun entity(component: String, key: String, name: String, extra: JsonObjectBuilder.() -> Unit) {
             val label = translate(key) ?: name
-            val message = message(topics, device, component, key, name, label, signed, extra)
+            val message = message(topics, device, component, key, name, label, signed) {
+                extra()
+                if (signedStates && key in Keys.SIGNED_STATES) believeSignedOnly(component, key)
+            }
             val hideable = component == "sensor" || component == "binary_sensor"
             if (hideable) catalog?.add(key to label)
             messages += if (hideable && key in hidden) message.first to "" else message
+        }
+
+        /** Takes the state from the signed topic. A refused message leaves the entity as it is: a lock and a binary sensor pass over an empty value, a sensor would show it. */
+        private fun JsonObjectBuilder.believeSignedOnly(component: String, key: String) {
+            val topic = topics.signedState(key)
+            put("state_topic", topic)
+            put("value_template", SignatureFile.state(topic, refused = if (component == "sensor") "this.state" else "''"))
+            put("json_attributes_topic", topic)
+            put("json_attributes_template", SignatureFile.stateTime(topic))
         }
 
         private fun sensor(
@@ -396,6 +413,11 @@ object Discovery {
             button(Keys.CALL_HANG_UP, "Hang up", "mdi:phone-hangup", commandTopic = topics.callCommand, payload = "hangup")
         }
 
+        fun intercom() {
+            sensor(Keys.INTERCOM, "Intercom", icon = "mdi:phone-in-talk")
+            event(Keys.INTERCOM_EVENT, "Intercom event", topics.intercomEvent, "mdi:doorbell", IntercomEvent.TYPES)
+        }
+
         fun alarmsAndTimers() {
             sensor(Keys.NEXT_ALARM, "Next alarm", deviceClass = "timestamp", icon = "mdi:alarm")
             sensor(Keys.ALARMS_PAUSED, "Alarms paused until", deviceClass = "date", icon = "mdi:alarm-off")
@@ -422,10 +444,10 @@ object Discovery {
             }
         }
 
-        /** Fires whenever a message is answered, dismissed or times out. */
+        /** Fires whenever a message is answered, dismissed, times out or has to make room for newer ones. */
         fun messageResponse() = event(
             Keys.NOTIFY_RESPONSE, "Message response", topics.notifyResponse, "mdi:message-reply-text",
-            listOf("action", "dismissed", "timeout"),
+            listOf("action", "dismissed", "timeout", "dropped"),
         )
 
         fun power() {

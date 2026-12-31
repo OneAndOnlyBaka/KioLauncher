@@ -18,12 +18,12 @@ Paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | A value decides where a secret or the microphone goes | Readable, not settable over MQTT: `LOCAL_ONLY` in `data/ConfigJson.kt` (the stored value coming back is accepted, so a whole configuration can be republished) | `ha_url`, `sip_door_number` |
 | An address Home Assistant should still be able to steer | Same server as one entered at the tablet: `DashboardUrl.remoteAllowed` | `dashboard_url` |
 | A command that is useful but dangerous | A switch that exists only at the tablet; decide the default by asking whether an existing automation breaks (then on) or whether it opens microphone or camera (then off) | `sipRemoteCalls` off, `lockRemoteUnlock` off (was on; existing tablets keep what is stored) |
-| Trust in something the tablet is shown | Accepted by a touch at the tablet, stored, dropped when what it belongs to changes | `mqttCertPin` |
+| Trust in something the tablet is shown | Accepted by a touch at the tablet, stored, dropped when what it belongs to changes | `mqttCertPin`, `sipCert` |
 | Nuisance | `mqtt/RateLimit.kt`, counted **after** parsing | `notify`, `announce`, `timer/set` |
 
 A tablet-only setting is a field in `data/Config.kt` with key, read and write in `data/Settings.kt`, a
 state and its place in `draft` in `ui/settings/SettingsFormState.kt`, texts in eight languages, and
-**nothing** in `ConfigJson`, `Discovery`, `SettingCommand`, `HaBridge` or `setup/SetupForm.kt`.
+**nothing** in `ConfigJson`, `Discovery`, `SettingCommand`, `HaCommands`, `HaEntities` or `setup/SetupForm.kt`.
 
 ## 2. Look for the way around before anybody else does
 
@@ -36,7 +36,7 @@ These were all real:
   in one JSON message or in two. `ConfigJson.apply` works through keys in order on the changing
   configuration.
 - **The second door.** The same key through `config/set` and through `set/<key>` in
-  `mqtt/HaBridge.kt`; the same setting on the setup page (`setup/SetupForm.kt` writes
+  `mqtt/HaCommands.kt`; the same setting on the setup page (`setup/SetupForm.kt` writes
   the fields of one area and keeps the rest; what a change must drop is dropped in `settled`).
 - **Check, then write.** A check against a remembered configuration followed by
   `settings.update` in a coroutine. Check inside `settings.update { … }`.

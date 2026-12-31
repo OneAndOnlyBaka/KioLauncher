@@ -44,6 +44,7 @@
     <string name="mqtt_status_off">Niet ingesteld.</string>
     <string name="mqtt_status_connecting">Verbinden…</string>
     <string name="mqtt_status_connected">Verbonden.</string>
+    <string name="mqtt_status_connected_old">Verbonden, via het oudere MQTT 3: aan deze broker kan niet worden gevraagd om te lange berichten tegen te houden.</string>
     <string name="mqtt_status_failed">Niet verbonden: %1$s. Er wordt automatisch opnieuw geprobeerd.</string>
     <string name="mqtt_status_plain">Niet verbonden: zonder versleuteling (TLS) kan iedereen in het netwerk het wachtwoord lezen. Schakel TLS in of sta onversleutelde verbindingen toe.</string>
     <string name="mqtt_status_short_offline">MQTT offline</string>
@@ -84,6 +85,7 @@
     <string name="pattern_too_short">Verbind minstens 4 punten</string>
     <string name="pattern_lock">Patroonvergrendeling</string>
     <string name="pattern_lock_hint">Vergrendelt de launcher wanneer het display uitgaat, na inactiviteit of vanuit Home Assistant. Beschermt ook deze instellingen. Houdt gasten en kinderen buiten; het vervangt geen apparaatversleuteling.</string>
+    <string name="lock_launcher_only">Op dit moment houdt de vergrendeling alleen de launcher dicht: andere apps en de Android-instellingen zijn nog bereikbaar via de systeembalken. Zet de toegankelijkheidsservice van KioLauncher aan om dat te sluiten.</string>
     <string name="pattern_lock_use">Patroonvergrendeling gebruiken</string>
     <string name="pattern_lock_none">Nog geen patroon ingesteld</string>
     <string name="pattern_set">Patroon instellen</string>
@@ -424,13 +426,13 @@
     <string name="news_photo_unreadable">Foto onleesbaar: %1$s</string>
     <string name="phone">Telefoon (SIP)</string>
     <string name="phone_enabled">Telefoon gebruiken</string>
-    <string name="phone_hint">Meldt de tablet aan bij een telefooncentrale (Asterisk, FRITZ!Box): oproepen, bijvoorbeeld van een deurpost, verschijnen dan in de launcher. Alleen geluid. Hiervoor moet de app “KioLauncher Phone” naast de launcher geïnstalleerd zijn.</string>
+    <string name="phone_hint">Meldt de tablet aan bij een telefooncentrale (Asterisk, FRITZ!Box): oproepen, bijvoorbeeld van een deurpost, verschijnen dan in de launcher. Alleen geluid.</string>
     <string name="phone_status_off">Niet aangemeld.</string>
     <string name="phone_status_connecting">Aanmelden …</string>
     <string name="phone_status_ready">Aangemeld.</string>
     <string name="phone_status_failed">Aanmelden mislukt: %1$s</string>
     <string name="phone_server">Adres van de telefooncentrale</string>
-    <string name="phone_server_hint">Met “:poort” als die niet 5060 is.</string>
+    <string name="phone_server_hint">Met “:poort” als het niet 5060 is, of 5061 met TLS.</string>
     <string name="phone_targets">Wie je kunt bellen</string>
     <string name="phone_targets_hint">Eén per regel als Naam=Nummer, bijvoorbeeld Voordeur=**610.</string>
     <string name="phone_answer_locked">Oproepen ook aannemen als de tablet vergrendeld is</string>
@@ -444,7 +446,9 @@
     <string name="call_door">Deur openen</string>
     <string name="call_mute">Microfoon uit</string>
     <string name="call_unmute">Microfoon aan</string>
+    <string name="call_muted">Je microfoon staat uit</string>
     <string name="call_locked">Ontgrendel de tablet om op te nemen.</string>
+    <string name="unlock">Ontgrendelen</string>
     <string name="setup_web_transport">Transport</string>
     <string name="setup_web_clock">Klok</string>
     <string name="setup_web_clock_color">Kleur van de klok</string>
@@ -460,6 +464,16 @@
     <string name="phone_door_number_hint">Het toestelnummer van de intercom op de telefooncentrale, bijvoorbeeld 20. Oproepen daarvan heten dan “Deurintercom”, en alleen daarbij verschijnen de knoppen hieronder.</string>
     <string name="phone_door_buttons">Knoppen voor de deurintercom</string>
     <string name="phone_door_buttons_hint">Eén per regel als Naam=Toetsen, bijvoorbeeld Voordeur=#1, Garage=#2, Licht=#3. Tijdens een gesprek stuurt de knop de toetstonen; onder “Bellen” belt hij de intercom daarvoor zelf even op.</string>
+    <string name="door_camera">Camera bij de deur</string>
+    <string name="door_camera_hint">Zichtbaar tijdens oproepen van de deurintercom. De tablet vraagt de camera rechtstreeks, bijvoorbeeld rtsp://camera.local/stream of http://camera.local/snapshot.jpg. Gebruikersnaam en wachtwoord horen in hun eigen velden, niet in het adres.</string>
+    <string name="door_camera_refused">De camera weigert gebruikersnaam en wachtwoord.</string>
+    <string name="door_camera_check">Beeld controleren</string>
+    <string name="door_camera_check_end">Beeld sluiten</string>
+    <string name="pictures_previous">Vorige beelden</string>
+    <string name="pictures_next">Volgende beelden</string>
+    <string name="pictures_none">Geen beeld. Er wordt opnieuw geprobeerd.</string>
+    <string name="pictures_unusable">Deze afbeelding kan niet worden getoond.</string>
+    <string name="pictures_no_access">Geen toegang tot Home Assistant. Controleer het adres en het toegangstoken in de instellingen.</string>
     <string name="call_door_station">Deurintercom</string>
     <string name="call_on_hold">In de wacht · %1$s</string>
     <string name="call_hold">In de wacht</string>
@@ -485,7 +499,7 @@
     <string name="ha_access_hint">Nodig voor de spraakassistent, het weer, wekkers met muziek, aankondigingen en de afgespeelde titel.</string>
     <string name="lock_allowed">Toegestaan bij vergrendeling</string>
     <string name="phone_remote_calls">Home Assistant mag bellen en oproepen aannemen</string>
-    <string name="phone_remote_calls_hint">Uit: via MQTT kan een gesprek worden beëindigd, in de wacht gezet en van deurcodes voorzien, maar niet gestart of aangenomen. Beide openen de microfoon: alleen inschakelen als geen onbekende je broker kan bereiken.</string>
+    <string name="phone_remote_calls_hint">Zolang dit uit staat, kan via MQTT een gesprek worden beëindigd, in de wacht gezet en van deurcodes voorzien, maar niet gestart of aangenomen. Beide openen de microfoon: alleen inschakelen als geen onbekende je broker kan bereiken.</string>
     <string name="mqtt_cert_unknown">Android kent het certificaat van de broker niet. Vergelijk deze vingerafdruk met die van je broker voordat je het accepteert: %1$s</string>
     <string name="mqtt_cert_trust">Dit certificaat vertrouwen</string>
     <string name="mqtt_cert_trusted">Het eigen certificaat van de broker wordt vertrouwd: %1$s</string>
@@ -520,8 +534,13 @@
     <string name="signed_only_off">Niet-ondertekende opdrachten worden aanvaard: wie toegang heeft tot de broker kan deze tablet bedienen.</string>
     <string name="signature_key_title">Sleutel voor Home Assistant</string>
     <string name="lock_remote_unlock">Home Assistant mag ontgrendelen</string>
-    <string name="lock_remote_unlock_hint">Uit: de vergrendeling opent alleen met het patroon. Home Assistant kan nog wel vergrendelen.</string>
+    <string name="lock_remote_unlock_hint">Staat dit uit, dan opent de vergrendeling alleen met het patroon. Vergrendelen kan Home Assistant altijd.</string>
     <string name="mqtt_cert_changed">De broker toont een ander certificaat dan het geaccepteerde. Als je het niet zelf hebt vervangen, luistert er misschien iemand mee: accepteer het dan niet. Nieuwe vingerafdruk: %1$s</string>
+    <string name="phone_cert_unknown">De telefooncentrale toont een certificaat dat ze zelf heeft gemaakt. Vergelijk deze vingerafdruk met die van je telefooncentrale voordat je het accepteert: %1$s</string>
+    <string name="phone_cert_changed">De telefooncentrale toont een ander certificaat dan het geaccepteerde. Als je het niet zelf hebt vervangen, luistert er misschien iemand mee: accepteer het dan niet. Nieuwe vingerafdruk: %1$s</string>
+    <string name="phone_cert_trusted">Het eigen certificaat van de telefooncentrale wordt vertrouwd: %1$s</string>
+    <string name="phone_cert_authority">Het certificaat van de telefooncentrale komt van een instantie die Android niet kent, is voor een ander adres gemaakt of is verlopen. Installeer het certificaat van de instantie in de instellingen van Android, vul het adres in dat in het certificaat staat en zet de telefoon daarna uit en weer aan. Vingerafdruk: %1$s</string>
+    <string name="phone_cert_expired">Het certificaat van de telefooncentrale is verlopen of nog niet geldig. Vernieuw het daar en controleer de datum van de tablet. Vingerafdruk: %1$s</string>
     <string name="certificate_unknown">Android vertrouwt het certificaat van %1$s niet. Komt het van een eigen autoriteit, installeer dan het certificaat van die autoriteit in de Android-instellingen (Beveiliging → Versleuteling en inloggegevens → Een certificaat installeren → CA-certificaat). Het geaccepteerde certificaat van de broker geldt niet voor dit adres.</string>
     <string name="certificate_date">Het certificaat van %1$s is verlopen of nog niet geldig. Controleer de datum en tijd van dit apparaat en vernieuw anders het certificaat op de server.</string>
     <string name="certificate_name">Het certificaat van %1$s is uitgegeven voor een andere naam. Controleer het adres of stel op de server een certificaat in dat deze naam bevat.</string>
@@ -601,4 +620,21 @@
     <string name="entity_last_boot">Laatste herstart</string>
     <string name="entity_version">Launcherversie</string>
     <string name="entity_foreground_app">App op de voorgrond</string>
+    <string name="intercom">Intercom</string>
+    <string name="intercom_hint">Home Assistant kan hier een deur of een ander paneel laten bellen, met beeld, geluid in beide richtingen en knoppen. De microfoon gaat alleen open als iemand “Opnemen” aantikt of vanaf hier belt, en alleen tot er wordt opgehangen.</string>
+    <string name="intercom_enabled">Intercom via Home Assistant</string>
+    <string name="intercom_needs_signature">Werkt alleen zolang de tablet uitsluitend ondertekende opdrachten accepteert. Anders zou iedereen bij de broker onder een valse naam kunnen bellen en meeluisteren.</string>
+    <string name="intercom_unavailable">Niet mogelijk op deze tablet: de intercom heeft een ARM-processor nodig.</string>
+    <string name="intercom_no_microphone">De launcher mag de microfoon niet gebruiken: jij hoort de andere kant, maar die hoort jou niet.</string>
+    <string name="intercom_connecting">Verbinden …</string>
+    <string name="intercom_listen_only">Je kunt horen, maar niet spreken.</string>
+    <string name="intercom_no_sound">Geen geluid van hier.</string>
+    <string name="intercom_unanswered">Niemand nam op</string>
+    <string name="intercom_busy">Bezet</string>
+    <string name="intercom_declined">Geweigerd</string>
+    <string name="intercom_failed">Geen verbinding</string>
+    <string name="intercom_merge">Samenvoegen</string>
+    <string name="intercom_away">De andere kant heeft je in de wacht gezet.</string>
+    <string name="entity_intercom">Intercom</string>
+    <string name="entity_intercom_event">Intercomgebeurtenis</string>
 </resources>

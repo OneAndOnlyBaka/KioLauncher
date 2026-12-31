@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.alarm
 
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -30,12 +32,18 @@ class Ringer(context: Context, private val scope: CoroutineScope) {
     private var job: Job? = null
     private var current: String? = null
 
+    private val _playing = MutableStateFlow(false)
+
+    /** Whether an alarm or a timer is sounding right now. */
+    val playing: StateFlow<Boolean> = _playing
+
     /** Starts [tone] (empty: default alarm sound). Does nothing if exactly this is already playing. */
     @Synchronized
     fun start(tone: String, rampSeconds: Int = DEFAULT_RAMP_SECONDS) {
         if (current == tone) return
         stop()
         current = tone
+        _playing.value = true
         player = candidates(tone).firstNotNullOfOrNull(::open)
         if (player == null) beeper = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME) }.getOrNull()
         job = scope.launch(Dispatchers.Default) { ramp(rampSeconds) }
@@ -71,6 +79,7 @@ class Ringer(context: Context, private val scope: CoroutineScope) {
         job?.cancel()
         job = null
         current = null
+        _playing.value = false
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
         beeper?.release()

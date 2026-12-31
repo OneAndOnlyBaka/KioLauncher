@@ -19,6 +19,7 @@ the Arcticons icon pack.
 - [Voice assistant and announcements](#voice-assistant-and-announcements)
 - [Music](#music)
 - [Telephone and door intercom](#telephone-and-door-intercom)
+- [Intercom through Home Assistant](#intercom-through-home-assistant)
 - [Other apps' notifications](#other-apps-notifications)
 - [Settings reference](#settings-reference)
 - [Backup and moving to another tablet](#backup-and-moving-to-another-tablet)
@@ -41,7 +42,7 @@ date on the left and, on the right, what is going on and where you can go:
 | "Sleep" and a time counting down | The [sleep timer](#sleep-timer) |
 | "No network", "MQTT offline", battery | Shown only when something needs attention (the battery level always, if switched on) |
 | **Assistant** | Starts the voice assistant (only if set up) |
-| **Call** | Opens the list of numbers and door buttons (only with the telephone set up) |
+| **Call** | Opens the list of numbers and door buttons (only with the telephone set up and its app installed) |
 | **Dashboard**, **Clock**, **Alarm**, **Settings** | Go to that page |
 | **Edit** | Change the tiles |
 
@@ -69,6 +70,15 @@ pack installed, such as Arcticons from F-Droid, all tiles can use icons in one s
 Enter the address of a Home Assistant dashboard under Settings → Home screen, for example
 `http://homeassistant.local:8123/lovelace/tablet`. The page is embedded as it is; you sign in once
 and stay signed in. Leave the address empty to use the launcher without a dashboard.
+
+The server in an address is a name of the letters a to z, digits, `-`, `_` and `.` (a container's
+name such as `home_assistant` is one), or an IP address in its usual form (`192.0.2.7`, not `192.0.2`), with a port from 1 to 65535 if it has one. A name
+with other letters (`ü`, `é`) is not accepted. A user name and password may stand before the server
+(`https://user:word@…`) for a proxy that asks for them; with special characters written as `%40` and the like. That is for
+other pages: Home Assistant's own dashboards show only an error with such an address, because the browser part refuses to load their texts. They are part
+of the address, so they are not kept secret: the address goes to the MQTT broker and into a backup. The same
+rules hold for the address of Home Assistant and for a background image, but do not write a user name or password there: the launcher does not sign in with them. An address without `http://` or `https://`
+gets `http://` put before it; one that begins with `http:` or `https:` and not both strokes (`https:/…`) is refused, not guessed at.
 
 Home Assistant can bring the dashboard to the front, on a view of its choice, for instance the
 door camera when the bell rings, and send the tablet back to where it was afterwards.
@@ -102,9 +112,15 @@ Below or beside the clock:
 - running **timers**,
 - the **title playing** on the tablet's music player,
 - up to three **free lines** that Home Assistant fills, an outside temperature for example,
+- up to three **items** from Home Assistant with a colour for their meaning, an icon, and a bar, a countdown or a spinner: a washing machine,
+  an open window, the oven. The free lines count among the three. Every clock draws them in its own manner. How to send them is in [Items on the clock](homeassistant.md#items-on-the-clock),
 - how many **notifications** are waiting in apps that have a tile.
 
-The clock moves a little from time to time so that nothing burns into the panel. Swiping up and
+Alarm and timers have an icon in front. A text too long for its place is written smaller or hyphenated by the rules of the tablet's
+language, and shortened only as a last resort. With the picture upright, the Black Forest and the seventies clock become smaller and have their
+lines below them; beside a message card the seventies clock becomes smaller as well.
+
+The clock creeps a few pixels to the side, up or down every minute so that nothing burns into the panel. Swiping up and
 down on the rest screen changes the brightness.
 
 ### Photo frame
@@ -129,7 +145,7 @@ Choose the style **Photos** under Settings → Rest screen and clock, then where
 - The order is that of the names, "Photo 2" before "Photo 10": first the photos of the folder, then its
   subfolders one after the other. At most 5000 photos are used. After a pause or a restart it goes on with the next one.
 - **Place and date** of the shot are written on the white border, as far as the camera stored them in the file; without a place only the
-  date, without both nothing. The place is the nearest town or village from a list in the launcher, so this needs no connection. The list
+  date, without both nothing. A date that lies more than a day ahead, from a camera whose clock was wrong, is left out. The place is the nearest town or village from a list in the launcher, so this needs no connection. The list
   has practically all places in Europe, elsewhere those with more than 500 people. Farther than 15 km from any of them, at sea for example, only the
   date appears. A quarter, a street or a sight is not named, and close to a border between two villages it may be the wrong one. JPEG, and WebP when uploaded, have been tried; on
   Android 11 the notes in a PNG are not found. Phones may leave the place out when photos are uploaded with their browser. "Write place and date on
@@ -156,14 +172,21 @@ photos, so both have to be done anew on another tablet.
 
 Optional. Set a pattern of at least four dots under Settings → Lock. The tablet then locks
 when the display goes off, after the idle time, on restart and when Home Assistant says so. A touch
-on the locked screen shows the pad. Five wrong patterns block it for half a minute. The same pattern
+on the locked screen shows the pad. Five wrong patterns block it for half a minute, and each further five for
+longer, up to ten minutes; after the right pattern the pauses begin short again. The pad goes away by itself after
+twenty seconds without a touch, except during such a pause, where it stays and counts down. The same pattern
 guards the settings.
+
+**The lock needs the accessibility service** (or device owner rights, see below). Without either it holds the
+launcher only: Android's bars can still be pulled in from the edge, and from there its settings and every other app.
+The settings say so in red while it is like that, and mark the section "Lock"; some systems switch the service
+off after an update.
 
 **If the pattern is forgotten.** Together with the first pattern you set a password of at least 8 characters:
 letters without accents, digits and `- _ . ! ? @ # + *`. "Forgot the pattern?" under the pad asks for it, on keys
 the launcher draws itself: the lock keeps fingers off Android's keyboard, and no keyboard app gets to see this password. The right password removes
 the pattern, and itself with it, and opens the tablet; set a new pattern in the settings afterwards. Wrong passwords
-count with wrong patterns: five of either block the pad for half a minute. Write the password down somewhere else.
+count with wrong patterns: five of either block the pad, as described above. Write the password down somewhere else.
 Without pattern and password only deleting the launcher's data in Android's settings opens it again, and with
 them go all settings; as device owner not even that can be reached from the locked tablet. A pattern that was set
 before there was such a password goes on working: Settings → Lock says that the password is missing and has the
@@ -205,7 +228,10 @@ adb shell dpm set-device-owner io.github.oneandonlybaka.kiolauncher/.device.KioA
 Settings → Device then shows "Device owner", and has the button that gives the rights back. Android does not let
 the launcher be uninstalled while it is device owner: give the rights back first.
 
-This has been tried in emulators only (Android 16 and 17), never on a real tablet. Make a backup of the settings
+As device owner the launcher switches Android's own lock screen off, unless that asks for a PIN, pattern or password.
+Giving the rights back switches it on again, also if you had it off before: choose "None" in Android's settings then.
+
+This has been tried briefly on one tablet (Android 17), not in daily use. Make a backup of the settings
 before you try it.
 
 The lock keeps guests and children from using the tablet. It does not protect against somebody
@@ -220,6 +246,29 @@ appears over whatever is on the screen, also over other apps and over the lock, 
 display on. Your answer goes back to Home Assistant, where an automation acts on it. A card
 without an answer disappears after its time; cards that are still waiting survive a restart.
 
+![Three cameras in one message, with a countdown and two answers](img/cameras.png)
+
+A message can bring **pictures and live cameras** along. It then takes nearly the whole display: up to four pictures at once, the
+question and its buttons below. If there are more, touch the arrows at the sides or swipe. Home Assistant decides what is shown and in which order, and can
+bring a camera to the front that has just seen something move. Several such messages lie on top of each other, the newest in front, and cards that were there before wait beneath; × closes one.
+All cameras are silent. How to send them: [Pictures and cameras in a message](homeassistant.md#pictures-and-cameras-in-a-message).
+
+These pictures are shown over the lock as well: whoever stands in front of the panel sees them.
+
+A card can also show **how far something is**: a bar with a percentage, a time that runs down, or a spinner for something that takes as long as it takes. See
+[Progress and countdown in a message](homeassistant.md#progress-and-countdown-in-a-message). A countdown on a card makes no sound; for that there are
+[timers](homeassistant.md#timers).
+
+### The buttons on cards
+
+Messages, calls, alarms and timers have the same large buttons, all of one height. On a low or small upright display they are a little lower, the pictures of a
+message stand beside its text if the display is wider than high, and **Hang up** stands beside the microphone.
+
+You need not scroll to reach a button: what does not fit becomes smaller as a whole, writing and buttons alike, until it does. Only if that would make it smaller than
+60 percent of its size, as with a very long text, the card can be scrolled instead. Up to three messages are shown at once, fewer where they would become too small and one on a low display; a number such as **+2** beside the × of the first says how many wait behind. During a call and while an alarm or timer rings, messages wait beneath it, so that they cannot cover its buttons. On a very low one the message also covers the head line until it is answered or closed.
+
+A touch in the first moment (0.4 seconds) after a card appears, or after its buttons change or move, does nothing: it was meant for what was there before.
+
 ## Alarms
 
 ![Alarms and timers](img/alarms.png)
@@ -229,6 +278,8 @@ The alarm clock is part of the launcher and rings without network or Home Assist
 - Any number of alarms, each with a time, a name and its days: single weekdays, every day, or once
   on a date.
 - **Skip the next one** leaves out one occurrence without switching the alarm off.
+- On the night the clocks go forward, an alarm in the hour that is skipped rings at the jump (at 03:00 where the
+  clock goes from 02:00 to 03:00). On the night they go back, an alarm in the hour that comes twice rings the first time only.
 - **Vacation** (shown once there is an alarm that repeats) silences the alarms you choose from a first
   to a last day, both included. You can enter it ahead of time. The alarms stay switched on and ring
   again by themselves afterwards. An alarm you set later is not affected, unless you choose it on
@@ -247,6 +298,8 @@ The alarm clock is part of the launcher and rings without network or Home Assist
   alarm volume, and the display goes to full brightness. If there is still no answer after ten minutes, it
   comes back after the snooze time, loud from the start, at most twice. Then it gives up, as perhaps nobody
   is at home. Your alarm volume is put back afterwards.
+- **Another alarm becomes due while one rings:** the one that rings makes way for it as if its ten minutes were
+  over, so one with oversleep protection comes back after its snooze time.
 
 Home Assistant sees the next alarm and until when alarms are paused, gets an event when one rings, goes unanswered for three minutes, is snoozed or switched off, has
 a switch and a choice of the sound per alarm, and can create and change alarms and enter a
@@ -303,7 +356,8 @@ Automatic, each on its own switch:
   brightness is left alone, and the settings say so.
 - **Wake at approach or movement**, on tablets with a proximity sensor or with motion detection
   by the front camera switched on.
-- **Display timeout:** after how long without a touch the display switches off.
+- **Display timeout:** after how long without a touch the display switches off. A page shown by Home Assistant,
+  a message or an announcement that is to wake the display, a call, an alarm and a timer that rings start that time anew.
 
 ## Voice assistant and announcements
 
@@ -329,6 +383,8 @@ The launcher starts and stops the player (optionally together with itself), repo
 is really playing, and can show the title below the clock. Music is turned down while the
 assistant listens, while a timer rings and during calls. Home Assistant can set the tablet's
 volumes for media, alarms and notifications.
+
+![Quick panel with brightness, night mode and the music that plays](img/quick-panel.png)
 
 The quick panel (swipe down from the top edge) shows what plays or is paused, with buttons for
 previous, play or pause, and next. A button is grey when the player does not offer it. If several things play, one of them is shown.
@@ -359,22 +415,83 @@ streaming service.
 
 The telephone is a second, optional app, **KioLauncher Phone**. Install it beside the launcher,
 then enter one account at your telephone system (Asterisk, a FRITZ!Box, …) under
-Settings → Telephone (SIP) and touch the button that grants the phone app its microphone and
-network permissions. Both apps must come from the same build or release.
+Settings → Telephone (SIP), an area that is there only while the phone app is installed, and touch the button that grants the phone app its microphone and
+network permissions. Both apps must come from the same build or release; a phone app signed with another key counts as not installed. If you
+remove the phone app, the account stays stored and is used again once the app is back. Changing the account later ends a running call.
+
+Choose **TCP** or **TLS** as the way to sign in if your telephone system offers it. Over UDP, which is what is set
+unless you choose, calls arrive at a port of the tablet that every device in your network can send to as well,
+under any name; see [security](security.md#over-udp-the-telephone-takes-calls-from-anybody-in-the-network).
+
+**TLS** also encrypts the sound of a call if the telephone system can do that; in Asterisk that is
+`media_encryption=sdes` for the tablet's account. If it cannot, the call goes on without encryption. Without a port in the address, 5061 is
+used. The telephone system has to show a certificate:
+
+- One from an authority Android trusts is accepted by itself, if it names the address you entered. So is one from an
+  authority of your own, once the authority's certificate is installed in Android's settings; switch the telephone off and
+  on after installing or removing one.
+- One the telephone system made itself is refused at first. The settings then show its SHA-256 fingerprint with a button to
+  trust it. Compare it with the one at the telephone system before you touch it (`openssl x509 -in server.crt -noout
+  -fingerprint -sha256`). The tablet then accepts only that certificate and those issued with its key, whatever name is in them, until you change the address, choose
+  TCP or UDP, or touch **Forget**. If the telephone system shows another one later, the telephone does not sign in and the settings warn you.
 
 - A call shows as a card with **Answer** and **Decline**, also over the lock and other apps, and
   switches the display on.
 - **Door intercom:** enter the intercom's number and up to six buttons as `Name=Keys`, such as
   `Front door=#1`. During a call with the intercom the buttons send those key tones. From **Call**
   in the head line they call the intercom just to send them and hang up.
-- **Numbers to call:** a list of `Name=Number`, shown under **Call**.
+- **Numbers to call:** a list of up to eight `Name=Number`, shown under **Call**. A number, or a name the telephone system knows,
+  is made of the letters a to z, the digits 0 to 9 and `+ * # - _ .`, up to 64 of them; the name before the `=` can be anything. A line that is no name and
+  number, a ninth line, a door button without keys, or `@` and `:` where they do not belong mark the field red, and
+  it keeps what was stored until it is right.
 - During a call: **Microphone off**, **Hold**, **Hang up**, and **Ask somebody …** to call a second
-  party while the first waits. A second caller knocks and can be taken; **Switch** changes between
+  party while the first waits. While your microphone is off, its button is white and the card says so. A second caller knocks and can be taken; **Switch** changes between
   the two.
-- Sound only; there is no video.
+- The call itself is sound only. A picture of who is at the door comes from a camera, see below.
+
+### The camera at the door
+
+Under Settings → Telephone (SIP) → **Camera at the door** you can enter a camera that is shown as soon as the door intercom rings, and during the
+call. The tablet asks it directly, without Home Assistant.
+
+- `rtsp://…` for a live stream (H.264, or what else the tablet can play), or `http://…` or `https://…` for a sequence of pictures (MJPEG) or a single one, which is fetched
+  up to five times a second. The address is in the camera's manual, often under "RTSP" or "snapshot".
+- User name and password go into their own fields. An address with `user:password@` in it is refused.
+- **Check the picture** shows at once whether it works.
+- If a number is entered for the door intercom, the camera is shown only for calls with it; without one, for every call.
+
+What Home Assistant [sends for the call](homeassistant.md#pictures-during-a-call) stands after it. Without a camera and
+without such a message the call card looks as above.
 
 On tablets whose built-in echo cancellation does not work, the phone lets only one side be heard
 at a time while the other speaks.
+
+## Intercom through Home Assistant
+
+![A door rings: its picture, two buttons, answer and decline](img/intercom.png)
+
+The door in the picture is made by a computer, the rest is the real card.
+
+A doorbell in Home Assistant rings at the panel, and panels call each other, without a telephone system and without the phone app.
+Home Assistant runs it, so it is set up there: see [Intercom](homeassistant.md#intercom). At the panel, switch on "Intercom through Home
+Assistant" under Settings → Voice and sound and allow the microphone. It works only with [signed commands](homeassistant.md#signed-commands).
+
+- **It rings:** the display comes on, also over the lock and other apps, with the name, the picture of the door and the buttons
+  Home Assistant sent, such as "Open". The buttons work without answering. **Decline** stops the ringing at this panel.
+- A conversation begins only when somebody touches **Answer** or calls; Home Assistant can do neither. **Microphone off**, **Hold** and **Hang up** do what they say; the microphone
+  can be switched off while the sound is still being connected. A conversation ends
+  after an hour at the latest.
+- **Calling:** **Call** in the head line lists the other panels, "Everybody" among them. That works only while the panel is unlocked.
+- **A second call** knocks and can be taken, the first waits. **Ask somebody …** calls another panel while the first waits. When one of the two ends, the one that waited goes on by itself, unless you had put it on hold yourself
+  or the panel is locked and calls may not be taken there. **Switch** changes between the
+  two, **Join together** lets all of them speak with each other, up to four with this panel.
+- **A door listens to one panel only.** In a joint conversation the panel that brought it in speaks with it, the others see and hear it. The card says so.
+- **"No sound from here."** Home Assistant offers no direct stream (WebRTC) for this camera: there is the picture and the buttons, but no conversation.
+- **"You can hear, but not speak."** The camera or Home Assistant cannot take sound for the door, or the launcher may not use the microphone.
+- **On a locked panel** calls can be answered and buttons pressed, unless "Take calls while the tablet is locked as well" is off under Settings → Lock. Then the card has the button
+  **Unlock**, which asks for the pattern. The same goes for the telephone: without the pattern it can then only be put on hold, muted and hung up.
+
+If a telephone call comes in during a conversation, it rings as well; answering it ends the conversation of the intercom.
 
 ## Other apps' notifications
 
@@ -401,14 +518,14 @@ keeps its stored value until it is.
 | **Home screen** | Wall or desk display; dashboard address; colour scheme, accent colour, icon pack; background image or colour, darkened and blurred; Android's status bar and the battery level |
 | **Rest screen and clock** | Clock or read-only dashboard; clock style and colour, forest colour, where the photos come from, seconds per photo, place and date on the photos; idle time; lines below the clock; playing title; weather entity |
 | **Display** | Brightness by the light in the room; wake at approach or movement; dimming when idle; display timeout; night mode with its own brightness, clock style and colour |
-| **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls; whether Home Assistant may unlock (off by default) |
-| **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers |
-| **Telephone (SIP)** | Account and transport; door intercom and its buttons; numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
+| **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls (only while the phone app is installed or the intercom is on; on by default); whether Home Assistant may unlock (off by default) |
+| **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers; [intercom through Home Assistant](#intercom-through-home-assistant) (off by default) |
+| **Telephone (SIP)** | Only while KioLauncher Phone is installed. Account and transport; with TLS, trusting a certificate the telephone system made itself; door intercom, its buttons and the [camera at the door](#the-camera-at-the-door); numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
 | **Device** | Which level of rights is active and what is missing, with links to the Android pages; other apps' notifications; pausing videos when leaving their app (on by default); which sensors are reported to Home Assistant; motion detection by camera; [backup](#backup-and-moving-to-another-tablet); version and licences |
 
 Nearly all of these can also be set from Home Assistant, as single entities or as JSON for several
 tablets at once. Passwords, the token, the pattern, the choice of the photos, the address of Home Assistant, the number and
-buttons of the door intercom, the switches that let Home Assistant unlock and start or answer calls, and a
+buttons of the door intercom and everything about its camera, the switches that let Home Assistant unlock and start or answer calls, the switch of the intercom, and a
 broker certificate you accepted cannot, nor can the wake word be moved to "In Home Assistant". The dashboard can be moved to another page from Home Assistant, to
 another server only at the tablet or on the page of [Setup by browser](#setup-by-browser); links that lead out of that server are not followed. A value Home Assistant changes while the
 settings are open on the tablet appears there at once, unless you are in the middle of typing.
@@ -426,7 +543,7 @@ The same works from a computer or phone: the page of [Setup by browser](#setup-b
 one back, with the same question before anything is replaced.
 
 Not in the file are the passwords, the access token, the pattern and its password, the key for [signed commands](homeassistant.md#signed-commands) and its switch, the pictures and photos and the choice of the photos. It does hold
-addresses, user names, phone numbers and door codes.
+addresses (with a user name and password, if you wrote them into one), user names, phone numbers and door codes.
 
 Restoring replaces **all** settings and alarms. Before that you are shown how many alarms the file holds and which servers in the file this tablet does
 not know yet: restore only files of your own, as the passwords you enter afterwards go to these servers. With a file from
@@ -449,7 +566,7 @@ Afterwards:
 
 Under Settings → Connection → Setup by browser the tablet offers a small web page in your network and shows
 its address and a six-digit code. Open the address on a computer or phone, exactly as shown and with
-`https://`, and enter the code. The page has the same eight areas as the settings on the tablet, one for the photos and one for its certificate.
+`https://`, and enter the code. The page has the same areas as the settings on the tablet (the telephone only while its app is installed), one for the photos and one for its certificate.
 Each area is saved by itself with its own button; what you do not save is lost when you open another one. If
 something in an area is not accepted, nothing of it is stored, the fields concerned are marked, and passwords have
 to be typed once more.
@@ -468,7 +585,7 @@ Only at the tablet: setting, changing and removing the pattern and the password 
 accessibility service. If something you switch on needs the microphone or the camera and Android has not
 allowed it yet, the page says so; the tablet asks when its settings are open. Stored passwords and the token are
 never shown; the page can replace them. If you enter another broker, Home Assistant or telephone server there, or switch the
-encryption to it off, or accept another broker certificate, or allow unencrypted connections while a broker without TLS or an `http` address of Home Assistant is entered, the password or token stored for it is deleted; type it in the same step.
+encryption to it off, or accept another certificate of the broker or the telephone system, or allow unencrypted connections while a broker without TLS or an `http` address of Home Assistant is entered, the password or token stored for it is deleted; type it in the same step.
 
 The page is off unless you switch it on at the tablet. It switches itself off with "Save and
 switch the page off", after 10 minutes without use, after five wrong codes and whenever the
@@ -503,19 +620,30 @@ speakers. Corrections are welcome.
 
 ## Limits you should know
 
-- Developed and tested on **one tablet** (Android 17, landscape). It also runs on a small smart display
-  with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried. Portrait and Android 12 to 16
-  have not been tested.
-- **Device owner mode** has been tried in emulators only (Android 16 and 17), not on a real tablet and not together
-  with the telephone app.
+- Developed and tested on **two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display
+  with LineageOS 18.1 (Android 11, 960 × 480) as a bedside clock, where only parts have been tried; how cards fit such a low display
+  has been tried in an emulator. Android 12 to 16 have not been tested, and of portrait only the cards and the items on the clocks, in an emulator.
+- **Device owner mode** has been tried briefly on one tablet (Android 17: the lock, calls, a timer, an update, a
+  restart, an alarm, a message card, the display switched off by Home Assistant, giving the rights back), not in daily use.
 - The **telephone** has been tested against Asterisk only, not with a FRITZ!Box or a real door
-  intercom.
+  intercom. TLS with encrypted sound has been tried on a tablet with certificates the telephone system made itself; one from an authority installed in Android in an emulator only, and a publicly trusted one not at all.
 - **Encrypted MQTT** has been tested with a broker that has a certificate of its own, accepted at the tablet; not with a publicly trusted certificate.
-- **Signed commands** have been tried in an emulator against one Home Assistant (2026.10 in a container), not yet in daily use.
+- **Signed commands** have been tried on one tablet and in an emulator, against Home Assistant in a container, not yet in daily use.
 - The **sleep timer**, **backup** and the insisting alarm have been tried in an emulator, the sleep timer
   with Android's sample music player, not with a video app.
+- The **items from Home Assistant on the clock** have been tried on all eight clocks: lying on one tablet (Android 17), upright in an emulator (Android 11) only.
+  Together with a title that is playing they have been tried on that tablet, with a player made up in Home Assistant instead of real music.
 - The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
-- There is **no video** from a door camera in the call card, no call transfer, no conference.
+- **Pictures and cameras** in messages and calls have been tried with cameras made for the test, not with a real one: on one tablet (Android 17) over WebRTC,
+  four at once for a minute, and in an emulator (Android 11) over HLS and as single pictures, all through Home Assistant. The camera at the door was tried
+  over RTSP on both, and over HTTP, single pictures and MJPEG, in the emulator only, with programs that stand in for a camera.
+- The **intercom through Home Assistant** has been tried on one tablet (Android 17) and in an emulator (Android 11), with programs that stand in for the doorbell and
+  for other panels, up to four in one conversation; not with a real doorbell, and not between two tablets. How well one understands each other in a real room
+  has not been judged by people. There is no picture between panels. It needs an ARM processor.
+- There is **no video in the SIP call** itself, no call transfer, no conference. If the person you speak
+  with tells the tablet to call somebody else (a SIP transfer), it does not; you stay with that person until they hang up.
+  A telephone system that passes a call on by letting a new one take its place makes the tablet ring for the new one;
+  while a second call is there already, the new one is told that the line is busy.
 - **Squeezelite** up to version 0.10.1 only keeps running if it may show its notification; the
   launcher tells you when that permission is missing.
 - **Motion detection** keeps the camera on, so Android shows its camera indicator, and it needs
@@ -532,10 +660,15 @@ speakers. Corrections are welcome.
 | A film plays on after its app was left, or music stops | Settings → Device: notification access must be given for films to be paused. Which app shows films is a guess, see [Music](#music); switch "Pause videos when leaving their app" off if it stops the wrong one |
 | The sleep timer ran out and an app plays on | Settings → Device: notification access lets the launcher tell apps to pause. A few apps react to nothing, see [Sleep timer](#sleep-timer) |
 | After the sleep timer no music plays through Music Assistant | The player app was closed because Home Assistant could not be asked. Start it again, and enter address, token and player entity |
+| A picture or camera says "No picture. Trying again." | Does the camera show a picture in Home Assistant? Is it switched on? For the camera at the door: is the address right? |
+| A picture says "No access to Home Assistant" or "The camera refuses user name and password." | The tablet does not go on trying, so that it is not shut out. Enter the token, or user name and password, again |
+| A camera in a message is some seconds behind | It came over HLS. See [how a stream is shown](homeassistant.md#pictures-and-cameras-in-a-message) for what WebRTC needs |
 | The display does not go off, the lock does not hold | Settings → Device: the accessibility service may have been switched off, which some systems do after an update |
 | Android's own lock screen appears | Set the system's screen lock to "None" |
 | Cards do not appear over other apps | "Display over other apps" is not allowed |
 | The dashboard is stuck or on the wrong page | On the dashboard page, swipe down from the top edge and tap **Reload dashboard**. It starts over at the address in the settings and stays signed in. The Reload dashboard button in Home Assistant does the same, but keeps to the page Home Assistant asked for last |
+| Home Assistant shows a red error box, and names such as `media_browser` in its menu | The address has a user name and password in it (`https://user:word@…`), with which Home Assistant's page does not work. Enter it without them |
+| The dashboard stays empty and its address has a port that is no number from 1 to 65535 or an IP address in an unusual form (`0x7f.1`) | Such an address names no server to the launcher: nothing is loaded from it, and Home Assistant cannot change the dashboard address. Enter the address in its usual form, with a port that exists |
 | The dashboard shows an error | The launcher names it; a wrong address and a certificate Android does not trust are the usual reasons. For the latter install the certificate of your own authority in Android's settings (Security → Encryption & credentials → Install a certificate → CA certificate). An expired certificate and one for a different name are named as such |
 | The dashboard says that Android's web view refuses the certificate | Usually the certificate of your own authority was put into Android's *system* store (`/system/etc/security/cacerts`, possible on rooted devices). The web view then takes it for a public authority, and those may not vouch for names that exist only at home, such as `homeassistant.internal`. Remove it from the system store, restart the device and install it as a user certificate instead. Many other apps do not accept user certificates |
 | Voice assistant, weather or music alarms do not work | Settings → Connection → **Check access** tries the address and token of Home Assistant and names the problem |
@@ -551,9 +684,16 @@ speakers. Corrections are welcome.
 | "Connection refused" at the broker | Nothing answers at that address and port, so user and password were not even sent. Is it the broker's address? Does the broker offer TLS on that port (often 8883; 1883 is without)? Does a firewall between the networks let the tablet through? |
 | No music can be chosen for an alarm | The tablet's player is not entered: Settings → Voice and sound → "Music player of this tablet in Home Assistant", or the entity "Music player entity" in Home Assistant |
 | A music alarm rings the tone instead | Is Squeezelite running and known to Music Assistant? Are the token and the player entity set? |
-| The assistant does not hear | Microphone permission; address, token and pipeline under Voice assistant |
+| The assistant does not hear | Microphone permission; address, token and pipeline under Voice assistant. The address must be the one Home Assistant answers at: the assistant does not follow a redirect (from `http` to `https`, or to another port), though the dashboard does. While an alarm rings or the panel speaks, the wake word is not listened for |
+| The assistant shows its answer but does not speak it | Does the pipeline have a voice? If it has: the sound is fetched from Home Assistant or from an `https` address it names. An `http` address is fetched only while Home Assistant itself is entered with `http` and unencrypted connections are allowed |
 | The wake word does nothing | Does the **Assistant** button work? If so: speak the word the English way and from closer by, try another one, and switch echo cancellation the other way round. With **In Home Assistant** the pipeline needs a wake word engine. While locked, the assistant must be allowed in the lock settings |
-| The telephone says "not installed" or does not sign in | Is KioLauncher Phone installed from the same build? Has it been given microphone and network? |
+| "Telephone (SIP)" is missing in the settings | Is KioLauncher Phone installed, and from the same build or release as the launcher? |
+| The telephone does not sign in | Has KioLauncher Phone been given microphone and network? With TLS, "io error" often means the certificate: the settings then usually say below the transport what is wrong with it |
+| Nothing rings at the panel | Is "Intercom through Home Assistant" on, and "Only accept signed commands" as well? The settings say which is missing. Does the tablet's line stand in `kiolauncher.jinja`? The automation's trace in Home Assistant shows whether it ran |
+| "Call" does not list the other panels | The list comes when the panel connects or Home Assistant starts. Is every panel entered in the automation, with the topic from its settings? |
+| A panel is called and the card says "No connection" | It rings nowhere or the two do not reach each other: is the other panel online, and does the network let devices talk to each other? Guest networks often do not |
+| The door is heard but does not hear | Home Assistant 2026.11 with "Two-way audio" on under Settings → System → Labs, and a camera that takes sound, are needed. Is another panel speaking with it? |
+| A door button does nothing | It counts for 15 seconds only: do the clocks of tablet and Home Assistant agree? |
 | The wrong language | The launcher follows the system language, or the per-app language on Android 13 and later |
 
 ### Reporting a problem

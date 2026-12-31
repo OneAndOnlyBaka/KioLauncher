@@ -11,10 +11,12 @@ Read before larger work: `docs/architecture.md` (how it is built and why), `docs
 
 ```sh
 ./gradlew -q testDebugUnitTest assembleDebug
+dev/test-scripts.sh          # after a change to dev/release-version.sh, dev/check-push.sh, dev/tidy.sh or dev/hooks
 ```
 
 APKs: `app/build/outputs/apk/debug/app-debug.apk`, `phone/build/outputs/apk/debug/phone-debug.apk`.
-Unit tests cover parsers, payloads and arithmetic; everything else is checked on a tablet (skill
+Unit tests cover parsers, payloads, arithmetic and the parts kept free of Android (`HaCommands`, `HaEntities`,
+`AlarmCenter`, `TimerCenter`, `Gallery`: give a new gate or rule a test there); everything else is checked on a tablet (skill
 `tablet`) against a backend in containers (skill `test-backend`).
 
 A change is not done when it compiles. If it shows on the screen or goes over MQTT, try it on the
@@ -33,8 +35,8 @@ tablet and look at the result. Say plainly what was checked and what was not.
   constructor and talk through `StateFlow`s and callbacks. No dependency-injection framework, one
   activity.
 - Anything that arrives from outside (MQTT, the setup page, Home Assistant) is parsed by a small
-  pure function into a typed command, bounded in size, with a unit test. `HaBridge` is the only
-  place that knows topics.
+  pure function into a typed command, bounded in size, with a unit test. Only the package `mqtt`
+  knows topics: `HaCommands` decides what a message may do, `HaEntities` reports, `HaBridge` ties both to the tablet.
 - User-visible texts go into `strings.xml` in **all eight languages** in the same change (skill
   `translations`). Dates and times go through `ui/clock/TimeFormat.kt`; technical values use
   `Locale.ROOT`.
@@ -46,11 +48,13 @@ tablet and look at the result. Say plainly what was checked and what was not.
 
 - **Never readable or settable over MQTT:** broker credentials, the Home Assistant token, the SIP
   account, the pattern and the password for a forgotten pattern, the switch for the pattern lock, the switches that allow unlocking and
-  calls over MQTT, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted broker certificate. Dashboard addresses change server only at
+  calls over MQTT, the switch of the intercom, the switch for unencrypted connections, the key for signed commands and the switch that asks for them, the accepted certificates of the broker and the telephone system. Dashboard addresses change server only at
   the tablet or on the setup page (`DashboardUrl.remoteAllowed`).
-  The Home Assistant address and the door intercom's number and codes are readable but set only at
+  The address and user of the camera at the door are not even readable there, and its password is a secret like the others.
+  The Home Assistant address, the door intercom's number and codes and whom the panel offers to call are readable but set only at
   the tablet or on the setup page, or restored from a backup there; nothing that carries the token may take its address from a remote setting.
-  `dial` and `answer` over MQTT need that switch. The setup web page can be switched on only at the tablet; it may
+  `dial` and `answer` over MQTT need that switch. The intercom has no command that answers or calls: its microphone opens by a touch at the panel only, and it takes
+  signed commands only. The setup web page can be switched on only at the tablet; it may
   set everything except the pattern, its password and a photo folder on the tablet (`SetupForm`, `PhotoPage`), and a new setting gets a field there.
 - Where the photos come from (`photoFolder`: a folder on the tablet, an album in Home Assistant or the uploaded ones) is chosen at
   the tablet or on the setup page only: never on MQTT, not in the backup. Photos are fetched from `config.haUrl` only, without the token.
@@ -67,7 +71,8 @@ tablet and look at the result. Say plainly what was checked and what was not.
   that touch any of the points above.
 - **No icons, logos or brand names of others in the repo:** no app icons, no screenshots with
   them, no maker's name on a clock face. Generated source images and scratch files stay outside
-  the repo.
+  the repo. The icons of clock items (Material Design Icons) come from a Maven package when the app is built, without those marked as
+  brands (task `MdiIcons` in `app/build.gradle.kts`); do not add any by hand.
 - No keys, tokens, passwords, private addresses, host names, device serials or e-mail addresses
   in the repo. Documentation uses placeholders. Test secrets live in `dev/.data/` (ignored).
 
@@ -94,10 +99,17 @@ Do not write plan, decision or analysis documents unless asked.
 
 ## Git and publishing
 
-- Work on `main` with small commits, each building and passing the tests. Commit only when asked
-  or when the task is plainly finished work the user asked for; never push.
-- GitHub gets a squashed `public` branch, only on the user's explicit instruction and after the
-  checks in the skill `publish-github`.
+- Gitflow: work on `feature/<topic>` or `bugfix/<topic>` branched from `develop`, with small commits, each
+  building and passing the tests, and merge it into `develop` (`--no-ff`). `hotfix/<topic>` branches from `main`.
+  `main` changes only by a pull request on GitHub from `develop`, `release/*` or `hotfix/*`, and **every merge into
+  `main` is a release** that the build publishes by itself. Never commit on `main`.
+- Commit only when asked or when the task is plainly finished work the user asked for. **Never push, tag or open a
+  pull request** unless the user says so in this conversation; the skill `publish-github` has the steps.
+- The real history is pushed, commit by commit. So nothing private may ever be committed, not even to be removed
+  in the next commit: `dev/check-push.sh` looks through every new commit before a push (`dev/hooks/pre-push`, switched
+  on with `git config core.hooksPath dev/hooks`). The branch `local-history` holds the history from before the
+  project was public and is never pushed.
+- No file holds the version: the build works it out (`dev/release-version.sh`, `docs/architecture.md`).
 - Commits use the GitHub noreply address.
 
 ## Devices and services
@@ -120,7 +132,7 @@ Do not write plan, decision or analysis documents unless asked.
 | `security-finding` | Closing or adding a security problem: the gate, the ways around it, tablet proof, two reviews |
 | `doc-screenshots` | Pictures for the documentation without others' logos |
 | `finish-docs` | Last step of every change: find and close the gaps in the documentation |
-| `publish-github` | Squashed public branch and privacy checks (user-invoked only) |
+| `publish-github` | Pushing branches, a release, a build to try out, and the privacy checks before (user-invoked only) |
 
 | Agent | For |
 |---|---|

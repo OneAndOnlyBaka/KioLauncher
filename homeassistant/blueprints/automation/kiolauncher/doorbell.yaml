@@ -1,0 +1,222 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# One run goes with each ring until it is over. That is for the buttons: a panel's signature counts for a minute, and
+# somebody at the broker could send a recorded "Open" again. The run takes every answer only once, and only for its own ring.
+# A button counts for 15 seconds, so that nobody can hold it back and send it later: the clocks have to agree that well.
+# What a button does happens in a run of its own, so that a slow one holds up nothing.
+blueprint:
+  name: "KioLauncher: doorbell"
+  description: >-
+    Lets a doorbell ring at KioLauncher panels, with the picture of its camera, buttons of your own, and, if the camera can do that
+    in Home Assistant, a conversation.
+
+    Every panel needs "Intercom through Home Assistant" switched on, signed commands set up, and its line in
+    `custom_templates/kiolauncher.jinja`. For speaking, Home Assistant needs "Two-way audio" under Settings → System → Labs.
+  domain: automation
+  author: KioLauncher
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    bell:
+      name: When it rings
+      selector:
+        trigger:
+    name:
+      name: Name of the door
+      default: Front door
+      selector:
+        text:
+    camera:
+      name: Camera of the door
+      description: Without one there are only the buttons.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: camera
+    more_cameras:
+      name: More cameras
+      description: Shown beside the camera of the door, without sound.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: camera
+    panels:
+      name: Topics of the panels
+      description: "Such as kiolauncher/a1b2c3d4"
+      selector:
+        text:
+          multiple: true
+    ring_time:
+      name: How long it rings
+      default: 45
+      selector:
+        number:
+          min: 10
+          max: 300
+          unit_of_measurement: s
+    label_1:
+      name: "Button 1: label"
+      default: ""
+      selector:
+        text:
+    action_1:
+      name: "Button 1: what it does"
+      default: []
+      selector:
+        action:
+    label_2:
+      name: "Button 2: label"
+      default: ""
+      selector:
+        text:
+    action_2:
+      name: "Button 2: what it does"
+      default: []
+      selector:
+        action:
+    label_3:
+      name: "Button 3: label"
+      default: ""
+      selector:
+        text:
+    action_3:
+      name: "Button 3: what it does"
+      default: []
+      selector:
+        action:
+    label_4:
+      name: "Button 4: label"
+      default: ""
+      selector:
+        text:
+    action_4:
+      name: "Button 4: what it does"
+      default: []
+      selector:
+        action:
+
+mode: parallel
+max: 20
+max_exceeded: warning
+
+triggers:
+  - triggers: !input bell
+  # From the run that goes with the ring, see below. Only Home Assistant itself and its administrators can send it.
+  - trigger: event
+    event_type: kiolauncher_doorbell_button
+    id: kiolauncher_button
+
+variables:
+  name: !input name
+  camera: !input camera
+  more_cameras: !input more_cameras
+  topics: !input panels
+  ring_time: !input ring_time
+  label_1: !input label_1
+  label_2: !input label_2
+  label_3: !input label_3
+  label_4: !input label_4
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.id != 'kiolauncher_button' or trigger.event.data.automation == this.entity_id }}"
+
+actions:
+  - if: "{{ trigger.id == 'kiolauncher_button' }}"
+    then:
+      - choose:
+          - conditions: "{{ trigger.event.data.action == 'b1' and label_1 | trim != '' }}"
+            sequence: !input action_1
+          - conditions: "{{ trigger.event.data.action == 'b2' and label_2 | trim != '' }}"
+            sequence: !input action_2
+          - conditions: "{{ trigger.event.data.action == 'b3' and label_3 | trim != '' }}"
+            sequence: !input action_3
+          - conditions: "{{ trigger.event.data.action == 'b4' and label_4 | trim != '' }}"
+            sequence: !input action_4
+    else:
+      - variables:
+          start: "{{ now().timestamp() }}"
+          ring: "d{{ (this.entity_id | sha256)[:8] }}.{{ (now().timestamp() * 1000) | int }}"
+          panels: "{{ topics | map('trim') | reject('eq', '') | unique | list }}"
+          labels: "{{ [label_1 ~ '', label_2 ~ '', label_3 ~ '', label_4 ~ ''] | map('trim') | list }}"
+          command: >-
+            {% set ns = namespace(buttons=[]) %}
+            {% set ns.media = [] %}{% for entity in more_cameras %}{% set ns.media = ns.media + [{'camera': entity, 'label': state_attr(entity, 'friendly_name') | default('', true)}] %}{% endfor %}
+            {% for label in labels %}{% if label %}{% set ns.buttons = ns.buttons + [{'id': 'b' ~ loop.index, 'label': label}] %}{% endif %}{% endfor %}
+            {% set ring_it = {'command': 'ring', 'id': ring, 'name': name, 'timeout': ring_time | int, 'actions': ns.buttons, 'media': ns.media} %}
+            {{ dict(ring_it, camera=camera) if camera else ring_it }}
+          # When each panel signed its last answer, and which of them speak with the door.
+          seen: {}
+          talking: []
+          until: "{{ start + ring_time | int + 5 }}"
+      - parallel:
+          - sequence:
+              - repeat:
+                  while: "{{ now().timestamp() < until }}"
+                  sequence:
+                    - wait_for_trigger:
+                        - trigger: mqtt
+                          topic: kiolauncher/+/intercom/event
+                          value_template: "{{ value_json.id | default('') }}"
+                          payload: "{{ ring }}"
+                        - trigger: mqtt
+                          topic: "+/intercom/event"
+                          value_template: "{{ value_json.id | default('') }}"
+                          payload: "{{ ring }}"
+                      timeout: "{{ [until - now().timestamp(), 0.1] | max }}"
+                      continue_on_timeout: true
+                    - variables:
+                        from: "{{ wait.trigger.topic[:-15] if wait.trigger else '' }}"
+                        said: "{{ wait.trigger.payload | from_json(default={}) if wait.trigger else {} }}"
+                        good: >-
+                          {% from 'kiolauncher.jinja' import kio_valid %}
+                          {{ from in panels and kio_valid(wait.trigger.topic, wait.trigger.payload, 15 if said.event_type | default('') == 'action' else 60) == 'yes' and said.t > seen.get(from, 0) }}
+                    # Without the broker the wait is over at once.
+                    - if: "{{ not wait.trigger }}"
+                      then:
+                        - delay: 1
+                    - if: "{{ good }}"
+                      then:
+                        - variables:
+                            seen: "{{ dict(seen, **{from: said.t}) }}"
+                        - choose:
+                            - conditions: "{{ said.event_type == 'action' }}"
+                              sequence:
+                                - event: kiolauncher_doorbell_button
+                                  event_data:
+                                    automation: "{{ this.entity_id }}"
+                                    action: "{{ said.action }}"
+                                    panel: "{{ from }}"
+                            - conditions: "{{ said.event_type == 'answered' }}"
+                              sequence:
+                                - variables:
+                                    talking: "{{ talking + [from] }}"
+                                    # The panel ends a conversation after an hour.
+                                    until: "{{ now().timestamp() + 3660 }}"
+                                - repeat:
+                                    for_each: "{{ panels | reject('eq', from) | list }}"
+                                    sequence:
+                                      - action: mqtt.publish
+                                        data:
+                                          topic: "{{ repeat.item }}/intercom/command"
+                                          payload: >-
+                                            {% from 'kiolauncher.jinja' import kio_sign %}
+                                            {{ kio_sign(repeat.item ~ '/intercom/command', {'command': 'end', 'id': ring, 'reason': 'taken'}) }}
+                            - conditions: "{{ said.event_type == 'ended' }}"
+                              sequence:
+                                - variables:
+                                    talking: "{{ talking | reject('eq', from) | list }}"
+                                    until: "{{ until if talking | reject('eq', from) | list else 0 }}"
+          # Last, so that no answer comes before somebody listens.
+          - repeat:
+              for_each: "{{ panels }}"
+              sequence:
+                - action: mqtt.publish
+                  data:
+                    topic: "{{ repeat.item }}/intercom/command"
+                    payload: >-
+                      {% from 'kiolauncher.jinja' import kio_sign %}
+                      {{ kio_sign(repeat.item ~ '/intercom/command', command) }}

@@ -6,18 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomTarget
 import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
@@ -82,12 +79,22 @@ fun Pages(
     var choosing by remember { mutableStateOf(false) }
     // A dialog is a window of its own and would lie above the rest screen, usable without the pattern.
     val resting by vm.lock.resting.collectAsStateWithLifecycle()
-    LaunchedEffect(resting) { if (resting) choosing = false }
-    if (choosing && !resting) {
+    val phoneInstalled by app.phone.installed.collectAsStateWithLifecycle()
+    val rooms by app.intercom.targets.collectAsStateWithLifecycle()
+    val byPhone = canCall(config, phoneInstalled)
+    val byIntercom = canRing(config, rooms)
+    val canCall = byPhone || byIntercom
+    LaunchedEffect(resting, canCall) { if (resting || !canCall) choosing = false }
+    if (choosing && canCall && !resting) {
         CallChooser(
-            doorNumber = config.sipDoorNumber,
+            doorNumber = if (byPhone) config.sipDoorNumber else "",
             doors = doors,
-            targets = targets,
+            targets = if (byPhone) targets else emptyList(),
+            rooms = if (byIntercom) rooms else emptyList(),
+            onRoom = {
+                choosing = false
+                app.intercom.call(it)
+            },
             onDial = { number ->
                 choosing = false
                 app.phone.dial(number)
@@ -114,7 +121,6 @@ fun Pages(
         else if (!(onDashboard && dashboard.goBack())) vm.goHome()
     }
 
-    val canCall = config.sipEnabled && (targets.isNotEmpty() || config.sipDoorNumber.isNotBlank())
     DashboardUnderPager(
         pager = pager,
         dashboard = {
@@ -134,6 +140,13 @@ fun Pages(
         },
     )
 }
+
+/** Whether "Call" is offered: it needs somebody to call, and the telephone app, which may be gone while its settings are kept. */
+internal fun canCall(config: Config, phoneInstalled: Boolean): Boolean =
+    phoneInstalled && config.sipEnabled && (config.sipDoorNumber.isNotBlank() || CallTarget.parse(config.sipTargets).isNotEmpty())
+
+/** Whether somebody can be called over the intercom: Home Assistant has said whom, and it is allowed to run it. */
+internal fun canRing(config: Config, rooms: List<IntercomTarget>): Boolean = config.intercomEnabled && config.signedOnly && rooms.isNotEmpty()
 
 /** Keeps the pager and the view model agreed on which page is showing and which one is wanted. */
 @Composable
@@ -219,6 +232,9 @@ private fun CallChooser(
     doorNumber: String,
     doors: List<DoorButton>,
     targets: List<CallTarget>,
+    /** Whom the intercom reaches. */
+    rooms: List<IntercomTarget>,
+    onRoom: (IntercomTarget) -> Unit,
     onDial: (String) -> Unit,
     onDoor: (DoorButton) -> Unit,
     onDismiss: () -> Unit,
@@ -226,31 +242,24 @@ private fun CallChooser(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 64.dp)) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleLarge) }
+        },
         title = { Text(stringResource(R.string.phone_call)) },
         text = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
+                val both = rooms.isNotEmpty() && (doorNumber.isNotBlank() || targets.isNotEmpty())
+                if (both) Text(stringResource(R.string.intercom), style = MaterialTheme.typography.titleMedium)
+                CardButtons(rooms.map { room -> CardAction(room.id, room.name, wide = true) { onRoom(room) } }, of = null)
+                if (both) Text(stringResource(R.string.phone), style = MaterialTheme.typography.titleMedium)
                 if (doorNumber.isNotBlank()) {
-                    Button(
-                        onClick = { onDial(doorNumber) },
-                        modifier = Modifier.fillMaxWidth().height(64.dp),
-                    ) { Text(stringResource(R.string.call_door_station), style = MaterialTheme.typography.titleLarge) }
-                    for (door in doors.take(MAX_DOOR_BUTTONS)) {
-                        OutlinedButton(
-                            onClick = { onDoor(door) },
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                        ) { Text(door.name, style = MaterialTheme.typography.titleMedium) }
-                    }
+                    val station = CardAction("station", stringResource(R.string.call_door_station), "mdi:phone", TileLook.Prominent, wide = true) { onDial(doorNumber) }
+                    CardButtons(listOf(station) + doors.take(MAX_DOOR_BUTTONS).map { door -> CardAction(door.name, door.name) { onDoor(door) } }, of = null)
                 }
-                for (target in targets.take(MAX_CALL_TARGETS)) {
-                    FilledTonalButton(
-                        onClick = { onDial(target.number) },
-                        modifier = Modifier.fillMaxWidth().height(64.dp),
-                    ) { Text(target.name, style = MaterialTheme.typography.titleLarge) }
-                }
+                CardButtons(targets.take(MAX_CALL_TARGETS).map { target -> CardAction("${target.name}=${target.number}", target.name, wide = true) { onDial(target.number) } }, of = null)
             }
         },
     )
