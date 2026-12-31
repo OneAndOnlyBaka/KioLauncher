@@ -116,4 +116,13 @@ class MediaTest {
         assertNull(Gallery.front(all, inCall = true))
         assertEquals(listOf(only, question, also), Gallery.atCall(all))
     }
+
+    @Test
+    fun `beside the camera of a door the same one is not shown twice`() {
+        val yard = Media(Media.Kind.Camera, "camera.yard")
+        val garage = Media(Media.Kind.Camera, "camera.garage", priority = 5)
+        val door = Media(Media.Kind.Camera, "camera.door", priority = 9)
+        assertEquals(listOf(garage, yard), Gallery.beside("camera.door", listOf(yard, door, garage, yard)))
+        assertEquals(listOf(door, yard), Gallery.beside(null, listOf(yard, door)))
+    }
 }

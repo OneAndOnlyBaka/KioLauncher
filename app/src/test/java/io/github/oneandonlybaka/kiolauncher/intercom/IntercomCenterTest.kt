@@ -237,6 +237,8 @@ class IntercomCenterTest {
         assertEquals(IntercomPhase.Active, center.call.value?.phase)
         assertEquals(1, line.received.size)
         assertEquals("the first one counts", "no conversation that waits for this", center.handle(signal("own", TalkDescription.Kind.Offer)))
+        center.handle(IntercomCommand.End("own", null, from = "p3"))
+        assertEquals("somebody else hung up", IntercomPhase.Active, center.call.value?.phase)
         center.hangUp()
         assertEquals(IntercomEvent("ended", "own", "reason" to "hung_up", "target" to "kitchen"), told.last())
     }

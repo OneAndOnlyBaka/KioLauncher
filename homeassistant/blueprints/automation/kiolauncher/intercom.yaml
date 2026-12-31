@@ -1,0 +1,161 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Connects the panels with each other. It remembers nothing: every call carries its way in its id, which is
+# "<id of the call>.<who calls>.<who was called>" at the panels that ring. A panel is known by a short name made from
+# its topic, so a list that is out of date can never lead to somebody else.
+blueprint:
+  name: "KioLauncher: intercom between panels"
+  description: >-
+    Lets KioLauncher panels call each other. It sends every panel the list of the others, lets them ring, and passes on
+    what they need to connect; the sound then goes directly from panel to panel.
+
+    Every panel needs "Intercom through Home Assistant" switched on, signed commands set up, and its line in
+    `custom_templates/kiolauncher.jinja`. One automation from this blueprint is enough for all panels.
+  domain: automation
+  author: KioLauncher
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    panels:
+      name: Panels
+      description: At most 12. The name is what the others see, both when they call and when it rings.
+      selector:
+        object:
+          multiple: true
+          label_field: name
+          description_field: topic
+          fields:
+            name:
+              label: Name
+              required: true
+              selector:
+                text:
+            topic:
+              label: "Topic, such as kiolauncher/a1b2c3d4"
+              required: true
+              selector:
+                text:
+    everybody:
+      name: Name for calling all of them
+      description: Offered from three panels on. Whoever answers first gets the call. Leave it empty to do without.
+      default: Everybody
+      selector:
+        text:
+    ring_time:
+      name: How long it rings
+      default: 45
+      selector:
+        number:
+          min: 10
+          max: 80
+          unit_of_measurement: s
+
+mode: parallel
+max: 50
+max_exceeded: warning
+
+triggers:
+  # The broker keeps this one, so it also comes when Home Assistant starts and when the automation was changed.
+  - trigger: mqtt
+    topic: kiolauncher/+/availability
+    payload: online
+    id: list
+  - trigger: mqtt
+    topic: "+/availability"
+    payload: online
+    id: list
+  - trigger: mqtt
+    topic: kiolauncher/+/intercom/event
+    id: event
+  - trigger: mqtt
+    topic: "+/intercom/event"
+    id: event
+  - trigger: mqtt
+    topic: kiolauncher/+/intercom/signal
+    id: signal
+  - trigger: mqtt
+    topic: "+/intercom/signal"
+    id: signal
+
+variables:
+  panels: !input panels
+  everybody: !input everybody
+  ring_time: !input ring_time
+  topic: "{{ trigger.topic | default('') | regex_replace('/(availability|intercom/(event|signal))$', '') }}"
+  known: >-
+    {% set ns = namespace(all={}) %}
+    {% for panel in panels %}{% set ns.all = dict(ns.all, **{'p' ~ (panel.topic | trim | sha256)[:10]: {'name': panel.name, 'topic': panel.topic | trim}}) %}{% endfor %}
+    {{ ns.all }}
+  me: "{{ known.items() | selectattr('1.topic', 'eq', topic) | map(attribute='0') | first | default('') }}"
+
+conditions:
+  - condition: template
+    value_template: "{{ me != '' }}"
+  # Whoever may write at the broker could otherwise call in the name of a panel.
+  - condition: template
+    value_template: >-
+      {% from 'kiolauncher.jinja' import kio_valid %}
+      {{ trigger.id == 'list' or kio_valid(trigger.topic, trigger.payload) == 'yes' }}
+
+actions:
+  - variables:
+      said: "{{ trigger.payload | from_json(default={}) if trigger.id != 'list' else {} }}"
+      # At the panel that calls the id is one part, at one that was called it is three.
+      way: "{{ (said.id | default('') ~ '').split('.') }}"
+      called: "{{ way | length == 3 and way[1] in known and way[1] != me and way[2] in [me, 'all'] }}"
+      calls: "{{ way | length == 1 and trigger.id != 'list' }}"
+      # Whom the call from this panel was for.
+      target: "{{ said.target | default('') if calls else '' }}"
+      others: "{{ known | reject('eq', me) | list if target == 'all' else ([target] if target in known and target != me else []) }}"
+      # What to send: pairs of a panel and a command.
+      send: >-
+        {% set ns = namespace(out=[]) %}
+        {% if trigger.id == 'list' %}
+          {% for id, panel in known.items() if id != me %}{% set ns.out = ns.out + [{'id': id, 'name': panel.name}] %}{% endfor %}
+          {% if known | length > 2 and everybody | trim %}{% set ns.out = ns.out + [{'id': 'all', 'name': everybody}] %}{% endif %}
+          {% set ns.out = [[me, {'command': 'targets', 'targets': ns.out}]] %}
+        {% elif trigger.id == 'event' and calls and said.event_type == 'call' %}
+          {% for id in others %}
+            {% set ns.out = ns.out + [[id, {'command': 'ring', 'id': way[0] ~ '.' ~ me ~ '.' ~ target, 'name': known[me].name, 'panel': true, 'timeout': ring_time | int}]] %}
+          {% endfor %}
+          {% if not others %}{% set ns.out = [[me, {'command': 'end', 'id': way[0], 'reason': 'failed'}]] %}{% endif %}
+        {% elif trigger.id == 'event' and calls and said.event_type == 'ended' %}
+          {% for id in others %}{% set ns.out = ns.out + [[id, {'command': 'end', 'id': way[0] ~ '.' ~ me ~ '.' ~ target}]] %}{% endfor %}
+        {% elif trigger.id == 'event' and called and said.event_type == 'ended' %}
+          {# Of several, only the one the caller speaks with can end it; the panel that called knows which that is. #}
+          {% set end = {'command': 'end', 'id': way[0]} %}
+          {% if said.reason | default('') == 'failed' %}{% set end = dict(end, reason='failed') %}{% endif %}
+          {% if way[2] == 'all' %}{% set end = dict(end, **{'from': me}) %}{% endif %}
+          {% set ns.out = [[way[1], end]] %}
+        {% elif trigger.id == 'event' and called and way[2] != 'all' and said.event_type in ['declined', 'busy', 'timeout'] %}
+          {% set ns.out = [[way[1], {'command': 'end', 'id': way[0], 'reason': 'unanswered' if said.event_type == 'timeout' else said.event_type}]] %}
+        {% elif trigger.id == 'signal' and called %}
+          {% set ns.out = [[way[1], {'command': 'signal', 'id': way[0], 'from': me, 'type': said.type, 'sdp': said.sdp}]] %}
+        {% elif trigger.id == 'signal' and calls and said.to | default('') in others %}
+          {% set ring = way[0] ~ '.' ~ me ~ '.' ~ target %}
+          {% set ns.out = [[said.to, {'command': 'signal', 'id': ring, 'type': said.type, 'sdp': said.sdp}]] %}
+          {% for id in others if id != said.to %}{% set ns.out = ns.out + [[id, {'command': 'end', 'id': ring, 'reason': 'taken'}]] %}{% endfor %}
+        {% endif %}
+        {{ ns.out }}
+  - repeat:
+      for_each: "{{ send }}"
+      sequence:
+        - action: mqtt.publish
+          data:
+            topic: "{{ known[repeat.item[0]].topic }}/intercom/command"
+            payload: >-
+              {% from 'kiolauncher.jinja' import kio_sign %}
+              {{ kio_sign(known[repeat.item[0]].topic ~ '/intercom/command', repeat.item[1]) }}
+  # Panels that are off say nothing. By now somebody speaks, and then this means nothing, or nobody will.
+  - if:
+      - condition: template
+        value_template: "{{ trigger.id == 'event' and calls and said.event_type == 'call' and others | length > 0 }}"
+    then:
+      - delay:
+          seconds: "{{ ring_time | int + 2 }}"
+      - action: mqtt.publish
+        data:
+          topic: "{{ topic }}/intercom/command"
+          payload: >-
+            {% from 'kiolauncher.jinja' import kio_sign %}
+            {{ kio_sign(topic ~ '/intercom/command', {'command': 'end', 'id': way[0], 'reason': 'unanswered'}) }}

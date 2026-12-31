@@ -2,6 +2,7 @@
 package io.github.oneandonlybaka.kiolauncher.intercom
 
 import io.github.oneandonlybaka.kiolauncher.data.replaceWith
+import io.github.oneandonlybaka.kiolauncher.notify.Media
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyAction
 import java.io.File
 import java.io.IOException
@@ -44,6 +45,8 @@ data class IntercomCall(
     /** Whether the other side is a panel. */
     val panel: Boolean = false,
     val actions: List<NotifyAction> = emptyList(),
+    /** What else there is to see during the call: more cameras, or pictures. */
+    val media: List<Media> = emptyList(),
     /** When the conversation began, by the clock that is never set. */
     val since: Long = 0,
     val muted: Boolean = false,
@@ -141,6 +144,7 @@ class IntercomCenter(
         }
         _call.value = IntercomCall(
             command.id, command.name, IntercomPhase.Ringing, camera = command.camera, panel = command.panel, actions = command.actions,
+            media = command.media,
         )
         after(command.timeoutSeconds * SECOND_MS) {
             clear()
@@ -154,6 +158,7 @@ class IntercomCenter(
         val now = going()?.takeIf { it.id == command.id } ?: return null
         // Said to whoever still rings or waits; it may have crossed somebody's touch on Answer.
         if (now.phase == IntercomPhase.Active && command.reason?.open == true) return null
+        if (command.from != null && command.from != now.answeredBy) return null
         // Whoever called or spoke is told why it is over; for one that only rang it is enough that it stops.
         if (now.phase != IntercomPhase.Ringing && command.reason != null) over(now, command.reason) else clear()
         return null

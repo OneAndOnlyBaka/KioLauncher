@@ -31,18 +31,27 @@ import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCall
 import io.github.oneandonlybaka.kiolauncher.intercom.IntercomPhase
 import io.github.oneandonlybaka.kiolauncher.intercom.TalkSound
 import io.github.oneandonlybaka.kiolauncher.media.Tile
+import io.github.oneandonlybaka.kiolauncher.notify.Gallery
 import io.github.oneandonlybaka.kiolauncher.notify.Media
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyAction
 
-/** What is seen of the other side: first the camera alone, without its sound, then the picture that comes with the conversation. */
+/**
+ * What is seen with [call]: first the camera of the door, alone and without its sound, then with the picture that comes
+ * with the conversation; after it whatever else Home Assistant sent along.
+ */
 @Composable
 fun intercomTiles(app: KioApp, call: IntercomCall?): List<Tile> {
-    val camera = call?.camera
-    if (camera == null || call.phase == IntercomPhase.Over) return emptyList()
+    if (call == null || call.phase == IntercomPhase.Over) return emptyList()
     val talking = call.phase == IntercomPhase.Active && call.sound != TalkSound.None
-    return remember(call.id, camera, call.name, talking) {
-        listOf(if (talking) app.line.tile(call.id, call.name) else app.media.tile(Media(Media.Kind.Camera, camera, call.name)))
+    val door = remember(call.id, call.camera, call.name, talking) {
+        val camera = call.camera
+        when {
+            camera == null -> emptyList()
+            talking -> listOf(app.line.tile(call.id, call.name))
+            else -> listOf(app.media.tile(Media(Media.Kind.Camera, camera, call.name)))
+        }
     }
+    return door + remember(call.camera, call.media) { Gallery.beside(call.camera, call.media).map(app.media::tile) }
 }
 
 /** The card of [call] with everything on it wired to the intercom. */

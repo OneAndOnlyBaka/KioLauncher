@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.intercom
 
+import io.github.oneandonlybaka.kiolauncher.notify.Media
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyAction
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -28,6 +29,19 @@ class IntercomCommandTest {
         )
         val actions = listOf(NotifyAction("open", "Open"), NotifyAction("light", "light"))
         assertEquals(IntercomCommand.Ring("door-1", "Front door", "camera.front_door", false, 30, actions), ring)
+    }
+
+    @Test
+    fun `a ring can bring more cameras along, as a message can`() {
+        fun media(text: String) = (parse("""{"command":"ring","id":"a","name":"A","camera":"camera.door","media":$text}""") as IntercomCommand.Ring?)?.media
+        assertEquals(
+            listOf(Media(Media.Kind.Camera, "camera.yard", "Yard", 2), Media(Media.Kind.Image, "image.last_visitor")),
+            media("""[{"camera":"camera.yard","label":"Yard","priority":2},{"image":"image.last_visitor"}]"""),
+        )
+        assertEquals(emptyList<Media>(), media("null"))
+        fun many(count: Int) = (1..count).joinToString(",", "[", "]") { """{"camera":"camera.c$it"}""" }
+        assertEquals(Media.MAX_MEDIA, media(many(Media.MAX_MEDIA))?.size)
+        for (bad in listOf(many(Media.MAX_MEDIA + 1), "{}", """["camera.a"]""", """[{"camera":"light.a"}]""")) assertNull(bad, media(bad))
     }
 
     @Test
@@ -101,6 +115,8 @@ class IntercomCommandTest {
         val whole = """{"command":"signal","id":"a","type":"offer","from":%s,"sdp":${JsonPrimitive(SOUND_SDP)}}"""
         assertEquals("p2", (parse(whole.format("\"p2\"")) as IntercomCommand.Signal).from)
         for (bad in listOf("2", "\"a b\"", "null")) assertNull(bad, parse(whole.format(bad)))
+        assertEquals(IntercomCommand.End("a", null, "p2"), parse("""{"command":"end","id":"a","from":"p2"}"""))
+        assertEquals(IntercomCommand.End("a", EndReason.Taken), parse("""{"command":"end","id":"a","reason":"taken"}"""))
         for (bad in listOf(
             "", "hello", SOUND_SDP + "m=video 9 UDP/TLS/RTP/SAVPF 96\r\n", SOUND_SDP + "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
             SOUND_SDP + "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n", SOUND_SDP.replace("m=audio", "m=video"), SOUND_SDP.replace("sha-256", "sha-1"),

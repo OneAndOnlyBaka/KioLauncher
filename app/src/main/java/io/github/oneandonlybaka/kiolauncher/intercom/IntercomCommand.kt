@@ -42,7 +42,7 @@ enum class EndReason(val id: String, val open: Boolean = true) {
 sealed interface IntercomCommand {
     /**
      * Someone rings: a door, whose picture and sound come from [camera] in Home Assistant, or another panel. With
-     * neither there is nobody to talk to, only the buttons.
+     * neither there is nobody to talk to, only the buttons. [media] is what else there is to see, without sound.
      */
     data class Ring(
         val id: String,
@@ -51,9 +51,11 @@ sealed interface IntercomCommand {
         val panel: Boolean,
         val timeoutSeconds: Int,
         val actions: List<NotifyAction>,
+        val media: List<Media> = emptyList(),
     ) : IntercomCommand
 
-    data class End(val id: String, val reason: EndReason?) : IntercomCommand
+    /** With [from] it is over only for whoever speaks with that one: of several that were called, not all took the call. */
+    data class End(val id: String, val reason: EndReason?, val from: String? = null) : IntercomCommand
     data class Targets(val targets: List<IntercomTarget>) : IntercomCommand
 
     /** [from] is Home Assistant's name for who says it, so that the answer finds its way back there. */
@@ -77,17 +79,17 @@ object IntercomJson {
         val command = root.text("command")
         if (command == "targets") return targets(root["targets"])?.let(IntercomCommand::Targets)
         val id = root.text("id")?.takeIf(ID::matches) ?: return null
+        val from = root["from"]?.let { root.text("from")?.takeIf(ID::matches) ?: return null }
         return when (command) {
             "ring" -> ring(id, root)
             "end" -> {
                 val reason = root["reason"]
-                if (reason == null || reason is JsonNull) return IntercomCommand.End(id, null)
-                EndReason.entries.firstOrNull { it.id == root.text("reason") }?.let { IntercomCommand.End(id, it) }
+                if (reason == null || reason is JsonNull) return IntercomCommand.End(id, null, from)
+                EndReason.entries.firstOrNull { it.id == root.text("reason") }?.let { IntercomCommand.End(id, it, from) }
             }
             "signal" -> {
                 val kind = TalkDescription.Kind.entries.firstOrNull { it.id == root.text("type") } ?: return null
                 val sdp = root.text("sdp")?.takeIf(::isSoundOnly) ?: return null
-                val from = root["from"]?.let { root.text("from")?.takeIf(ID::matches) ?: return null }
                 IntercomCommand.Signal(id, TalkDescription(kind, sdp), from)
             }
             else -> null
@@ -110,7 +112,8 @@ object IntercomJson {
             else -> (raw as? JsonPrimitive)?.intOrNull?.takeIf { it in TIMEOUT_SECONDS } ?: return null
         }
         val actions = NotifyJson.parseActions(root["actions"])?.takeIf { it.size <= NotifyJson.MAX_ACTIONS } ?: return null
-        return IntercomCommand.Ring(id, name, camera, panel, timeout, actions)
+        val media = Media.parse(root["media"]) ?: return null
+        return IntercomCommand.Ring(id, name, camera, panel, timeout, actions, media)
     }
 
     private fun name(raw: String?): String? = raw?.filterNot(Char::isISOControl)?.trim()?.take(MAX_NAME)?.takeIf { it.isNotEmpty() }
