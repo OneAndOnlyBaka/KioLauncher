@@ -24,10 +24,15 @@ and dim the display and ask you questions.
 | | |
 |---|---|
 | ![Black Forest clock](docs/img/clock-forest.png) | **A rest screen worth looking at.** [Eight clocks](#eight-clocks), among them a Black Forest shield clock in a thicket where animals pass and the woods take on the weather Home Assistant reports. Or a dashboard that is shown live but cannot be touched. |
+| ![A washing machine, a countdown and an open window on four of the clocks](docs/img/clock-items.png) | **Home Assistant writes on the clock.** A washing machine with its progress, a countdown for the oven, an open window in the colour of a warning, with any Material Design icon that is not a brand, drawn in the manner of each clock. |
 | ![Photos on a table with a newspaper and a pocket watch](docs/img/clock-photos.png) | **A photo frame.** Prints of your photos fall onto a table, with place and date on the white border, beside a newspaper with date, weather and news and a pocket watch. The photos come from a folder on the tablet, an album in Home Assistant, or your phone. |
-| ![Message with answers](docs/img/message.png) | **Questions from Home Assistant.** Cards with answer buttons, shown over whatever app is running and over the lock. Your answer triggers an automation. With pictures and live cameras side by side, if you like. |
+| ![Messages with answers and progress](docs/img/message.png) | **Questions from Home Assistant.** Cards with answer buttons, progress or a countdown, shown over whatever app is running and over the lock. Your answer triggers an automation. The buttons are large and all of one size, and on a small display a card shrinks until all of it is seen. |
+| ![Three cameras in one message, with a countdown and two answers](docs/img/cameras.png) | **Pictures and live cameras in a message.** Several at once, in the order Home Assistant gives, and beside a telephone call if they are meant for it. |
+| ![A door rings: its picture, two buttons, answer and decline](docs/img/intercom.png) | **An intercom without a telephone system.** A doorbell in Home Assistant rings with picture, conversation and buttons of your own, and panels call each other, also several at once. Two blueprints set it up. A conversation begins by a touch only. |
+| ![Telephone call with door buttons](docs/img/call-active.png) | **Or your SIP door intercom.** An optional phone app: a call from the door shows as a card, and buttons send the codes that open the door or switch the light. With hold and a second call. |
 | ![Alarms and timers](docs/img/alarms.png) | **A real alarm clock.** Alarms by weekday or date that ring without network, with a tone or with a radio station or playlist from Music Assistant. If the music does not come, the tone rings. |
-| ![Door call](docs/img/call-active.png) | **The door intercom on the panel.** An optional SIP phone app: a call from the door shows as a card, and buttons send the codes that open the door or switch the light. |
+| ![Quick panel with brightness and the music that plays](docs/img/quick-panel.png) | **A quick panel, one swipe from the top edge.** Brightness, night mode, and what plays, with previous, play or pause, and next. |
+| ![Pattern pad over the clock](docs/img/lock-pattern.png) | **A pattern lock** that keeps guests and children out, with messages, alarms and calls still answerable, and a password for the day the pattern is forgotten. |
 
 **Home Assistant**
 
@@ -35,10 +40,6 @@ and dim the display and ask you questions.
   light, a lock, alarms, timers and nearly every setting. Nothing to install in Home Assistant.
 - Your dashboard is embedded as a page. Home Assistant can bring a view to the front, such as the door
   camera when the bell rings.
-- Messages bring pictures and camera streams along, several at once, in the order Home Assistant gives; during a call only those
-  meant for it. They also show progress or a countdown.
-- **An intercom without a telephone system:** a doorbell in Home Assistant rings with picture, conversation and buttons of your own, and panels
-  call each other, also several at once. Two blueprints set it up. A conversation begins by a touch only.
 - Sensors without the companion app: light, proximity, battery, Wi-Fi, and motion by the front camera,
   whose pictures are compared on the tablet and never stored or sent.
 
@@ -48,13 +49,10 @@ and dim the display and ask you questions.
 - **Oversleep protection** gets loud and comes back if nobody gets up.
 - Home Assistant can create alarms and choose what each one wakes with.
 - **Sleep timer:** stops music and films and returns to the start page. Ordinary timers, several at once.
-- **Home Assistant writes on the clock:** a washing machine with its progress, a countdown for the oven, an open window in the colour of a warning,
-  with any Material Design icon that is not a brand, drawn in the manner of each clock.
 - **Dimming that suits a bedroom:** darker than the panel's own minimum, by idle time, at night, by the light in the room.
 
 **Music, films and voice**
 
-- A **quick panel**, one swipe from the top edge, shows what plays, with previous, play or pause, and next.
 - **Films stop, music goes on** when you leave an app for the launcher.
 - **Voice assistant:** Home Assistant's Assist by button, by automation or by a wake word the tablet recognises
   itself. Announcements are spoken or played on the tablet.
@@ -63,7 +61,6 @@ and dim the display and ask you questions.
 
 - **Setup by browser:** nearly all settings, photos and the backup, on an encrypted page the tablet offers when you ask it to.
 - **Backup** of settings, tiles and alarms to a file with a password, for the same or another tablet.
-- **A pattern lock** that keeps guests and children out, with messages, alarms and calls still answerable, and a password for the day the pattern is forgotten.
 - Works without ADB through Android's accessibility service, or with ADB by one script.
 - Eight languages, 12 and 24 hour clocks, seven colour schemes, icon packs.
 
@@ -124,7 +121,7 @@ the tablet to it, for shops and signs as much as for homes.
 |---|---|---|---|
 | **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too | A locked-down browser; can be the home screen too, with a page of apps |
 | **Connection** | MQTT with discovery; nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
-| **Cards from Home Assistant** | Up to four answer buttons, pictures and live cameras, over other apps and the lock | Pictures and Markdown; reports a tap on the card | Text over the screen |
+| **Cards from Home Assistant** | Up to four answer buttons, pictures and live cameras, progress and countdowns, over other apps and the lock | Pictures and Markdown; reports a tap on the card | Text over the screen |
 | **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, spoken phrase, skipping from the screensaver | – |
 | **Door intercom** | A doorbell in Home Assistant with picture, conversation and up to four buttons; or a SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold and a second call | SIP through plugins made by others | – |
 | **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Clock, animated weather, night sky, photos, Immich | Websites, photos, videos, a simple clock |
@@ -144,11 +141,10 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 ## What it cannot do yet
 
 - **Tested on two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display with
-  LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 and portrait should work but have not been tried. Tablets differ; expect to find things.
+  LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 have not been tried. Of portrait, only the cards for messages, calls and timers and the items on the clocks have been looked at, in an emulator. Tablets differ; expect to find things.
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
   Installing with Obtainium has been tried on two devices, updating both apps on two tablets.
-  Releases are made by a build on GitHub that works out the version and signs in a step of its own; builds to
-  try out have been made with it, **a release has not yet**.
+  The launcher does not look for updates itself.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video in the call itself. On the test tablet, echo is handled by
   letting only one side be heard at a time.
@@ -171,7 +167,7 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **Security depends on your broker where signed commands are off.** The launcher accepts only commands Home Assistant has signed, which takes
   a file in Home Assistant before anything can be controlled; where that is switched off, it takes what anybody sends who may publish to the
   tablet's topics: commands, door buttons and, if you allow it, unlocking. [Signed commands](docs/homeassistant.md#signed-commands)
-  close that for everybody who can only publish to the tablet's topics (who may also write Home Assistant's discovery topics can still have a command signed, see [security](docs/security.md)); they have been tried in an emulator against one Home Assistant only. Secrets, the Home
+  close that for everybody who can only publish to the tablet's topics (who may also write Home Assistant's discovery topics can still have a command signed, see [security](docs/security.md)); they have been tried on one tablet and in an emulator, against Home Assistant set up for the test. Secrets, the Home
   Assistant address, the door intercom's number and codes, starting or answering calls, and the switch of the intercom are
   kept out of its reach. Read the
   [known security problems](docs/security.md) and what to do about them.
@@ -194,7 +190,7 @@ Report **security problems** privately, with
 | [Quickstart](docs/quickstart.md) | From the APK to a panel Home Assistant can switch, in about fifteen minutes |
 | [User guide](docs/user-guide.md) | Every function and setting, with pictures, limits and troubleshooting |
 | [Home Assistant guide](docs/homeassistant.md) | Entities, MQTT topics, example automations |
-| [Software architecture](docs/architecture.md) | How it is built, with diagrams, and why; what protects the tablet |
+| [Software architecture](docs/architecture.md) | How it is built, with diagrams, and why; [which data flows where](docs/architecture.md#data-streams); what protects the tablet |
 | [Known security problems](docs/security.md) | What is a problem today, who can use it, what to do about it |
 | [Privacy](docs/privacy.md) | What the panel learns about the people around it and where that goes |
 | [Cyber Resilience Act](docs/cra.md) | Whether the EU's CRA applies to the launcher, and how it measures up to the requirements anyway |
