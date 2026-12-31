@@ -109,24 +109,24 @@ the tablet to it, for shops and signs as much as for homes.
 | | KioLauncher with Home Assistant | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
 | **Waking up with light** | An automation [brightens the lamps in the room](docs/homeassistant.md#lights-with-the-alarm), before the alarm or with it | A sunrise on the screen | – |
-| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet; calls between panels, sound only, through [Home Assistant](docs/homeassistant.md#intercom) or your [SIP telephone system](docs/homeassistant.md#telephone) | Built-in voice and video calls between kiosks | Spoken text from Home Assistant |
-| **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), such as the door camera when the bell rings | Views of its own in the app | Any page; Home Assistant can load another one |
+| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet; calls between panels, sound only, through [Home Assistant](docs/homeassistant.md#intercom) or your [SIP telephone system](docs/homeassistant.md#telephone) | Built-in voice and video calls between kiosks, announcements to all of them | Spoken text from Home Assistant |
+| **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), such as the door camera when the bell rings | Views of its own in the app | Any page, which Home Assistant can change; plays many RTSP camera streams |
 | **Several tablets** | [Settings sent by Home Assistant](docs/homeassistant.md#settings-from-home-assistant), the same to each | Built-in fleet management | Settings sent by Home Assistant, or Fully Cloud, partly by subscription |
 | **Stopping the alarm by voice** | [Sentences you choose](docs/homeassistant.md#stopping-the-alarm-by-voice) in Home Assistant | Built-in stop word | – |
-| **Music in several rooms** | Music Assistant, with the tablet as one of its players (Squeezelite) | Built-in Music Assistant player, AirPlay; can control Sonos | Plays media files sent by Home Assistant |
+| **Music in several rooms** | Music Assistant, with the tablet as one of its players (Squeezelite) | Built-in Music Assistant player, AirPlay and DLNA; a music library of its own; can control Sonos | Plays media files sent by Home Assistant |
 
 **What is on the tablet, and how it is made**
 
 | | KioLauncher | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
-| **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too | A locked-down browser; can be the home screen too, with a page of apps |
+| **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too, though not on Fire tablets with Fire OS | A locked-down browser; can be the home screen too, with a page of apps |
 | **Connection** | MQTT with discovery; nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
-| **Cards from Home Assistant** | Up to four answer buttons, pictures and live cameras, progress and countdowns, over other apps and the lock | Pictures and Markdown; reports a tap on the card | Text over the screen |
-| **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, spoken phrase, skipping from the screensaver | – |
-| **Door intercom** | A doorbell in Home Assistant with picture, conversation and up to four buttons; or a SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold and a second call | SIP through plugins made by others | – |
-| **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Clock, animated weather, night sky, photos, Immich | Websites, photos, videos, a simple clock |
-| **Licence** | GPL: use, change and pass on, also commercially | CC BY-NC-ND 4.0: free for personal use, source is public, no passing on of changed versions; plugins are allowed | Commercial: 8.90 € plus tax once per device for the PLUS features, among them kiosk mode, screensaver and what Home Assistant needs; free to try |
-| **Sent to the developer** | Nothing | Anonymized usage data and crash reports, can be switched off | Crash reports and a licence check; no usage data |
+| **Cards from Home Assistant** | Up to four answer buttons, pictures and live cameras, progress and countdowns, over other apps and the lock | Pictures, Markdown, icons, size and sound of your choice; reports whether the card was tapped or ran out | Text over the screen |
+| **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, sunrise, spoken phrase, set by voice, skipping one ring from the screensaver or Home Assistant | – |
+| **Door intercom** | A doorbell in Home Assistant with picture, conversation and up to four buttons; or a SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold and a second call | SIP and some video doorbells through plugins made by others | – |
+| **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Four kinds of clock, animated weather, night sky, photos, Immich, cameras, dashboards, websites | Websites, photos, videos, a simple clock |
+| **Licence** | GPL: use, change and pass on, also commercially | CC BY-NC-ND 4.0: free for personal use, not for businesses; source is public, no passing on of changed versions; plugins are allowed | Commercial: 8.90 € plus tax once per device for the PLUS features, among them kiosk mode, screensaver and what Home Assistant needs; free to try |
+| **Sent to the developer** | Nothing | Anonymized usage data and crash reports, can be switched off | Crash reports, with the main settings and the system log, and a licence check; no usage data |
 | **Android** | 11 or newer | 7 or newer, with guides for many devices | 7 or newer |
 
 **Take KioLauncher** if Home Assistant is the centre of your home and you like to build things there, if the
@@ -135,7 +135,7 @@ analytics matters to you. **Take Kiosk Satellite** if you want as much as possib
 automations of your own, or if your device is older than Android 11. **Take Fully Kiosk Browser** if the tablet should
 mainly show a web page and be locked to it. Both have been tried on far more devices; what is untested here is listed in the next section.
 
-<sub>As of December 2026, Kiosk Satellite 2026.12.42 and Fully Kiosk Browser 62, from their own documentation. Something wrong or out of date? Please
+<sub>As of December 2026, Kiosk Satellite 2026.12.45 and Fully Kiosk Browser 62, from their own documentation. Something wrong or out of date? Please
 [open an issue](https://github.com/OneAndOnlyBaka/KioLauncher/issues).</sub>
 
 ## What it cannot do yet
