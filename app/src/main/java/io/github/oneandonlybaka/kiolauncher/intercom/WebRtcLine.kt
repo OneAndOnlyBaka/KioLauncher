@@ -323,11 +323,15 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
         const val GATHER_LIMIT_MS = 3_000L
         val receiving get() = RtpTransceiver.RtpTransceiverInit(RtpTransceiverDirection.RECV_ONLY)
 
-        /** What makes speech out of what the microphone hears, above all without what the loudspeaker plays. */
+        /**
+         * What makes speech out of what the microphone hears, above all without what the loudspeaker plays. Without raising
+         * the level by itself: in a quiet room that raises what is left of the echo first.
+         */
         val SPEECH = MediaConstraints().apply {
-            for (name in listOf("googEchoCancellation", "googNoiseSuppression", "googHighpassFilter", "googAutoGainControl")) {
+            for (name in listOf("googEchoCancellation", "googNoiseSuppression", "googHighpassFilter")) {
                 mandatory.add(MediaConstraints.KeyValuePair(name, "true"))
             }
+            mandatory.add(MediaConstraints.KeyValuePair("googAutoGainControl", "false"))
         }
     }
 }

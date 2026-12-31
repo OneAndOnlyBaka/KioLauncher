@@ -24,8 +24,16 @@ data class TalkDescription(val kind: Kind, val sdp: String) {
     enum class Kind(val id: String) { Offer("offer"), Answer("answer") }
 }
 
-/** Why Home Assistant ends a call that nobody took. */
-enum class EndReason(val id: String) { Unanswered("unanswered"), Declined("declined"), Busy("busy"), Failed("failed") }
+/** Why Home Assistant ends a call. [open]: such a one is still waiting for somebody, so this does not concern a conversation. */
+enum class EndReason(val id: String, val open: Boolean = true) {
+    Unanswered("unanswered"),
+    Declined("declined"),
+    Busy("busy"),
+
+    /** Another panel was faster. */
+    Taken("taken"),
+    Failed("failed", open = false),
+}
 
 /**
  * What Home Assistant can ask of the intercom. Nothing here answers a call or starts one: both open the microphone, and
@@ -47,7 +55,9 @@ sealed interface IntercomCommand {
 
     data class End(val id: String, val reason: EndReason?) : IntercomCommand
     data class Targets(val targets: List<IntercomTarget>) : IntercomCommand
-    data class Signal(val id: String, val description: TalkDescription) : IntercomCommand
+
+    /** [from] is Home Assistant's name for who says it, so that the answer finds its way back there. */
+    data class Signal(val id: String, val description: TalkDescription, val from: String? = null) : IntercomCommand
 }
 
 object IntercomJson {
@@ -77,7 +87,8 @@ object IntercomJson {
             "signal" -> {
                 val kind = TalkDescription.Kind.entries.firstOrNull { it.id == root.text("type") } ?: return null
                 val sdp = root.text("sdp")?.takeIf(::isSoundOnly) ?: return null
-                IntercomCommand.Signal(id, TalkDescription(kind, sdp))
+                val from = root["from"]?.let { root.text("from")?.takeIf(ID::matches) ?: return null }
+                IntercomCommand.Signal(id, TalkDescription(kind, sdp), from)
             }
             else -> null
         }
@@ -133,12 +144,14 @@ object IntercomJson {
         runCatching { Json.parseToJsonElement(text) }.getOrNull()?.let(::targets).orEmpty()
 }
 
-/** What the panel tells Home Assistant; [detail] is what else belongs to it, by the name of its field. */
-data class IntercomEvent(val type: String, val id: String, val detail: Pair<String, String>? = null) {
+/** What the panel tells Home Assistant; [details] is what else belongs to it, by the names of the fields. */
+data class IntercomEvent(val type: String, val id: String, val details: Map<String, String> = emptyMap()) {
+    constructor(type: String, id: String, vararg details: Pair<String, String>) : this(type, id, details.toMap())
+
     fun json(): String = buildJsonObject {
         put("event_type", type)
         put("id", id)
-        if (detail != null) put(detail.first, detail.second)
+        for ((name, value) in details) put(name, value)
     }.toString()
 
     companion object {
@@ -151,9 +164,14 @@ data class IntercomEvent(val type: String, val id: String, val detail: Pair<Stri
         const val ACTION = "action"
         val TYPES = listOf(CALL, ANSWERED, DECLINED, ENDED, TIMEOUT, BUSY, ACTION)
 
-        /** For [io.github.oneandonlybaka.kiolauncher.mqtt.Topics.intercomSignal]: not an event, as Home Assistant would keep each in its history. */
-        fun signal(id: String, description: TalkDescription): String = buildJsonObject {
+        /**
+         * For [io.github.oneandonlybaka.kiolauncher.mqtt.Topics.intercomSignal]: not an event, as Home
+         * Assistant would keep each in its history. [target] and [to] say whom this panel has called and who has answered.
+         */
+        fun signal(id: String, description: TalkDescription, target: String?, to: String?): String = buildJsonObject {
             put("id", id)
+            if (target != null) put("target", target)
+            if (to != null) put("to", to)
             put("type", description.kind.id)
             put("sdp", description.sdp)
         }.toString()

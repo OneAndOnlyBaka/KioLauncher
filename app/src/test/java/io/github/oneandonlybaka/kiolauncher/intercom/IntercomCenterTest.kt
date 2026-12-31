@@ -231,11 +231,29 @@ class IntercomCenterTest {
         assertEquals("nobody listens while it rings over there", 0, line.most)
         assertEquals("no conversation that waits for this", center.handle(signal("other", TalkDescription.Kind.Offer)))
         assertEquals("no conversation that waits for this", center.handle(signal("own", TalkDescription.Kind.Answer)))
-        assertNull(center.handle(signal("own", TalkDescription.Kind.Offer)))
+        assertNull(center.handle(signal("own", TalkDescription.Kind.Offer).copy(from = "p2")))
         runCurrent()
+        assertEquals("p2", center.call.value?.answeredBy)
         assertEquals(IntercomPhase.Active, center.call.value?.phase)
         assertEquals(1, line.received.size)
         assertEquals("the first one counts", "no conversation that waits for this", center.handle(signal("own", TalkDescription.Kind.Offer)))
+        center.hangUp()
+        assertEquals(IntercomEvent("ended", "own", "reason" to "hung_up", "target" to "kitchen"), told.last())
+    }
+
+    @Test
+    fun `who rings too long or too late ends no conversation`() = runTest {
+        val center = center()
+        for (reason in EndReason.entries.filter { it.open }) {
+            center.handle(panel)
+            center.answer()
+            center.handle(IntercomCommand.End("k7", reason))
+            assertEquals(reason.id, IntercomPhase.Active, center.call.value?.phase)
+            center.hangUp()
+            center.handle(panel)
+            center.handle(IntercomCommand.End("k7", reason))
+            assertNull(center.call.value)
+        }
     }
 
     @Test
@@ -341,7 +359,7 @@ class IntercomCenterTest {
         advanceTimeBy(2000)
         assertEquals(0, line.open)
         assertNull(center.call.value)
-        assertEquals("limit", told.last().detail?.second)
+        assertEquals("limit", told.last().details["reason"])
     }
 
     @Test

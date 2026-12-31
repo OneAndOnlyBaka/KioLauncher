@@ -98,6 +98,9 @@ class IntercomCommandTest {
         assertEquals(IntercomCommand.Signal("a", TalkDescription(TalkDescription.Kind.Offer, SOUND_SDP)), signal(SOUND_SDP))
         assertNotNull(signal(SOUND_SDP, "answer"))
         assertNull(signal(SOUND_SDP, "rollback"))
+        val whole = """{"command":"signal","id":"a","type":"offer","from":%s,"sdp":${JsonPrimitive(SOUND_SDP)}}"""
+        assertEquals("p2", (parse(whole.format("\"p2\"")) as IntercomCommand.Signal).from)
+        for (bad in listOf("2", "\"a b\"", "null")) assertNull(bad, parse(whole.format(bad)))
         for (bad in listOf(
             "", "hello", SOUND_SDP + "m=video 9 UDP/TLS/RTP/SAVPF 96\r\n", SOUND_SDP + "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
             SOUND_SDP + "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n", SOUND_SDP.replace("m=audio", "m=video"), SOUND_SDP.replace("sha-256", "sha-1"),
@@ -111,7 +114,8 @@ class IntercomCommandTest {
     fun `events are written so that Home Assistant can read them`() {
         assertEquals("""{"event_type":"call","id":"a","target":"kitchen"}""", IntercomEvent(IntercomEvent.CALL, "a", "target" to "kitchen").json())
         assertEquals("""{"event_type":"answered","id":"a"}""", IntercomEvent(IntercomEvent.ANSWERED, "a").json())
-        val told = IntercomEvent.signal("a", TalkDescription(TalkDescription.Kind.Answer, SOUND_SDP))
+        val told = IntercomEvent.signal("a", TalkDescription(TalkDescription.Kind.Answer, SOUND_SDP), "all", "p2")
+        assertTrue(told, told.startsWith("""{"id":"a","target":"all","to":"p2","type":"answer""""))
         assertEquals("what one panel sends the other can read", IntercomCommand.Signal("a", TalkDescription(TalkDescription.Kind.Answer, SOUND_SDP)), parse(told.replaceFirst("{", """{"command":"signal",""")))
     }
 }

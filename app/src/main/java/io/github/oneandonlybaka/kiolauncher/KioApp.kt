@@ -250,7 +250,7 @@ class KioApp : Application() {
             phoneBusy = { phone.call.value != null },
             onRing = { display.screenOn() },
             onEvent = { bridge.publishIntercomEvent(it) },
-            onSignal = { id, description -> bridge.publishIntercomSignal(id, description) },
+            onSignal = { call, description -> bridge.publishIntercomSignal(call, description) },
             uptime = SystemClock::elapsedRealtime,
         )
     }

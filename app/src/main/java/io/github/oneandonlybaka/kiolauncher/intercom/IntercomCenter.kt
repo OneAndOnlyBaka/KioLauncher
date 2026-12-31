@@ -36,6 +36,9 @@ data class IntercomCall(
     val phase: IntercomPhase,
     /** Called from this panel. */
     val outgoing: Boolean = false,
+    /** Who was called from here, and what Home Assistant calls the panel there that answered. */
+    val target: String? = null,
+    val answeredBy: String? = null,
     /** The camera in Home Assistant through which a door is seen and spoken with. */
     val camera: String? = null,
     /** Whether the other side is a panel. */
@@ -81,7 +84,7 @@ class IntercomCenter(
     private val phoneBusy: () -> Boolean,
     private val onRing: () -> Unit,
     private val onEvent: (IntercomEvent) -> Unit,
-    private val onSignal: (id: String, TalkDescription) -> Unit,
+    private val onSignal: (IntercomCall, TalkDescription) -> Unit,
     private val uptime: () -> Long,
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) {
@@ -149,6 +152,8 @@ class IntercomCenter(
 
     private fun end(command: IntercomCommand.End): String? {
         val now = going()?.takeIf { it.id == command.id } ?: return null
+        // Said to whoever still rings or waits; it may have crossed somebody's touch on Answer.
+        if (now.phase == IntercomPhase.Active && command.reason?.open == true) return null
         // Whoever called or spoke is told why it is over; for one that only rang it is enough that it stops.
         if (now.phase != IntercomPhase.Ringing && command.reason != null) over(now, command.reason) else clear()
         return null
@@ -160,7 +165,7 @@ class IntercomCenter(
             // Who was called makes the offer once somebody there has answered. The first one counts.
             TalkDescription.Kind.Offer -> {
                 if (!now.outgoing || now.phase != IntercomPhase.Dialing) return NOT_EXPECTED
-                begin(now)
+                begin(now.copy(answeredBy = command.from))
             }
             TalkDescription.Kind.Answer -> if (now.outgoing || now.phase != IntercomPhase.Active) return NOT_EXPECTED
         }
@@ -172,10 +177,12 @@ class IntercomCenter(
     fun call(target: IntercomTarget) {
         if (!on || going() != null || phoneBusy() || !mayCall() || target !in _targets.value) return
         val id = newId()
-        _call.value = IntercomCall(id, target.name, IntercomPhase.Dialing, outgoing = true, panel = true)
+        _call.value = IntercomCall(id, target.name, IntercomPhase.Dialing, outgoing = true, target = target.id, panel = true)
         after(DIAL_LIMIT_MS) {
-            onEvent(ended(id, HUNG_UP))
-            _call.value?.let { over(it, EndReason.Unanswered) }
+            _call.value?.let {
+                onEvent(ended(it, HUNG_UP))
+                over(it, EndReason.Unanswered)
+            }
         }
         onEvent(IntercomEvent(IntercomEvent.CALL, id, "target" to target.id))
     }
@@ -201,7 +208,7 @@ class IntercomCenter(
     fun hangUp() {
         val now = going()?.takeIf { it.phase != IntercomPhase.Ringing } ?: return
         clear()
-        onEvent(ended(now.id, HUNG_UP))
+        onEvent(ended(now, HUNG_UP))
     }
 
     /** One of the buttons Home Assistant sent along; it knows what that is to do. */
@@ -230,7 +237,7 @@ class IntercomCenter(
             // One microphone: the conversation before has to have let go of it.
             before?.join()
             try {
-                line.talk(active, quiet, said, send = { onSignal(active.id, it) }, onSound = { heard(active.id, it) })
+                line.talk(active, quiet, said, send = { onSignal(active, it) }, onSound = { heard(active.id, it) })
                 failed(active.id)
             } catch (e: CancellationException) {
                 throw e
@@ -247,7 +254,7 @@ class IntercomCenter(
         if (now.sound == TalkSound.Connecting && sound != TalkSound.Connecting) {
             after(TALK_LIMIT_MS) {
                 clear()
-                onEvent(ended(id, "limit"))
+                onEvent(ended(now, "limit"))
             }
         }
         _call.value = now.copy(sound = sound)
@@ -257,7 +264,7 @@ class IntercomCenter(
     private fun failed(id: String) {
         val now = active(id) ?: return
         over(now, EndReason.Failed)
-        onEvent(ended(id, EndReason.Failed.id))
+        onEvent(ended(now, EndReason.Failed.id))
     }
 
     private fun active(id: String) = _call.value?.takeIf { it.id == id && it.phase == IntercomPhase.Active }
@@ -290,7 +297,9 @@ class IntercomCenter(
         mine.start()
     }
 
-    private fun ended(id: String, reason: String) = IntercomEvent(IntercomEvent.ENDED, id, "reason" to reason)
+    /** With whom it was, for a call from here: Home Assistant remembers nothing about it. */
+    private fun ended(call: IntercomCall, reason: String) =
+        IntercomEvent(IntercomEvent.ENDED, call.id, mapOf("reason" to reason) + (call.target?.let { mapOf("target" to it) } ?: emptyMap()))
 
     companion object {
         private const val SECOND_MS = 1000L
