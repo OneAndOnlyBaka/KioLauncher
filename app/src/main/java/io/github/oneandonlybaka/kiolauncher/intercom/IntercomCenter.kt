@@ -156,6 +156,9 @@ class IntercomCenter(
         val limit = Limit()
         var job: Job? = null
 
+        /** By the clock of the other side, when it last said whether it holds. */
+        var heldAt = 0L
+
         /** Whether the other side has said how it can be reached. Once is enough. */
         var told = false
 
@@ -169,7 +172,12 @@ class IntercomCenter(
         val limit = Limit()
         val lines = LinkedHashMap<String, Line>()
         var changedAt = uptime()
-        var lasting = false
+
+        /** When somebody was first heard in it. */
+        var began: Long? = null
+
+        /** Put on hold by its button, and so only taken back by it. */
+        var parked = false
 
         fun change(id: String, how: (Partner) -> Partner) {
             view = view.copy(partners = view.partners.map { if (it.id == id) how(it) else it })
@@ -230,6 +238,10 @@ class IntercomCenter(
             is IntercomCommand.Join -> join(command)
             is IntercomCommand.Hold -> {
                 val talk = talk(command.id) ?: return null
+                if (talk.view.partners.first { it.id == command.id }.peer != command.from) return NOT_EXPECTED
+                // The broker may deliver an old one again.
+                val line = talk.lines[command.id]?.takeIf { command.at > it.heldAt } ?: return null
+                line.heldAt = command.at
                 talk.change(command.id) { it.copy(away = command.on) }
                 publish()
                 null
@@ -280,7 +292,7 @@ class IntercomCenter(
         val who = talk.view.partners.first { it.id == command.id }
         // Said to whoever still rings or waits; it may have crossed somebody's touch on Answer.
         if (phase == IntercomPhase.Active && command.reason?.open == true) return null
-        if (command.from != null && command.from != who.peer) return null
+        if (command.from != null && command.from != who.peer && command.from != who.target) return null
         when {
             talk.view.partners.size > 1 -> leave(talk, who)
             // Whoever called or spoke is told why it is over; for one that only rang it is enough that it stops.
@@ -326,7 +338,9 @@ class IntercomCenter(
         if (talk.view.partners.none { it.id == command.id && it.panel && it.peer == command.from }) return NOT_EXPECTED
         // Again, or known here from another call: one connection is enough.
         if (talk(command.leg) != null || talk.view.partners.any { if (command.peer != null) it.peer == command.peer else it.camera == command.camera }) return null
+        if (finished[command.leg]?.let { uptime() - it < FINISHED_MS } == true) return null
         if (talk.view.partners.size >= MAX_PARTNERS) return TOO_MANY
+        rememberFinished(command.leg)
         val who = Partner(
             command.leg, command.name, panel = command.peer != null, camera = command.camera,
             outgoing = command.outgoing && command.peer != null, target = command.peer.takeIf { command.outgoing }, peer = command.peer,
@@ -398,16 +412,19 @@ class IntercomCenter(
     }
 
     @Synchronized
-    fun mute(on: Boolean) {
-        val talk = front?.takeIf { it.view.phase == IntercomPhase.Active } ?: return
+    fun mute(shown: IntercomCall, on: Boolean) {
+        val talk = touched(shown)?.takeIf { it === front && it.view.phase == IntercomPhase.Active } ?: return
+        if (!on && !mayAnswer()) return
         talk.view = talk.view.copy(muted = on)
         publish()
     }
 
-    /** Lets the only call wait, or takes it back. With a second one behind it, [swap] is the way. */
+    /** Lets the call in front wait, or takes it back. With one that waits behind it, [swap] is the way. */
     @Synchronized
     fun hold(shown: IntercomCall, on: Boolean) {
-        val talk = touched(shown)?.takeIf { it === front && it.view.phase == IntercomPhase.Active && back == null } ?: return
+        val talk = touched(shown)?.takeIf { it === front && it.view.phase == IntercomPhase.Active && back?.view?.phase != IntercomPhase.Active } ?: return
+        if (!on && !mayAnswer()) return
+        talk.parked = on
         hold(talk, on)
         publish()
     }
@@ -416,6 +433,8 @@ class IntercomCenter(
     @Synchronized
     fun swap() {
         val (now, next) = both() ?: return
+        if (!mayAnswer()) return
+        next.parked = false
         hold(now, true)
         hold(next, false)
         front = next
@@ -434,15 +453,16 @@ class IntercomCenter(
     @Synchronized
     fun merge() {
         val (one, two) = both() ?: return
-        if (one.view.partners.size + two.view.partners.size > MAX_PARTNERS) return
+        if (one.view.partners.size + two.view.partners.size > MAX_PARTNERS || !mayAnswer()) return
         for (a in one.view.partners) for (b in two.view.partners) introduce(a, b)
         hold(one, false)
         hold(two, false)
-        one.view = one.view.copy(partners = one.view.partners + two.view.partners, media = one.view.media + two.view.media)
+        one.view = one.view.copy(partners = one.view.partners + two.view.partners, media = one.view.media + two.view.media, muted = one.view.muted || two.view.muted)
         one.lines += two.lines
         two.lines.clear()
         two.close()
-        if (two.lasting) last(one)
+        one.parked = false
+        listOfNotNull(one.began, two.began).minOrNull()?.let { last(one, it) }
         back = null
         one.changedAt = uptime()
         publish()
@@ -511,7 +531,7 @@ class IntercomCenter(
     private fun heard(id: String, line: Line, sound: TalkSound) {
         val talk = talk(id)?.takeIf { it.lines[id] === line } ?: return
         if (sound != TalkSound.Connecting) line.limit.drop()
-        if (sound != TalkSound.Connecting && !talk.lasting) last(talk)
+        if (sound != TalkSound.Connecting && talk.began == null) last(talk, uptime())
         talk.change(id) { it.copy(sound = sound) }
         publish()
     }
@@ -525,9 +545,9 @@ class IntercomCenter(
     }
 
     /** Somebody is heard: from now on the conversation has an end. */
-    private fun last(talk: Talk) {
-        talk.lasting = true
-        talk.limit.set(TALK_LIMIT_MS) {
+    private fun last(talk: Talk, began: Long) {
+        talk.began = began
+        talk.limit.set(TALK_LIMIT_MS - (uptime() - began)) {
             val partners = talk.view.partners
             drop(talk)
             for (who in partners) onEvent(ended(who, "limit"))
@@ -591,7 +611,10 @@ class IntercomCenter(
         publish()
     }
 
-    /** The call is gone; one that waited behind it goes on, as with the telephone. */
+    /**
+     * The call is gone; one that waited behind it goes on, as with the telephone. Not by itself where that would open the
+     * microphone of a locked panel, or after somebody has put it on hold on purpose.
+     */
     private fun drop(talk: Talk) {
         talk.close()
         talk.view.partners.forEach(::rememberFinished)
@@ -600,7 +623,7 @@ class IntercomCenter(
             back = null
             front?.let {
                 it.changedAt = uptime()
-                hold(it, false)
+                if (mayAnswer() && !it.parked) hold(it, false)
             }
         } else if (talk === back) {
             back = null

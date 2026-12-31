@@ -108,14 +108,18 @@ private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<Int
     ) {
         Column(Modifier.padding(28.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
             Text(stateLine(call), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                call.name,
-                style = if (call.partners.size == 1) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // Everybody who listens has a line, however long the names of the others are.
+            val alone = call.partners.size == 1
+            for (who in call.partners) {
+                Text(
+                    who.name,
+                    style = if (alone) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = if (alone) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (asking) {
                 Rooms(rooms, onRoom = { asking = false; does.call(it) }, onCancel = { asking = false })
                 return@Column
@@ -171,8 +175,8 @@ private fun SecondIntercomCall(call: IntercomCall, other: IntercomCall, canAnswe
         }
     } else if (call.phase == IntercomPhase.Active) {
         ButtonRow {
-            Button(onClick = does::swap, modifier = small) { ButtonLabel(stringResource(R.string.call_swap)) }
-            if (does.canMerge(call)) FilledTonalButton(onClick = does::merge, modifier = small) { ButtonLabel(stringResource(R.string.intercom_merge)) }
+            if (canAnswer) Button(onClick = does::swap, modifier = small) { ButtonLabel(stringResource(R.string.call_swap)) }
+            if (canAnswer && does.canMerge(call)) FilledTonalButton(onClick = does::merge, modifier = small) { ButtonLabel(stringResource(R.string.intercom_merge)) }
         }
     }
 }
@@ -245,12 +249,12 @@ private fun Buttons(call: IntercomCall, canAnswer: Boolean, does: IntercomCenter
                 else FilledTonalButton(onClick = { does.decline(call) }, modifier = tall) { ButtonLabel(stringResource(R.string.dismiss)) }
             }
             IntercomPhase.Active -> {
-                if (call.sound == TalkSound.Both && !call.held) {
-                    FilledTonalButton(onClick = { does.mute(!call.muted) }, modifier = tall) {
+                if (call.sound == TalkSound.Both && !call.held && (canAnswer || !call.muted)) {
+                    FilledTonalButton(onClick = { does.mute(call, !call.muted) }, modifier = tall) {
                         ButtonLabel(stringResource(if (call.muted) R.string.call_unmute else R.string.call_mute))
                     }
                 }
-                if (call.other == null) {
+                if (call.other?.phase != IntercomPhase.Active && (canAnswer || !call.held)) {
                     FilledTonalButton(onClick = { does.hold(call, !call.held) }, modifier = tall) {
                         ButtonLabel(stringResource(if (call.held) R.string.call_resume else R.string.call_hold))
                     }

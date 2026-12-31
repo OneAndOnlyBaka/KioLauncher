@@ -43,6 +43,17 @@ blueprint:
       default: Everybody
       selector:
         text:
+    doors:
+      name: Doors that may be brought into a conversation
+      description: >-
+        Their cameras. When a panel joins its call at the door with another one, that panel sees and hears the door as well.
+        With a door that is not listed here only the first panel is connected.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: camera
     ring_time:
       name: How long it rings
       default: 45
@@ -83,6 +94,7 @@ variables:
   panels: !input panels
   everybody: !input everybody
   ring_time: !input ring_time
+  doors: !input doors
   topic: "{{ trigger.topic | default('') | regex_replace('/(availability|intercom/(event|signal))$', '') }}"
   known: >-
     {% set ns = namespace(all={}) %}
@@ -140,15 +152,14 @@ actions:
         {% elif trigger.id == 'event' and calls and said.event_type == 'ended' %}
           {% for id in others %}{% set ns.out = ns.out + [[id, {'command': 'end', 'id': way[0] ~ '.' ~ me ~ '.' ~ target}]] %}{% endfor %}
         {% elif trigger.id == 'event' and called and said.event_type == 'ended' %}
-          {# Of several, only the one the caller speaks with can end it; the panel that called knows which that is. #}
-          {% set end = {'command': 'end', 'id': way[0]} %}
+          {# Only the one the caller speaks with can end it; the panel that called knows which that is. #}
+          {% set end = {'command': 'end', 'id': way[0], 'from': me} %}
           {% if said.reason | default('') == 'failed' %}{% set end = dict(end, reason='failed') %}{% endif %}
-          {% if way[2] == 'all' %}{% set end = dict(end, **{'from': me}) %}{% endif %}
           {% set ns.out = [[way[1], end]] %}
         {% elif trigger.id == 'event' and called and way[2] != 'all' and said.event_type in ['declined', 'busy', 'timeout'] %}
-          {% set ns.out = [[way[1], {'command': 'end', 'id': way[0], 'reason': 'unanswered' if said.event_type == 'timeout' else said.event_type}]] %}
+          {% set ns.out = [[way[1], {'command': 'end', 'id': way[0], 'from': me, 'reason': 'unanswered' if said.event_type == 'timeout' else said.event_type}]] %}
         {% elif trigger.id == 'event' and said.event_type in ['held', 'resumed'] %}
-          {% for panel, id in sides %}{% set ns.out = ns.out + [[panel, {'command': 'hold', 'id': id, 'on': said.event_type == 'held'}]] %}{% endfor %}
+          {% for panel, id in sides %}{% set ns.out = ns.out + [[panel, {'command': 'hold', 'id': id, 'on': said.event_type == 'held', 'from': me, 'at': said.t}]] %}{% endfor %}
         {# Two that this panel speaks with get a connection of their own. A panel takes this only for a call it has with this one. #}
         {% elif trigger.id == 'event' and said.event_type == 'join' and way | length == 1 and sides | length == 2 and sides[0][0] != sides[1][0] %}
           {% set a, b = sides[0], sides[1] %}
@@ -156,7 +167,7 @@ actions:
           {% set ns.out = [
             [a[0], dict(join, id=a[1], leg=way[0], name=known[b[0]].name, peer=b[0], outgoing=true)],
             [b[0], dict(join, id=b[1], leg=way[0] ~ '.' ~ a[0] ~ '.' ~ b[0], name=known[a[0]].name, peer=a[0], outgoing=false)]] %}
-        {% elif trigger.id == 'event' and said.event_type == 'join' and way | length == 1 and sides | length == 1 and states[said.camera | default('camera.')] %}
+        {% elif trigger.id == 'event' and said.event_type == 'join' and way | length == 1 and sides | length == 1 and said.camera | default('') in doors %}
           {% set ns.out = [[sides[0][0], {'command': 'join', 'from': me, 'id': sides[0][1], 'leg': way[0] ~ '.' ~ me ~ '.door',
             'name': (state_attr(said.camera, 'friendly_name') or said.camera)[:60], 'camera': said.camera, 'outgoing': false}]] %}
         {# The target is what this panel says; the one that called compares it with whom it has called. #}

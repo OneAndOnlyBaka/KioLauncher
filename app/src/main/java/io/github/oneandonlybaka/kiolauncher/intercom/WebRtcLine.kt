@@ -43,6 +43,7 @@ import org.webrtc.DataChannel
 import org.webrtc.DefaultVideoDecoderFactory
 import org.webrtc.EglBase
 import org.webrtc.IceCandidate
+import org.webrtc.Logging
 import org.webrtc.MediaConstraints
 import org.webrtc.MediaStream
 import org.webrtc.MediaStreamTrack
@@ -357,7 +358,9 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
     /** Whether the library is there for this tablet's processor; loads it the first time. */
     val available: Boolean by lazy {
         try {
-            PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(this.context).createInitializationOptions())
+            // The library would write the tablet's address to the system's log.
+            val silent = PeerConnectionFactory.InitializationOptions.builder(this.context).setInjectableLogger({ _, _, _ -> }, Logging.Severity.LS_NONE)
+            PeerConnectionFactory.initialize(silent.createInitializationOptions())
             true
         } catch (e: UnsatisfiedLinkError) {
             false

@@ -78,6 +78,7 @@ class IntercomCenterTest {
 
     /** Touches of somebody who sees what there is. */
     private fun IntercomCenter.answer() { call.value?.let(::answer) }
+    private fun IntercomCenter.mute(on: Boolean) { call.value?.let { mute(it, on) } }
     private fun IntercomCenter.decline() { call.value?.let(::decline) }
     private fun IntercomCenter.hangUp() { call.value?.let(::hangUp) }
     private fun IntercomCenter.press(action: NotifyAction) { call.value?.let { press(it, it.partners.first(), action) } }
@@ -563,7 +564,7 @@ class IntercomCenterTest {
     @Test
     fun `holding closes the microphone and the loudspeaker, and the other side can say that it holds`() = runTest {
         val center = center()
-        center.handle(panel)
+        center.handle(panel.copy(from = "kitchen"))
         center.answer()
         runCurrent()
         center.hold(center.call.value!!, true)
@@ -571,14 +572,25 @@ class IntercomCenterTest {
         center.mute(true)
         center.hold(center.call.value!!, false)
         assertEquals("still muted", emptyList<String>(), line.listening)
+        center.handle(door)
+        center.hold(center.call.value!!, true)
+        center.hold(center.call.value!!, false)
+        assertEquals("knocking does not keep one from it", listOf("k7"), line.loud)
+        center.handle(IntercomCommand.End("door", null))
+        told.removeAt(3)
+        told.removeAt(3)
         assertEquals(listOf("k7"), line.loud)
         assertEquals(listOf("answered", "held", "resumed"), types)
-        center.handle(IntercomCommand.Hold("k7", true))
-        assertTrue(center.call.value!!.partners.single().away)
-        center.handle(IntercomCommand.Hold("other", false))
-        assertTrue(center.call.value!!.partners.single().away)
-        center.handle(IntercomCommand.Hold("k7", false))
+        assertEquals("no conversation that waits for this", center.handle(IntercomCommand.Hold("k7", true, "hall", 5)))
         assertFalse(center.call.value!!.partners.single().away)
+        center.handle(IntercomCommand.Hold("k7", true, "kitchen", 5))
+        assertTrue(center.call.value!!.partners.single().away)
+        center.handle(IntercomCommand.Hold("other", false, "kitchen", 6))
+        assertTrue(center.call.value!!.partners.single().away)
+        center.handle(IntercomCommand.Hold("k7", false, "kitchen", 7))
+        assertFalse(center.call.value!!.partners.single().away)
+        center.handle(IntercomCommand.Hold("k7", true, "kitchen", 5))
+        assertFalse("an old one again", center.call.value!!.partners.single().away)
         assertEquals("no command holds or takes back here", listOf("answered", "held", "resumed"), types)
     }
 
@@ -742,24 +754,110 @@ class IntercomCenterTest {
         fun joined(outgoing: Boolean) {
             center.handle(panel.copy(id = "k-$outgoing", from = "kitchen"))
             center.answer()
-            center.handle(IntercomCommand.Join("k-$outgoing", "kitchen", "leg", "Door", null, "camera.door", outgoing = false))
-            center.handle(IntercomCommand.Join("k-$outgoing", "kitchen", "leg2", "Hall", "hall", null, outgoing))
+            center.handle(IntercomCommand.Join("k-$outgoing", "kitchen", "leg-$outgoing", "Door", null, "camera.door", outgoing = false))
+            center.handle(IntercomCommand.Join("k-$outgoing", "kitchen", "hall-$outgoing", "Hall", "hall", null, outgoing))
             runCurrent()
-            assertEquals("kitchen", line.legs.getValue("leg").partner.speaker)
+            assertEquals("kitchen", line.legs.getValue("leg-$outgoing").partner.speaker)
         }
         for (outgoing in listOf(true, false)) {
             joined(outgoing)
-            val before = line.legs.getValue("leg")
+            val before = line.legs.getValue("leg-$outgoing")
             center.handle(IntercomCommand.End("k-$outgoing", null, from = "kitchen"))
             runCurrent()
-            val door = line.legs.getValue("leg")
+            val door = line.legs.getValue("leg-$outgoing")
             assertEquals(if (outgoing) null else "kitchen", door.partner.speaker)
             assertEquals("a connection that listens only stays as it is", outgoing, door !== before)
-            assertEquals(listOf("leg", "leg2"), center.call.value?.partners?.map { it.id })
+            assertEquals(listOf("leg-$outgoing", "hall-$outgoing"), center.call.value?.partners?.map { it.id })
             before.heard(TalkSound.ListenOnly)
             assertEquals("what the old connection says does not count", !outgoing, center.call.value!!.partners[0].sound == TalkSound.ListenOnly)
             center.hangUp()
             runCurrent()
         }
+    }
+
+    @Test
+    fun `no message opens the microphone to a call on hold at a locked panel`() = runTest {
+        val center = center()
+        two(center)
+        mayAnswer = false
+        center.swap()
+        center.merge()
+        assertEquals("nor does a touch", "door", center.call.value?.id)
+        assertEquals(2, center.call.value!!.partners.size + center.call.value!!.other!!.partners.size)
+        center.handle(IntercomCommand.End("door", null))
+        runCurrent()
+        assertEquals("k7", center.call.value?.id)
+        assertTrue(center.call.value!!.held)
+        assertEquals(emptyList<String>(), line.listening + line.loud)
+        center.hold(center.call.value!!, false)
+        assertEquals(emptyList<String>(), line.listening)
+        mayAnswer = true
+        center.hold(center.call.value!!, false)
+        assertEquals(listOf("k7"), line.listening)
+        center.mute(true)
+        mayAnswer = false
+        center.mute(false)
+        assertEquals(emptyList<String>(), line.listening)
+    }
+
+    @Test
+    fun `what was put on hold by hand stays so when the other call ends`() = runTest {
+        val center = center()
+        center.handle(panel)
+        center.answer()
+        runCurrent()
+        center.hold(center.call.value!!, true)
+        center.handle(door)
+        center.answer(center.call.value!!.other!!)
+        runCurrent()
+        assertEquals(listOf("door"), line.listening)
+        center.hangUp()
+        runCurrent()
+        assertEquals("k7", center.call.value?.id)
+        assertEquals(emptyList<String>(), line.listening)
+    }
+
+    @Test
+    fun `joining neither starts the hour anew nor lifts the mute`() = runTest {
+        val center = center()
+        center.handle(panel.copy(from = "kitchen"))
+        center.answer()
+        runCurrent()
+        line.heard(TalkSound.Both)
+        center.mute(true)
+        advanceTimeBy(IntercomCenter.TALK_LIMIT_MS - 60_000)
+        center.handle(door)
+        center.answer(center.call.value!!.other!!)
+        runCurrent()
+        line.heard(TalkSound.Both)
+        center.merge()
+        assertEquals(2, line.open)
+        assertEquals(emptyList<String>(), line.listening)
+        advanceTimeBy(60_001)
+        assertEquals(0, line.open)
+    }
+
+    @Test
+    fun `a panel that was not called cannot end a call`() = runTest {
+        val center = center()
+        center.handle(IntercomCommand.Targets(listOf(kitchen)))
+        center.call(kitchen)
+        center.handle(IntercomCommand.End("own", EndReason.Declined, from = "hall"))
+        assertEquals(IntercomPhase.Dialing, center.call.value?.phase)
+        center.handle(IntercomCommand.End("own", EndReason.Declined, from = "kitchen"))
+        assertEquals(EndReason.Declined, center.call.value?.end)
+    }
+
+    @Test
+    fun `who was brought in and has left does not come back by an old message`() = runTest {
+        val center = center()
+        center.handle(panel.copy(from = "kitchen"))
+        center.answer()
+        runCurrent()
+        val join = IntercomCommand.Join("k7", "kitchen", "leg", "Hall", "hall", null, outgoing = false)
+        center.handle(join)
+        center.handle(IntercomCommand.End("leg", null, from = "hall"))
+        center.handle(join)
+        assertEquals(listOf("k7"), center.call.value?.partners?.map { it.id })
     }
 }

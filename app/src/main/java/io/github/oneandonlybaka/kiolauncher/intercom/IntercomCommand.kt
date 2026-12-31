@@ -15,6 +15,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
 /** Somebody the panel can call: a room, or all of them. What the id stands for only Home Assistant knows. */
@@ -64,8 +65,8 @@ sealed interface IntercomCommand {
     /** It rings where this panel has called, and does so for [timeoutSeconds]. */
     data class Reached(val id: String, val timeoutSeconds: Int) : IntercomCommand
 
-    /** The other side of the call [id] has put it on hold, or taken it back. */
-    data class Hold(val id: String, val on: Boolean) : IntercomCommand
+    /** [from], the other side of the call [id], has put it on hold, or taken it back, and that [at] a time by its own clock. */
+    data class Hold(val id: String, val on: Boolean, val from: String, val at: Long) : IntercomCommand
 
     /**
      * [from], with whom this panel speaks in the call [id], has brought somebody in: another panel, [peer], or a door through
@@ -109,7 +110,10 @@ object IntercomJson {
         return when (command) {
             "ring" -> ring(id, root, from)
             "join" -> join(id, root, from ?: return null)
-            "hold" -> flag(root, "on")?.let { IntercomCommand.Hold(id, it) }
+            "hold" -> {
+                val at = (root["at"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull ?: return null
+                IntercomCommand.Hold(id, flag(root, "on") ?: return null, from ?: return null, at)
+            }
             "reached" -> timeout(root)?.let { IntercomCommand.Reached(id, it) }
             "end" -> {
                 val reason = root["reason"]

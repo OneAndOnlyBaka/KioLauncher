@@ -42,6 +42,16 @@ class RingSound(private val context: Context, private val scope: CoroutineScope)
         }
     }
 
+    /** Somebody was brought into the conversation: whoever does not look at the panel is to notice as well. */
+    fun joined() {
+        scope.launch {
+            val tone = runCatching { ToneGenerator(AudioManager.STREAM_VOICE_CALL, KNOCK_VOLUME) }.getOrNull() ?: return@launch
+            tone.startTone(ToneGenerator.TONE_PROP_ACK)
+            delay(JOINED_MS)
+            tone.release()
+        }
+    }
+
     private fun open(): Ringtone? = sequenceOf(RingtoneManager.TYPE_RINGTONE, RingtoneManager.TYPE_NOTIFICATION, RingtoneManager.TYPE_ALARM)
         .mapNotNull { RingtoneManager.getDefaultUri(it) }
         .firstNotNullOfOrNull { uri -> runCatching { RingtoneManager.getRingtone(context, uri) }.getOrNull() }
@@ -56,5 +66,6 @@ class RingSound(private val context: Context, private val scope: CoroutineScope)
     private companion object {
         const val KNOCK_VOLUME = 60
         const val KNOCK_EVERY_MS = 4_000L
+        const val JOINED_MS = 500L
     }
 }

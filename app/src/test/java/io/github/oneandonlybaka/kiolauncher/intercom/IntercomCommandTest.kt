@@ -142,9 +142,10 @@ class IntercomCommandTest {
 
     @Test
     fun `holding and joining are read strictly`() {
-        assertEquals(IntercomCommand.Hold("a", true), parse("""{"command":"hold","id":"a","on":true}"""))
+        assertEquals(IntercomCommand.Hold("a", true, "p1", 7), parse("""{"command":"hold","id":"a","on":true,"from":"p1","at":7}"""))
+        for (part in listOf(""""on":true,""", ""","from":"p1"""", ""","at":7""")) assertNull(part, parse("""{"command":"hold","id":"a","on":true,"from":"p1","at":7}""".replace(part, "")))
         assertNull(parse("""{"command":"hold","id":"a"}"""))
-        assertNull(parse("""{"command":"hold","id":"a","on":"true"}"""))
+        assertNull(parse("""{"command":"hold","id":"a","on":"true","from":"p1","at":7}"""))
         assertEquals("p2", (parse("""{"command":"ring","id":"a","name":"A","panel":true,"from":"p2"}""") as IntercomCommand.Ring).from)
         fun join(more: String, from: String = "p1") = parse("""{"command":"join","id":"a","from":"$from","leg":"b","name":"Hall","outgoing":true$more}""")
         assertEquals(IntercomCommand.Join("a", "p1", "b", "Hall", "p2", null, true), join(""","peer":"p2""""))

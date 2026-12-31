@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.transformLatest
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -24,6 +19,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -33,23 +30,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import io.github.oneandonlybaka.kiolauncher.ui.call.besideTelephone
-import io.github.oneandonlybaka.kiolauncher.ui.call.intercomTiles
-import io.github.oneandonlybaka.kiolauncher.ui.call.WiredIntercomCard
-import io.github.oneandonlybaka.kiolauncher.intercom.WebRtcLine
-import io.github.oneandonlybaka.kiolauncher.intercom.RingSound
-import io.github.oneandonlybaka.kiolauncher.intercom.IntercomPhase
-import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCenter
-import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCall
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmCenter
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmMusic
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSounds
+import io.github.oneandonlybaka.kiolauncher.alarm.AndroidWakeups
 import io.github.oneandonlybaka.kiolauncher.alarm.FullVolume
 import io.github.oneandonlybaka.kiolauncher.alarm.MusicAlarm
 import io.github.oneandonlybaka.kiolauncher.alarm.Ringer
 import io.github.oneandonlybaka.kiolauncher.alarm.SoundWords
-import io.github.oneandonlybaka.kiolauncher.alarm.AndroidWakeups
 import io.github.oneandonlybaka.kiolauncher.announce.Announcer
+import io.github.oneandonlybaka.kiolauncher.apps.IconPacks
 import io.github.oneandonlybaka.kiolauncher.assist.AssistController
 import io.github.oneandonlybaka.kiolauncher.backup.BackupFiles
 import io.github.oneandonlybaka.kiolauncher.board.ClockItemCenter
@@ -67,14 +57,20 @@ import io.github.oneandonlybaka.kiolauncher.device.KioAccessibilityService
 import io.github.oneandonlybaka.kiolauncher.device.LockGuard
 import io.github.oneandonlybaka.kiolauncher.device.ScreenTimeout
 import io.github.oneandonlybaka.kiolauncher.device.UnlockActivity
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCall
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCenter
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomPhase
+import io.github.oneandonlybaka.kiolauncher.intercom.RingSound
+import io.github.oneandonlybaka.kiolauncher.intercom.WebRtcLine
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
 import io.github.oneandonlybaka.kiolauncher.media.HaMedia
-import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.HaBridge
 import io.github.oneandonlybaka.kiolauncher.mqtt.Keys
+import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowCommand
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShownInside
+import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.music.MusicLibrary
 import io.github.oneandonlybaka.kiolauncher.music.NowPlaying
@@ -90,8 +86,6 @@ import io.github.oneandonlybaka.kiolauncher.photos.PhotoPlaces
 import io.github.oneandonlybaka.kiolauncher.photos.PhotoUploads
 import io.github.oneandonlybaka.kiolauncher.player.Squeezelite
 import io.github.oneandonlybaka.kiolauncher.sensors.MotionWatch
-import io.github.oneandonlybaka.kiolauncher.apps.IconPacks
-import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.setup.SetupOffer
 import io.github.oneandonlybaka.kiolauncher.setup.SetupServer
 import io.github.oneandonlybaka.kiolauncher.sip.CallCommand
@@ -104,7 +98,10 @@ import io.github.oneandonlybaka.kiolauncher.sleep.SleepTimer
 import io.github.oneandonlybaka.kiolauncher.timer.TimerCenter
 import io.github.oneandonlybaka.kiolauncher.ui.assist.AssistCard
 import io.github.oneandonlybaka.kiolauncher.ui.call.WiredCallCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.WiredIntercomCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.besideTelephone
 import io.github.oneandonlybaka.kiolauncher.ui.call.callTiles
+import io.github.oneandonlybaka.kiolauncher.ui.call.intercomTiles
 import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
 import io.github.oneandonlybaka.kiolauncher.ui.media.CallScene
 import io.github.oneandonlybaka.kiolauncher.ui.media.MediaMessage
@@ -118,15 +115,20 @@ import java.io.File
 import java.security.SecureRandom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -517,7 +519,10 @@ class KioApp : Application() {
         }
         bridge.onIntercomCommand = intercom::handle
         scope.launch {
+            var before: IntercomCall? = null
             intercom.call.collect {
+                if (it?.phase == IntercomPhase.Active && it.id == before?.id && it.partners.size > before!!.partners.size) sound.joined()
+                before = it
                 sound.ring(it?.phase == IntercomPhase.Ringing)
                 sound.knock(it?.phase == IntercomPhase.Active && it.other?.phase == IntercomPhase.Ringing)
                 bridge.setState(Keys.INTERCOM, (it?.phase ?: IntercomPhase.Over).id)
@@ -741,6 +746,16 @@ class KioApp : Application() {
             val tiles = callTiles(this@KioApp, look, calling, messages) + intercomTiles(this@KioApp, door.takeIf { calling == null })
             val front = Gallery.front(messages, inCall = calling != null)
             val question = if (calling != null) Gallery.question(messages) else null
+            val alarmCards: @Composable () -> Unit = {
+                RingCards(
+                    alarm = alarm,
+                    timers = timerList.filter { it.ringing },
+                    onSnooze = alarms::snooze,
+                    onDismiss = alarms::dismiss,
+                    onTimerStop = timers::stop,
+                    onTimerPlus = { timers.add(it, TIMER_EXTRA_MS) },
+                )
+            }
             val whole = tiles.isNotEmpty() || front != null
             SideEffect { overlay.cover(whole) }
             if (tiles.isNotEmpty()) {
@@ -748,6 +763,8 @@ class KioApp : Application() {
                     CallScene(this@KioApp, tiles, question, active) {
                         WiredCallCard(this@KioApp, look, calling, canAnswer)
                         WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed)
+                        // In the same column, so that it cannot cover the button that hangs up.
+                        alarmCards()
                     }
                 }
             } else if (front != null) {
@@ -755,21 +772,14 @@ class KioApp : Application() {
             }
             // Where the window covers everything the cards keep to their corner, as they do without pictures.
             Box(if (whole) Modifier.fillMaxSize() else Modifier, contentAlignment = Alignment.TopEnd) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (tiles.isEmpty()) {
                         WiredCallCard(this@KioApp, look, calling, canAnswer)
                         WiredIntercomCard(this@KioApp, door, canAnswer, canCall = !closed)
                         question?.let { Question(this@KioApp, it) }
                     }
                     AssistCard(assistant, onCancel = assist::cancel)
-                    RingCards(
-                        alarm = alarm,
-                        timers = timerList.filter { it.ringing },
-                        onSnooze = alarms::snooze,
-                        onDismiss = alarms::dismiss,
-                        onTimerStop = timers::stop,
-                        onTimerPlus = { timers.add(it, TIMER_EXTRA_MS) },
-                    )
+                    if (tiles.isEmpty()) alarmCards()
                     NotifyCards(
                         messages = Gallery.cards(messages, inCall = calling != null),
                         onAnswer = notifications::answer,
