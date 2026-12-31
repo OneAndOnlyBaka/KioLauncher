@@ -58,6 +58,8 @@ class Announcer(
     private val onWake: () -> Unit,
     /** Whether somebody is talking with the voice assistant right now. */
     private val assistantListens: () -> Boolean,
+    /** Whether the intercom rings or somebody speaks over it. */
+    private val intercomBusy: () -> Boolean,
     /** What went wrong with the last announcement; empty if it was heard. */
     private val onResult: (String) -> Unit,
 ) {
@@ -115,7 +117,9 @@ class Announcer(
             if (item.message.isNotEmpty() && speech == null && item.url.isEmpty()) return NO_SPEECH
             // What is played here must not be taken for what somebody says to the assistant: a message could
             // otherwise speak a command into a conversation. So it waits for the conversation, though not for ever.
-            withTimeoutOrNull(ASSISTANT_WAIT_MS) { while (assistantListens()) delay(ASSISTANT_POLL_MS) }
+            withTimeoutOrNull(ASSISTANT_WAIT_MS) { while (assistantListens() || intercomBusy()) delay(ASSISTANT_POLL_MS) }
+            // Longer than that is a long conversation: what was to be said is old by its end, and would be heard at the other end now.
+            if (intercomBusy()) return "the intercom is in use"
             _playing.value = true
             audio.requestAudioFocus(focus)
             duck?.lower()

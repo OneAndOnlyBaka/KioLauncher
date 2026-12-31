@@ -41,6 +41,7 @@ object Licenses {
         val name = module.substringAfter(':').substringBefore(':')
         return when {
             group == "androidx.datastore" && name == "datastore-preferences-external-protobuf" -> BSD
+            group == "io.github.webrtc-sdk" -> BSD
             group == "org.reactivestreams" -> MIT0
             apacheGroups.any { group == it || group.startsWith("$it.") } -> APACHE
             else -> UNKNOWN

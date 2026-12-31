@@ -1,0 +1,333 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.oneandonlybaka.kiolauncher.intercom
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.media.MediaRecorder
+import android.os.Build
+import io.github.oneandonlybaka.kiolauncher.media.Tile
+import io.github.oneandonlybaka.kiolauncher.assist.HaSocket
+import io.github.oneandonlybaka.kiolauncher.data.text
+import io.github.oneandonlybaka.kiolauncher.media.HaMedia
+import io.github.oneandonlybaka.kiolauncher.media.IceServers
+import io.github.oneandonlybaka.kiolauncher.media.ask
+import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
+import org.webrtc.AudioTrack
+import org.webrtc.DataChannel
+import org.webrtc.DefaultVideoDecoderFactory
+import org.webrtc.EglBase
+import org.webrtc.IceCandidate
+import org.webrtc.MediaConstraints
+import org.webrtc.MediaStream
+import org.webrtc.MediaStreamTrack
+import org.webrtc.PeerConnection
+import org.webrtc.PeerConnectionFactory
+import org.webrtc.RtpReceiver
+import org.webrtc.RtpTransceiver
+import org.webrtc.RtpTransceiver.RtpTransceiverDirection
+import org.webrtc.SdpObserver
+import org.webrtc.SessionDescription
+import org.webrtc.VideoTrack
+import org.webrtc.audio.JavaAudioDeviceModule
+
+/**
+ * Speaks over WebRTC: with a door through its camera in Home Assistant, with another panel directly. A library does
+ * that and not the system's web view, which plays the cameras: only the library takes the tablet's own loudspeaker out
+ * of what the microphone hears, on tablets whose own echo canceller does nothing.
+ */
+class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
+    private val context = context.applicationContext
+    private val audio = this.context.getSystemService(AudioManager::class.java)
+    private val _picture = MutableStateFlow<TalkPicture?>(null)
+
+    /** What the camera shows while one speaks through it; null if there is no picture from there. */
+    val picture: StateFlow<TalkPicture?> = _picture
+
+    /** Waits for the conversation to bring its picture. */
+    fun tile(id: String, label: String) = Tile("talk:$id", label) { context, _, show -> picture.filterNotNull().first().show(context, show) }
+
+    private val hasMicrophone get() = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    override suspend fun talk(
+        call: IntercomCall,
+        muted: StateFlow<Boolean>,
+        received: ReceiveChannel<TalkDescription>,
+        send: (TalkDescription) -> Unit,
+        onSound: (TalkSound) -> Unit,
+    ): Unit = withContext(Dispatchers.Default) {
+        if (!available) throw IOException("no library for this processor")
+        val camera = call.camera
+        if (camera != null) throughCamera(camera, muted, onSound) else withPanel(call.outgoing, muted, received, send, onSound)
+    }
+
+    /** Who was called makes the offer, who called answers it: the microphone there was opened by a touch as well. */
+    private suspend fun withPanel(
+        caller: Boolean,
+        muted: StateFlow<Boolean>,
+        received: ReceiveChannel<TalkDescription>,
+        send: (TalkDescription) -> Unit,
+        onSound: (TalkSound) -> Unit,
+    ): Nothing = Session(PeerConnection.RTCConfiguration(emptyList()), speaking = hasMicrophone, picture = null).use { session ->
+        if (caller) {
+            session.take(SessionDescription.Type.OFFER, received.receive().sdp)
+            send(TalkDescription(TalkDescription.Kind.Answer, session.describe(SessionDescription.Type.ANSWER)))
+        } else {
+            session.prepare(video = false)
+            send(TalkDescription(TalkDescription.Kind.Offer, session.describe(SessionDescription.Type.OFFER)))
+            session.take(SessionDescription.Type.ANSWER, received.receive().sdp)
+        }
+        session.hold(muted, onSound)
+    }
+
+    private suspend fun throughCamera(entity: String, muted: StateFlow<Boolean>, onSound: (TalkSound) -> Unit): Nothing {
+        val socket = media.connect()
+        try {
+            val abilities = socket.ask("camera/capabilities", entity)
+            val live = (abilities["frontend_stream_types"] as? JsonArray).orEmpty().any { (it as? JsonPrimitive)?.content == "web_rtc" }
+            if (!live) {
+                // Its picture goes on as before; there is only no sound to it.
+                onSound(TalkSound.None)
+                awaitCancellation()
+            }
+            val speaking = (abilities["two_way_audio"] as? JsonPrimitive)?.booleanOrNull == true && hasMicrophone
+            val client = socket.ask("camera/webrtc/get_client_config", entity)
+            val egl = EglBase.create()
+            val picture = TalkPicture(egl.eglBaseContext)
+            try {
+                Session(configuration(IceServers.needed(client["configuration"])), speaking, picture, egl).use { session ->
+                    session.prepare(video = true)
+                    client.text("dataChannel")?.let(session::addDataChannel)
+                    _picture.value = picture
+                    coroutineScope {
+                        launch { agree(socket, entity, session) }
+                        session.hold(muted, onSound)
+                    }
+                }
+            } finally {
+                _picture.value = null
+                egl.release()
+            }
+        } finally {
+            socket.close()
+        }
+    }
+
+    /** Offers the camera the conversation through Home Assistant, and passes on what comes back until it is over. */
+    private suspend fun agree(socket: HaSocket, entity: String, session: Session) {
+        val offer = session.describe(SessionDescription.Type.OFFER)
+        val answers = socket.command("camera/webrtc/offer") {
+            put("entity_id", entity)
+            put("offer", offer)
+        }
+        for (answer in answers) {
+            if ((answer["success"] as? JsonPrimitive)?.content == "false") throw IOException("offer refused")
+            val event = answer["event"] as? JsonObject ?: continue
+            when (event.text("type")) {
+                "answer" -> session.take(SessionDescription.Type.ANSWER, event.text("answer").orEmpty())
+                "candidate" -> (event["candidate"] as? JsonObject)?.let(session::addCandidate)
+                "error" -> throw IOException("the camera refused")
+            }
+        }
+        throw IOException("Home Assistant is gone")
+    }
+
+    private fun configuration(given: JsonObject): PeerConnection.RTCConfiguration {
+        val servers = (given["iceServers"] as? JsonArray).orEmpty().mapNotNull { server ->
+            val fields = server as? JsonObject ?: return@mapNotNull null
+            val urls = (fields["urls"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+            if (urls.isEmpty()) return@mapNotNull null
+            PeerConnection.IceServer.builder(urls).setUsername(fields.text("username").orEmpty()).setPassword(fields.text("credential").orEmpty()).createIceServer()
+        }
+        return PeerConnection.RTCConfiguration(servers)
+    }
+
+    /** One connection with everything that belongs to it. Without [speaking] the microphone is never touched. */
+    private inner class Session(
+        configuration: PeerConnection.RTCConfiguration,
+        private val speaking: Boolean,
+        private val picture: TalkPicture?,
+        egl: EglBase? = null,
+    ) : PeerConnection.Observer {
+        private val gathered = CompletableDeferred<Unit>()
+        private val connected = CompletableDeferred<Unit>()
+        private val lost = CompletableDeferred<Nothing>()
+        private val early = ArrayList<IceCandidate>()
+        private var agreed = false
+
+        private val module = JavaAudioDeviceModule.builder(context)
+            .setUseHardwareAcousticEchoCanceler(false)
+            .setUseHardwareNoiseSuppressor(false)
+            .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+            .createAudioDeviceModule()
+        private val factory = PeerConnectionFactory.builder()
+            .setAudioDeviceModule(module)
+            .apply { if (egl != null) setVideoDecoderFactory(DefaultVideoDecoderFactory(egl.eglBaseContext)) }
+            .createPeerConnectionFactory()
+        private val source = if (speaking) factory.createAudioSource(SPEECH) else null
+        private val microphone: AudioTrack? = source?.let { factory.createAudioTrack("microphone", it) }
+        private val connection: PeerConnection = run {
+            configuration.sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
+            factory.createPeerConnection(configuration, this) ?: throw IOException("no connection to be had")
+        }
+
+        suspend fun <T> use(block: suspend (Session) -> T): T {
+            val before = audio.mode
+            audio.mode = AudioManager.MODE_IN_COMMUNICATION
+            loud(true)
+            try {
+                return block(this)
+            } finally {
+                // First the connection, then what it used: the library ends the launcher over the other order.
+                connection.dispose()
+                microphone?.dispose()
+                source?.dispose()
+                factory.dispose()
+                module.release()
+                loud(false)
+                audio.mode = before
+            }
+        }
+
+        /** What this side wants to hear, see and say, for an offer. */
+        fun prepare(video: Boolean) {
+            if (video) connection.addTransceiver(MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO, receiving)
+            if (microphone != null) connection.addTransceiver(microphone) else connection.addTransceiver(MediaStreamTrack.MediaType.MEDIA_TYPE_AUDIO, receiving)
+        }
+
+        fun addDataChannel(name: String) {
+            connection.createDataChannel(name, DataChannel.Init())
+        }
+
+        /** This side's part, complete with the addresses it can be reached at. */
+        suspend fun describe(type: SessionDescription.Type): String {
+            if (type == SessionDescription.Type.ANSWER && microphone != null) connection.addTrack(microphone)
+            val made = CompletableDeferred<SessionDescription>()
+            val observer = object : Done() {
+                override fun onCreateSuccess(description: SessionDescription) { made.complete(description) }
+                override fun onCreateFailure(error: String?) { made.completeExceptionally(IOException("no description")) }
+            }
+            if (type == SessionDescription.Type.OFFER) connection.createOffer(observer, MediaConstraints()) else connection.createAnswer(observer, MediaConstraints())
+            val description = made.await()
+            Done().also { connection.setLocalDescription(it, description) }.await()
+            // A relay that does not answer must not hold up what works without it.
+            withTimeoutOrNull(GATHER_LIMIT_MS) { gathered.await() }
+            return connection.localDescription?.description ?: throw IOException("no description")
+        }
+
+        suspend fun take(type: SessionDescription.Type, sdp: String) {
+            Done().also { connection.setRemoteDescription(it, SessionDescription(type, sdp)) }.await()
+            synchronized(early) {
+                agreed = true
+                early.forEach(connection::addIceCandidate)
+                early.clear()
+            }
+        }
+
+        fun addCandidate(candidate: JsonObject) {
+            val line = (candidate["sdpMLineIndex"] as? JsonPrimitive)?.intOrNull ?: 0
+            val parsed = IceCandidate(candidate.text("sdpMid").orEmpty(), line, candidate.text("candidate").orEmpty())
+            synchronized(early) { if (agreed) connection.addIceCandidate(parsed) else early.add(parsed) }
+        }
+
+        /** Speaks and listens until the connection is lost. */
+        suspend fun hold(muted: StateFlow<Boolean>, onSound: (TalkSound) -> Unit): Nothing = coroutineScope {
+            launch { muted.collect { microphone?.setEnabled(!it) } }
+            launch {
+                connected.await()
+                onSound(if (speaking) TalkSound.Both else TalkSound.ListenOnly)
+            }
+            lost.await()
+        }
+
+        override fun onIceConnectionChange(state: PeerConnection.IceConnectionState) {
+            when (state) {
+                PeerConnection.IceConnectionState.CONNECTED, PeerConnection.IceConnectionState.COMPLETED -> connected.complete(Unit)
+                PeerConnection.IceConnectionState.FAILED -> lost.completeExceptionally(IOException("the connection broke off"))
+                else -> Unit
+            }
+        }
+
+        override fun onIceGatheringChange(state: PeerConnection.IceGatheringState) {
+            if (state == PeerConnection.IceGatheringState.COMPLETE) gathered.complete(Unit)
+        }
+
+        override fun onAddTrack(receiver: RtpReceiver, streams: Array<out MediaStream>) {
+            val track = receiver.track()
+            if (track is VideoTrack && picture != null) track.addSink(picture)
+        }
+
+        override fun onSignalingChange(state: PeerConnection.SignalingState) = Unit
+        override fun onIceConnectionReceivingChange(receiving: Boolean) = Unit
+        override fun onIceCandidate(candidate: IceCandidate) = Unit
+        override fun onIceCandidatesRemoved(candidates: Array<out IceCandidate>) = Unit
+        override fun onAddStream(stream: MediaStream) = Unit
+        override fun onRemoveStream(stream: MediaStream) = Unit
+        override fun onDataChannel(channel: DataChannel) = Unit
+        override fun onRenegotiationNeeded() = Unit
+    }
+
+    /** A tablet has no earpiece, but Android may think of one, or of headphones it once knew. */
+    private fun loud(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (!on) return audio.clearCommunicationDevice()
+            audio.availableCommunicationDevices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }?.let(audio::setCommunicationDevice)
+        } else {
+            @Suppress("DEPRECATION")
+            audio.isSpeakerphoneOn = on
+        }
+    }
+
+    private open class Done : SdpObserver {
+        private val done = CompletableDeferred<Unit>()
+        suspend fun await() = done.await()
+        override fun onCreateSuccess(description: SessionDescription) = Unit
+        override fun onCreateFailure(error: String?) = Unit
+        override fun onSetSuccess() { done.complete(Unit) }
+
+        /** Its text would name addresses. */
+        override fun onSetFailure(error: String?) { done.completeExceptionally(IOException("a description that does not fit")) }
+    }
+
+    /** Whether the library is there for this tablet's processor; loads it the first time. */
+    val available: Boolean by lazy {
+        try {
+            PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(this.context).createInitializationOptions())
+            true
+        } catch (e: UnsatisfiedLinkError) {
+            false
+        }
+    }
+
+    private companion object {
+        const val GATHER_LIMIT_MS = 3_000L
+        val receiving get() = RtpTransceiver.RtpTransceiverInit(RtpTransceiverDirection.RECV_ONLY)
+
+        /** What makes speech out of what the microphone hears, above all without what the loudspeaker plays. */
+        val SPEECH = MediaConstraints().apply {
+            for (name in listOf("googEchoCancellation", "googNoiseSuppression", "googHighpassFilter", "googAutoGainControl")) {
+                mandatory.add(MediaConstraints.KeyValuePair(name, "true"))
+            }
+        }
+    }
+}

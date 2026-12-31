@@ -173,14 +173,19 @@ class HaMedia(private val settings: Settings, private val secrets: Secrets) {
         }
     }
 
+    /** A connection to speak through a camera; whoever asks for it closes it. */
+    suspend fun connect(): HaSocket = connect(access())
+
+    private suspend fun connect(home: HomeAccess): HaSocket = try {
+        HaSocket.connect(home)
+    } catch (e: HaException) {
+        if (e.failure == HaFailure.BadToken) refuse(home)
+        throw e
+    }
+
     /** Throws [NotLive] if no picture came at all, and [IOException] if it broke off later. */
     private suspend fun live(context: Context, home: HomeAccess, entity: String, way: Way, show: (Shown) -> Unit) {
-        val socket = try {
-            HaSocket.connect(home)
-        } catch (e: HaException) {
-            if (e.failure == HaFailure.BadToken) refuse(home)
-            throw e
-        }
+        val socket = connect(home)
         try {
             val offered = socket.ask("camera/capabilities", entity)["frontend_stream_types"] as? JsonArray
             if (offered.orEmpty().none { (it as? JsonPrimitive)?.content == way.id }) throw NotLive("not offered")

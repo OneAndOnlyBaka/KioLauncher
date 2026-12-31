@@ -43,7 +43,7 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 private val AnswerGreen = Color(0xFF2E9E5B)
-private val HangUpRed = Color(0xFFC6392F)
+internal val HangUpRed = Color(0xFFC6392F)
 
 /** How many people to ask and how many door buttons the card has room for. */
 private const val MAX_TARGETS = 8
@@ -249,7 +249,7 @@ private fun SecondCall(
 }
 
 @Composable
-private fun AnswerButton(onClick: () -> Unit, modifier: Modifier) {
+internal fun AnswerButton(onClick: () -> Unit, modifier: Modifier) {
     Button(onClick = onClick, modifier = modifier, colors = ButtonDefaults.buttonColors(containerColor = AnswerGreen, contentColor = Color.White)) {
         ButtonLabel(stringResource(R.string.call_answer))
     }
@@ -257,19 +257,19 @@ private fun AnswerButton(onClick: () -> Unit, modifier: Modifier) {
 
 /** The writing on one of the card's large buttons. */
 @Composable
-private fun ButtonLabel(text: String) {
+internal fun ButtonLabel(text: String) {
     Text(text, style = MaterialTheme.typography.titleLarge)
 }
 
 /** A name on a button, which may be longer than the button: it is cut short. */
 @Composable
-private fun NameLabel(name: String) {
+internal fun NameLabel(name: String) {
     Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** How long the call has lasted, counting on by itself. */
 @Composable
-private fun elapsed(since: Long): String {
+internal fun elapsed(since: Long): String {
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(since) {
         while (true) {

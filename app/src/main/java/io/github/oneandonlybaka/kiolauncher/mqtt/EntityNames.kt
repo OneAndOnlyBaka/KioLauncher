@@ -66,6 +66,8 @@ internal class EntityNames(private val context: Context) : Names {
             Keys.PHONE to R.string.entity_phone,
             Keys.CALL_ANSWER to R.string.entity_call_answer,
             Keys.CALL_HANG_UP to R.string.entity_call_hang_up,
+            Keys.INTERCOM to R.string.entity_intercom,
+            Keys.INTERCOM_EVENT to R.string.entity_intercom_event,
             Keys.NEXT_ALARM to R.string.entity_next_alarm,
             Keys.ALARMS_PAUSED to R.string.entity_alarms_paused,
             Keys.ALARM_EVENT to R.string.entity_alarm_event,

@@ -60,6 +60,8 @@ data class SetupOffer(
     val hasPattern: Boolean = false,
     /** Whether the telephone app is installed. */
     val hasPhone: Boolean = false,
+    /** Whether the intercom works on this tablet. */
+    val hasIntercom: Boolean = false,
     /** Fingerprint of the certificate the broker shows, if it is one nobody has accepted. */
     val brokerCertificate: String? = null,
     /** The certificate over which signing in at the telephone system fails. */
@@ -69,7 +71,7 @@ data class SetupOffer(
 ) {
     /** Whether something is switched on that Android does not allow yet. Only somebody at the tablet can. */
     fun lacksPermission(config: Config) =
-        (config.assistEnabled || config.sipEnabled) && !hasMicrophonePermission || config.motionEnabled && !hasCameraPermission
+        (config.assistEnabled || config.sipEnabled || config.intercomEnabled) && !hasMicrophonePermission || config.motionEnabled && !hasCameraPermission
 }
 
 /** A text of the launcher, or one that comes from the tablet, such as the name of a sound. */
@@ -184,7 +186,7 @@ internal object SetupForm {
         SetupSection.Home -> home(config, offer)
         SetupSection.Rest -> rest(config)
         SetupSection.Display -> display(offer)
-        SetupSection.Lock -> lock(offer)
+        SetupSection.Lock -> lock(config, offer)
         SetupSection.Sound -> sound(config, offer)
         SetupSection.Phone -> phone(config, offer)
         SetupSection.Device -> device(offer)
@@ -348,7 +350,7 @@ internal object SetupForm {
         add(choice("night_clock_color", R.string.setup_web_clock_color, same + COLORS) { it.nightClockColor?.id ?: SAME })
     }
 
-    private fun lock(offer: SetupOffer): List<SetupRow> = buildList {
+    private fun lock(config: Config, offer: SetupOffer): List<SetupRow> = buildList {
         add(Heading(R.string.pattern_lock))
         add(Note(Caption(R.string.pattern_lock_hint)))
         // The pattern itself is drawn at the tablet; without one there is nothing to switch on.
@@ -359,7 +361,7 @@ internal object SetupForm {
         add(Heading(R.string.lock_allowed))
         add(flag("timers_on_lock", R.string.timers_on_lock) { it.timersOnLock })
         add(flag("assist_when_locked", R.string.assist_when_locked) { it.assistWhenLocked })
-        if (offer.hasPhone) add(switch("sip_answer_locked", R.string.phone_answer_locked, read = { it.sipAnswerLocked }) { copy(sipAnswerLocked = it) })
+        if (offer.hasPhone || config.intercomEnabled) add(switch("sip_answer_locked", R.string.phone_answer_locked, read = { it.sipAnswerLocked }) { copy(sipAnswerLocked = it) })
         add(switch("lock_remote_unlock", R.string.lock_remote_unlock, R.string.lock_remote_unlock_hint, { it.lockRemoteUnlock }) { copy(lockRemoteUnlock = it) })
     }
 
@@ -378,6 +380,11 @@ internal object SetupForm {
             read = { it.assistWakeWordModel.id },
         ) { c, id -> WakeWord.entries.firstOrNull { it.id == id }?.let { c.copy(assistWakeWordModel = it) } },
         flag("assist_echo_cancel", R.string.assist_echo_cancel, R.string.assist_echo_cancel_hint) { it.assistEchoCancel },
+        Heading(R.string.intercom),
+        Note(Caption(R.string.intercom_hint)),
+        if (offer.hasIntercom || config.intercomEnabled) {
+            switch("intercom_enabled", R.string.intercom_enabled, R.string.intercom_needs_signature, { it.intercomEnabled }) { copy(intercomEnabled = it) }
+        } else Note(Caption(R.string.intercom_unavailable)),
         Heading(R.string.player),
         flag("player_autostart", R.string.player_autostart) { it.playerAutostart },
         text("player_entity", R.string.assist_player_entity, R.string.assist_player_entity_hint) { it.playerEntity },

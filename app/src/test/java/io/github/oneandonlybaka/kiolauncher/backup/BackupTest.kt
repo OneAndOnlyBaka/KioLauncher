@@ -32,7 +32,7 @@ class BackupTest {
         homeAfterLock = true, appNotifications = false, pauseVideoOnLeave = false, playerAutostart = true, assistEnabled = true,
         sipEnabled = true, sipServer = "pbx.example", sipUser = "12", sipTransport = "tls", sipCert = "AAAA", sipDoorNumber = "30",
         doorCamera = "rtsp://cam.example/stream", doorCameraUser = "cam",
-        sipDoorButtons = listOf("Door=#1"), sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true,
+        sipDoorButtons = listOf("Door=#1"), sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true, intercomEnabled = true,
         lockRemoteUnlock = true, mqttCertPin = "AA:BB", haUrl = "https://ha.example", assistPipeline = "p1", assistWakeWord = true,
         assistWakeWordModel = WakeWord.entries.last { it.onDevice && it != Config().assistWakeWordModel }, assistWhenLocked = true, assistEchoCancel = true,
         playerEntity = "media_player.kitchen", motionEnabled = true, motionSensitivity = 3, motionWake = false, autoBrightness = true,
@@ -55,7 +55,7 @@ class BackupTest {
         val restored = values(result.config)
         val changed = values(full).filter { (name, value) -> restored[name] != value }.keys
         assertEquals(
-            setOf("lockEnabled", "mqttCertPin", "sipCert", "allowPlain", "signedOnly", "signatureChecked", "remoteConfig", "sipRemoteCalls", "lockRemoteUnlock", "photoFolder"),
+            setOf("lockEnabled", "mqttCertPin", "sipCert", "allowPlain", "signedOnly", "signatureChecked", "remoteConfig", "sipRemoteCalls", "intercomEnabled", "lockRemoteUnlock", "photoFolder"),
             changed,
         )
         // Nothing about signatures is in the file, and putting one back leaves them as they are on the tablet.
@@ -143,10 +143,10 @@ class BackupTest {
 
     @Test
     fun aFileGivesNoPermissions() {
-        val strict = Config(remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false, allowPlain = false)
-        val open = content(Config(remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, allowPlain = true))
+        val strict = Config(remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false, intercomEnabled = false, allowPlain = false)
+        val open = content(Config(remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, intercomEnabled = true, allowPlain = true))
         val config = Backup.apply(strict, open, replaces = true).config
-        assertFalse(config.remoteConfig || config.lockRemoteUnlock || config.sipRemoteCalls || config.allowPlain)
+        assertFalse(config.remoteConfig || config.lockRemoteUnlock || config.sipRemoteCalls || config.intercomEnabled || config.allowPlain)
         assertFalse(Backup.apply(Config(allowPlain = true), content(Config()), replaces = true).config.allowPlain)
     }
 
@@ -224,7 +224,7 @@ class BackupTest {
 
     @Test
     fun permissionsAreGivenInNoPartOfAFileAndInNoWayOfWritingThem() {
-        val keys = listOf("allow_plain", "remote_config", "lock_remote_unlock", "sip_remote_calls", "sip_answer_locked")
+        val keys = listOf("allow_plain", "remote_config", "lock_remote_unlock", "sip_remote_calls", "sip_answer_locked", "intercom_enabled")
         val strict = Config(allowPlain = false, remoteConfig = false, lockRemoteUnlock = false, sipRemoteCalls = false, sipAnswerLocked = false)
         for (value in listOf("true", "\"true\"", "\"on\"", "1", "null", "[true]", "{\"a\":true}")) {
             val all = keys.joinToString(",", "{", "}") { "\"$it\":$value" }
@@ -234,7 +234,7 @@ class BackupTest {
             }
         }
         // Taking them away works from either part.
-        val open = Config(allowPlain = true, remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, sipAnswerLocked = true)
+        val open = Config(allowPlain = true, remoteConfig = true, lockRemoteUnlock = true, sipRemoteCalls = true, sipAnswerLocked = true, intercomEnabled = true)
         val none = keys.joinToString(",", "{", "}") { "\"$it\":false" }
         assertEquals(strict, Backup.apply(open, written(tablet = none), replaces = false).config)
         assertEquals(strict, Backup.apply(open, written(settings = none), replaces = false).config)

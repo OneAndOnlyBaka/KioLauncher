@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.SystemClock
+import io.github.oneandonlybaka.kiolauncher.intercom.TalkDescription
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomEvent
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCommand
 import io.github.oneandonlybaka.kiolauncher.LauncherEvent
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmCenter
@@ -130,6 +133,9 @@ class HaBridge(
     /** Who takes what Home Assistant asks of the telephone; returns what is wrong with it, null, or [UNTOLD]. */
     @Volatile var onCallCommand: ((String) -> String?)? = null
 
+    /** Who takes what Home Assistant asks of the intercom; returns what is wrong with it, or null. */
+    @Volatile var onIntercomCommand: ((IntercomCommand) -> String?)? = null
+
     @Volatile private var lastTouchSent = 0L
 
     fun start() {
@@ -199,6 +205,14 @@ class HaBridge(
     private fun sealed(topic: String, json: String): String {
         val key = secrets.signatureKey.value
         return if (key.isEmpty()) json else Signature.sealed(key, topic, json, System.currentTimeMillis())
+    }
+
+    fun publishIntercomEvent(event: IntercomEvent) {
+        entities.topics?.let { outbox.publish(it.intercomEvent, sealed(it.intercomEvent, event.json()), retain = false) }
+    }
+
+    fun publishIntercomSignal(id: String, description: TalkDescription) {
+        entities.topics?.let { outbox.publish(it.intercomSignal, sealed(it.intercomSignal, IntercomEvent.signal(id, description)), retain = false) }
     }
 
     fun publishAlarmEvent(type: String, alarm: Alarm) {
@@ -272,6 +286,7 @@ class HaBridge(
         override fun announceRefused(problem: String) = publishAnnounceResult(problem)
         override fun timer(command: TimerCommand) = timers.handle(command)
         override fun call(payload: String) = onCallCommand?.invoke(payload)
+        override fun intercom(command: IntercomCommand) = onIntercomCommand?.invoke(command)
         override fun assist() = assist.trigger(remote = true)
         override fun player(on: Boolean) { if (on) Squeezelite.start(context) else Squeezelite.stop(context) }
         override fun sleepTimer(minutes: Int) = sleepTimer.set(minutes)

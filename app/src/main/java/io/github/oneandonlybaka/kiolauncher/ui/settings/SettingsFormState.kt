@@ -102,6 +102,7 @@ internal class SettingsFormState(
     sipTargets: MutableState<String>,
     sipAnswerLocked: MutableState<Boolean>,
     sipRemoteCalls: MutableState<Boolean>,
+    intercomEnabled: MutableState<Boolean>,
     lockRemoteUnlock: MutableState<Boolean>,
     mqttCertPin: MutableState<String>,
     colorTheme: MutableState<ColorTheme>,
@@ -210,6 +211,7 @@ internal class SettingsFormState(
     var sipTargets by sipTargets
     var sipAnswerLocked by sipAnswerLocked
     var sipRemoteCalls by sipRemoteCalls
+    var intercomEnabled by intercomEnabled
     var lockRemoteUnlock by lockRemoteUnlock
     var mqttCertPin by mqttCertPin
     var colorTheme by colorTheme
@@ -395,6 +397,7 @@ internal class SettingsFormState(
             sipDoorButtons = if (sipDoorButtonsValid) filledLines(sipDoorButtons) else stored.sipDoorButtons,
             sipTargets = if (sipTargetsValid) filledLines(sipTargets) else stored.sipTargets,
             sipRemoteCalls = sipRemoteCalls,
+            intercomEnabled = intercomEnabled,
             // Device
             appNotifications = appNotifications,
             pauseVideoOnLeave = pauseVideoOnLeave,
@@ -490,6 +493,7 @@ internal fun rememberSettingsFormState(config: Config, lock: LockController): Se
         sipTargets = rememberSaveable { mutableStateOf(config.sipTargets.joinToString("\n")) },
         sipAnswerLocked = rememberSaveable { mutableStateOf(config.sipAnswerLocked) },
         sipRemoteCalls = rememberSaveable { mutableStateOf(config.sipRemoteCalls) },
+        intercomEnabled = rememberSaveable { mutableStateOf(config.intercomEnabled) },
         lockRemoteUnlock = rememberSaveable { mutableStateOf(config.lockRemoteUnlock) },
         mqttCertPin = rememberSaveable { mutableStateOf(config.mqttCertPin) },
         colorTheme = rememberSaveable { mutableStateOf(config.colorTheme) },

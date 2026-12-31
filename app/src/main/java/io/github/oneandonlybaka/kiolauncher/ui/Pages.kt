@@ -30,9 +30,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomTarget
 import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
@@ -83,13 +85,21 @@ fun Pages(
     // A dialog is a window of its own and would lie above the rest screen, usable without the pattern.
     val resting by vm.lock.resting.collectAsStateWithLifecycle()
     val phoneInstalled by app.phone.installed.collectAsStateWithLifecycle()
-    val canCall = canCall(config, phoneInstalled)
+    val rooms by app.intercom.targets.collectAsStateWithLifecycle()
+    val byPhone = canCall(config, phoneInstalled)
+    val byIntercom = canRing(config, rooms)
+    val canCall = byPhone || byIntercom
     LaunchedEffect(resting, canCall) { if (resting || !canCall) choosing = false }
     if (choosing && canCall && !resting) {
         CallChooser(
-            doorNumber = config.sipDoorNumber,
+            doorNumber = if (byPhone) config.sipDoorNumber else "",
             doors = doors,
-            targets = targets,
+            targets = if (byPhone) targets else emptyList(),
+            rooms = if (byIntercom) rooms else emptyList(),
+            onRoom = {
+                choosing = false
+                app.intercom.call(it)
+            },
             onDial = { number ->
                 choosing = false
                 app.phone.dial(number)
@@ -139,6 +149,9 @@ fun Pages(
 /** Whether "Call" is offered: it needs somebody to call, and the telephone app, which may be gone while its settings are kept. */
 internal fun canCall(config: Config, phoneInstalled: Boolean): Boolean =
     phoneInstalled && config.sipEnabled && (config.sipDoorNumber.isNotBlank() || CallTarget.parse(config.sipTargets).isNotEmpty())
+
+/** Whether somebody can be called over the intercom: Home Assistant has said whom, and it is allowed to run it. */
+internal fun canRing(config: Config, rooms: List<IntercomTarget>): Boolean = config.intercomEnabled && config.signedOnly && rooms.isNotEmpty()
 
 /** Keeps the pager and the view model agreed on which page is showing and which one is wanted. */
 @Composable
@@ -224,6 +237,9 @@ private fun CallChooser(
     doorNumber: String,
     doors: List<DoorButton>,
     targets: List<CallTarget>,
+    /** Whom the intercom reaches. */
+    rooms: List<IntercomTarget>,
+    onRoom: (IntercomTarget) -> Unit,
     onDial: (String) -> Unit,
     onDoor: (DoorButton) -> Unit,
     onDismiss: () -> Unit,
@@ -238,6 +254,15 @@ private fun CallChooser(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
+                val both = rooms.isNotEmpty() && (doorNumber.isNotBlank() || targets.isNotEmpty())
+                if (both) Text(stringResource(R.string.intercom), style = MaterialTheme.typography.titleMedium)
+                for (room in rooms) {
+                    FilledTonalButton(
+                        onClick = { onRoom(room) },
+                        modifier = Modifier.fillMaxWidth().height(64.dp),
+                    ) { Text(room.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+                if (both) Text(stringResource(R.string.phone), style = MaterialTheme.typography.titleMedium)
                 if (doorNumber.isNotBlank()) {
                     Button(
                         onClick = { onDial(doorNumber) },

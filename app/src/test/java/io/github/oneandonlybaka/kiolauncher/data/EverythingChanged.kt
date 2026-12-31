@@ -18,7 +18,7 @@ internal val everythingChanged = Config(
     appNotifications = false, pauseVideoOnLeave = false, playerAutostart = true, assistEnabled = true, sipEnabled = true,
     sipServer = "pbx.sentinel", sipUser = "sipuser.sentinel", sipTransport = "tls", sipCert = "cert.sentinel", sipDoorNumber = "**610", doorCamera = "rtsp://camera.sentinel/stream", doorCameraUser = "camuser.sentinel",
     sipDoorButtons = listOf("Front door=#1"),
-    sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true, lockRemoteUnlock = true, mqttCertPin = "AA:BB:pin.sentinel",
+    sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true, intercomEnabled = true, lockRemoteUnlock = true, mqttCertPin = "AA:BB:pin.sentinel",
     haUrl = "https://ha.example:8123", assistPipeline = "01hpipeline", assistWakeWord = true, assistWakeWordModel = WakeWord.HomeAssistant,
     assistWhenLocked = true, assistEchoCancel = true, playerEntity = "media_player.kitchen", motionEnabled = true, motionSensitivity = 3,
     motionWake = false, autoBrightness = true, autoBrightnessMin = 100, autoBrightnessMax = 0, proximityWake = true, clockShowTitle = true,

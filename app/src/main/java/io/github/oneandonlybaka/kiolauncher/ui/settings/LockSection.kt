@@ -70,7 +70,7 @@ internal fun LockSection(form: SettingsFormState, lock: LockController, tier: Co
     if (form.assistEnabled) {
         SwitchRow(stringResource(R.string.assist_when_locked), form.assistWhenLocked) { form.assistWhenLocked = it }
     }
-    if (form.sipEnabled && phoneInstalled) {
+    if (form.sipEnabled && phoneInstalled || form.intercomEnabled) {
         SwitchRow(stringResource(R.string.phone_answer_locked), form.sipAnswerLocked) { form.sipAnswerLocked = it }
     }
     SwitchRow(stringResource(R.string.lock_remote_unlock), form.lockRemoteUnlock) { form.lockRemoteUnlock = it }

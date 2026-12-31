@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.mqtt
 
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomEvent
 import io.github.oneandonlybaka.kiolauncher.data.ClockColor
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
 import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
@@ -76,6 +77,7 @@ object Discovery {
         music(player)
         voiceAssistant()
         telephone()
+        intercom()
         alarmsAndTimers()
         messageResponse()
         power()
@@ -409,6 +411,11 @@ object Discovery {
             sensor(Keys.PHONE, "Telephone line", diagnostic = true, icon = "mdi:phone-settings")
             button(Keys.CALL_ANSWER, "Answer call", "mdi:phone", commandTopic = topics.callCommand, payload = "answer")
             button(Keys.CALL_HANG_UP, "Hang up", "mdi:phone-hangup", commandTopic = topics.callCommand, payload = "hangup")
+        }
+
+        fun intercom() {
+            sensor(Keys.INTERCOM, "Intercom", icon = "mdi:phone-in-talk")
+            event(Keys.INTERCOM_EVENT, "Intercom event", topics.intercomEvent, "mdi:doorbell", IntercomEvent.TYPES)
         }
 
         fun alarmsAndTimers() {

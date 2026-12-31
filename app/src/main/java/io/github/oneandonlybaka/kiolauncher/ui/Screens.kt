@@ -207,6 +207,7 @@ private fun SettingsPage(
 private fun askForNewPermission(vm: HomeViewModel, host: LauncherHost, before: Config, form: Config) {
     if (form.assistEnabled && !before.assistEnabled && !vm.assist.hasMicrophone) host.askMicrophoneForAssist()
     else if (form.sipEnabled && !before.sipEnabled && !vm.assist.hasMicrophone) host.askMicrophoneForPhone()
+    else if (form.intercomEnabled && !before.intercomEnabled && !vm.assist.hasMicrophone) host.askMicrophoneForPhone()
     else if (form.motionEnabled && !before.motionEnabled && !vm.motion.hasPermission) host.askCamera()
 }
 

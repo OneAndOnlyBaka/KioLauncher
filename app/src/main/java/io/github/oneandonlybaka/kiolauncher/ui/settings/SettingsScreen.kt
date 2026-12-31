@@ -197,7 +197,7 @@ private fun SettingsForm(
                         Section.Rest -> RestSection(form)
                         Section.Display -> DisplaySection(form, caps, hasFrontCamera)
                         Section.Lock -> LockSection(form, lock, device.tier, phoneInstalled = Section.Phone in sections)
-                        Section.Sound -> SoundSection(form, tones)
+                        Section.Sound -> SoundSection(form, tones, app)
                         Section.Phone -> PhoneSection(form, config, app.phone, app.secrets)
                         Section.Device -> DeviceSection(form, device, sensors, hasFrontCamera, onRemoveDeviceOwner) { BackupPart(config, backupNotice) }
                     }

@@ -23,6 +23,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.oneandonlybaka.kiolauncher.ui.call.intercomTiles
+import io.github.oneandonlybaka.kiolauncher.ui.call.WiredIntercomCard
+import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCall
 import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.assist.AssistState
 import io.github.oneandonlybaka.kiolauncher.board.ClockBoard
@@ -110,6 +113,9 @@ fun BoxScope.Overlays(
     }
     if (info.ringing) RingLayer(vm, info)
     calling?.let { CallLayer(app, config, mode, it, info.messages) }
+    // The telephone goes first; below its card the intercom would only be in the way.
+    val speaking by app.intercom.call.collectAsStateWithLifecycle()
+    speaking?.takeIf { calling == null }?.let { IntercomLayer(app, config, mode, it) }
     MessageCards(
         vm = vm,
         messages = Gallery.cards(info.messages, inCall = calling != null),
@@ -204,6 +210,15 @@ private fun CallLayer(app: KioApp, config: Config, mode: PanelMode, call: PhoneC
     Scrim(CALL_SCRIM_ALPHA) {
         CallScene(app, callTiles(app, config, call, messages), Gallery.question(messages), active = mode.display.on) {
             WiredCallCard(app, config, call, canAnswer = config.sipAnswerLocked || !mode.locked)
+        }
+    }
+}
+
+@Composable
+private fun IntercomLayer(app: KioApp, config: Config, mode: PanelMode, call: IntercomCall) {
+    Scrim(CALL_SCRIM_ALPHA) {
+        CallScene(app, intercomTiles(app, call), question = null, active = mode.display.on) {
+            WiredIntercomCard(app, call, canAnswer = config.sipAnswerLocked || !mode.locked)
         }
     }
 }

@@ -618,4 +618,19 @@
     <string name="entity_last_boot">Letzter Neustart</string>
     <string name="entity_version">Launcher-Version</string>
     <string name="entity_foreground_app">Aktive App</string>
+    <string name="intercom">Sprechanlage</string>
+    <string name="intercom_hint">Home Assistant kann hier eine Tür oder ein anderes Panel klingeln lassen, mit Bild, Ton in beide Richtungen und Knöpfen. Das Mikrofon öffnet sich nur, wenn jemand „Annehmen“ antippt oder von hier aus ruft, und nur bis zum Auflegen.</string>
+    <string name="intercom_enabled">Sprechanlage über Home Assistant</string>
+    <string name="intercom_needs_signature">Arbeitet nur, solange das Tablet ausschließlich signierte Befehle annimmt. Sonst könnte jeder am Broker unter falschem Namen klingeln und mithören.</string>
+    <string name="intercom_unavailable">Auf diesem Tablet nicht möglich: Die Sprechanlage braucht einen ARM-Prozessor.</string>
+    <string name="intercom_no_microphone">Der Launcher darf das Mikrofon nicht verwenden: Du hörst die Gegenseite, sie hört dich nicht.</string>
+    <string name="intercom_connecting">Verbindung wird aufgebaut …</string>
+    <string name="intercom_listen_only">Du kannst hören, aber nicht sprechen.</string>
+    <string name="intercom_no_sound">Von hier kommt kein Ton.</string>
+    <string name="intercom_unanswered">Niemand hat angenommen</string>
+    <string name="intercom_busy">Besetzt</string>
+    <string name="intercom_declined">Abgelehnt</string>
+    <string name="intercom_failed">Keine Verbindung</string>
+    <string name="entity_intercom">Sprechanlage</string>
+    <string name="entity_intercom_event">Ereignis der Sprechanlage</string>
 </resources>

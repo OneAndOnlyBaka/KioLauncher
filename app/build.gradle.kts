@@ -64,6 +64,14 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        // The intercom's sound library would add 29 MB for Intel processors, which hardly any tablet has. There the launcher
+        // does without the intercom (`WebRtcLine.available`); the builds for trying things out keep it, for the emulator.
+        variant.packaging.jniLibs.excludes.addAll("**/x86/libjingle_peerconnection_so.so", "**/x86_64/libjingle_peerconnection_so.so")
+    }
+}
+
 /** The pictures the build makes the launcher's icons from; not a library, so nothing else sees it. */
 val iconPictures: Configuration by configurations.creating { isTransitive = false }
 
@@ -87,6 +95,7 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.media3.exoplayer.rtsp)
+    implementation(libs.webrtc)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

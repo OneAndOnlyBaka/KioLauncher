@@ -15,7 +15,7 @@ class ConfigJsonBoundsTest {
     /** What is set at the tablet or on the setup page only, or is no setting at all. */
     private fun Config.local() = listOf(
         deviceId, mqttHost, mqttPort, mqttTls, allowPlain, signedOnly, signatureChecked, mqttUser, mqttTopic, remoteConfig, lockEnabled, photoFolder,
-        sipEnabled, sipServer, sipUser, sipTransport, sipDoorNumber, doorCamera, doorCameraUser, sipDoorButtons, sipTargets, sipAnswerLocked, sipRemoteCalls, lockRemoteUnlock,
+        sipEnabled, sipServer, sipUser, sipTransport, sipDoorNumber, doorCamera, doorCameraUser, sipDoorButtons, sipTargets, sipAnswerLocked, sipRemoteCalls, intercomEnabled, lockRemoteUnlock,
         mqttCertPin, sipCert, haUrl,
     )
 

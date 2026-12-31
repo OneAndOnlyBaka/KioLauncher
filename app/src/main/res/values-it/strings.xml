@@ -618,4 +618,19 @@
     <string name="entity_last_boot">Ultimo avvio</string>
     <string name="entity_version">Versione del launcher</string>
     <string name="entity_foreground_app">App in primo piano</string>
+    <string name="intercom">Citofono</string>
+    <string name="intercom_hint">Home Assistant può far suonare qui una porta o un altro pannello, con la sua immagine, l\'audio in entrambe le direzioni e dei pulsanti. Il microfono si apre solo quando qualcuno tocca «Rispondi» o chiama da qui, e solo finché non riaggancia.</string>
+    <string name="intercom_enabled">Citofono tramite Home Assistant</string>
+    <string name="intercom_needs_signature">Funziona solo finché il tablet accetta esclusivamente comandi firmati. Altrimenti chiunque abbia accesso al broker potrebbe suonare con un nome falso e ascoltare.</string>
+    <string name="intercom_unavailable">Non possibile su questo tablet: il citofono richiede un processore ARM.</string>
+    <string name="intercom_no_microphone">Il launcher non può usare il microfono: tu senti l\'altra parte, ma lei non sente te.</string>
+    <string name="intercom_connecting">Connessione …</string>
+    <string name="intercom_listen_only">Puoi sentire, ma non parlare.</string>
+    <string name="intercom_no_sound">Nessun audio da qui.</string>
+    <string name="intercom_unanswered">Nessuno ha risposto</string>
+    <string name="intercom_busy">Occupato</string>
+    <string name="intercom_declined">Rifiutata</string>
+    <string name="intercom_failed">Nessuna connessione</string>
+    <string name="entity_intercom">Citofono</string>
+    <string name="entity_intercom_event">Evento del citofono</string>
 </resources>
