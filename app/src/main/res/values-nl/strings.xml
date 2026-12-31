@@ -645,4 +645,20 @@
     <string name="intercom_away">De andere kant heeft je in de wacht gezet.</string>
     <string name="entity_intercom">Intercom</string>
     <string name="entity_intercom_event">Intercomgebeurtenis</string>
+    <string name="call_transfer">Doorverbinden …</string>
+    <string name="call_connect">Beide verbinden</string>
+    <string name="call_transferring">Gesprek wordt doorverbonden …</string>
+    <string name="call_transfer_failed">Het gesprek kon niet worden doorverbonden.</string>
+    <string name="phone_door_name">Naam van de deurintercom</string>
+    <string name="phone_door_call">Bellen op</string>
+    <string name="phone_door_call_hint">Alleen als hij op een ander nummer wordt gebeld dan hij toont wanneer hij belt.</string>
+    <string name="phone_door_title">Deurintercom %1$d</string>
+    <string name="phone_door_add">Deurintercom toevoegen</string>
+    <string name="phone_door_remove">Verwijderen</string>
+    <string name="numbers_title">Nieuwe nummers van Home Assistant</string>
+    <string name="numbers_hint">Neem ze alleen over als jij of iemand in huis ze daar heeft gewijzigd. Ze bepalen wie de tablet belt en wie voor de deur doorgaat.</string>
+    <string name="numbers_accept">Overnemen</string>
+    <string name="numbers_refuse">Weigeren</string>
+    <string name="numbers_later">Later</string>
+    <string name="numbers_removed">verwijderd</string>
 </resources>

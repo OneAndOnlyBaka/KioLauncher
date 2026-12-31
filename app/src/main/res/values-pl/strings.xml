@@ -645,4 +645,20 @@
     <string name="intercom_away">Druga strona zawiesiła rozmowę.</string>
     <string name="entity_intercom">Interkom</string>
     <string name="entity_intercom_event">Zdarzenie interkomu</string>
+    <string name="call_transfer">Przekaż …</string>
+    <string name="call_connect">Połącz obie strony</string>
+    <string name="call_transferring">Przekazywanie połączenia …</string>
+    <string name="call_transfer_failed">Nie udało się przekazać połączenia.</string>
+    <string name="phone_door_name">Nazwa domofonu</string>
+    <string name="phone_door_call">Dzwoń pod numer</string>
+    <string name="phone_door_call_hint">Tylko jeśli dzwoni się do niego pod inny numer niż ten, który pokazuje, gdy dzwoni.</string>
+    <string name="phone_door_title">Domofon %1$d</string>
+    <string name="phone_door_add">Dodaj domofon</string>
+    <string name="phone_door_remove">Usuń</string>
+    <string name="numbers_title">Nowe numery z Home Assistant</string>
+    <string name="numbers_hint">Przyjmij je tylko, jeśli ty lub ktoś z domowników zmienił je tam. Decydują, do kogo dzwoni tablet i kto uchodzi za drzwi.</string>
+    <string name="numbers_accept">Przyjmij</string>
+    <string name="numbers_refuse">Odrzuć</string>
+    <string name="numbers_later">Później</string>
+    <string name="numbers_removed">usunięto</string>
 </resources>

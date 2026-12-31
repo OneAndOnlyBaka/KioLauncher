@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
-import io.github.oneandonlybaka.kiolauncher.backup.Backup
 import io.github.oneandonlybaka.kiolauncher.data.BackgroundSpec
 import io.github.oneandonlybaka.kiolauncher.data.ClockColor
 import io.github.oneandonlybaka.kiolauncher.data.ClockStyle
@@ -22,12 +21,11 @@ import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
 import io.github.oneandonlybaka.kiolauncher.device.NightSchedule
 import io.github.oneandonlybaka.kiolauncher.lock.LockController
-import io.github.oneandonlybaka.kiolauncher.media.DoorCameraAddress
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.music.HaPlayer
 import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
-import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.ui.theme.parseAccent
 import io.github.oneandonlybaka.kiolauncher.weather.Weather
 import java.time.LocalTime
@@ -94,11 +92,8 @@ internal class SettingsFormState(
     sipPassword: MutableState<String>,
     sipTransport: MutableState<String>,
     sipCert: MutableState<String>,
-    sipDoorNumber: MutableState<String>,
-    doorCamera: MutableState<String>,
-    doorCameraUser: MutableState<String>,
-    doorCameraPassword: MutableState<String>,
-    sipDoorButtons: MutableState<String>,
+    doors: MutableState<List<DoorDraft>>,
+    doorPasswords: MutableState<Map<Int, String>>,
     sipTargets: MutableState<String>,
     sipAnswerLocked: MutableState<Boolean>,
     sipRemoteCalls: MutableState<Boolean>,
@@ -196,16 +191,35 @@ internal class SettingsFormState(
     var sipPassword by sipPassword
     var sipTransport by sipTransport
     var sipCert by sipCert
-    var sipDoorNumber by sipDoorNumber
 
-    var doorCamera by doorCamera
-    var doorCameraUser by doorCameraUser
+    /** The door intercoms, the first one always among them. */
+    var doors by doors
+        private set
 
-    /** What was typed as the new password of the camera; empty leaves the stored one. */
-    var doorCameraPassword by doorCameraPassword
+    /** What was typed as the new password of a door's camera, by the door's place; without an entry the stored one stays. */
+    var doorPasswords by doorPasswords
+        private set
 
-    /** One door button on each line. */
-    var sipDoorButtons by sipDoorButtons
+    fun change(door: DoorDraft) {
+        doors = doors.map { if (it.slot == door.slot) door else it }
+    }
+
+    fun typeDoorPassword(slot: Int, password: String) {
+        doorPasswords = HashMap(doorPasswords).apply { if (password.isEmpty()) remove(slot) else put(slot, password) }
+    }
+
+    val canAddDoor: Boolean get() = doors.size < DoorStation.MAX
+
+    /** Into the first free place. */
+    fun addDoor() {
+        val free = DoorStation.MORE.firstOrNull { slot -> doors.none { it.slot == slot } } ?: return
+        doors = (doors + DoorDraft(free)).sortedBy { it.slot }
+    }
+
+    fun removeDoor(slot: Int) {
+        doors = doors.filter { it.slot != slot }
+        typeDoorPassword(slot, "")
+    }
 
     /** One number that may be called on each line. */
     var sipTargets by sipTargets
@@ -258,9 +272,6 @@ internal class SettingsFormState(
     val sipServerValid: Boolean get() = hostLike(sipServer) && '@' !in sipServer
     val sipUserValid: Boolean
         get() = sipUser.trim().let { user -> user.length <= SetupForm.MAX_NAME && user.none { it.isWhitespace() || it == '@' || it == ':' } }
-    val doorCameraValid: Boolean get() = DoorCameraAddress.isValid(doorCamera.trim())
-    val sipDoorButtonsValid: Boolean
-        get() = filledLines(sipDoorButtons).let { it.size <= Backup.MAX_BUTTONS && DoorButton.parse(it).size == it.size }
     val sipTargetsValid: Boolean
         get() = filledLines(sipTargets).let { lines ->
             lines.size <= ConfigJson.MAX_CALL_TARGETS && lines.all { it.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } &&
@@ -391,10 +402,6 @@ internal class SettingsFormState(
             sipUser = if (sipUserValid) sipUser.trim() else stored.sipUser,
             sipTransport = sipTransport,
             sipCert = if (sipTransport == "tls") sipCert else "",
-            sipDoorNumber = sipDoorNumber.trim().take(SetupForm.MAX_DOOR_NUMBER),
-            doorCamera = if (doorCameraValid) doorCamera.trim() else stored.doorCamera,
-            doorCameraUser = doorCameraUser.trim().take(DoorCameraAddress.MAX_NAME),
-            sipDoorButtons = if (sipDoorButtonsValid) filledLines(sipDoorButtons) else stored.sipDoorButtons,
             sipTargets = if (sipTargetsValid) filledLines(sipTargets) else stored.sipTargets,
             sipRemoteCalls = sipRemoteCalls,
             intercomEnabled = intercomEnabled,
@@ -404,7 +411,11 @@ internal class SettingsFormState(
             hiddenEntities = hiddenEntities,
             motionEnabled = motionEnabled,
             motionSensitivity = motionSensitivity,
-        )
+        ).let { draft ->
+            (1..DoorStation.MAX).fold(draft) { config, slot ->
+                config.withDoor(doors.firstOrNull { it.slot == slot }?.station(stored.door(slot)) ?: DoorStation(slot))
+            }
+        }
     }
 }
 
@@ -414,7 +425,7 @@ private fun percent(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it
 private fun hostLike(text: String): Boolean =
     text.trim().let { host -> host.length <= SetupForm.MAX_HOST && host.none { it.isWhitespace() || it == '/' } }
 
-private fun filledLines(text: String): List<String> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+internal fun filledLines(text: String): List<String> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
 
 /** A colour as it is stored: upper case with a leading `#`, or empty for none. */
 private fun canonicalAccent(text: String): String {
@@ -485,11 +496,8 @@ internal fun rememberSettingsFormState(config: Config, lock: LockController): Se
         sipPassword = rememberSaveable { mutableStateOf("") },
         sipTransport = rememberSaveable { mutableStateOf(config.sipTransport) },
         sipCert = rememberSaveable { mutableStateOf(config.sipCert) },
-        sipDoorNumber = rememberSaveable { mutableStateOf(config.sipDoorNumber) },
-        doorCamera = rememberSaveable { mutableStateOf(config.doorCamera) },
-        doorCameraUser = rememberSaveable { mutableStateOf(config.doorCameraUser) },
-        doorCameraPassword = rememberSaveable { mutableStateOf("") },
-        sipDoorButtons = rememberSaveable { mutableStateOf(config.sipDoorButtons.joinToString("\n")) },
+        doors = rememberSaveable { mutableStateOf(DoorDraft.all(config.doors)) },
+        doorPasswords = rememberSaveable { mutableStateOf(emptyMap()) },
         sipTargets = rememberSaveable { mutableStateOf(config.sipTargets.joinToString("\n")) },
         sipAnswerLocked = rememberSaveable { mutableStateOf(config.sipAnswerLocked) },
         sipRemoteCalls = rememberSaveable { mutableStateOf(config.sipRemoteCalls) },

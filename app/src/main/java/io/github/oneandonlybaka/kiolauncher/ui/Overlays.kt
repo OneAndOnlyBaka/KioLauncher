@@ -34,8 +34,10 @@ import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCall
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
 import io.github.oneandonlybaka.kiolauncher.notify.Gallery
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyMessage
+import io.github.oneandonlybaka.kiolauncher.sip.NumberProposal
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneCall
 import io.github.oneandonlybaka.kiolauncher.ui.assist.AssistCard
+import io.github.oneandonlybaka.kiolauncher.ui.call.NumbersCard
 import io.github.oneandonlybaka.kiolauncher.ui.call.WiredCallCard
 import io.github.oneandonlybaka.kiolauncher.ui.call.WiredIntercomCard
 import io.github.oneandonlybaka.kiolauncher.ui.call.besideTelephone
@@ -126,6 +128,8 @@ fun BoxScope.Overlays(
         onWidth = { cardsWidth = it },
         modifier = Modifier.align(Alignment.TopEnd),
     )
+    val proposal by app.numbers.pending.collectAsStateWithLifecycle()
+    proposal?.let { if (!mode.locked && !mode.resting && !info.ringing) NumbersLayer(vm, app, config, it) }
     val speaking by app.intercom.call.collectAsStateWithLifecycle()
     val beside = besideTelephone(speaking, telephone = calling != null)
     val phone = calling
@@ -253,6 +257,32 @@ private fun IntercomLayer(app: KioApp, config: Config, mode: PanelMode, call: In
         CallScene(app, intercomTiles(app, call), question = null, active = mode.display.on) {
             WiredIntercomCard(app, call, canAnswer = config.sipAnswerLocked || !mode.locked, canCall = !mode.locked, onUnlock = onUnlock)
             alarms()
+        }
+    }
+}
+
+/**
+ * What Home Assistant proposes is shown to whoever uses the panel, but accepting it is as much as changing the
+ * settings: where those are behind the pattern, this is as well.
+ */
+@Composable
+private fun NumbersLayer(vm: HomeViewModel, app: KioApp, config: Config, proposal: NumberProposal) {
+    var put by remember(proposal) { mutableStateOf(false) }
+    var asking by remember(proposal) { mutableStateOf(false) }
+    if (put) return
+    if (asking) {
+        SettingsPatternPrompt(vm.lock, onUnlocked = { app.numbers.accept(proposal) }, onCancel = { asking = false })
+        return
+    }
+    Scrim(CALL_SCRIM_ALPHA) {
+        FittingColumn(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(cardMargin()), 0.dp) {
+            NumbersCard(
+                proposal,
+                remember(proposal, config) { proposal.changes(config) },
+                onAccept = { if (config.lockEnabled && vm.lock.hasPattern) asking = true else app.numbers.accept(proposal) },
+                onRefuse = { app.numbers.refuse(proposal) },
+                onLater = { put = true },
+            )
         }
     }
 }

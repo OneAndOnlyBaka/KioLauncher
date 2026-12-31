@@ -13,6 +13,7 @@ import io.github.oneandonlybaka.kiolauncher.sip.PhoneCertificate
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneLine
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneRules
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneStatus
+import io.github.oneandonlybaka.kiolauncher.sip.Transfer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -70,6 +71,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         var since: Long = 0L,
         var held: Boolean = false,
         var taken: Boolean = false,
+        var transfer: Transfer = Transfer.None,
     )
 
     /** The call that is spoken in, rings or is being dialled. */
@@ -319,6 +321,11 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
             Log.i(TAG, "call: $state, was ${front?.phase} and ${back?.phase}, known ${isKnown(changed)}")
             if (callChanged(core, changed, state)) publish()
         }
+
+        override fun onTransferStateChanged(core: Core, transferred: Call, state: Call.State) {
+            Log.i(TAG, "transfer: $state")
+            transferChanged(transferred, state)
+        }
     }
 
     /**
@@ -439,7 +446,8 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
                 front = second
                 back = null
                 // The call that waited on hold comes back by itself; one that knocked goes on ringing.
-                if (second != null && second.phase == CallPhase.Active) runCatching { second.call.resume() }
+                // Not one that is being handed on: it is about to end as well.
+                if (second != null && second.phase == CallPhase.Active && second.transfer != Transfer.Running) runCatching { second.call.resume() }
             }
             second.isOf(changed) -> back = null
             else -> return false
@@ -455,7 +463,7 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
     private fun describe(leg: Leg): PhoneCall {
         val remote = leg.call.remoteAddress
         val (name, number) = caller(remote.username, remote.displayName)
-        return PhoneCall(leg.phase, name, number, leg.since, held = leg.held)
+        return PhoneCall(leg.phase, name, number, leg.since, held = leg.held, transfer = leg.transfer)
     }
 
     /**
@@ -534,6 +542,55 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         addressOf(phone, number)?.let { place(phone, it) }
     }
 
+    /**
+     * Hands the call in front on to [number]. The telephone system calls there and connects the two; it says how that
+     * went, see [transferChanged]. Asked for at the panel only: a transfer the other side wants is refused, see
+     * [PhoneCore.create].
+     */
+    fun transfer(number: String) = onMain {
+        val phone = core ?: return@onMain
+        val first = front?.takeIf { it.phase == CallPhase.Active && it.transfer != Transfer.Running } ?: return@onMain
+        if (back != null || errandRunning || !PhoneRules.dialable(number)) return@onMain
+        val address = addressOf(phone, number) ?: return@onMain
+        begin(listOf(first)) { first.call.transferTo(address) }
+    }
+
+    /** Joins the call in front with the one on hold; the tablet leaves both. */
+    fun connectBoth() = onMain {
+        val first = front?.takeIf { it.phase == CallPhase.Active && it.transfer != Transfer.Running } ?: return@onMain
+        val second = back?.takeIf { it.phase == CallPhase.Active } ?: return@onMain
+        begin(listOf(first, second)) { second.call.transferToAnother(first.call) }
+    }
+
+    private fun begin(legs: List<Leg>, transfer: () -> Int) {
+        for (leg in legs) leg.transfer = Transfer.Running
+        if (transfer() != 0) for (leg in legs) leg.transfer = Transfer.Failed
+        publish()
+        scope.launch(Dispatchers.Main) {
+            delay(TRANSFER_MS)
+            // No word from the telephone system: the call is still here, and nobody shall wait for ever.
+            val waiting = listOfNotNull(front, back).filter { it in legs && it.transfer == Transfer.Running }
+            for (leg in waiting) leg.transfer = Transfer.Failed
+            if (waiting.isNotEmpty()) publish()
+        }
+    }
+
+    /** What the telephone system reports of the call that [transferred] was to become. */
+    private fun transferChanged(transferred: Call, state: Call.State) {
+        val legs = listOfNotNull(front, back)
+        if (legs.none { it.isOf(transferred) && it.transfer == Transfer.Running }) return
+        when (state) {
+            // They speak with each other. A telephone system that does not end the calls here itself is helped.
+            Call.State.Connected, Call.State.StreamsRunning ->
+                onMain { for (leg in legs) if (leg.transfer == Transfer.Running) leg.call.terminate() }
+            Call.State.Error -> {
+                for (leg in legs) leg.transfer = Transfer.Failed
+                publish()
+            }
+            else -> Unit
+        }
+    }
+
     /** Sends key tones into the running call, e.g. the code that opens a door. */
     fun keys(keys: String) = onMain {
         val first = front?.takeIf { it.phase == CallPhase.Active } ?: return@onMain
@@ -599,6 +656,9 @@ class Phone(private val context: Context, private val scope: CoroutineScope) {
         /** How long the new account waits for the old one to be signed out. */
         const val SIGN_OUT_MS = 2_000L
         const val TRY_AGAIN_MS = 1_000L
+
+        /** How long the telephone system may take to say what became of a call that is handed on. */
+        const val TRANSFER_MS = 40_000L
         const val ERRAND_WAIT_MS = 2_500L
 
         /** The time allowed for each key tone of an errand before the call is ended. */

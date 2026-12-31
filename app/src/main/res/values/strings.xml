@@ -648,4 +648,20 @@
     <string name="intercom_away">The other side has put you on hold.</string>
     <string name="entity_intercom">Intercom</string>
     <string name="entity_intercom_event">Intercom event</string>
+    <string name="call_transfer">Hand on …</string>
+    <string name="call_connect">Connect both</string>
+    <string name="call_transferring">Handing the call on …</string>
+    <string name="call_transfer_failed">The call could not be handed on.</string>
+    <string name="phone_door_name">Name of the door intercom</string>
+    <string name="phone_door_call">Call it at</string>
+    <string name="phone_door_call_hint">Only if it is called at another number than the one it shows when it rings.</string>
+    <string name="phone_door_title">Door intercom %1$d</string>
+    <string name="phone_door_add">Add a door intercom</string>
+    <string name="phone_door_remove">Remove</string>
+    <string name="numbers_title">New numbers from Home Assistant</string>
+    <string name="numbers_hint">Accept them only if you or somebody in the house changed them there. They decide whom the tablet calls and who is taken for the door.</string>
+    <string name="numbers_accept">Accept</string>
+    <string name="numbers_refuse">Refuse</string>
+    <string name="numbers_later">Later</string>
+    <string name="numbers_removed">removed</string>
 </resources>

@@ -17,6 +17,7 @@ import io.github.oneandonlybaka.kiolauncher.device.LightCommand
 import io.github.oneandonlybaka.kiolauncher.device.Volumes
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyCommand
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyJson
+import io.github.oneandonlybaka.kiolauncher.sip.NumberProposal
 import io.github.oneandonlybaka.kiolauncher.sleep.SleepTimer
 import io.github.oneandonlybaka.kiolauncher.timer.TimerCommand
 import io.github.oneandonlybaka.kiolauncher.timer.TimerJson
@@ -51,6 +52,8 @@ internal interface Panel {
 
     /** Returns what is wrong with it, or null. */
     fun intercom(command: IntercomCommand): String?
+
+    fun propose(numbers: NumberProposal)
 
     /** Checks itself whether the assistant is switched on and may listen now. Returns whether it does. */
     fun assist(): Boolean
@@ -141,6 +144,7 @@ internal class HaCommands(
 
     /** Home Assistant sends the list whenever somebody says this tablet is online; that must not keep a ring away. */
     private val intercomListLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
+    private val numbersLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
     private val timerLimit = RateLimit(MESSAGES_PER_WINDOW, LIMIT_WINDOW_MS)
 
     /** Takes over the switches of the tablet, and the key that is in use with them. */
@@ -212,6 +216,7 @@ internal class HaCommands(
             t.timerSet -> report(t, "timer/set", onTimerSet(payload))
             t.timerCommand -> report(t, "timer/command", TimerJson.parseCommand(payload).carryOut(NOT_UNDERSTOOD, panel::timer))
             t.intercomCommand -> report(t, "intercom/command", onIntercom(payload, verdict is Verdict.Good))
+            t.numbersPropose -> report(t, "numbers/propose", onNumbers(payload, verdict is Verdict.Good))
             t.callCommand -> report(t, "call/command", panel.call(payload))
             else -> t.commandKey(topic)?.let { key -> report(t, "set/$key", onCommand(t, key, payload)) }
         }
@@ -300,6 +305,15 @@ internal class HaCommands(
         }
         if (!limit.allow(uptime())) return TOO_MANY
         return panel.intercom(command)
+    }
+
+    /** Only signed, whatever the tablet takes otherwise: a familiar name with another number is easily accepted. */
+    private fun onNumbers(payload: String, signed: Boolean): String? {
+        if (!signed || !signedOnly) return "taken only where the tablet asks for signatures"
+        val proposal = NumberProposal.parse(payload) ?: return NOT_UNDERSTOOD
+        if (!numbersLimit.allow(uptime())) return TOO_MANY
+        panel.propose(proposal)
+        return null
     }
 
     private fun onAnnouncement(payload: String) {

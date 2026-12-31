@@ -16,6 +16,8 @@ import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
+import kotlinx.serialization.json.Json
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
@@ -120,6 +122,9 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         sipTransport = prefs[KEY_SIP_TRANSPORT] ?: DEFAULTS.sipTransport,
         sipCert = prefs[KEY_SIP_CERT].orEmpty(),
         sipDoorNumber = prefs[KEY_SIP_DOOR_NUMBER].orEmpty(),
+        sipDoorName = prefs[KEY_SIP_DOOR_NAME].orEmpty(),
+        sipDoorCall = prefs[KEY_SIP_DOOR_CALL].orEmpty(),
+        moreDoors = prefs[KEY_MORE_DOORS]?.let { text -> runCatching { DoorStation.more(Json.parseToJsonElement(text)) }.getOrNull() }.orEmpty(),
         doorCamera = prefs[KEY_DOOR_CAMERA].orEmpty(),
         doorCameraUser = prefs[KEY_DOOR_CAMERA_USER].orEmpty(),
         sipDoorButtons = prefs[KEY_SIP_DOOR_BUTTONS]?.takeIf { it.isNotEmpty() }?.split('\n').orEmpty(),
@@ -206,6 +211,9 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         prefs[KEY_SIP_TRANSPORT] = config.sipTransport
         prefs[KEY_SIP_CERT] = config.sipCert
         prefs[KEY_SIP_DOOR_NUMBER] = config.sipDoorNumber
+        prefs[KEY_SIP_DOOR_NAME] = config.sipDoorName
+        prefs[KEY_SIP_DOOR_CALL] = config.sipDoorCall
+        prefs[KEY_MORE_DOORS] = DoorStation.json(config.moreDoors, cameras = true).toString()
         prefs[KEY_DOOR_CAMERA] = config.doorCamera
         prefs[KEY_DOOR_CAMERA_USER] = config.doorCameraUser
         prefs[KEY_SIP_DOOR_BUTTONS] = config.sipDoorButtons.joinToString("\n")
@@ -272,6 +280,9 @@ class Settings internal constructor(private val store: DataStore<Preferences>) {
         val KEY_SIP_TRANSPORT = stringPreferencesKey("sip_transport")
         val KEY_SIP_CERT = stringPreferencesKey("sip_cert")
         val KEY_SIP_DOOR_NUMBER = stringPreferencesKey("sip_door_number")
+        val KEY_SIP_DOOR_NAME = stringPreferencesKey("sip_door_name")
+        val KEY_SIP_DOOR_CALL = stringPreferencesKey("sip_door_call")
+        val KEY_MORE_DOORS = stringPreferencesKey("more_doors")
         val KEY_DOOR_CAMERA = stringPreferencesKey("door_camera")
         val KEY_DOOR_CAMERA_USER = stringPreferencesKey("door_camera_user")
         val KEY_SIP_DOOR_BUTTONS = stringPreferencesKey("sip_door_buttons")

@@ -4,6 +4,7 @@ package io.github.oneandonlybaka.kiolauncher.data
 import io.github.oneandonlybaka.kiolauncher.alarm.RemoteTone
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import io.github.oneandonlybaka.kiolauncher.device.NightSchedule
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.weather.Weather
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -43,6 +44,9 @@ object ConfigJson {
         putJsonArray("clock_lines") { config.clockLines.forEach { add(JsonPrimitive(it)) } }
         putJsonArray("sip_targets") { config.sipTargets.forEach { add(JsonPrimitive(it)) } }
         put("sip_door_number", config.sipDoorNumber)
+        put("sip_door_name", config.sipDoorName)
+        put("sip_door_call", config.sipDoorCall)
+        put("sip_more_doors", DoorStation.json(config.moreDoors, cameras = false))
         putJsonArray("sip_door_buttons") { config.sipDoorButtons.forEach { add(JsonPrimitive(it)) } }
         putJsonArray("hidden_entities") { config.hiddenEntities.sorted().forEach { add(JsonPrimitive(it)) } }
         put("idle_dim_seconds", config.idleDimSeconds)
@@ -126,7 +130,7 @@ object ConfigJson {
      * familiar name leads, with the microphone open. So whoever can publish to the broker must not
      * be able to change them.
      */
-    private val LOCAL_ONLY = setOf("ha_url", "sip_door_number", "sip_door_buttons", "sip_targets")
+    private val LOCAL_ONLY = setOf("ha_url", "sip_door_number", "sip_door_name", "sip_door_call", "sip_door_buttons", "sip_more_doors", "sip_targets")
 
     private val SAME_SERVER = setOf("dashboard_url", "rest_dashboard_url")
 
@@ -160,6 +164,9 @@ object ConfigJson {
     private fun isStored(config: Config, key: String, value: JsonElement): Boolean = when (key) {
         "ha_url" -> string(value)?.trim() == config.haUrl
         "sip_door_number" -> string(value)?.trim() == config.sipDoorNumber
+        "sip_door_name" -> string(value)?.trim() == config.sipDoorName
+        "sip_door_call" -> string(value)?.trim() == config.sipDoorCall
+        "sip_more_doors" -> value == DoorStation.json(config.moreDoors, cameras = false)
         "sip_door_buttons" -> lines(value) == config.sipDoorButtons
         "sip_targets" -> lines(value) == config.sipTargets
         else -> false

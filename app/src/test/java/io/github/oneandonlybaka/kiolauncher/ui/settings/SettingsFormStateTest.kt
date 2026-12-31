@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.ui.settings
 
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import androidx.compose.runtime.mutableStateOf
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import org.junit.Assert.assertEquals
@@ -67,11 +68,8 @@ class SettingsFormStateTest {
         sipPassword = mutableStateOf(""),
         sipTransport = mutableStateOf(config.sipTransport),
         sipCert = mutableStateOf(config.sipCert),
-        sipDoorNumber = mutableStateOf(config.sipDoorNumber),
-        doorCamera = mutableStateOf(config.doorCamera),
-        doorCameraUser = mutableStateOf(config.doorCameraUser),
-        doorCameraPassword = mutableStateOf(""),
-        sipDoorButtons = mutableStateOf(config.sipDoorButtons.joinToString("\n")),
+        doors = mutableStateOf(DoorDraft.all(config.doors)),
+        doorPasswords = mutableStateOf(emptyMap()),
         sipTargets = mutableStateOf(config.sipTargets.joinToString("\n")),
         sipAnswerLocked = mutableStateOf(config.sipAnswerLocked),
         sipRemoteCalls = mutableStateOf(config.sipRemoteCalls),
@@ -227,7 +225,7 @@ class SettingsFormStateTest {
         form.clockLine1 = " one "
         form.clockLine2 = "y".repeat(Config.MAX_CLOCK_LINE + 5)
         form.clockLine3 = "   "
-        form.sipDoorButtons = "\n Door=#1 \r\n\n"
+        form.change(form.doors.first().copy(buttons = "\n Door=#1 \r\n\n"))
         form.sipTargets = "Office=20\n\nShop=21"
         form.screenTimeoutSeconds = " "
         val draft = form.draft(Config(screenTimeoutSeconds = 90))
@@ -264,15 +262,15 @@ class SettingsFormStateTest {
             sipTargets = listOf("Office=20"),
         )
         val form = form(kept)
-        assertTrue(form.sipServerValid && form.sipUserValid && form.sipDoorButtonsValid && form.sipTargetsValid)
+        assertTrue(form.sipServerValid && form.sipUserValid && form.doors.first().buttonsValid && form.sipTargetsValid)
 
         form.sipServer = "panel@pbx.example"
         form.sipUser = "panel:secret"
-        form.sipDoorButtons = "Door=#1\nno keys here"
+        form.change(form.doors.first().copy(buttons = "Door=#1\nno keys here"))
         form.sipTargets = (1..9).joinToString("\n") { "Room $it=2$it" }
         assertFalse(form.sipServerValid)
         assertFalse(form.sipUserValid)
-        assertFalse(form.sipDoorButtonsValid)
+        assertFalse(form.doors.first().buttonsValid)
         assertFalse(form.sipTargetsValid)
         assertEquals(kept, form.draft(kept))
 
@@ -289,7 +287,7 @@ class SettingsFormStateTest {
 
         form.sipServer = "pbx.example:5061"
         form.sipUser = "panel2"
-        form.sipDoorButtons = "Door=#1\nGarage=#2"
+        form.change(form.doors.first().copy(buttons = "Door=#1\nGarage=#2"))
         form.sipTargets = (1..8).joinToString("\n") { "Room $it=2$it" }
         val draft = form.draft(kept)
         assertEquals("pbx.example:5061", draft.sipServer)
@@ -304,13 +302,33 @@ class SettingsFormStateTest {
         form.deviceName = "n".repeat(100)
         form.mqttUser = "u".repeat(300)
         form.mqttHost = "h".repeat(256)
-        form.sipDoorNumber = "1".repeat(100)
-        form.doorCamera = "rtsp://user:secret@cam.example/"
+        form.change(form.doors.first().copy(number = "1".repeat(100)))
+        form.change(form.doors.first().copy(camera = "rtsp://user:secret@cam.example/"))
         val draft = form.draft(Config(mqttHost = "broker.example"))
         assertEquals(64, draft.deviceName.length)
         assertEquals(255, draft.mqttUser.length)
         assertEquals("broker.example", draft.mqttHost)
         assertEquals(64, draft.sipDoorNumber.length)
         assertEquals("", draft.doorCamera)
+    }
+
+    @Test
+    fun doorsAreAddedIntoTheFirstFreePlaceAndRemovedWithTheirPassword() {
+        val before = Config(sipDoorNumber = "20", moreDoors = listOf(DoorStation(2, "Garden", "21"), DoorStation(4, "Garage", "23")))
+        val form = form(before)
+        assertEquals(before, form.draft(before))
+        form.addDoor()
+        assertEquals(listOf(1, 2, 3, 4), form.doors.map { it.slot })
+        // Nothing entered yet: nothing to store.
+        assertEquals(before, form.draft(before))
+        form.change(form.doors[2].copy(name = " Yard ", number = "22", buttons = "Gate=#4", camera = "rtsp://user:pw@cam.example/"))
+        assertEquals(DoorStation(3, "Yard", "22", buttons = listOf("Gate=#4")), form.draft(before).door(3))
+        form.typeDoorPassword(2, "secret")
+        form.removeDoor(2)
+        assertTrue(form.doorPasswords.isEmpty())
+        assertEquals(listOf(1, 3, 4), form.draft(before).doors.map { it.slot })
+        repeat(5) { form.addDoor() }
+        assertFalse(form.canAddDoor)
+        assertEquals(6, form.doors.size)
     }
 }

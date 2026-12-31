@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.backup
 
+import kotlinx.coroutines.flow.StateFlow
 import android.content.Context
 import android.net.Uri
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmCenter
@@ -86,5 +87,13 @@ internal fun Secrets.forget(what: Set<Forgotten>) {
     if (Forgotten.MqttPassword in what) setMqttPassword("")
     if (Forgotten.HaToken in what) setHaToken("")
     if (Forgotten.SipPassword in what) setSipPassword("")
-    if (Forgotten.DoorCameraPassword in what) setDoorCameraPassword("")
+    for (secret in Forgotten.DOORS) if (secret in what) setDoorCameraPassword(secret.door, "")
+}
+
+/** What is stored of [secret] now; empty if nothing. */
+internal fun Secrets.kept(secret: Forgotten): StateFlow<String> = when (secret) {
+    Forgotten.MqttPassword -> mqttPassword
+    Forgotten.HaToken -> haToken
+    Forgotten.SipPassword -> sipPassword
+    else -> doorCameraPassword(secret.door)
 }

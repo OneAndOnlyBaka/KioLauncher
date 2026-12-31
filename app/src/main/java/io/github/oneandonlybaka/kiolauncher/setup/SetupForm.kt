@@ -20,7 +20,7 @@ import io.github.oneandonlybaka.kiolauncher.sip.PhoneCertificate
 import io.github.oneandonlybaka.kiolauncher.mqtt.SignatureSetup
 import io.github.oneandonlybaka.kiolauncher.mqtt.Topics
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
-import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.ui.settings.clockColorLabel
 import io.github.oneandonlybaka.kiolauncher.ui.settings.clockStyleLabel
 import io.github.oneandonlybaka.kiolauncher.ui.settings.colorThemeLabel
@@ -86,6 +86,11 @@ internal class Heading(@param:StringRes val text: Int) : SetupRow
 
 internal class Note(val text: Caption) : SetupRow
 
+/** What lies between this and [FoldEnd] is folded away behind [text], unless it is [open]. */
+internal class FoldStart(val text: Caption, val open: Boolean) : SetupRow
+
+internal data object FoldEnd : SetupRow
+
 /**
  * @param options for a [FieldKind.Choice]: each value with what it is called.
  * @param range the numbers that can be entered, for the browser to keep to.
@@ -115,8 +120,11 @@ internal object SetupForm {
     const val SIP_PASSWORD = "sip_password"
     const val DOOR_CAMERA_PASSWORD = "door_camera_password"
 
+    /** The field for the password of the camera at the door in place [slot]. */
+    fun doorCameraPassword(slot: Int) = if (slot == 1) DOOR_CAMERA_PASSWORD else "door${slot}_camera_password"
+
     /** What the page never sends back to the browser. */
-    val SECRETS = setOf(MQTT_PASSWORD, HA_TOKEN, SIP_PASSWORD, DOOR_CAMERA_PASSWORD)
+    val SECRETS = setOf(MQTT_PASSWORD, HA_TOKEN, SIP_PASSWORD) + (1..DoorStation.MAX).map(::doorCameraPassword)
     private const val BRIGHTNESS_MIN = "auto_brightness_min"
     private const val BRIGHTNESS_MAX = "auto_brightness_max"
 
@@ -126,7 +134,6 @@ internal object SetupForm {
     internal const val MAX_USER = 255
     private const val MAX_PASSWORD = 1024
     private const val MAX_TOKEN = 4096
-    internal const val MAX_DOOR_NUMBER = 64
     private const val MAX_LINE = 2_000
     private const val MAX_LINES = 50
     private const val CLOCK_LINES = 3
@@ -434,19 +441,7 @@ internal object SetupForm {
             read = { it.sipTransport },
         ) { c, text -> c.copy(sipTransport = text) },
         *(if (config.sipTransport == "tls") phoneCertificate(config.sipCert, PhoneCert.relevant(offer.phoneCertificate, config.sipServer, config.sipCert)) else emptyList()).toTypedArray(),
-        SetupField("sip_door_number", Caption(R.string.phone_door_number), FieldKind.Text, Caption(R.string.phone_door_number_hint), read = { it.sipDoorNumber }) { c, text ->
-            text.takeIf { it.length <= MAX_DOOR_NUMBER && it.none(Char::isWhitespace) }?.let { c.copy(sipDoorNumber = it) }
-        },
-        lines("sip_door_buttons", R.string.phone_door_buttons, R.string.phone_door_buttons_hint, { it.sipDoorButtons }) { entered ->
-            entered.takeIf { DoorButton.parse(it).size == it.size }?.let { copy(sipDoorButtons = it) }
-        },
-        SetupField("door_camera", Caption(R.string.door_camera), FieldKind.Url, Caption(R.string.door_camera_hint), read = { it.doorCamera }) { c, text ->
-            text.takeIf(DoorCameraAddress::isValid)?.let { c.copy(doorCamera = it) }
-        },
-        SetupField("door_camera_user", Caption(R.string.mqtt_user), FieldKind.Text, read = { it.doorCameraUser }) { c, text ->
-            text.takeIf { it.length <= DoorCameraAddress.MAX_NAME }?.let { c.copy(doorCameraUser = it) }
-        },
-        SetupField(DOOR_CAMERA_PASSWORD, Caption(R.string.mqtt_password), FieldKind.Secret),
+        *doors(config).toTypedArray(),
         lines("sip_targets", R.string.phone_targets, R.string.phone_targets_hint, { it.sipTargets }) { entered ->
             // No more and no longer than Home Assistant may send and a backup brings back.
             entered.takeIf { it.size <= ConfigJson.MAX_CALL_TARGETS && it.all { line -> line.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } && CallTarget.parse(it).size == it.size }
@@ -454,6 +449,41 @@ internal object SetupForm {
         },
         switch("sip_remote_calls", R.string.phone_remote_calls, R.string.phone_remote_calls_hint, { it.sipRemoteCalls }) { copy(sipRemoteCalls = it) },
     )
+
+    /** Six doors at length would bury what comes after them: beside the first one, only those that are used are unfolded. */
+    private fun doors(config: Config): List<SetupRow> = buildList {
+        for (slot in 1..DoorStation.MAX) {
+            if (slot > 1) add(FoldStart(Caption(R.string.phone_door_title, listOf(slot)), open = !config.door(slot).isEmpty))
+            addAll(door(slot))
+            if (slot > 1) add(FoldEnd)
+        }
+    }
+
+    private fun door(slot: Int): List<SetupRow> {
+        val phone = if (slot == 1) "sip_door_" else "door${slot}_"
+        val camera = if (slot == 1) "door_camera" else "door${slot}_camera"
+        fun field(name: String, label: Int, kind: FieldKind, hint: Int?, read: (DoorStation) -> String, write: DoorStation.(String) -> DoorStation?) =
+            SetupField(name, Caption(label), kind, hint?.let { Caption(it) }, read = { read(it.door(slot)) }) { c, text -> c.door(slot).write(text)?.let(c::withDoor) }
+        return listOf(
+            field("${phone}name", R.string.phone_door_name, FieldKind.Text, null, { it.name }) { text -> copy(name = text).takeIf { DoorStation.nameValid(text) } },
+            field("${phone}number", R.string.phone_door_number, FieldKind.Text, R.string.phone_door_number_hint, { it.number }) { text ->
+                copy(number = text).takeIf { DoorStation.numberValid(text) }
+            },
+            field("${phone}call", R.string.phone_door_call, FieldKind.Text, R.string.phone_door_call_hint, { it.call }) { text ->
+                copy(call = text).takeIf { DoorStation.numberValid(text) }
+            },
+            lines("${phone}buttons", R.string.phone_door_buttons, R.string.phone_door_buttons_hint, { it.door(slot).buttons }) { entered ->
+                entered.takeIf(DoorStation::buttonsValid)?.let { withDoor(door(slot).copy(buttons = it)) }
+            },
+            field(camera, R.string.door_camera, FieldKind.Url, R.string.door_camera_hint, { it.camera }) { text ->
+                copy(camera = text).takeIf { DoorCameraAddress.isValid(text) }
+            },
+            field("${camera}_user", R.string.mqtt_user, FieldKind.Text, null, { it.cameraUser }) { text ->
+                copy(cameraUser = text).takeIf { text.length <= DoorCameraAddress.MAX_NAME }
+            },
+            SetupField(doorCameraPassword(slot), Caption(R.string.mqtt_password), FieldKind.Secret),
+        )
+    }
 
     private fun device(offer: SetupOffer): List<SetupRow> = buildList {
         add(flag("app_notifications", R.string.app_notifications, R.string.app_notifications_hint) { it.appNotifications })

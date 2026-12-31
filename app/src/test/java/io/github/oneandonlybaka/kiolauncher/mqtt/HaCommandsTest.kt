@@ -18,6 +18,7 @@ import io.github.oneandonlybaka.kiolauncher.device.LightCommand
 import io.github.oneandonlybaka.kiolauncher.device.Volumes
 import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCommand
 import io.github.oneandonlybaka.kiolauncher.notify.NotifyCommand
+import io.github.oneandonlybaka.kiolauncher.sip.NumberProposal
 import io.github.oneandonlybaka.kiolauncher.timer.TimerCommand
 import java.io.File
 import java.time.ZoneOffset
@@ -65,6 +66,7 @@ class HaCommandsTest {
         override fun timer(command: TimerCommand) { done += "timer $command" }
         override fun call(payload: String): String? = callAnswer.also { done += "call $payload" }
         override fun intercom(command: IntercomCommand): String? { done += "intercom ${command::class.simpleName}"; return null }
+        override fun propose(numbers: NumberProposal) { done += "numbers ${numbers.id}" }
         override fun assist() = assistListens.also { done += "assist" }
         override fun player(on: Boolean) { done += "player $on" }
         override fun sleepTimer(minutes: Int) { done += "sleep $minutes" }
@@ -179,6 +181,27 @@ class HaCommandsTest {
     }
 
     @Test
+    fun `numbers are proposed signed only, and only where signatures are asked for`() {
+        signatureKey = key
+        val text = """{"id":"n1","targets":["Office=20"]}"""
+        val strict = open.copy(signedOnly = true)
+        commands(strict).onMessage(t.numbersPropose, signed(t.numbersPropose, text), retained = false)
+        assertEquals(listOf("numbers n1"), done)
+        done.clear()
+        commands(strict).onMessage(t.numbersPropose, text, retained = false)
+        assertEquals("numbers/propose: not signed", problem)
+        now += 1
+        commands(open).onMessage(t.numbersPropose, signed(t.numbersPropose, text), retained = false)
+        commands(open).onMessage(t.numbersPropose, text, retained = false)
+        assertEquals("numbers/propose: taken only where the tablet asks for signatures", problem)
+        now += 1
+        // For another topic.
+        commands(strict).onMessage(t.numbersPropose, signed(t.intercomCommand, text), retained = false)
+        assertEquals("numbers/propose: signature does not fit", problem)
+        assertEquals(emptyList<String>(), done)
+    }
+
+    @Test
     fun `a flood of rings is held up, but not the end of a call`() {
         signatureKey = key
         val commands = commands(open.copy(signedOnly = true, intercomEnabled = true))
@@ -279,7 +302,7 @@ class HaCommandsTest {
             t.notify to """{"message":"x"}""", t.announce to """{"text":"x"}""", t.configSet to """{"clock_style":"flip"}""",
             t.alarmSet to """{"id":"a","time":"06:30"}""", t.alarmVacation to "{}", t.alarmCommand to "dismiss", t.timerSet to """{"duration":60}""",
             t.timerCommand to """{"command":"cancel_all"}""", t.callCommand to "answer", t.clockItem to """{"id":"a","text":"A"}""",
-            t.intercomCommand to ring, t.command(Keys.LOCK) to "UNLOCK",
+            t.intercomCommand to ring, t.numbersPropose to """{"id":"a"}""", t.command(Keys.LOCK) to "UNLOCK",
         )
         // Nothing the tablet listens to is missing here.
         assertEquals((t.subscriptions - Topics.HA_STATUS - t.availability - t.commandFilter + t.command(Keys.LOCK)).toSet(), messages.keys)

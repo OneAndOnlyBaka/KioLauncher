@@ -3,7 +3,7 @@ package io.github.oneandonlybaka.kiolauncher.backup
 
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
-import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneCert
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmJson
@@ -27,10 +27,16 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 /** What was kept for one server and may not go to another. */
-enum class Forgotten {
-    MqttPassword, HaToken, SipPassword, DoorCameraPassword;
+enum class Forgotten(
+    /** The place of the door whose camera the password is for; 0 for what belongs to no door. */
+    val door: Int = 0,
+) {
+    MqttPassword, HaToken, SipPassword, DoorCameraPassword(1),
+    Door2CameraPassword(2), Door3CameraPassword(3), Door4CameraPassword(4), Door5CameraPassword(5), Door6CameraPassword(6);
 
     companion object {
+        val DOORS = entries.filter { it.door > 0 }
+
         /** What was stored with [before] and has to go once [after] is in effect. */
         fun between(before: Config, after: Config): Set<Forgotten> = buildSet {
             // Accepting another certificate decides as well whom the password goes to.
@@ -47,7 +53,7 @@ enum class Forgotten {
             val lessSafe = before.sipTransport == "tls" && after.sipTransport != "tls"
             val newSystem = after.sipCert.isNotEmpty() && after.sipCert != before.sipCert
             if (before.sipServer != after.sipServer || lessSafe || newSystem) add(SipPassword)
-            if (!DoorCameraAddress.sameServer(before.doorCamera, after.doorCamera)) add(DoorCameraPassword)
+            for (secret in DOORS) if (!DoorCameraAddress.sameServer(before.door(secret.door).camera, after.door(secret.door).camera)) add(secret)
         }
 
         /** The same broker, reached no less protected than before. */
@@ -92,6 +98,7 @@ object Backup {
                 put("sip_server", config.sipServer)
                 put("sip_user", config.sipUser)
                 put("sip_transport", config.sipTransport)
+                put("more_doors", DoorStation.json(config.moreDoors, cameras = true))
                 put("door_camera", config.doorCamera)
                 put("door_camera_user", config.doorCameraUser)
                 put("sip_answer_locked", config.sipAnswerLocked)
@@ -153,7 +160,7 @@ object Backup {
 
     private fun servers(config: Config): List<String> = (
         listOf(config.haUrl, config.dashboardUrl, config.restDashboardUrl).map(DashboardUrl::origin) +
-            config.mqttHost + config.sipServer + DoorCameraAddress.server(config.doorCamera).orEmpty()
+            config.mqttHost + config.sipServer + config.doors.map { DoorCameraAddress.server(it.camera).orEmpty() }
     ).filter { it.isNotEmpty() }.distinct()
 
     /** How deep lists and objects lie in each other; brackets in texts do not count. */
@@ -226,13 +233,16 @@ object Backup {
             }
             take("sip_transport") { value -> value.textOrNull()?.takeIf { it in TRANSPORTS }?.let { copy(sipTransport = it) } }
             take("sip_door_number") { value ->
-                line(value)?.takeIf { it.length <= SetupForm.MAX_DOOR_NUMBER && it.none(Char::isWhitespace) }?.let { copy(sipDoorNumber = it) }
+                line(value)?.takeIf { DoorStation.numberValid(it) }?.let { copy(sipDoorNumber = it) }
             }
+            take("sip_door_call") { value -> line(value)?.takeIf(DoorStation::numberValid)?.let { copy(sipDoorCall = it) } }
+            take("sip_door_name") { value -> line(value)?.takeIf(DoorStation::nameValid)?.let { copy(sipDoorName = it) } }
+            take("more_doors") { value -> DoorStation.more(value)?.let { copy(moreDoors = it) } }
             take("door_camera") { value -> line(value)?.takeIf(DoorCameraAddress::isValid)?.let { copy(doorCamera = it) } }
             take("door_camera_user") { value -> line(value)?.takeIf { it.length <= DoorCameraAddress.MAX_NAME }?.let { copy(doorCameraUser = it) } }
             take("sip_door_buttons") { value ->
                 (value as? JsonArray)?.map { line(it) ?: return@take null }
-                    ?.takeIf { it.size <= MAX_BUTTONS && DoorButton.parse(it).size == it.size }?.let { copy(sipDoorButtons = it) }
+                    ?.takeIf(DoorStation::buttonsValid)?.let { copy(sipDoorButtons = it) }
             }
         }
 
@@ -269,14 +279,14 @@ object Backup {
     /** In the shared part, but Home Assistant may not set them, or not freely. */
     private val BY_HAND = setOf(
         "device_name", "dashboard_url", "rest_dashboard_url", "ha_url", "background",
-        "sip_door_number", "sip_door_buttons", "sip_targets", "timer_tone", "assist_wake_word_model", "assist_device",
+        "sip_door_number", "sip_door_name", "sip_door_call", "sip_door_buttons", "sip_more_doors", "sip_targets", "timer_tone", "assist_wake_word_model", "assist_device",
     )
 
     /** The part beside the shared one. */
     private val TABLET = setOf(
         "device_id", "mqtt_topic", "mqtt_host", "mqtt_port", "mqtt_tls", "allow_plain", "mqtt_user", "remote_config", "lock_remote_unlock",
         "sip_enabled", "sip_server", "sip_user", "sip_transport", "sip_answer_locked", "sip_remote_calls", "intercom_enabled",
-        "door_camera", "door_camera_user",
+        "door_camera", "door_camera_user", "more_doors",
     )
     private val TRANSPORTS = setOf("udp", "tcp", "tls")
     private val PORTS = 1..65535
@@ -285,6 +295,5 @@ object Backup {
     internal const val MAX_DEPTH = 20
     private const val MAX_KEY = 40
     private const val MAX_SKIPPED = 10
-    internal const val MAX_BUTTONS = 50
     private val pretty = Json { prettyPrint = true }
 }

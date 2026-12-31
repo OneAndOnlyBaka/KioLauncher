@@ -89,6 +89,12 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** answer, hangup, door, or JSON to dial or send key tones; see CallCommand.parse. */
     val callCommand = "$base/call/command"
 
+    /** Numbers Home Assistant would like the tablet to have, see NumberProposal; somebody at the tablet accepts them or not. */
+    val numbersPropose = "$base/numbers/propose"
+
+    /** What became of a proposal, signed. */
+    val numbersResult = "$base/numbers/result"
+
     /** Rings, ends, whom to call, and what panels say to each other; see IntercomJson.parse. */
     val intercomCommand = "$base/intercom/command"
 
@@ -104,7 +110,7 @@ class Topics(val deviceId: String, prefix: String = "") {
     /** Everything the launcher listens to. */
     val subscriptions = listOf(
         commandFilter, configSet, notify, HA_STATUS, availability,
-        alarmSet, alarmVacation, alarmCommand, timerSet, timerCommand, announce, callCommand, clockItem, intercomCommand,
+        alarmSet, alarmVacation, alarmCommand, timerSet, timerCommand, announce, callCommand, clockItem, intercomCommand, numbersPropose,
     )
 
     /** Returns the entity key if [topic] is a command topic of this device. */

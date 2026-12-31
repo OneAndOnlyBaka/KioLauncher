@@ -279,7 +279,7 @@ internal class SetupApi(private val tablet: Tablet, private val clock: () -> Lon
             Forgotten.MqttPassword -> SetupForm.MQTT_PASSWORD
             Forgotten.HaToken -> SetupForm.HA_TOKEN
             Forgotten.SipPassword -> SetupForm.SIP_PASSWORD
-            Forgotten.DoorCameraPassword -> SetupForm.DOOR_CAMERA_PASSWORD
+            else -> SetupForm.doorCameraPassword(secret.door)
         }
     }
 }

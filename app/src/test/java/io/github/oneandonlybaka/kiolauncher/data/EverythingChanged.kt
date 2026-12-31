@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.data
 
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 
 /** Every setting set to something else than it is in a new installation. */
@@ -17,7 +18,8 @@ internal val everythingChanged = Config(
     nightClockColor = null, timerTone = "content://media/internal/audio/media/7", timersOnLock = false, homeAfterLock = true,
     appNotifications = false, pauseVideoOnLeave = false, playerAutostart = true, assistEnabled = true, sipEnabled = true,
     sipServer = "pbx.sentinel", sipUser = "sipuser.sentinel", sipTransport = "tls", sipCert = "cert.sentinel", sipDoorNumber = "**610", doorCamera = "rtsp://camera.sentinel/stream", doorCameraUser = "camuser.sentinel",
-    sipDoorButtons = listOf("Front door=#1"),
+    sipDoorButtons = listOf("Front door=#1"), sipDoorName = "Street", sipDoorCall = "**612",
+    moreDoors = listOf(DoorStation(3, "Garden", "**613", "**614", listOf("Gate=#4"), "rtsp://camera3.sentinel/stream", "camuser3.sentinel")),
     sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true, intercomEnabled = true, lockRemoteUnlock = true, mqttCertPin = "AA:BB:pin.sentinel",
     haUrl = "https://ha.example:8123", assistPipeline = "01hpipeline", assistDevice = "0a1b2c", assistWakeWord = true, assistWakeWordModel = WakeWord.HomeAssistant,
     assistWhenLocked = true, assistEchoCancel = true, playerEntity = "media_player.kitchen", motionEnabled = true, motionSensitivity = 3,

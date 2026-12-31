@@ -234,27 +234,29 @@ private fun AutoSave(
     var sentPassword by remember { mutableStateOf<String?>(null) }
     var sentToken by remember { mutableStateOf<String?>(null) }
     var sentSipPassword by remember { mutableStateOf("") }
-    var sentCameraPassword by remember { mutableStateOf("") }
+    var sentCameraPasswords by remember { mutableStateOf(emptyMap<Int, String>()) }
     val newPassword = form.mqttPassword.takeIf { form.mqttPasswordEdited && it != sentPassword }
     val newToken = form.haToken.takeIf { form.haTokenEdited && it != sentToken }
     val newSipPassword = form.sipPassword.takeIf { it.isNotEmpty() && it != sentSipPassword }
     // With another server the stored one is dropped, see HomeViewModel.saveSettings; what still stands in the field is meant for the new one.
     // Beside an address that is not finished it waits, or it would be stored for the camera before.
-    val otherCamera = !DoorCameraAddress.sameServer(sent.doorCamera, draft.doorCamera)
-    val newCameraPassword = form.doorCameraPassword.takeIf { form.doorCameraValid && it.isNotEmpty() && (it != sentCameraPassword || otherCamera) }
-    val typed = TypedSecrets(newPassword, newToken, newSipPassword, newCameraPassword)
+    val newCameraPasswords = form.doorPasswords.filter { (slot, password) ->
+        val otherCamera = !DoorCameraAddress.sameServer(sent.door(slot).camera, draft.door(slot).camera)
+        form.doors.any { it.slot == slot && it.cameraValid } && (password != sentCameraPasswords[slot] || otherCamera)
+    }
+    val typed = TypedSecrets(newPassword, newToken, newSipPassword, newCameraPasswords)
     val pending = draft != sent || typed != TypedSecrets()
     val commit by rememberUpdatedState {
         if (pending) {
             if (newSipPassword != null) sentSipPassword = newSipPassword
-            if (newCameraPassword != null) sentCameraPassword = newCameraPassword
+            sentCameraPasswords = sentCameraPasswords + newCameraPasswords
             if (newPassword != null) sentPassword = newPassword
             if (newToken != null) sentToken = newToken
             sent = draft
             onSave(form.draft(config), typed)
         }
     }
-    LaunchedEffect(draft, form.mqttPassword, form.haToken, form.sipPassword, form.doorCameraPassword, editing, form.mqttTopicTyping) {
+    LaunchedEffect(draft, form.mqttPassword, form.haToken, form.sipPassword, form.doorPasswords, editing, form.mqttTopicTyping) {
         if (editing) delay(TYPING_PAUSE_MS)
         // Half a prefix would announce the tablet in Home Assistant under that name.
         if (form.mqttTopicTyping) awaitCancellation()
@@ -276,7 +278,13 @@ private fun AutoSave(
 }
 
 /** Passwords and token typed anew; null for what stays as it is stored. */
-data class TypedSecrets(val mqttPassword: String? = null, val haToken: String? = null, val sipPassword: String? = null, val doorCameraPassword: String? = null) {
+data class TypedSecrets(
+    val mqttPassword: String? = null,
+    val haToken: String? = null,
+    val sipPassword: String? = null,
+    /** By the place of the door; without an entry the stored one stays. */
+    val doorCameraPasswords: Map<Int, String> = emptyMap(),
+) {
     /** Not the secrets themselves, wherever this ends up in a message. */
     override fun toString() = "TypedSecrets"
 }

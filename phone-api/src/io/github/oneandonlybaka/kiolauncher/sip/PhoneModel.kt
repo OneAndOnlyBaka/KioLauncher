@@ -25,7 +25,8 @@ enum class CallPhase(val id: String) { Ringing("ringing"), Dialing("dialing"), A
 /**
  * The call in front. [since] is the uptime at which speaking began, 0 before that. [name] is what
  * the other side calls itself, or its number. [held] says that it waits on hold. [other] is a
- * second call behind it: one that knocks (its phase is Ringing) or one put on hold.
+ * second call behind it: one that knocks (its phase is Ringing) or one put on hold. [transfer] tells what became
+ * of handing it on.
  */
 data class PhoneCall(
     val phase: CallPhase,
@@ -35,13 +36,11 @@ data class PhoneCall(
     val muted: Boolean = false,
     val held: Boolean = false,
     val other: PhoneCall? = null,
-) {
-    /** Whether this is the door intercom. Without a [doorNumber] every call may be the door; with one only that call is. */
-    fun isDoor(doorNumber: String) = doorNumber.isBlank() || number == doorNumber
+    val transfer: Transfer = Transfer.None,
+)
 
-    /** Also where the door knocks or waits behind this call. */
-    fun involvesDoor(doorNumber: String) = isDoor(doorNumber) || other?.isDoor(doorNumber) == true
-}
+/** Handing a call on to somebody else: not asked for, under way, or refused, so that the call is still here. */
+enum class Transfer(val id: String) { None("none"), Running("running"), Failed("failed") }
 
 /**
  * The account the telephone signs in with. [certificate] is the telephone system's own certificate that somebody

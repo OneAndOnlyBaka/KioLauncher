@@ -32,7 +32,9 @@ import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.sip.CallPhase
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneCall
+import io.github.oneandonlybaka.kiolauncher.sip.Transfer
 import io.github.oneandonlybaka.kiolauncher.ui.CardAction
 import io.github.oneandonlybaka.kiolauncher.ui.CardButtons
 import io.github.oneandonlybaka.kiolauncher.ui.CardText
@@ -50,7 +52,7 @@ internal val CALL_CARD_WIDTH = 620.dp
 /** Of a longer list the rest is scrolled to. */
 private val LIST_HEIGHT = 320.dp
 
-/** How many people to ask and how many door buttons the card has room for. */
+/** How many people to choose from and how many door buttons the card has room for. */
 private const val MAX_TARGETS = 8
 private const val MAX_DOORS = 6
 
@@ -67,9 +69,8 @@ fun CallCard(
     call: PhoneCall?,
     canAnswer: Boolean,
     canCall: Boolean,
-    /** Buttons that send key tones to the door intercom, and its number: shown while speaking with it. */
-    doors: List<DoorButton>,
-    doorNumber: String,
+    /** The door intercoms; the buttons of one are shown while speaking with it. */
+    doors: List<DoorStation>,
     /** Whom a second call can go to while the first waits on hold. */
     targets: List<CallTarget>,
     onAnswer: () -> Unit,
@@ -79,18 +80,22 @@ fun CallCard(
     onHold: (Boolean) -> Unit,
     onSwap: () -> Unit,
     onDial: (String) -> Unit,
-    onDoor: (DoorButton) -> Unit,
+    /** Hands this call on to a number, and joins it with the one on hold; null where the telephone app cannot. */
+    onTransfer: ((String) -> Unit)?,
+    onConnect: (() -> Unit)?,
+    onDoor: (DoorStation, DoorButton) -> Unit,
     onMute: (Boolean) -> Unit,
     onUnlock: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     if (call == null) return
-    val fromDoor = call.isDoor(doorNumber)
+    val door = DoorStation.of(call, doors)
     val other = call.other
     val doorName = stringResource(R.string.call_door_station)
-    // Choosing whom to ask while this call waits: the card shows the list in place of its buttons.
-    var asking by remember { mutableStateOf(false) }
-    if (call.phase != CallPhase.Active || other != null || !canCall) asking = false
+    // Choosing whom to ask while this call waits, or who gets it: the card shows the list in place of its buttons.
+    var choosing by remember { mutableStateOf<Choosing?>(null) }
+    val running = call.transfer == Transfer.Running
+    if (call.phase != CallPhase.Active || other != null || !canCall || running) choosing = null
     Surface(
         modifier = modifier.widthIn(max = CALL_CARD_WIDTH).fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
@@ -98,37 +103,49 @@ fun CallCard(
         tonalElevation = 6.dp,
     ) {
         Column(Modifier.padding(cardPadding()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(cardSpacing())) {
-            CallHeadline(call, shownName(call, doorNumber, doorName))
-            if (asking) {
-                ConsultList(
-                    targets = consultTargets(call, doorNumber, doorName, targets),
-                    onDial = {
-                        asking = false
-                        onDial(it)
+            CallHeadline(call, shownName(call, doors, doorName))
+            val others = otherTargets(call, doors, doorName, targets)
+            choosing?.let { what ->
+                Text(
+                    stringResource(if (what == Choosing.Ask) R.string.call_consult else R.string.call_transfer),
+                    style = CardText.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                TargetList(
+                    targets = others,
+                    onChoose = {
+                        choosing = null
+                        if (what == Choosing.Ask) onDial(it) else onTransfer?.invoke(it)
                     },
-                    onCancel = { asking = false },
+                    onCancel = { choosing = null },
                 )
                 return@Column
             }
+            TransferNote(call.transfer)
             if (call.phase == CallPhase.Active) MutedNote(call.muted)
-            if (canAnswer && call.phase == CallPhase.Active && !call.held && fromDoor && doors.isNotEmpty()) DoorButtons(call.since, doors, onDoor)
+            if (canAnswer && call.phase == CallPhase.Active && !call.held && !running && door != null) {
+                val buttons = remember(door) { door.doorButtons }
+                if (buttons.isNotEmpty()) DoorButtons(call.since, buttons) { onDoor(door, it) }
+            }
+            val canPass = canCall && call.phase == CallPhase.Active && other == null && !running && others.isNotEmpty()
             CallButtons(
                 call = call,
                 canAnswer = canAnswer,
-                canAsk = canCall && call.phase == CallPhase.Active && other == null && !call.held && (targets.isNotEmpty() || doorNumber.isNotBlank()),
+                onAsk = { choosing = Choosing.Ask }.takeIf { canPass && !call.held },
+                onTransfer = { choosing = Choosing.Transfer }.takeIf { canPass && onTransfer != null },
                 onAnswer = onAnswer,
                 onMute = onMute,
                 onHold = onHold,
-                onAsk = { asking = true },
                 onHangUp = onHangUp,
             )
             if (other != null) {
                 SecondCall(
                     of = other.number to other.since,
-                    name = shownName(other, doorNumber, doorName),
+                    name = shownName(other, doors, doorName),
                     knocking = other.phase == CallPhase.Ringing,
                     canAnswer = canAnswer,
-                    canSwap = call.phase == CallPhase.Active,
+                    canSwap = call.phase == CallPhase.Active && !running,
+                    onConnect = onConnect.takeIf { canCall },
                     onAnswer = onAnswer,
                     onDecline = onDecline,
                     onSwap = onSwap,
@@ -140,15 +157,31 @@ fun CallCard(
 }
 
 /** What to call the other side: the intercom by its own name where it gives only its number. */
-private fun shownName(who: PhoneCall, doorNumber: String, doorName: String) = when {
-    doorNumber.isNotBlank() && who.number == doorNumber && who.name == who.number -> doorName
-    else -> who.name
+private fun shownName(who: PhoneCall, doors: List<DoorStation>, doorName: String): String {
+    val door = DoorStation.of(who, doors)?.takeIf { it.dial.isNotEmpty() } ?: return who.name
+    // A name given to it here says more than whatever the telephone system calls it.
+    return door.name.ifEmpty { if (who.name == who.number) doorName else who.name }
 }
 
-/** Whom a second call can go to while [call] waits: the intercom first, and nobody who is on the line already. */
-private fun consultTargets(call: PhoneCall, doorNumber: String, doorName: String, targets: List<CallTarget>): List<CallTarget> {
-    val door = if (doorNumber.isNotBlank() && call.number != doorNumber) listOf(CallTarget(doorName, doorNumber)) else emptyList()
-    return (door + targets.filter { it.number != call.number }).take(MAX_TARGETS)
+private enum class Choosing { Ask, Transfer }
+
+/** That the call is being handed on, or could not be. */
+@Composable
+private fun TransferNote(transfer: Transfer) {
+    if (transfer == Transfer.None) return
+    Text(
+        stringResource(if (transfer == Transfer.Running) R.string.call_transferring else R.string.call_transfer_failed),
+        style = CardText.state,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+    )
+}
+
+/** Whom a second call or this one can go to: the doors first, and nobody who is on the line already. */
+private fun otherTargets(call: PhoneCall, doors: List<DoorStation>, doorName: String, targets: List<CallTarget>): List<CallTarget> {
+    val here = DoorStation.of(call, doors)
+    val stations = doors.filter { it != here && it.dial.isNotEmpty() }.map { CallTarget(it.name.ifEmpty { doorName }, it.dial) }
+    return stations + targets.filter { it.number != call.number }.take(MAX_TARGETS)
 }
 
 /** What the call is doing, who it is and, where that says more, the number. */
@@ -174,10 +207,10 @@ private fun CallHeadline(call: PhoneCall, name: String) {
     }
 }
 
-/** The people a second call can go to, in place of the card's buttons. */
+/** The people to choose from, in place of the card's buttons. */
 @Composable
-private fun ConsultList(targets: List<CallTarget>, onDial: (String) -> Unit, onCancel: () -> Unit) =
-    AskList(targets.map { target -> CardAction("${target.name}=${target.number}", target.name, wide = true) { onDial(target.number) } }, onCancel)
+private fun TargetList(targets: List<CallTarget>, onChoose: (String) -> Unit, onCancel: () -> Unit) =
+    AskList(targets.map { target -> CardAction("${target.name}=${target.number}", target.name, wide = true) { onChoose(target.number) } }, onCancel)
 
 /** Whom to ask, one below the other, and the way back. */
 @Composable
@@ -198,11 +231,11 @@ private fun DoorButtons(of: Any, doors: List<DoorButton>, onDoor: (DoorButton) -
 private fun CallButtons(
     call: PhoneCall,
     canAnswer: Boolean,
-    canAsk: Boolean,
+    onAsk: (() -> Unit)?,
+    onTransfer: (() -> Unit)?,
     onAnswer: () -> Unit,
     onMute: (Boolean) -> Unit,
     onHold: (Boolean) -> Unit,
-    onAsk: () -> Unit,
     onHangUp: () -> Unit,
 ) {
     val about = call.number to call.phase
@@ -214,7 +247,8 @@ private fun CallButtons(
     TalkButtons(
         mute = if (active && (canAnswer || !call.muted)) muteAction(call.muted, onMute) else null,
         hold = if (active && call.other == null && (canAnswer || !call.held)) holdAction(call.held, onHold) else null,
-        onAsk = onAsk.takeIf { canAsk },
+        onAsk = onAsk,
+        onTransfer = onTransfer,
         onHangUp = onHangUp,
         of = about,
     )
@@ -225,14 +259,16 @@ private fun CallButtons(
  * room for that many rows: it stands beside the microphone there, where it is seen without scrolling.
  */
 @Composable
-internal fun TalkButtons(mute: CardAction?, hold: CardAction?, onAsk: (() -> Unit)?, onHangUp: () -> Unit, of: Any?) {
+internal fun TalkButtons(mute: CardAction?, hold: CardAction?, onAsk: (() -> Unit)?, onHangUp: () -> Unit, of: Any?, onTransfer: (() -> Unit)? = null) {
     val low = lowDisplay()
-    val ask = onAsk?.let { askAction(wide = !low, it) }
+    // Side by side where there are both, across the card where one stands alone.
+    val ask = onAsk?.let { askAction(wide = !low && onTransfer == null, it) }
+    val transfer = onTransfer?.let { CardAction("transfer", stringResource(R.string.call_transfer), "mdi:phone-forward", wide = !low && onAsk == null, onClick = it) }
     if (low) {
         CardButtons(listOfNotNull(mute, hangUpAction(wide = false, onHangUp)), of = of, gap = oppositeGap())
-        CardButtons(listOfNotNull(hold, ask), of = of)
+        CardButtons(listOfNotNull(hold, ask, transfer), of = of)
     } else {
-        CardButtons(listOfNotNull(mute, hold, ask), of = of)
+        CardButtons(listOfNotNull(mute, hold, ask, transfer), of = of)
         CardButtons(listOf(hangUpAction(wide = true, onHangUp)), of = of, Modifier.padding(top = END_GAP))
     }
 }
@@ -308,6 +344,7 @@ private fun SecondCall(
     onAnswer: () -> Unit,
     onDecline: () -> Unit,
     onSwap: () -> Unit,
+    onConnect: (() -> Unit)?,
 ) {
     HorizontalDivider()
     Text(
@@ -320,7 +357,8 @@ private fun SecondCall(
     if (knocking) {
         CardButtons(listOfNotNull(if (canAnswer) answerAction(onAnswer) else null, declineAction(onDecline)), of = of, gap = oppositeGap())
     } else if (canSwap && canAnswer) {
-        CardButtons(listOf(swapAction(onSwap)), of = of)
+        val connect = onConnect?.let { CardAction("connect", stringResource(R.string.call_connect), "mdi:call-merge", onClick = it) }
+        CardButtons(listOfNotNull(swapAction(onSwap), connect), of = of)
     }
 }
 

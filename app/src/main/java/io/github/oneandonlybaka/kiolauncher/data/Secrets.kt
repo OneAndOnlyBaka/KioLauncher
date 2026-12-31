@@ -5,6 +5,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.security.KeyStore
@@ -68,15 +69,18 @@ class Secrets(context: Context) {
         _sipPassword.value = value
     }
 
-    private val _doorCameraPassword = MutableStateFlow(read(KEY_DOOR_CAMERA_PASSWORD))
+    private val doorCameraPasswords = (1..DoorStation.MAX).associateWith { MutableStateFlow(read(doorCameraKey(it))) }
 
-    /** Password of the camera at the door; empty if none is stored. */
-    val doorCameraPassword: StateFlow<String> = _doorCameraPassword
+    /** Password of the camera at the door in place [slot]; empty if none is stored. */
+    fun doorCameraPassword(slot: Int): StateFlow<String> = doorCameraPasswords.getValue(slot)
 
-    fun setDoorCameraPassword(value: String) {
-        write(KEY_DOOR_CAMERA_PASSWORD, value)
-        _doorCameraPassword.value = value
+    fun setDoorCameraPassword(slot: Int, value: String) {
+        write(doorCameraKey(slot), value)
+        doorCameraPasswords.getValue(slot).value = value
     }
+
+    /** The first door was the only one for a long time and keeps the name it had. */
+    private fun doorCameraKey(slot: Int) = if (slot == 1) KEY_DOOR_CAMERA_PASSWORD else "${KEY_DOOR_CAMERA_PASSWORD}_$slot"
 
     private val _setupIdentity = MutableStateFlow(read(KEY_SETUP_IDENTITY))
 

@@ -116,6 +116,8 @@ class PhoneService : Service() {
             "hold" -> phone.hold(flag)
             "swap" -> phone.swap()
             "dial" -> phone.dial(text)
+            "transfer" -> phone.transfer(text)
+            "connect" -> phone.connectBoth()
             "keys" -> phone.keys(text)
             "door" -> phone.door(text, command.getString(PhoneWire.MORE).orEmpty())
             "mute" -> phone.setMuted(flag)

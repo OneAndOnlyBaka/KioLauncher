@@ -645,4 +645,20 @@
     <string name="intercom_away">O outro lado colocou-te em espera.</string>
     <string name="entity_intercom">Intercomunicador</string>
     <string name="entity_intercom_event">Evento do intercomunicador</string>
+    <string name="call_transfer">Transferir …</string>
+    <string name="call_connect">Ligar os dois</string>
+    <string name="call_transferring">A transferir a chamada …</string>
+    <string name="call_transfer_failed">Não foi possível transferir a chamada.</string>
+    <string name="phone_door_name">Nome do intercomunicador</string>
+    <string name="phone_door_call">Ligar para</string>
+    <string name="phone_door_call_hint">Apenas se for chamado noutro número que não o que mostra quando toca.</string>
+    <string name="phone_door_title">Intercomunicador %1$d</string>
+    <string name="phone_door_add">Adicionar um intercomunicador</string>
+    <string name="phone_door_remove">Remover</string>
+    <string name="numbers_title">Novos números do Home Assistant</string>
+    <string name="numbers_hint">Aceite-os apenas se você ou alguém da casa os alterou lá. Decidem a quem o tablet liga e quem é tomado pela porta.</string>
+    <string name="numbers_accept">Aceitar</string>
+    <string name="numbers_refuse">Recusar</string>
+    <string name="numbers_later">Mais tarde</string>
+    <string name="numbers_removed">removido</string>
 </resources>

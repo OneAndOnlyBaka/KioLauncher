@@ -2,6 +2,7 @@
 package io.github.oneandonlybaka.kiolauncher.data
 
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 
 /** Which page is the start page. */
 enum class Mode(val id: String) {
@@ -179,6 +180,9 @@ data class Config(
     val sipCert: String = "",
     /** The number of the door intercom at the telephone system; empty if there is none. */
     val sipDoorNumber: String = "",
+    /** What the door is called, and where to call it if not at [sipDoorNumber]; empty for neither. */
+    val sipDoorName: String = "",
+    val sipDoorCall: String = "",
     /**
      * Address of the camera at the door, asked directly: rtsp or http(s); empty for none. Neither readable nor settable
      * over MQTT, as some cameras want their key in it. Its password is in [Secrets].
@@ -187,6 +191,8 @@ data class Config(
     val doorCameraUser: String = "",
     /** Buttons that send key tones to the intercom, one `Name=Keys` each, e.g. `Front door=#1`. */
     val sipDoorButtons: List<String> = emptyList(),
+    /** The door intercoms beside the first one, which has the settings above. All of them: [doors]. */
+    val moreDoors: List<DoorStation> = emptyList(),
     /** Whom the panel can call, one `Name=Number` each. */
     val sipTargets: List<String> = emptyList(),
     /** Whether a call can be taken while the launcher is locked. */
@@ -246,6 +252,22 @@ data class Config(
     /** Show the battery level in the launcher's head line. A nearly empty battery is shown regardless. */
     val showBattery: Boolean = false,
 ) {
+    /** Every door intercom that is set up, the first one first. */
+    val doors: List<DoorStation>
+        get() = listOf(DoorStation(1, sipDoorName, sipDoorNumber, sipDoorCall, sipDoorButtons, doorCamera, doorCameraUser)).filterNot { it.isEmpty } + moreDoors
+
+    /** This with [door] in its place; an empty one takes away what was there. */
+    fun withDoor(door: DoorStation): Config =
+        if (door.slot == 1) {
+            copy(
+                sipDoorName = door.name, sipDoorNumber = door.number, sipDoorCall = door.call, sipDoorButtons = door.buttons,
+                doorCamera = door.camera, doorCameraUser = door.cameraUser,
+            )
+        } else copy(moreDoors = (moreDoors.filter { it.slot != door.slot } + door).filterNot { it.isEmpty }.sortedBy { it.slot })
+
+    /** The door in place [slot], empty if there is none. */
+    fun door(slot: Int): DoorStation = doors.firstOrNull { it.slot == slot } ?: DoorStation(slot)
+
     companion object {
         const val DEFAULT_MQTT_PORT = 8883
 

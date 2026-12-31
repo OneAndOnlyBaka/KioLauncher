@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.setup
 
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
+import io.github.oneandonlybaka.kiolauncher.backup.kept
 import android.content.Context
 import android.util.Log
 import io.github.oneandonlybaka.kiolauncher.R
@@ -497,7 +499,7 @@ class SetupServer(
         entered[SetupForm.MQTT_PASSWORD]?.let(secrets::setMqttPassword)
         entered[SetupForm.HA_TOKEN]?.let(secrets::setHaToken)
         entered[SetupForm.SIP_PASSWORD]?.let(secrets::setSipPassword)
-        entered[SetupForm.DOOR_CAMERA_PASSWORD]?.let(secrets::setDoorCameraPassword)
+        for (slot in 1..DoorStation.MAX) entered[SetupForm.doorCameraPassword(slot)]?.let { secrets.setDoorCameraPassword(slot, it) }
         if (errors.isEmpty()) tellTheTablet()
         return SetupApi.Stored(errors, forgotten.filter { kept(it).value.isEmpty() }.mapTo(HashSet(), SetupApi::name))
     }
@@ -524,12 +526,7 @@ class SetupServer(
         override fun about() = SetupStatus.about(config(), offer(), signature.topic(config()), context)
     }
 
-    private fun kept(secret: Forgotten) = when (secret) {
-        Forgotten.MqttPassword -> secrets.mqttPassword
-        Forgotten.HaToken -> secrets.haToken
-        Forgotten.SipPassword -> secrets.sipPassword
-        Forgotten.DoorCameraPassword -> secrets.doorCameraPassword
-    }
+    private fun kept(secret: Forgotten) = secrets.kept(secret)
 
     private fun same(a: String, b: String) = MessageDigest.isEqual(a.toByteArray(), b.toByteArray())
 

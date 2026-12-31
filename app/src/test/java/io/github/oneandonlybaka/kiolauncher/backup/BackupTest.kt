@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.backup
 
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import io.github.oneandonlybaka.kiolauncher.data.ClockColor
@@ -32,6 +33,7 @@ class BackupTest {
         homeAfterLock = true, appNotifications = false, pauseVideoOnLeave = false, playerAutostart = true, assistEnabled = true,
         sipEnabled = true, sipServer = "pbx.example", sipUser = "12", sipTransport = "tls", sipCert = "AAAA", sipDoorNumber = "30",
         doorCamera = "rtsp://cam.example/stream", doorCameraUser = "cam",
+        sipDoorName = "Street", sipDoorCall = "31", moreDoors = listOf(DoorStation(4, "Garden", "40", "41", listOf("Gate=#2"), "http://cam4.example/x", "cam4")),
         sipDoorButtons = listOf("Door=#1"), sipTargets = listOf("Office=**611"), sipAnswerLocked = false, sipRemoteCalls = true, intercomEnabled = true,
         lockRemoteUnlock = true, mqttCertPin = "AA:BB", haUrl = "https://ha.example", assistPipeline = "p1", assistDevice = "0a1b", assistWakeWord = true,
         assistWakeWordModel = WakeWord.entries.last { it.onDevice && it != Config().assistWakeWordModel }, assistWhenLocked = true, assistEchoCancel = true,
@@ -121,7 +123,7 @@ class BackupTest {
     fun newServersAreNamed() {
         assertEquals(emptyList<String>(), Backup.newServers(full, content()))
         assertEquals(listOf("other.example"), Backup.newServers(full, content(full.copy(mqttHost = "other.example"))))
-        assertEquals(listOf("https://ha.example", "broker.example", "pbx.example", "rtsp://cam.example:554"), Backup.newServers(Config(), content()))
+        assertEquals(listOf("https://ha.example", "broker.example", "pbx.example", "rtsp://cam.example:554", "http://cam4.example:80"), Backup.newServers(Config(), content()))
     }
 
     @Test

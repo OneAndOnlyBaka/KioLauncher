@@ -645,4 +645,20 @@
     <string name="intercom_away">L\'autre côté vous a mis en attente.</string>
     <string name="entity_intercom">Interphone</string>
     <string name="entity_intercom_event">Événement de l\'interphone</string>
+    <string name="call_transfer">Transférer …</string>
+    <string name="call_connect">Relier les deux</string>
+    <string name="call_transferring">Transfert de l\'appel …</string>
+    <string name="call_transfer_failed">L\'appel n\'a pas pu être transféré.</string>
+    <string name="phone_door_name">Nom de l\'interphone</string>
+    <string name="phone_door_call">L\'appeler au</string>
+    <string name="phone_door_call_hint">Seulement s\'il est appelé à un autre numéro que celui qu\'il affiche quand il sonne.</string>
+    <string name="phone_door_title">Interphone %1$d</string>
+    <string name="phone_door_add">Ajouter un interphone</string>
+    <string name="phone_door_remove">Supprimer</string>
+    <string name="numbers_title">Nouveaux numéros de Home Assistant</string>
+    <string name="numbers_hint">Ne les acceptez que si vous ou quelqu\'un de la maison les a modifiés. Ils déterminent qui la tablette appelle et qui est considéré comme la porte.</string>
+    <string name="numbers_accept">Accepter</string>
+    <string name="numbers_refuse">Refuser</string>
+    <string name="numbers_later">Plus tard</string>
+    <string name="numbers_removed">supprimé</string>
 </resources>

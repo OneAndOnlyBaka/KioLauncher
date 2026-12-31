@@ -6,6 +6,9 @@ import android.content.SharedPreferences
 import android.os.Build
 import android.os.SystemClock
 import io.github.oneandonlybaka.kiolauncher.intercom.Partner
+import io.github.oneandonlybaka.kiolauncher.sip.NumberProposal
+import io.github.oneandonlybaka.kiolauncher.sip.NumberProposals
+import io.github.oneandonlybaka.kiolauncher.sip.ProposalResult
 import io.github.oneandonlybaka.kiolauncher.intercom.TalkDescription
 import io.github.oneandonlybaka.kiolauncher.intercom.IntercomEvent
 import io.github.oneandonlybaka.kiolauncher.intercom.IntercomCommand
@@ -137,6 +140,9 @@ class HaBridge(
     /** Who takes what Home Assistant asks of the intercom; returns what is wrong with it, or null. */
     @Volatile var onIntercomCommand: ((IntercomCommand) -> String?)? = null
 
+    /** Who shows the numbers Home Assistant proposes. */
+    @Volatile var onNumbers: ((NumberProposal) -> Unit)? = null
+
     @Volatile private var lastTouchSent = 0L
 
     fun start() {
@@ -217,6 +223,10 @@ class HaBridge(
         entities.topics?.let { outbox.publish(it.intercomEvent, sealed(it.intercomEvent, event.json()), retain = false) }
     }
 
+    fun publishNumbersResult(proposal: NumberProposal, result: ProposalResult) {
+        entities.topics?.let { outbox.publish(it.numbersResult, sealed(it.numbersResult, NumberProposals.result(proposal, result)), retain = false) }
+    }
+
     fun publishIntercomSignal(partner: Partner, description: TalkDescription) {
         entities.topics?.let { outbox.publish(it.intercomSignal, sealed(it.intercomSignal, IntercomEvent.signal(partner.id, description, partner.target, partner.peer)), retain = false) }
     }
@@ -293,6 +303,7 @@ class HaBridge(
         override fun timer(command: TimerCommand) = timers.handle(command)
         override fun call(payload: String) = onCallCommand?.invoke(payload)
         override fun intercom(command: IntercomCommand) = onIntercomCommand?.invoke(command)
+        override fun propose(numbers: NumberProposal) { onNumbers?.invoke(numbers) }
         override fun assist() = assist.trigger(remote = true)
         override fun player(on: Boolean) { if (on) Squeezelite.start(context) else Squeezelite.stop(context) }
         override fun sleepTimer(minutes: Int) = sleepTimer.set(minutes)

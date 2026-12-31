@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.ui.home
 
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import android.app.Application
 import android.app.KeyguardManager
 import android.net.Uri
@@ -180,9 +181,11 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             if (typed.mqttPassword != null) secrets.setMqttPassword("")
             if (typed.haToken != null) secrets.setHaToken("")
             if (typed.sipPassword != null) secrets.setSipPassword("")
-            if (typed.doorCameraPassword != null) secrets.setDoorCameraPassword("")
+            for (slot in typed.doorCameraPasswords.keys) secrets.setDoorCameraPassword(slot, "")
             settings.update {
-                if (!DoorCameraAddress.sameServer(it.doorCamera, form.doorCamera)) secrets.setDoorCameraPassword("")
+                for (slot in 1..DoorStation.MAX) {
+                    if (!DoorCameraAddress.sameServer(it.door(slot).camera, form.door(slot).camera)) secrets.setDoorCameraPassword(slot, "")
+                }
                 // What the form does not decide stays, and it cannot ask for signatures before Home Assistant has shown one.
                 form.copy(
                     tiles = it.tiles,
@@ -194,7 +197,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             typed.mqttPassword?.let(secrets::setMqttPassword)
             typed.haToken?.let { secrets.setHaToken(it.trim()) }
             typed.sipPassword?.let(secrets::setSipPassword)
-            typed.doorCameraPassword?.let(secrets::setDoorCameraPassword)
+            typed.doorCameraPasswords.forEach(secrets::setDoorCameraPassword)
         } }
     }
 

@@ -373,11 +373,49 @@ components:
         sip_transport: { type: string }
         sip_cert: { type: string, description: "As `mqtt_cert`, for the telephone system." }
         sip_cert_forget: { type: boolean, description: "There only while a certificate is accepted." }
-        sip_door_number: { type: string }
+        # The door intercoms: the first one, then up to five more, each with the same fields.
+        sip_door_name: { type: string }
+        sip_door_number: { type: string, description: What the intercom shows when it rings. }
+        sip_door_call: { type: string, description: "Where to call it, if not at that number." }
         sip_door_buttons: { type: array, items: { type: string }, description: "`Name=Keys`" }
         door_camera: { type: string }
         door_camera_user: { type: string }
         door_camera_password: { type: string, format: password, writeOnly: true }
+        door2_name: { type: string }
+        door2_number: { type: string }
+        door2_call: { type: string }
+        door2_buttons: { type: array, items: { type: string } }
+        door2_camera: { type: string }
+        door2_camera_user: { type: string }
+        door2_camera_password: { type: string, format: password, writeOnly: true }
+        door3_name: { type: string }
+        door3_number: { type: string }
+        door3_call: { type: string }
+        door3_buttons: { type: array, items: { type: string } }
+        door3_camera: { type: string }
+        door3_camera_user: { type: string }
+        door3_camera_password: { type: string, format: password, writeOnly: true }
+        door4_name: { type: string }
+        door4_number: { type: string }
+        door4_call: { type: string }
+        door4_buttons: { type: array, items: { type: string } }
+        door4_camera: { type: string }
+        door4_camera_user: { type: string }
+        door4_camera_password: { type: string, format: password, writeOnly: true }
+        door5_name: { type: string }
+        door5_number: { type: string }
+        door5_call: { type: string }
+        door5_buttons: { type: array, items: { type: string } }
+        door5_camera: { type: string }
+        door5_camera_user: { type: string }
+        door5_camera_password: { type: string, format: password, writeOnly: true }
+        door6_name: { type: string }
+        door6_number: { type: string }
+        door6_call: { type: string }
+        door6_buttons: { type: array, items: { type: string } }
+        door6_camera: { type: string }
+        door6_camera_user: { type: string }
+        door6_camera_password: { type: string, format: password, writeOnly: true }
         sip_targets: { type: array, items: { type: string }, description: "`Name=Number`" }
         sip_remote_calls: { type: boolean, description: "Whether Home Assistant may start and answer calls." }
         # device

@@ -15,7 +15,7 @@ class ConfigJsonBoundsTest {
     /** What is set at the tablet or on the setup page only, or is no setting at all. */
     private fun Config.local() = listOf(
         deviceId, mqttHost, mqttPort, mqttTls, allowPlain, signedOnly, signatureChecked, mqttUser, mqttTopic, remoteConfig, lockEnabled, photoFolder,
-        sipEnabled, sipServer, sipUser, sipTransport, sipDoorNumber, doorCamera, doorCameraUser, sipDoorButtons, sipTargets, sipAnswerLocked, sipRemoteCalls, intercomEnabled, lockRemoteUnlock,
+        sipEnabled, sipServer, sipUser, sipTransport, sipDoorNumber, doorCamera, doorCameraUser, sipDoorButtons, sipDoorName, sipDoorCall, moreDoors, sipTargets, sipAnswerLocked, sipRemoteCalls, intercomEnabled, lockRemoteUnlock,
         mqttCertPin, sipCert, haUrl,
     )
 
@@ -24,7 +24,7 @@ class ConfigJsonBoundsTest {
     private val readable = setOf(
         "mode", "dashboard_url", "device_name", "background", "background_dim", "background_blur", "rest_display", "rest_dashboard_url", "clock_style",
         "clock_color", "forest_color", "photo_seconds", "photo_captions", "color_theme", "accent_color", "icon_pack", "idle_seconds", "clock_lines",
-        "sip_targets", "sip_door_number", "sip_door_buttons", "hidden_entities", "idle_dim_seconds", "screen_timeout_seconds", "idle_dim_brightness",
+        "sip_targets", "sip_door_number", "sip_door_name", "sip_door_call", "sip_more_doors", "sip_door_buttons", "hidden_entities", "idle_dim_seconds", "screen_timeout_seconds", "idle_dim_brightness",
         "night_schedule", "night_start", "night_end", "night_brightness", "night_clock_style", "night_clock_color", "timer_tone", "timers_on_lock",
         "home_after_lock", "app_notifications", "pause_video_on_leave", "player_autostart", "assist_enabled", "ha_url", "assist_pipeline", "assist_device",
         "assist_wake_word", "assist_wake_word_model", "assist_when_locked", "assist_echo_cancel", "player_entity", "motion_enabled", "motion_sensitivity",
@@ -80,6 +80,9 @@ class ConfigJsonBoundsTest {
             "ha_url" to listOf("\"\"", "\"https://evil.example\"", "\"https://ha.example:8123/\"", "\"https://HA.example:8123\"", "\"http://ha.example:8123\"", "null", "1", "[\"https://ha.example:8123\"]"),
             "sip_door_number" to listOf("\"\"", "\"**611\"", "\"**6100\"", "null", "610", "[\"**610\"]"),
             "sip_door_buttons" to listOf("[]", "[\"Front door=#2\"]", "[\"Front door=#1\",\"Back door=#2\"]", "\"Front door=#1\"", "null", "[null]", "[[\"Front door=#1\"]]"),
+            "sip_door_name" to listOf("\"\"", "\"Garden\"", "null", "[\"Street\"]"),
+            "sip_door_call" to listOf("\"\"", "\"0900123456\"", "null", "612"),
+            "sip_more_doors" to listOf("[]", "null", "\"\"", "[{\"slot\":2,\"number\":\"0900123456\"}]", "[{\"slot\":3,\"camera\":\"rtsp://evil.example/\"}]"),
             "sip_targets" to listOf("[]", "[\"Office=0900123456\"]", "[\"Office=**611\",\"Other=1\"]", "\"Office=**611\"", "null", "[1]"),
         )) {
             for (value in values) {

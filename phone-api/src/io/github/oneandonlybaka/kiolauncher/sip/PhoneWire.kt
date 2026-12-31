@@ -15,7 +15,10 @@ object PhoneWire {
     const val ACTION_BIND = "$PACKAGE.BIND"
     /** An activity of the telephone app that asks for the permissions it lacks. */
     const val ACTION_SETUP = "$PACKAGE.SETUP"
-    const val VERSION = 1
+    const val VERSION = 2
+
+    /** The first version of the telephone app that can hand a call on. */
+    const val TRANSFERS = 2
 
     // To the telephone app.
     /** "Tell me from now on": carries the messenger to answer to. */
@@ -107,6 +110,7 @@ object PhoneWire {
         putLong("since", call.since)
         putBoolean("muted", call.muted)
         putBoolean("held", call.held)
+        putString("transfer", call.transfer.id)
         call.other?.let { putBundle("other", call(it)) }
     }
 
@@ -119,6 +123,7 @@ object PhoneWire {
             since = bundle.getLong("since"),
             muted = bundle.getBoolean("muted"),
             held = bundle.getBoolean("held"),
+            transfer = Transfer.entries.firstOrNull { it.id == bundle.getString("transfer") } ?: Transfer.None,
             other = bundle.getBundle("other")?.let(::call)?.copy(other = null),
         )
     }

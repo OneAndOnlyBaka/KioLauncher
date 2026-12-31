@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.setup
 
+import io.github.oneandonlybaka.kiolauncher.backup.kept
+import io.github.oneandonlybaka.kiolauncher.backup.Forgotten
 import android.content.Context
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.backup.SealedBackup
@@ -72,6 +74,8 @@ internal class SetupPages(
             for (row in SetupForm.rows(section, config, offer)) when (row) {
                 is Heading -> append("<h2>${text(row.text)}</h2>")
                 is Note -> append("<p><small>${caption(row.text)}</small></p>")
+                is FoldStart -> append("<details${if (row.open || errors.isNotEmpty()) " open" else ""}><summary>${caption(row.text)}</summary>")
+                FoldEnd -> append("</details>")
                 is SetupField -> field(row, values[row.name].orEmpty(), row.name in errors, row.name in dropped)
             }
             append("<button type=\"submit\" name=\"then\" value=\"stay\">${text(R.string.save)}</button>")
@@ -195,12 +199,7 @@ internal class SetupPages(
         append("</label>")
     }
 
-    private fun isStored(secret: String) = when (secret) {
-        SetupForm.MQTT_PASSWORD -> secrets.mqttPassword
-        SetupForm.HA_TOKEN -> secrets.haToken
-        SetupForm.DOOR_CAMERA_PASSWORD -> secrets.doorCameraPassword
-        else -> secrets.sipPassword
-    }.value.isNotEmpty()
+    private fun isStored(secret: String) = Forgotten.entries.firstOrNull { SetupApi.name(it) == secret }?.let { secrets.kept(it).value.isNotEmpty() } == true
 
     /** Some labels of the tablet end in the value ("Blur image: 5"); here it stands in the field. */
     private fun caption(caption: Caption): String = when {
@@ -232,7 +231,7 @@ internal class SetupPages(
 <title>KioLauncher</title><style>
 body{font-family:system-ui,sans-serif;background:#14181c;color:#e8eaed;margin:0;padding:1.2rem}
 main{max-width:34rem;margin:0 auto}h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:1.8rem}
-label{display:block;margin-top:.9rem}small{display:block;color:#9aa3ad;margin-top:.2rem}
+summary{cursor:pointer;margin-top:1.4rem;font-weight:600}label{display:block;margin-top:.9rem}small{display:block;color:#9aa3ad;margin-top:.2rem}
 input[type=text],input[type=password],input[type=number],input[type=time],select,textarea{width:100%;box-sizing:border-box;margin-top:.3rem;padding:.6rem;font-size:1rem;border-radius:.4rem;border:1px solid #47515c;background:#1f262d;color:inherit}
 .bad input,.bad textarea,.bad select{border-color:#ff7b72}.err,small.err{color:#ff9d96}.ok{color:#8fd694}
 button{margin:1.4rem .6rem 0 0;padding:.7rem 1.1rem;font-size:1rem;border-radius:.4rem;border:0;background:#8ab4f8;color:#10151a}

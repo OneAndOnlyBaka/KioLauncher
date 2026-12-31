@@ -16,8 +16,8 @@ sealed interface CallCommand {
     data object Resume : CallCommand
     /** Changes between the call spoken in and the one on hold. */
     data object Swap : CallCommand
-    /** Presses the door button called [button], or the first one there is. */
-    data class Door(val button: String? = null) : CallCommand
+    /** Presses the door button called [button], or the first one there is, at the door called [door] or at any. */
+    data class Door(val button: String? = null, val door: String? = null) : CallCommand
     data class Dial(val number: String) : CallCommand
     data class Keys(val keys: String) : CallCommand
 
@@ -45,7 +45,7 @@ sealed interface CallCommand {
             fun field(name: String) = (json[name] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
             return when (field("command").lowercase()) {
                 "dial" -> field("number").takeIf(::dialable)?.let(::Dial)
-                "door" -> Door(field("button").takeIf { it.isNotEmpty() })
+                "door" -> Door(field("button").takeIf { it.isNotEmpty() }, field("door").takeIf { it.isNotEmpty() })
                 "keys" -> field("keys").takeIf { it.isNotEmpty() && it.length <= MAX_KEYS && it.all(::isKey) }?.let(::Keys)
                 else -> simple(field("command"))
             }

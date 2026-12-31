@@ -107,6 +107,7 @@ class DiscoveryTest {
                 "kiolauncher/ab12cd34/alarm/vacation", "kiolauncher/ab12cd34/alarm/command",
                 "kiolauncher/ab12cd34/timer/set", "kiolauncher/ab12cd34/timer/command", "kiolauncher/ab12cd34/announce",
                 "kiolauncher/ab12cd34/call/command", "kiolauncher/ab12cd34/clock/item", "kiolauncher/ab12cd34/intercom/command",
+                "kiolauncher/ab12cd34/numbers/propose",
             ),
             topics.subscriptions,
         )

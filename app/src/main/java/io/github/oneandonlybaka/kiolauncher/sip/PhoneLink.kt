@@ -53,6 +53,9 @@ class PhoneLink(
     /** True while the telephone app lacks a permission it has to ask for itself. */
     val needsSetup = MutableStateFlow(false)
 
+    /** Whether calls can be handed on; a telephone app from before that would ignore it without a word. */
+    val canTransfer = MutableStateFlow(false)
+
     private var remote: Messenger? = null
     private var bound = false
     private var line: PhoneLine? = null
@@ -174,6 +177,7 @@ class PhoneLink(
         val before = call.value
         val now = state.call
         status.value = state.status
+        canTransfer.value = state.version >= PhoneWire.TRANSFERS
         certificate.value = state.certificate
         needsSetup.value = !state.microphone || !state.network
         call.value = now
@@ -226,6 +230,12 @@ class PhoneLink(
 
     /** Calls a number. During a call that is a second call, and the first waits on hold. */
     fun dial(number: String) = tell("dial", number)
+
+    /** Hands the call in front on to [number], without asking there first. By a touch at the panel only: it is no [CallCommand]. */
+    fun transfer(number: String) = tell("transfer", number)
+
+    /** Joins the call in front with the one on hold and leaves both. By a touch at the panel only. */
+    fun connectBoth() = tell("connect")
 
     /** Sends key tones into the running call. */
     fun keys(keys: String) = tell("keys", keys)

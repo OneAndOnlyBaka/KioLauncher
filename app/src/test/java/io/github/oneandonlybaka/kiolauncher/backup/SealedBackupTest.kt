@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.backup
 
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -73,7 +74,8 @@ class SealedBackupTest {
         assertEquals(setOf(Forgotten.SipPassword), lost(trusting))
         assertEquals(setOf(Forgotten.SipPassword), lost(trusting.copy(sipCert = "BBBB"), from = trusting))
         assertEquals(emptySet<Forgotten>(), lost(trusting.copy(sipCert = ""), from = trusting))
-        val safe = before.copy(mqttTls = true, haUrl = "https://ha.example", sipTransport = "tls", doorCamera = "https://cam.example/x")
+        val safe = before.copy(mqttTls = true, haUrl = "https://ha.example", sipTransport = "tls", doorCamera = "https://cam.example/x", moreDoors = (2..6).map { DoorStation(it, camera = "https://cam$it.example/x") })
+        assertEquals(setOf(Forgotten.Door3CameraPassword), lost(safe.copy(moreDoors = safe.moreDoors.filter { it.slot != 3 }), from = safe))
         assertEquals(Forgotten.entries.toSet(), lost(before, from = safe))
         assertEquals(emptySet<Forgotten>(), lost(Config(deviceName = "x"), from = Config()))
     }

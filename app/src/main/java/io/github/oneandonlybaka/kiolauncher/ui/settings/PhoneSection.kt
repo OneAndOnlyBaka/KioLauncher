@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.ui.settings
 
+import androidx.compose.runtime.key
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +28,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oneandonlybaka.kiolauncher.R
-import io.github.oneandonlybaka.kiolauncher.setup.SetupForm
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Secrets
 import io.github.oneandonlybaka.kiolauncher.media.DoorCamera
@@ -58,8 +59,12 @@ internal fun PhoneSection(form: SettingsFormState, config: Config, phone: PhoneL
         Choice(SIP_TRANSPORTS, form.sipTransport, { form.sipTransport = it }) { it.uppercase() }
         val shown by phone.certificate.collectAsStateWithLifecycle()
         if (form.sipTransport == "tls") PhoneCertificateRows(form, PhoneCert.relevant(shown, form.sipServer, form.sipCert))
-        DoorIntercom(form)
-        DoorCameraFields(form, config.doorCamera, secrets)
+        for (door in form.doors) key(door.slot) {
+            if (door.slot > 1) DoorTitle(door, onRemove = { form.removeDoor(door.slot) })
+            DoorIntercom(door, form::change)
+            DoorCameraFields(form, door, config.door(door.slot).camera, secrets)
+        }
+        if (form.canAddDoor) OutlinedButton(onClick = form::addDoor) { Text(stringResource(R.string.phone_door_add)) }
         CallTargets(form)
     }
 }
@@ -130,26 +135,48 @@ private fun SipAccount(form: SettingsFormState, secrets: Secrets) {
 }
 
 @Composable
-private fun DoorIntercom(form: SettingsFormState) {
+private fun DoorTitle(door: DoorDraft, onRemove: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) { SectionTitle(stringResource(R.string.phone_door_title, door.slot)) }
+        TextButton(onClick = onRemove) { Text(stringResource(R.string.phone_door_remove)) }
+    }
+}
+
+@Composable
+private fun DoorIntercom(door: DoorDraft, onChange: (DoorDraft) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        OutlinedTextField(
+            value = door.name,
+            onValueChange = { onChange(door.copy(name = it.filterNot(Char::isISOControl).take(DoorStation.MAX_NAME))) },
+            singleLine = true,
+            label = { Text(stringResource(R.string.phone_door_name)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            modifier = Modifier.weight(1f),
+        )
+        NumberField(door.number, R.string.phone_door_number, R.string.phone_door_number_hint, Modifier.weight(1f)) { onChange(door.copy(number = it)) }
+        NumberField(door.call, R.string.phone_door_call, R.string.phone_door_call_hint, Modifier.weight(1f)) { onChange(door.copy(call = it)) }
+    }
     OutlinedTextField(
-        value = form.sipDoorNumber,
-        onValueChange = { form.sipDoorNumber = it.filterNot(Char::isWhitespace).take(SetupForm.MAX_DOOR_NUMBER) },
-        singleLine = true,
-        label = { Text(stringResource(R.string.phone_door_number)) },
-        supportingText = { Text(stringResource(R.string.phone_door_number_hint)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
-        modifier = Modifier.fillMaxWidth(),
-    )
-    OutlinedTextField(
-        value = form.sipDoorButtons,
-        onValueChange = { form.sipDoorButtons = it },
+        value = door.buttons,
+        onValueChange = { onChange(door.copy(buttons = it)) },
         minLines = 2,
-        isError = !form.sipDoorButtonsValid,
+        isError = !door.buttonsValid,
         label = { Text(stringResource(R.string.phone_door_buttons)) },
         supportingText = { Text(stringResource(R.string.phone_door_buttons_hint)) },
         modifier = Modifier.fillMaxWidth(),
     )
 }
+
+@Composable
+private fun NumberField(value: String, label: Int, hint: Int, modifier: Modifier, onChange: (String) -> Unit) = OutlinedTextField(
+    value = value,
+    onValueChange = { onChange(it.filterNot(Char::isWhitespace).take(DoorStation.MAX_NUMBER)) },
+    singleLine = true,
+    label = { Text(stringResource(label)) },
+    supportingText = { Text(stringResource(hint)) },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
+    modifier = modifier,
+)
 
 /**
  * The camera is asked by the tablet itself; a look at its picture shows whether address and password are right.
@@ -157,35 +184,35 @@ private fun DoorIntercom(form: SettingsFormState) {
  * @param known the address the stored password belongs to; it goes to no other server.
  */
 @Composable
-private fun DoorCameraFields(form: SettingsFormState, known: String, secrets: Secrets) {
-    val inStore by secrets.doorCameraPassword.collectAsStateWithLifecycle()
-    val address = form.doorCamera.trim()
+private fun DoorCameraFields(form: SettingsFormState, door: DoorDraft, known: String, secrets: Secrets) {
+    val inStore by secrets.doorCameraPassword(door.slot).collectAsStateWithLifecycle()
+    val address = door.camera.trim()
     val stored = if (DoorCameraAddress.sameServer(known, address)) inStore else ""
-    val user = form.doorCameraUser.trim()
-    val password = form.doorCameraPassword.ifEmpty { stored }
+    val user = door.cameraUser.trim()
+    val password = form.doorPasswords[door.slot].orEmpty().ifEmpty { stored }
     // Closed by every change: one attempt for each letter of a password could make the camera shut the tablet out.
     var looking by remember(address, user, password) { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedTextField(
-            value = form.doorCamera,
-            onValueChange = { form.doorCamera = it.filterNot(Char::isWhitespace).take(DoorCameraAddress.MAX_LENGTH) },
+            value = door.camera,
+            onValueChange = { form.change(door.copy(camera = it.filterNot(Char::isWhitespace).take(DoorCameraAddress.MAX_LENGTH))) },
             singleLine = true,
-            isError = !form.doorCameraValid,
+            isError = !door.cameraValid,
             label = { Text(stringResource(R.string.door_camera)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
             modifier = Modifier.weight(2f),
         )
         OutlinedTextField(
-            value = form.doorCameraUser,
-            onValueChange = { form.doorCameraUser = it.take(DoorCameraAddress.MAX_NAME) },
+            value = door.cameraUser,
+            onValueChange = { form.change(door.copy(cameraUser = it.take(DoorCameraAddress.MAX_NAME))) },
             singleLine = true,
             label = { Text(stringResource(R.string.mqtt_user)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
             modifier = Modifier.weight(1f),
         )
         SecretField(
-            value = form.doorCameraPassword,
-            onChange = { form.doorCameraPassword = it },
+            value = form.doorPasswords[door.slot].orEmpty(),
+            onChange = { form.typeDoorPassword(door.slot, it) },
             label = R.string.mqtt_password,
             imeAction = ImeAction.Next,
             supportingText = { if (stored.isNotEmpty()) Text(stringResource(R.string.mqtt_password_stored)) },
@@ -193,7 +220,7 @@ private fun DoorCameraFields(form: SettingsFormState, known: String, secrets: Se
         )
     }
     Hint(stringResource(R.string.door_camera_hint))
-    if (form.doorCamera.isBlank() || !form.doorCameraValid) return
+    if (door.camera.isBlank() || !door.cameraValid) return
     OutlinedButton(onClick = { looking = !looking }) {
         Text(stringResource(if (looking) R.string.door_camera_check_end else R.string.door_camera_check))
     }

@@ -38,9 +38,9 @@ import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Mode
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.mqtt.ShowPage
-import io.github.oneandonlybaka.kiolauncher.sip.CallCommand
 import io.github.oneandonlybaka.kiolauncher.sip.CallTarget
 import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
 import io.github.oneandonlybaka.kiolauncher.ui.dashboard.DashboardController
 import io.github.oneandonlybaka.kiolauncher.ui.dashboard.DashboardPage
 import io.github.oneandonlybaka.kiolauncher.ui.home.HomeScreen
@@ -75,7 +75,7 @@ fun Pages(
 ) {
     // Whom the telephone can call, and the list of them while it is open.
     val targets = remember(config.sipTargets) { CallTarget.parse(config.sipTargets) }
-    val doors = remember(config.sipDoorButtons) { DoorButton.parse(config.sipDoorButtons) }
+    val doors = remember(config) { config.doors.filter { it.dial.isNotEmpty() } }
     var choosing by remember { mutableStateOf(false) }
     // A dialog is a window of its own and would lie above the rest screen, usable without the pattern.
     val resting by vm.lock.resting.collectAsStateWithLifecycle()
@@ -87,8 +87,7 @@ fun Pages(
     LaunchedEffect(resting, canCall) { if (resting || !canCall) choosing = false }
     if (choosing && canCall && !resting) {
         CallChooser(
-            doorNumber = if (byPhone) config.sipDoorNumber else "",
-            doors = doors,
+            doors = if (byPhone) doors else emptyList(),
             targets = if (byPhone) targets else emptyList(),
             rooms = if (byIntercom) rooms else emptyList(),
             onRoom = {
@@ -99,9 +98,9 @@ fun Pages(
                 choosing = false
                 app.phone.dial(number)
             },
-            onDoor = { door ->
+            onDoor = { door, button ->
                 choosing = false
-                app.call(CallCommand.Door(door.name))
+                app.phone.door(button.keys, door.dial)
             },
             onDismiss = { choosing = false },
         )
@@ -143,7 +142,7 @@ fun Pages(
 
 /** Whether "Call" is offered: it needs somebody to call, and the telephone app, which may be gone while its settings are kept. */
 internal fun canCall(config: Config, phoneInstalled: Boolean): Boolean =
-    phoneInstalled && config.sipEnabled && (config.sipDoorNumber.isNotBlank() || CallTarget.parse(config.sipTargets).isNotEmpty())
+    phoneInstalled && config.sipEnabled && (config.doors.any { it.dial.isNotEmpty() } || CallTarget.parse(config.sipTargets).isNotEmpty())
 
 /** Whether somebody can be called over the intercom: Home Assistant has said whom, and it is allowed to run it. */
 internal fun canRing(config: Config, rooms: List<IntercomTarget>): Boolean = config.intercomEnabled && config.signedOnly && rooms.isNotEmpty()
@@ -229,17 +228,16 @@ private fun TilePage(
     )
 }
 
-/** The list of whom to call. The door intercom comes first: speak to it, or send it a code without speaking. */
+/** The list of whom to call. The door intercoms come first: speak to one, or send it a code without speaking. */
 @Composable
 private fun CallChooser(
-    doorNumber: String,
-    doors: List<DoorButton>,
+    doors: List<DoorStation>,
     targets: List<CallTarget>,
     /** Whom the intercom reaches. */
     rooms: List<IntercomTarget>,
     onRoom: (IntercomTarget) -> Unit,
     onDial: (String) -> Unit,
-    onDoor: (DoorButton) -> Unit,
+    onDoor: (DoorStation, DoorButton) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
@@ -254,13 +252,15 @@ private fun CallChooser(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
-                val both = rooms.isNotEmpty() && (doorNumber.isNotBlank() || targets.isNotEmpty())
+                val both = rooms.isNotEmpty() && (doors.isNotEmpty() || targets.isNotEmpty())
                 if (both) Text(stringResource(R.string.intercom), style = MaterialTheme.typography.titleMedium)
                 CardButtons(rooms.map { room -> CardAction(room.id, room.name, wide = true) { onRoom(room) } }, of = null)
                 if (both) Text(stringResource(R.string.phone), style = MaterialTheme.typography.titleMedium)
-                if (doorNumber.isNotBlank()) {
-                    val station = CardAction("station", stringResource(R.string.call_door_station), "mdi:phone", TileLook.Prominent, wide = true) { onDial(doorNumber) }
-                    CardButtons(listOf(station) + doors.take(MAX_DOOR_BUTTONS).map { door -> CardAction(door.name, door.name) { onDoor(door) } }, of = null)
+                for (door in doors) {
+                    val name = door.name.ifEmpty { stringResource(R.string.call_door_station) }
+                    val station = CardAction("station${door.slot}", name, "mdi:phone", TileLook.Prominent, wide = true) { onDial(door.dial) }
+                    val buttons = door.doorButtons.take(MAX_DOOR_BUTTONS)
+                    CardButtons(listOf(station) + buttons.map { button -> CardAction("${door.slot}=${button.name}", button.name) { onDoor(door, button) } }, of = null)
                 }
                 CardButtons(targets.take(MAX_CALL_TARGETS).map { target -> CardAction("${target.name}=${target.number}", target.name, wide = true) { onDial(target.number) } }, of = null)
             }

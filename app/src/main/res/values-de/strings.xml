@@ -645,4 +645,20 @@
     <string name="intercom_away">Die Gegenseite hat dich in die Warteschleife gelegt.</string>
     <string name="entity_intercom">Sprechanlage</string>
     <string name="entity_intercom_event">Ereignis der Sprechanlage</string>
+    <string name="call_transfer">Weiterleiten …</string>
+    <string name="call_connect">Beide verbinden</string>
+    <string name="call_transferring">Anruf wird weitergeleitet …</string>
+    <string name="call_transfer_failed">Der Anruf konnte nicht weitergeleitet werden.</string>
+    <string name="phone_door_name">Name der Türsprechanlage</string>
+    <string name="phone_door_call">Anrufen unter</string>
+    <string name="phone_door_call_hint">Nur wenn sie unter einer anderen Nummer angerufen wird, als sie beim Klingeln zeigt.</string>
+    <string name="phone_door_title">Türsprechanlage %1$d</string>
+    <string name="phone_door_add">Türsprechanlage hinzufügen</string>
+    <string name="phone_door_remove">Entfernen</string>
+    <string name="numbers_title">Neue Nummern von Home Assistant</string>
+    <string name="numbers_hint">Nur übernehmen, wenn du oder jemand im Haus sie dort geändert hat. Sie bestimmen, wen das Tablet anruft und wer als Tür gilt.</string>
+    <string name="numbers_accept">Übernehmen</string>
+    <string name="numbers_refuse">Ablehnen</string>
+    <string name="numbers_later">Später</string>
+    <string name="numbers_removed">entfernt</string>
 </resources>

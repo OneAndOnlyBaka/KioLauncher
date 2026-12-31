@@ -645,4 +645,20 @@
     <string name="intercom_away">L\'altra parte ti ha messo in attesa.</string>
     <string name="entity_intercom">Citofono</string>
     <string name="entity_intercom_event">Evento del citofono</string>
+    <string name="call_transfer">Trasferisci …</string>
+    <string name="call_connect">Collega entrambi</string>
+    <string name="call_transferring">Trasferimento della chiamata …</string>
+    <string name="call_transfer_failed">Non è stato possibile trasferire la chiamata.</string>
+    <string name="phone_door_name">Nome del citofono</string>
+    <string name="phone_door_call">Chiamarlo al</string>
+    <string name="phone_door_call_hint">Solo se si chiama a un numero diverso da quello che mostra quando suona.</string>
+    <string name="phone_door_title">Citofono %1$d</string>
+    <string name="phone_door_add">Aggiungi un citofono</string>
+    <string name="phone_door_remove">Rimuovi</string>
+    <string name="numbers_title">Nuovi numeri da Home Assistant</string>
+    <string name="numbers_hint">Accettali solo se tu o qualcuno in casa li ha cambiati lì. Decidono chi chiama il tablet e chi viene considerato la porta.</string>
+    <string name="numbers_accept">Accetta</string>
+    <string name="numbers_refuse">Rifiuta</string>
+    <string name="numbers_later">Più tardi</string>
+    <string name="numbers_removed">rimosso</string>
 </resources>

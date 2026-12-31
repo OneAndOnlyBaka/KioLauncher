@@ -91,7 +91,8 @@ import io.github.oneandonlybaka.kiolauncher.setup.SetupServer
 import io.github.oneandonlybaka.kiolauncher.sip.CallCommand
 import io.github.oneandonlybaka.kiolauncher.sip.CallPhase
 import io.github.oneandonlybaka.kiolauncher.sip.CallQuiet
-import io.github.oneandonlybaka.kiolauncher.sip.DoorButton
+import io.github.oneandonlybaka.kiolauncher.sip.DoorStation
+import io.github.oneandonlybaka.kiolauncher.sip.NumberProposals
 import io.github.oneandonlybaka.kiolauncher.sip.PhoneLink
 import io.github.oneandonlybaka.kiolauncher.sleep.Silence
 import io.github.oneandonlybaka.kiolauncher.sleep.SleepTimer
@@ -275,20 +276,17 @@ class KioApp : Application() {
             CallCommand.Hold -> phone.hold(true)
             CallCommand.Resume -> phone.hold(false)
             CallCommand.Swap -> phone.swap()
-            is CallCommand.Door -> openDoor(command.button)
+            is CallCommand.Door -> openDoor(command)
             is CallCommand.Dial -> phone.dial(command.number)
             is CallCommand.Keys -> phone.keys(command.keys)
         }
     }
 
-    /** Sends the key tones of the door button called [wanted], or of the first one if no name is given. */
-    private fun openDoor(wanted: String?) = scope.launch {
-        val config = settings.config.first()
-        val buttons = DoorButton.parse(config.sipDoorButtons)
-        val button = if (wanted == null) buttons.firstOrNull() else buttons.firstOrNull { it.name.equals(wanted, ignoreCase = true) }
-        if (button != null) phone.door(button.keys, config.sipDoorNumber)
+    private fun openDoor(wanted: CallCommand.Door) = scope.launch {
+        DoorStation.press(settings.config.first().doors, phone.call.value, wanted.door, wanted.button)?.let { phone.door(it.keys, it.number) }
     }
 
+    val numbers by lazy { NumberProposals(settings, scope, bridge::publishNumbersResult) }
     val signature by lazy { SignatureSetup(this, settings, secrets) }
 
     val setupServer by lazy {
@@ -511,6 +509,7 @@ class KioApp : Application() {
     }
 
     private fun runIntercom() {
+        bridge.onNumbers = numbers::propose
         val sound = RingSound(this, scope)
         scope.launch {
             settings.config.collect {
