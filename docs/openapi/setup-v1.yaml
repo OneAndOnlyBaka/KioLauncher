@@ -147,8 +147,8 @@ paths:
                       has_key: { type: boolean }
                       required: { type: boolean }
                       checked: { type: boolean, description: Whether Home Assistant has ever signed with this key. }
-                      last: { enum: [fine, wrong_key, clock_off, unsigned] }
-                      seconds: { type: integer }
+                      last: { enum: [fine, wrong_key, clock_off, unsigned], description: How the last command that arrived was signed. Left out if none has. }
+                      seconds: { type: integer, description: "Only with `clock_off`: how far the clocks are apart." }
                   permissions:
                     type: object
                     description: Only somebody at the tablet can give these.
