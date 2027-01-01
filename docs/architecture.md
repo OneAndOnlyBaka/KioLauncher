@@ -807,7 +807,8 @@ What is built in against misuse. What is still a problem is in [known problems](
   door intercom: a touch on a familiar name must not lead to a number that came over MQTT.
   Home Assistant may *propose* names and numbers (`NumberProposal`): only signed, only while signed commands are required, never codes or cameras. The panel shows
   each change with the number it replaces, and nothing counts before somebody accepts, with the pattern where the lock is on. If the numbers
-  changed meanwhile, it asks again. A proposal that would leave the first door without a number, and so make every caller the door, is refused.
+  changed meanwhile, it asks again. A proposal that would leave the first door without a number, and so make every caller the door, is refused,
+  and so is one that would give other numbers to a door with codes (`NumberProposal.movesCodes`): who proposes reads the numbers without a signature.
 - A sound for an alarm or a timer that arrives over MQTT must be a sound in the tablet's media store (`RemoteTone`), so a
   message cannot have the tablet fetch and play an address or open another app's file. A file chosen at the tablet stays possible.
 - The broker is told in the MQTT 5 connection that the tablet takes 64 KB (`MqttLink`), and delivers nothing longer; a broker
@@ -836,7 +837,8 @@ What is built in against misuse. What is still a problem is in [known problems](
   which carry a template then, and from the refusals. It is not in the backup, and can be switched on only after Home Assistant
   has signed once with the current key (`SignatureSetup.required`), at the tablet and on the setup page alike. A new key leaves the switch on.
   Entities sign through a `command_template` (`Discovery`); the answer on `notify/response` carries the tablet's signature.
-  So do the lock, motion and the call (`Keys.SIGNED_STATES`) on `signed/<key>`, but only once a check has succeeded, because an entity that checks shows nothing without
+  So do the answers on `announce/result` and `numbers/result` and the events of alarms, timers and the intercom. The lists of alarms and timers,
+  the lock, motion and the call (`Keys.SIGNED_STATES`) are signed on `signed/<key>`, but only once a check has succeeded, because an entity that checks shows nothing without
   the file. Their entities refuse what is older than a minute or older than the state they have; the time of that is kept as their attribute `signed`,
   as a template has no other memory (`SignatureFile.state`). What the broker kept over a restart of Home Assistant is therefore refused as well, and the tablet signs it anew when `homeassistant/status` says `online`,
   when its clock was set (`HaEntities.announceSoon`), and when anybody but itself says `offline` on `availability` (`HaEntities.confirmSoon`). It also does so every five minutes while it is awake

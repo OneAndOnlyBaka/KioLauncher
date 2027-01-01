@@ -106,9 +106,10 @@ that tablet.
 - **Everybody who may log in to Home Assistant** can have things signed, by using the entities or by writing a
   template. Signatures keep out those who have only the broker; they do not sort Home Assistant's users. The file
   signs for the present moment only, so nobody can take signatures for later along.
-- **Most of what the tablet reports is not signed.** Signed are `notify/response`, the answer to the check and, once a
-  check has succeeded, the entities for the lock, motion and the call. A broker login can still make up everything else
-  towards Home Assistant, such as an alarm, the page shown or the battery, and can write to the unsigned topics
+- **Much of what the tablet reports is not signed.** Signed are `notify/response`, `announce/result`, `numbers/result`, what happens at the
+  intercom, with an alarm or a timer, the answer to the check and, once a check has succeeded, the lists of alarms and timers on
+  `signed/alarms` and `signed/timers` and the entities for the lock, motion and the call. A broker login can still make up everything else
+  towards Home Assistant, such as the settings, the next alarm, the page shown or the battery, and can write to the unsigned topics
   `state/lock`, `state/motion` and `state/call`. Do not let an automation do something that matters on such a state alone.
 - **A signed state can be held back, or shown again for about five minutes, or longer while the tablet sleeps.** `availability` is not signed, so a broker login can
   make the tablet look offline. When it "comes back", Home Assistant no longer knows the time of the last state, and

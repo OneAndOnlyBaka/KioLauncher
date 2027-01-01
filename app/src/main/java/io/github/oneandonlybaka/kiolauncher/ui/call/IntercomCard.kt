@@ -108,7 +108,7 @@ private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<Int
     ) {
         Column(Modifier.padding(cardPadding()), Arrangement.spacedBy(cardSpacing()), Alignment.CenterHorizontally) {
             // In place of the state, so that no button moves under somebody's finger.
-            StateLine(call.partners.firstNotNullOfOrNull { it.note } ?: stateLine(call), muted = call.phase == IntercomPhase.Active && call.muted && !call.held)
+            StateLine(doorNote(call) ?: stateLine(call), muted = call.phase == IntercomPhase.Active && call.muted && !call.held)
             // Everybody who listens has a line, however long the names of the others are.
             val alone = call.partners.size == 1
             for (who in call.partners) {
@@ -140,6 +140,12 @@ private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<Int
             }
         }
     }
+}
+
+/** What Home Assistant says about a door of [call]; with its name where somebody else is on the line too. */
+private fun doorNote(call: IntercomCall): String? {
+    val who = call.partners.firstOrNull { it.note != null } ?: return null
+    return if (call.partners.size == 1) who.note else "${who.name}: ${who.note}"
 }
 
 /** The call behind [call]: who knocks or waits, and what to do about them. */

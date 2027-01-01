@@ -623,7 +623,7 @@ class IntercomCenter(
         if (talk === back) return drop(talk)
         talk.close()
         talk.view = talk.view.copy(
-            partners = talk.view.partners.map { it.copy(actions = emptyList()) }, phase = IntercomPhase.Over, end = reason, media = emptyList(),
+            partners = talk.view.partners.map { it.copy(actions = emptyList(), note = null) }, phase = IntercomPhase.Over, end = reason, media = emptyList(),
         )
         talk.limit.set(OVER_MS) { drop(talk) }
         publish()

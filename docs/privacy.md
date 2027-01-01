@@ -22,7 +22,9 @@ default for ten days.
 **What to do:** tell the people who live with the panel. Switch off what you do not need under
 Settings → Device → "Sensors for Home Assistant"; its values then stay on the tablet. Some things
 go on being sent: the dashboard view, the list of alarms, and an event with the name when a timer or alarm
-starts or ends, or when an alarm goes unanswered for three minutes, which suggests that somebody sleeps on or nobody is home. Exclude those from Home Assistant's `recorder` if you do not want a history. If you
+starts or ends, or when an alarm goes unanswered for three minutes, which suggests that somebody sleeps on or nobody is home.
+With the events comes whether somebody answered an alarm, and with the list when each alarm was last changed and when the last 50 were deleted;
+for an announcement with an `id` the tablet reports whether it was heard. Exclude those from Home Assistant's `recorder` if you do not want a history. If you
 enter a vacation, its first and last day are in the list of alarms on the broker, which tells whoever
 has a broker login when probably nobody is home; switching off the sensor "Alarms paused until" does
 not take them out of that list, and "Next alarm" can hint at the end of it. The

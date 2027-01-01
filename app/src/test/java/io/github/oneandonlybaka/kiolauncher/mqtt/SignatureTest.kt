@@ -3,6 +3,11 @@ package io.github.oneandonlybaka.kiolauncher.mqtt
 
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.ConfigJson
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -139,5 +144,20 @@ class SignatureTest {
         assertTrue("  'kitchen': '$key',\n" in file)
         assertFalse("@" in file)
         assertEquals("{% from 'kiolauncher.jinja' import kio_sign %}{{ kio_sign('kitchen/announce', value) }}", SignatureFile.sign("kitchen/announce"))
+    }
+
+    /** The same file is a test of the integration, so both sides compute the same. */
+    @Test
+    fun bothSidesSignAsTheSharedDataSays() {
+        val data = Json.parseToJsonElement(javaClass.getResource("/shared/signatures.json")!!.readText()).jsonObject
+        fun JsonObject.text(name: String) = getValue(name).jsonPrimitive.content
+        val key = data.text("key")
+        val topic = data.text("topic")
+        for (one in data.getValue("commands").jsonArray.map { it.jsonObject }) {
+            assertEquals(one.text("signature"), Signature.mac(key, topic, one.text("time").toLong(), one.text("text")))
+        }
+        for (one in data.getValue("reports").jsonArray.map { it.jsonObject }) {
+            assertEquals(one.text("sealed"), Signature.sealed(key, topic, one.text("json"), one.text("time").toLong()))
+        }
     }
 }
