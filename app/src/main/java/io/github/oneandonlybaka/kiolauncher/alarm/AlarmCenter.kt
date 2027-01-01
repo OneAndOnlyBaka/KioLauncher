@@ -87,10 +87,21 @@ data class AlarmMarks(val changed: Map<String, Long> = emptyMap(), val deleted: 
     /** [id] was changed at [at], which is known better than by when this tablet heard of it; never later than [now]. */
     fun changedAt(id: String, at: Long, now: Long) = copy(changed = changed + (id to at.coerceIn(0, now)))
 
+    /**
+     * Without anything later than [now]: what somebody did while the clock was ahead would otherwise win over every
+     * change until that time has come. A clock that does not know the time at all, as after a start without a network, says nothing.
+     */
+    fun until(now: Long): AlarmMarks =
+        if (now < CLOCK_KNOWN || (changed.values + deleted.values).none { it > now }) this
+        else AlarmMarks(changed.mapValues { minOf(it.value, now) }, deleted.mapValues { minOf(it.value, now) })
+
     private fun shared(alarm: Alarm) = alarm.copy(tone = "", musicVolume = Alarm.DEFAULT_MUSIC_VOLUME)
 
     companion object {
         private const val MAX_DELETED = 50
+
+        /** The start of 2026, before the first version that keeps these marks. */
+        private const val CLOCK_KNOWN = 1_767_225_600_000L
     }
 }
 
@@ -193,6 +204,7 @@ class AlarmCenter(
     @Synchronized
     fun check() {
         val nowMillis = clock()
+        marks = marks.until(nowMillis)
         // In moments, not in clock times: those jump when summer time begins or ends, see [AlarmSchedule.next].
         val now = Instant.ofEpochMilli(nowMillis)
         val from = Instant.ofEpochMilli(checkedUntil)
@@ -322,14 +334,19 @@ class AlarmCenter(
         schedule()
     }
 
-    /** Adds the alarm or replaces the one with the same id. Returns false if there are too many. */
+    /**
+     * Adds the alarm or replaces the one with the same id. Returns false if there are too many. [changed] is when
+     * somebody made the change, if that was not just now.
+     */
     @Synchronized
-    fun upsert(alarm: Alarm): Boolean {
+    fun upsert(alarm: Alarm, changed: Long? = null): Boolean {
         check()
         val list = _alarms.value
         val index = list.indexOfFirst { it.id == alarm.id }
         if (index < 0 && list.size >= Alarm.MAX_ALARMS) return false
-        put((if (index < 0) list + alarm else list.toMutableList().also { it[index] = alarm }).sortedWith(BY_TIME))
+        put((if (index < 0) list + alarm else list.toMutableList().also { it[index] = alarm }).sortedWith(BY_TIME)) { now ->
+            if (changed == null) this else changedAt(alarm.id, changed, now)
+        }
         snoozed = snoozed - alarm.id
         returns = returns - alarm.id
         save()
@@ -388,10 +405,11 @@ class AlarmCenter(
     }
 
     /** Leaves out the next occurrence of a repeating alarm, or takes that back. */
-    fun skipNext(id: String, skip: Boolean) = edit(id) { alarm ->
+    fun skipNext(id: String, skip: Boolean) = edit(id) { skipping(it, skip) }
+
+    private fun skipping(alarm: Alarm, skip: Boolean) =
         if (!skip) alarm.copy(skip = null)
         else alarm.copy(skip = AlarmSchedule.next(alarm.copy(enabled = true, skip = null), Instant.ofEpochMilli(clock()), zone)?.toLocalDate())
-    }
 
     /** The repeating alarms [ids] stay silent during [pause], and no others do. */
     @Synchronized
@@ -402,9 +420,10 @@ class AlarmCenter(
         schedule()
     }
 
-    /** Takes [list] over as changed by somebody just now. */
-    private fun put(list: List<Alarm>) {
-        marks = marks.after(_alarms.value, list, clock())
+    /** Takes [list] over as changed by somebody just now, unless [corrected] knows better. All before anybody hears of it. */
+    private fun put(list: List<Alarm>, corrected: AlarmMarks.(now: Long) -> AlarmMarks = { this }) {
+        val now = clock()
+        marks = marks.after(_alarms.value, list, now).corrected(now)
         _alarms.value = list
     }
 
@@ -435,21 +454,20 @@ class AlarmCenter(
             return emptyList()
         }
         val changed = (json["changed"] as? JsonPrimitive)?.longOrNull
-        // Somebody has changed it here while the older state was on its way. This tablet reports its own, which counts.
-        if (changed != null && id != null && changed < (marks.changed[id] ?: changed)) return emptyList()
+        // Taken for a change of just now it would win over a later one.
+        if (changed == null && "changed" in json) return listOf("changed: expected a time in milliseconds")
+        check()
+        // Somebody has changed or deleted it here while the older state was on its way. This tablet reports its own, which counts.
+        if (changed != null && id != null && (changed < (marks.changed[id] ?: changed) || changed <= (marks.deleted[id] ?: -1))) return emptyList()
         val skip = (json["skip_next"] as? JsonPrimitive)?.booleanOrNull
         val base = _alarms.value.firstOrNull { it.id == id }
         val result = AlarmJson.merge(base, JsonObject(json - "skip_next" - "changed"))
         val merged = result.alarm ?: return result.errors
         // Decided here and not in [AlarmJson]: the stored alarms and a backup are read with it too, and may name a file.
         val toneAllowed = RemoteTone.allowed(merged.tone, stored = base?.tone.orEmpty())
-        val alarm = if (toneAllowed) merged else merged.copy(tone = base?.tone.orEmpty())
-        if (!upsert(alarm)) return listOf("too many alarms")
-        if (skip != null) skipNext(alarm.id, skip)
-        if (changed != null) {
-            marks = marks.changedAt(alarm.id, changed, clock())
-            save()
-        }
+        val sounding = if (toneAllowed) merged else merged.copy(tone = base?.tone.orEmpty())
+        val alarm = if (skip == null) sounding else skipping(sounding, skip)
+        if (!upsert(alarm, changed)) return listOf("too many alarms")
         return if (toneAllowed) result.errors else result.errors + "tone: only a sound of the tablet's own, see the alarm's sound in Home Assistant"
     }
 
@@ -502,7 +520,7 @@ class AlarmCenter(
         val json = runCatching { Json.parseToJsonElement(file.readText()) as? JsonObject }.getOrNull() ?: return
         _alarms.value = (json["alarms"] as? JsonArray)?.let { AlarmJson.decodeList(it.toString()) }.orEmpty()
         snoozed = times(json["snoozed"])
-        marks = AlarmMarks(times(json["changed"]), times(json["deleted"]))
+        marks = AlarmMarks(times(json["changed"]), times(json["deleted"])).until(clock())
         // Never look back further than a day, and never into the future (clock was set back).
         val stored = (json["checked_until"] as? JsonPrimitive)?.longOrNull ?: clock()
         checkedUntil = stored.coerceIn(clock() - LOOK_BACK_MS, clock())

@@ -542,6 +542,57 @@ class AlarmCenterTest {
     }
 
     @Test
+    fun `whoever hears of a change handed on finds its own time, also with a day left out`() {
+        val seen = mutableListOf<Long?>()
+        val job = scope.launch(Dispatchers.Unconfined) { center.alarms.collect { seen += center.marks.changed["a"] } }
+        center.handleSet("""{"id":"a","time":"06:30","days":["tue"],"skip_next":true,"changed":5}""")
+        assertEquals(listOf(null, 5L), seen)
+        assertEquals(LocalDate.of(2027, 6, 1), center.alarms.value.single().skip)
+        job.cancel()
+    }
+
+    @Test
+    fun `an older state does not bring a deleted alarm back, a later one does`() {
+        center.upsert(alarm("a", 6, 30))
+        center.delete("a")
+        val deleted = now()
+        assertEquals(emptyList<String>(), center.handleSet("""{"id":"a","time":"06:30","changed":$deleted}"""))
+        assertEquals(AlarmMarks(emptyMap(), mapOf("a" to deleted)), center.marks)
+        assertTrue(center.alarms.value.isEmpty())
+        offset += 1_000
+        center.handleSet("""{"id":"a","time":"06:30","changed":${now()}}""")
+        assertEquals(1, center.alarms.value.size)
+    }
+
+    @Test
+    fun `a time that is none is refused`() {
+        for (bad in listOf("\"soon\"", "null", "{}")) {
+            assertEquals(listOf("changed: expected a time in milliseconds"), center.handleSet("""{"id":"a","time":"06:30","changed":$bad}"""))
+        }
+        assertTrue(center.alarms.value.isEmpty())
+    }
+
+    @Test
+    fun `what was done while the clock was ahead does not win for ever`() {
+        val right = now()
+        offset += 3 * 3_600_000L
+        center.upsert(alarm("a", 6, 30))
+        center.upsert(alarm("b", 6, 30))
+        center.delete("b")
+        offset = right + 1_000 - scope.currentTime
+        // After a start, and without one.
+        assertEquals(AlarmMarks(mapOf("a" to now()), mapOf("b" to now())), center().marks)
+        center.check()
+        assertEquals(AlarmMarks(mapOf("a" to now()), mapOf("b" to now())), center.marks)
+        offset += 1_000
+        center.handleSet("""{"id":"a","time":"07:10","changed":${now()}}""")
+        assertEquals(10, center.alarms.value.single().minute)
+        // A tablet that does not know the time yet must not forget when things were.
+        val marks = center.marks
+        assertEquals(marks, marks.until(1_000))
+    }
+
+    @Test
     fun `snooze for one alarm leaves another alone, and it is said whether somebody answered`() {
         center.upsert(alarm("a", 6, 30))
         clockTo("2027-06-01T06:30")
