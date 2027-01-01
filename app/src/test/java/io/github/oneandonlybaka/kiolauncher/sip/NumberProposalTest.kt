@@ -62,6 +62,27 @@ class NumberProposalTest {
     }
 
     @Test
+    fun codesStayWithTheNumbersTheyWereEnteredFor() {
+        fun moves(door: String, at: Config = config) = parse("""{"id":"a","doors":[{$door}]}""")!!.movesCodes(at)
+        assertTrue(moves(""""slot":1,"name":"Street","number":"22","call":"" """))
+        assertTrue("another number to call is enough", moves(""""slot":1,"name":"Street","number":"20","call":"66" """))
+        assertTrue(moves(""""slot":3,"name":"Garden","number":"20","call":"" """))
+        assertFalse(moves(""""slot":1,"name":"Front","number":"20","call":"" """))
+        assertFalse(moves(""""slot":2,"name":"Yard","number":"24","call":"" """))
+        // Without codes there is nothing to give away; without a number every caller could have had them.
+        assertFalse(moves(""""slot":1,"name":"Street","number":"22","call":"" """, config.copy(sipDoorButtons = emptyList())))
+        assertFalse(moves(""""slot":1,"name":"Street","number":"22","call":"" """, config.copy(sipDoorNumber = "")))
+    }
+
+    @Test
+    fun aDoorWithoutNumbersOnlyGetsAnotherName() {
+        val proposal = parse("""{"id":"a","doors":[{"slot":1,"name":"Front"}]}""")!!
+        assertEquals(config.copy(sipDoorName = "Front"), proposal.appliedTo(config))
+        assertEquals(listOf(Change("Front", true, "Street · 20", "Front · 20")), proposal.changes(config))
+        assertFalse(proposal.impossible(config))
+    }
+
+    @Test
     fun nothingButNamesAndNumbersGetsThrough() {
         assertNotNull(parse("""{"id":"a"}"""))
         val door = """"name":"D","number":"1","call":"""""

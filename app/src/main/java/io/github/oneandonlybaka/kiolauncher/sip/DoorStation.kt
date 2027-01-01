@@ -72,7 +72,7 @@ data class DoorStation(
         /**
          * The button Home Assistant asks for: called [button], or the first there is, at the door called [door] or at any.
          * The door that is spoken with goes first. While somebody is on the line only their own door can be opened:
-         * the keys go into that call, and at another door they may mean something else.
+         * the keys go into that call, and at another door they may mean something else,
          * and to somebody else they would give the code away.
          */
         fun press(doors: List<DoorStation>, call: PhoneCall?, door: String?, button: String?): Press? {

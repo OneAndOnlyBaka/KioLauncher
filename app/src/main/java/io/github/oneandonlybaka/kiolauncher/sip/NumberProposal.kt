@@ -28,13 +28,15 @@ import kotlinx.serialization.json.put
  * @param doors name and numbers of the doors they name; the others stay as they are.
  */
 data class NumberProposal(val id: String, val targets: List<String>?, val doors: List<Door>) {
-    data class Door(val slot: Int, val name: String, val number: String, val call: String)
+    /** Without numbers it is a new name for the door that has this place, whatever its numbers are. */
+    data class Door(val slot: Int, val name: String, val number: String? = null, val call: String? = null)
 
     /** One line of what would be different: a name with its number before and after; null where there is none. */
     data class Change(val name: String, val door: Boolean, val before: String?, val after: String?)
 
     fun appliedTo(config: Config): Config = doors.fold(if (targets == null) config else config.copy(sipTargets = targets)) { now, door ->
-        now.withDoor(now.door(door.slot).copy(name = door.name, number = door.number, call = door.call))
+        val old = now.door(door.slot)
+        now.withDoor(old.copy(name = door.name, number = door.number ?: old.number, call = door.call ?: old.call))
     }
 
     /**
@@ -45,6 +47,19 @@ data class NumberProposal(val id: String, val targets: List<String>?, val doors:
         val door = appliedTo(config).door(1)
         return door.dial.isEmpty() && config.door(1).dial.isNotEmpty() && (door.buttons.isNotEmpty() || door.camera.isNotEmpty())
     }
+
+    /**
+     * The codes of a door were entered for its numbers. With others they would go to somebody else at the next touch of
+     * the button, and who proposes cannot be sure of what the tablet has: it reads that without a signature.
+     */
+    fun movesCodes(config: Config): Boolean = doors.any { door ->
+        val old = config.door(door.slot)
+        val new = appliedTo(config).door(door.slot)
+        old.buttons.isNotEmpty() && (old.number + old.call).isNotEmpty() && (old.number != new.number || old.call != new.call)
+    }
+
+    /** Whether nobody is to be asked at all. */
+    fun impossible(config: Config) = opensToAll(config) || movesCodes(config)
 
     /** Everything that accepting this would change in [config], so that nothing is accepted unseen. */
     fun changes(config: Config): List<Change> {
@@ -72,8 +87,8 @@ data class NumberProposal(val id: String, val targets: List<String>?, val doors:
         private const val MAX_ID = 64
 
         /**
-         * `{"id":"…","targets":["Name=Number"],"doors":[{"slot":1,"name":"…","number":"…","call":"…"}]}`; with neither
-         * list it takes back what was proposed. Null if anything in it cannot be used.
+         * `{"id":"…","targets":["Name=Number"],"doors":[{"slot":1,"name":"…","number":"…","call":"…"}]}`; a door without
+         * both numbers keeps those it has. With neither list it takes back what was proposed. Null if anything in it cannot be used.
          */
         fun parse(payload: String): NumberProposal? {
             if (payload.length > MAX_LENGTH) return null
@@ -91,14 +106,15 @@ data class NumberProposal(val id: String, val targets: List<String>?, val doors:
             lines.all { it.length <= ConfigJson.MAX_CALL_TARGET_LENGTH } && CallTarget.parse(lines).let { it.size == lines.size && it.distinct().size == it.size }
 
         private fun door(value: JsonElement): Door? {
-            val fields = (value as? JsonObject)?.takeIf { it.keys == DOOR_FIELDS } ?: return null
+            val fields = (value as? JsonObject)?.takeIf { it.keys == DOOR_FIELDS || it.keys == NAME_FIELDS } ?: return null
             // Stricter than at the tablet: nobody types this one in, and a number is only good if it can be called.
             fun number(key: String) = fields[key].textOrNull()?.takeIf { it.isEmpty() || CallCommand.dialable(it) }
+            val named = fields.keys == NAME_FIELDS
             return Door(
                 slot = (fields["slot"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in 1..DoorStation.MAX } ?: return null,
                 name = fields["name"].textOrNull()?.trim()?.takeIf { DoorStation.nameValid(it) && plain(it) } ?: return null,
-                number = number("number") ?: return null,
-                call = number("call") ?: return null,
+                number = if (named) null else number("number") ?: return null,
+                call = if (named) null else number("call") ?: return null,
             )
         }
 
@@ -111,6 +127,7 @@ data class NumberProposal(val id: String, val targets: List<String>?, val doors:
         private val HIDDEN = setOf(CharCategory.FORMAT, CharCategory.LINE_SEPARATOR, CharCategory.PARAGRAPH_SEPARATOR, CharCategory.SURROGATE, CharCategory.PRIVATE_USE, CharCategory.UNASSIGNED)
         private val FIELDS = setOf("id", "targets", "doors")
         private val DOOR_FIELDS = setOf("slot", "name", "number", "call")
+        private val NAME_FIELDS = setOf("slot", "name")
     }
 }
 
@@ -121,7 +138,7 @@ enum class ProposalResult(val id: String) {
     /** The tablet has these numbers already. */
     Unchanged("unchanged"),
 
-    /** It would make every caller the door, see [NumberProposal.opensToAll]. Nobody was asked. */
+    /** See [NumberProposal.impossible]. Nobody was asked. */
     Impossible("impossible"),
 }
 
@@ -139,7 +156,7 @@ class NumberProposals(private val settings: Settings, private val scope: Corouti
         scope.launch {
             val config = settings.config.first()
             val answer = when {
-                proposal.opensToAll(config) -> ProposalResult.Impossible
+                proposal.impossible(config) -> ProposalResult.Impossible
                 proposal.changes(config).isEmpty() -> ProposalResult.Unchanged
                 else -> null
             }
@@ -163,7 +180,7 @@ class NumberProposals(private val settings: Settings, private val scope: Corouti
         scope.launch {
             var asShown = false
             settings.update { now ->
-                asShown = seen.changes(now) == shown && !seen.opensToAll(now)
+                asShown = seen.changes(now) == shown && !seen.impossible(now)
                 if (asShown) seen.appliedTo(now) else now
             }
             if (asShown) report(seen, ProposalResult.Accepted) else look(seen, mine)

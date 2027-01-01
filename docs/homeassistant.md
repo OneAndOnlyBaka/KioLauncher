@@ -1027,10 +1027,11 @@ there touches **Accept**, with the pattern where the lock is on. `numbers/propos
 {"id": "directory-7", "targets": ["Office=30"], "doors": [{"slot": 1, "name": "Street", "number": "20", "call": ""}]}
 ```
 
-`targets` is the whole list of whom to call; without it the list stays. `doors` names places from 1 to 6, each with all four fields; the others stay.
+`targets` is the whole list of whom to call; without it the list stays. `doors` names places from 1 to 6, with all four fields, or with `slot` and `name` only for a door that keeps its numbers; the others stay.
 Codes and cameras cannot be proposed. The last proposal counts, and one with neither list takes it back. It does not survive a restart of the launcher. The answer comes signed on `numbers/result`:
-`{"id":"directory-7","result":"accepted"}`, or `refused`, `unchanged` (the tablet has these numbers already) or `impossible`: it would have left
-the first door without a number, and so taken every caller for the door.
+`{"id":"directory-7","result":"accepted"}`, or `refused`, `unchanged` (the tablet has these numbers already) or `impossible`, without asking anybody: it would have left
+the first door without a number, and so taken every caller for the door, or it would have given other numbers to a door with buttons. Their codes were
+entered for the numbers it has; change those at the tablet.
 
 ## Intercom
 
