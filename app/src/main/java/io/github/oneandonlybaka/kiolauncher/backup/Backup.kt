@@ -58,10 +58,11 @@ enum class Forgotten(
 
         /**
          * What has to go when the form at the tablet, which took [before] to be stored, writes [form] over [stored]. A
-         * server changed in the form keeps its password: whoever is there sees both. The camera at a door does not.
+         * server changed in the form keeps its password: whoever is there sees both. The camera at a door does not, and
+         * neither does a password that was stored for a third server in the meantime, which the form never showed.
          */
         fun byForm(before: Config, stored: Config, form: Config): Set<Forgotten> =
-            between(stored, form) - between(before, form).filterNot { it in DOORS }.toSet()
+            between(stored, form) - (between(before, form) - between(before, stored)).filterNot { it in DOORS }.toSet()
 
         /** The same broker, reached no less protected than before. */
         fun sameBroker(before: Config, after: Config): Boolean =
