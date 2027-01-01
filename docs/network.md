@@ -20,7 +20,7 @@ What a firewall between the two has to let through. Answers to a connection alwa
 | Telephone system | Tablet | UDP, ports that change | Sound, and with UDP incoming calls | During a call |
 | Tablet | Music Assistant | TCP 3483 and 8098 | Music with Squeezelite | While that app runs |
 | Tablet | DNS server | UDP and TCP 53 | Names | Always |
-| Tablet | Time server | UDP 123 | The time. If a clock is more than a few minutes wrong, signed commands are refused | Always |
+| Tablet | Time server | UDP 123 | The time. If a clock is more than a minute wrong, signed commands are refused | Always |
 
 - The tablet calls Home Assistant and the broker, never the other way round, except while it is set up.
 - The port of the setup page is always 8765. If another app on the tablet uses it, the tablet says so.
@@ -41,7 +41,7 @@ find something missing, please [say so](https://github.com/OneAndOnlyBaka/KioLau
 
 - Publish TCP 8123 and TCP and UDP 18555, or use the network of the host.
 - Tablets are found by themselves only with the network of the host (`network_mode: host`). Otherwise type in the address.
-- Publish the port of the broker, 8883.
+- Publish the port of the broker, 8883 (1883 while it is not encrypted).
 - If the live picture of a camera comes late or a door stays silent, Home Assistant probably offers an address that exists only
   among the containers. The network of the host solves that, or the address of the computer under `candidates` in
   [go2rtc](https://github.com/AlexxIT/go2rtc#module-webrtc).
@@ -61,7 +61,7 @@ Then create these policies, in this order, under **Settings → Policy Engine �
 
 | | Name | Source | Destination | Port | Action |
 |---|---|---|---|---|---|
-| 1 | Tablets to broker | IoT, `Tablets` | Server, `<address of the broker>` | TCP 8883 | Allow |
+| 1 | Tablets to broker | IoT, `Tablets` | Server, `<address of the broker>` | TCP 8883 (1883 while it is not encrypted) | Allow |
 | 2 | Tablets to Home Assistant | IoT, `Tablets` | Server, `<address of Home Assistant>` | TCP 8123 (or 80, see above) | Allow |
 | 3 | Tablets to live pictures | IoT, `Tablets` | Server, `<address of Home Assistant>` | TCP and UDP 18555 | Allow |
 | 4 | Assistant to tablets | Server, `<address of Home Assistant>` | IoT, `Tablets` | TCP 8765 | Allow; pause it after setting up |
@@ -86,7 +86,7 @@ This example was written from the documentation and guides of others, and **not 
 | What happens | Probably blocked |
 |---|---|
 | The assistant does not reach the tablet | Home Assistant → tablet, TCP 8765. Is the page still on? It goes off after ten minutes |
-| "Connection refused" or no answer from the broker | Tablet → broker, TCP 8883 |
+| "Connection refused" or no answer from the broker | Tablet → broker, TCP 8883 (or 1883) |
 | The dashboard stays empty, the assistant is silent | Tablet → Home Assistant, TCP 8123 (or 80, see above) |
 | Cameras come seconds late, "No sound from here" at a door | Tablet → Home Assistant, TCP and UDP 18555 |
 | A call between tablets is connected, but nobody hears anything | UDP between the tablets, or Client Device Isolation |

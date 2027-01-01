@@ -131,13 +131,15 @@ The [KioLauncher integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher) 
 
 1. **In Home Assistant**, [add the integration from the Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=OneAndOnlyBaka&repository=ha-KioLauncher&category=integration), install it and start Home Assistant again.
 2. **At the tablet**, touch **Connect with Home Assistant**. It is on the first screen, later under **Settings → Connection**.
-   The tablet shows an address and a code of twelve characters.
-3. **In Home Assistant**, open **Settings → Devices & services**. In the same network the tablet is waiting there already; otherwise choose
+   The tablet shows an address and a code of twelve characters. On Android 17 and later it asks once whether the launcher may reach devices in the local
+   network: allow it, without it every connection times out.
+3. **In Home Assistant**, open **Settings → Devices & services**. In the same network the tablet is usually waiting there already; otherwise, and with Home Assistant in
+   a container without the network of the host, choose
    **Add integration → KioLauncher** and type in the address. Enter the code and follow the questions.
 
 The assistant enters the broker and the addresses at the tablet, gives it a user of its own, sets up encryption and signed commands, tries
 everything and switches the setup page off again. If your broker does not encrypt yet, it makes the certificate and shows you the
-lines to add. From the second tablet on, most of it is filled in already.
+lines to add; once the code is entered, there is half an hour for that. From the second tablet on, most of it is filled in already.
 
 If a firewall stands between the tablet and Home Assistant, see [Network and firewall](network.md).
 
