@@ -53,6 +53,9 @@
         </intent>
         <!-- Optional companion: the Squeezelite player app from F-Droid -->
         <package android:name="org.lyrion.squeezelite" />
+        <!-- Optional companion: Obtainium, from its release page or from F-Droid, which installs updates -->
+        <package android:name="dev.imranr.obtainium" />
+        <package android:name="dev.imranr.obtainium.fdroid" />
         <!-- Optional companion: the telephone app of KioLauncher itself -->
         <package android:name="io.github.oneandonlybaka.kiolauncher.phone" />
     </queries>

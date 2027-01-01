@@ -578,7 +578,7 @@ flowchart LR
 | 12 | [Backup and key file](#12-files) | Nobody: a file, where somebody saves it | The backup with a password; the key file none | When somebody saves it | – |
 
 The only ports the tablet itself **listens** on are those of the setup page and of its announcement (mDNS, UDP 5353) while it is on, one of the telephone while it signs in
-over UDP, and those of a conversation while it lasts. The launcher does **not** look for updates; Obtainium does, if you use it.
+over UDP, and those of a conversation while it lasts. The launcher does **not** look for updates; Obtainium does, if you use it, and a button in the settings opens it (`Obtainium`).
 
 ### 1 Commands and states (MQTT)
 

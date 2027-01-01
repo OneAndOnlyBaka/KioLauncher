@@ -57,6 +57,8 @@ Everything still works without the integration, over MQTT as before.
 - **The voice assistant knows which room it is in:** Home Assistant is told which device was spoken to.
 - **Snooze for as long as you say:** Home Assistant can send the number of minutes along.
 - **Why a display stays on** is reported to Home Assistant, when the accessibility service it needs is off.
+- **Look for updates** under Settings → Device opens the launcher's page in Obtainium, if that is installed. The links that add the apps to Obtainium
+  also name the key they are signed with, so that it refuses anything signed with another.
 - **An interface for programs** to set a tablet up, described with [OpenAPI](docs/openapi/setup-v1.yaml).
 
 ### Changed

@@ -534,7 +534,7 @@ keeps its stored value until it is.
 | **Lock** | Set, change or remove the pattern and the password for a forgotten pattern, and switch the lock on; whether locking leads to the start page (off by default); what stays allowed while locked: showing timers, using the assistant, answering calls (only while the phone app is installed or the intercom is on; on by default); whether Home Assistant may unlock (off by default) |
 | **Voice and sound** | Voice assistant, wake word and who listens for it, echo cancellation; music player (Squeezelite) and the tablet's player entity; sound for timers; [intercom through Home Assistant](#intercom-through-home-assistant) (off by default) |
 | **Telephone (SIP)** | Only while KioLauncher Phone is installed. Account and transport; with TLS, trusting a certificate the telephone system made itself; door intercom, its buttons and the [camera at the door](#the-camera-at-the-door); numbers to call; whether Home Assistant may start and answer calls (off by default, because both open the microphone) |
-| **Device** | Which level of rights is active and what is missing, with links to the Android pages; other apps' notifications; pausing videos when leaving their app (on by default); which sensors are reported to Home Assistant; motion detection by camera; [backup](#backup-and-moving-to-another-tablet); version and licences |
+| **Device** | Which level of rights is active and what is missing, with links to the Android pages; other apps' notifications; pausing videos when leaving their app (on by default); which sensors are reported to Home Assistant; motion detection by camera; [backup](#backup-and-moving-to-another-tablet); version and licences; **Look for updates**, while [Obtainium](quickstart.md#with-obtainium) is installed |
 
 Nearly all of these can also be set from Home Assistant, as single entities or as JSON for several
 tablets at once. Passwords, the token, the pattern, the choice of the photos, the address of Home Assistant, the number and
@@ -683,6 +683,7 @@ speakers. Corrections are welcome.
 | The display does not go off, the lock does not hold | Settings → Device: the accessibility service may have been switched off, which some systems do after an update |
 | Android's own lock screen appears | Set the system's screen lock to "None" |
 | Cards do not appear over other apps | "Display over other apps" is not allowed |
+| "Look for updates" opens Obtainium, which does not find the app | The launcher has not been added there yet. Use the link in the [quickstart](quickstart.md#with-obtainium) |
 | After an update the tablet shows the home screen it came with | Press Home. The launcher comes back by itself if "Display over other apps" is allowed or the accessibility service is on |
 | The dashboard is stuck or on the wrong page | On the dashboard page, swipe down from the top edge and tap **Reload dashboard**. It starts over at the address in the settings and stays signed in. The Reload dashboard button in Home Assistant does the same, but keeps to the page Home Assistant asked for last |
 | Home Assistant shows a red error box, and names such as `media_browser` in its menu | The address has a user name and password in it (`https://user:word@…`), with which Home Assistant's page does not work. Enter it without them |

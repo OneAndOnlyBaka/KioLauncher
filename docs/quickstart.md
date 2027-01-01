@@ -25,20 +25,30 @@ about updates. Installing both apps this way has been tried on one tablet (Andro
 device with Android 11, and an update of both apps on two tablets.
 
 1. Install Obtainium on the tablet, from its GitHub page or from F-Droid.
-2. Open this page on the tablet and touch [Add the launcher to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%7D%22%7D). Obtainium asks whether to import the app: touch **Continue**.
+2. Open this page on the tablet and touch [Add the launcher to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%2C%5C%22allowedSigningCertHashes%5C%22%3A%5C%22A67DF63BB00EB67E43684E0828CE52F4A6A9B42F383500CB62A7C8DA31C041DD%5C%22%7D%22%7D). Obtainium asks whether to import the app: touch **Continue**.
 3. Open the new entry and touch **Install**. The first time, Android asks whether Obtainium may install apps: allow it, go back, and
    confirm the installation. Stay in Obtainium until Android has asked; if the question gets lost behind another app, the
    installation waits for ever. Then stop Obtainium in Android's app settings, open it again and touch **Install** once more.
    Then go on with "Without a computer" below.
-4. Only if you want the telephone: do the same with [Add the phone app to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%7D%22%7D).
+4. Only if you want the telephone: do the same with [Add the phone app to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%2C%5C%22allowedSigningCertHashes%5C%22%3A%5C%22A67DF63BB00EB67E43684E0828CE52F4A6A9B42F383500CB62A7C8DA31C041DD%5C%22%7D%22%7D).
 
-The links have been tried up to the point where Obtainium offers the right APK, not with an installation. They lead over a page of the
+The links lead over a page of the
 Obtainium project, which has statistics and advertising of its own. To do without them, add the app by hand:
 
 1. Touch **Add app** and enter `https://github.com/OneAndOnlyBaka/KioLauncher` as the app source URL.
 2. A release holds two apps. Scroll down to **Filter links by regex** and enter `KioLauncher-v` for the launcher or
    `KioLauncher-Phone` for the phone app.
 3. Scroll up again and touch the plus sign beside the address. Obtainium downloads the app once to recognise it, which takes a moment.
+
+**Updates.** Obtainium tells you when there is one. Or touch **Look for updates** under Settings → Device in the launcher, which is there
+while Obtainium is installed and opens the launcher's page in it. Then touch **Update** and confirm. Obtainium can update many apps
+by itself in the background, but hardly this one: on Android 11 it needs a touch for every app, and on Android 14 and later Obtainium
+1.7.6 waits until an app is not in use, which a launcher nearly always is. That is what its source says; it has not been tried.
+
+The links above tell Obtainium which key the apps are signed with, so that it refuses a file signed with another one, at the first installation
+too. Tried with Obtainium 1.7.5 on one tablet: with a wrong fingerprint it refused the update, with the right one it went on to Android's question.
+If you added the apps by hand or with an older link, open the link again and confirm, which replaces what you set for the app there, or enter the
+[fingerprint](#is-it-the-real-one) in Obtainium under **Expected signing certificate hashes**.
 
 Update both apps together: the launcher works only with a phone app signed with the same key. An app you built
 yourself has another key than the release, so Android refuses the update. Save a
@@ -55,13 +65,13 @@ are tried less than a release.
   Obtainium does not see the builds at all.
 - **Every build:** open the app in Obtainium, touch the pencil (the gear opens Android's page
   about the app), switch on **Include prereleases** and go back with the arrow, which saves it. Leave "Fallback to older releases" on. Obtainium then offers whatever was published last, build or release.
-  New: [launcher with every build](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D),
-  [phone app with every build](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D).
+  New: [launcher with every build](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%2C%5C%22allowedSigningCertHashes%5C%22%3A%5C%22A67DF63BB00EB67E43684E0828CE52F4A6A9B42F383500CB62A7C8DA31C041DD%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D),
+  [phone app with every build](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%2C%5C%22allowedSigningCertHashes%5C%22%3A%5C%22A67DF63BB00EB67E43684E0828CE52F4A6A9B42F383500CB62A7C8DA31C041DD%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D).
 - **Bug builds, but no feature builds:** switch on **Include prereleases** and enter
   `^KioLauncher v\d+\.\d+\.\d+(-bug\.\d+)?$` under **Filter release titles by regex**. The expression lets
   the releases and the bug builds through; with `feature` in place of `bug` it is the other way round.
-  New: [launcher with bug builds](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EKioLauncher%20v%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%28-bug%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%29%3F%24%5C%22%7D%22%7D),
-  [phone app with bug builds](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EKioLauncher%20v%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%28-bug%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%29%3F%24%5C%22%7D%22%7D).
+  New: [launcher with bug builds](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-v%5C%22%2C%5C%22allowedSigningCertHashes%5C%22%3A%5C%22A67DF63BB00EB67E43684E0828CE52F4A6A9B42F383500CB62A7C8DA31C041DD%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EKioLauncher%20v%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%28-bug%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%29%3F%24%5C%22%7D%22%7D),
+  [phone app with bug builds](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.oneandonlybaka.kiolauncher.phone%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOneAndOnlyBaka%2FKioLauncher%22%2C%22author%22%3A%22OneAndOnlyBaka%22%2C%22name%22%3A%22KioLauncher%20Phone%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22KioLauncher-Phone%5C%22%2C%5C%22allowedSigningCertHashes%5C%22%3A%5C%22A67DF63BB00EB67E43684E0828CE52F4A6A9B42F383500CB62A7C8DA31C041DD%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EKioLauncher%20v%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%28-bug%5C%5C%5C%5C.%5C%5C%5C%5Cd%2B%29%3F%24%5C%22%7D%22%7D).
 
 Set the launcher and the phone app the same way, and update both together.
 
@@ -69,7 +79,7 @@ Obtainium goes by what was published last, not by the higher number: after a rel
 it is not offered. Going back to an older version is not possible without uninstalling, which Android demands: save a
 [backup](user-guide.md#backup-and-moving-to-another-tablet) first.
 
-This has been tried on one tablet with Obtainium 1.7.5: the launcher's links for releases, every build and bug builds each offered the right version,
+This has been tried on one tablet with Obtainium 1.7.5, with links that did not name the key yet: the launcher's links for releases, every build and bug builds each offered the right version,
 and the links for bug builds updated both apps from one build to the next. The expression with
 `feature`, entered by hand, updated both apps on another tablet from one feature build to the next, and settings,
 permissions and the telephone's account were kept. The phone app's other links have not been tried.

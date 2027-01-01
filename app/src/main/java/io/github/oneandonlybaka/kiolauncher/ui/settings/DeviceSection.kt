@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.device.AppNotifications
 import io.github.oneandonlybaka.kiolauncher.device.ControlTier
+import io.github.oneandonlybaka.kiolauncher.device.Obtainium
 import io.github.oneandonlybaka.kiolauncher.ui.about.BuildConfigVersion
 import io.github.oneandonlybaka.kiolauncher.ui.home.DeviceStatus
 
@@ -58,8 +59,14 @@ internal fun DeviceSection(
     backup()
 
     SectionTitle(stringResource(R.string.about))
-    Hint(stringResource(R.string.about_hint, BuildConfigVersion.name(LocalContext.current)))
-    OutlinedButton(onClick = { form.showLicenses = true }) { Text(stringResource(R.string.licenses)) }
+    val context = LocalContext.current
+    Hint(stringResource(R.string.about_hint, BuildConfigVersion.name(context)))
+    val updates = Obtainium.isInstalled(context)
+    if (updates) Hint(stringResource(R.string.updates_hint))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (updates) OutlinedButton(onClick = { Obtainium.open(context) }) { Text(stringResource(R.string.updates_open)) }
+        OutlinedButton(onClick = { form.showLicenses = true }) { Text(stringResource(R.string.licenses)) }
+    }
 }
 
 @Composable

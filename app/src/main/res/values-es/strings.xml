@@ -310,6 +310,8 @@
     <string name="sensors_hint">Lo que la tableta comunica a Home Assistant. Los sensores desactivados desaparecen allí; los nombres son los de las entidades.</string>
     <string name="about">Acerca de KioLauncher</string>
     <string name="about_hint">Versión %1$s. Software libre bajo la GNU General Public License, versión 3 o posterior; sin ninguna garantía. Código fuente: github.com/OneAndOnlyBaka/KioLauncher</string>
+    <string name="updates_hint">Las actualizaciones llegan a través de Obtainium. Instálalas allí con un toque; el launcher se cierra un momento y vuelve.</string>
+    <string name="updates_open">Buscar actualizaciones</string>
     <string name="licenses">Licencias de código abierto</string>
     <string name="licenses_own">KioLauncher se distribuye bajo la GNU General Public License, versión 3 o posterior. Los textos completos de las licencias:</string>
     <string name="licenses_libraries">Bibliotecas incluidas y sus licencias:</string>
