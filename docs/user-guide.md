@@ -651,7 +651,7 @@ speakers. Corrections are welcome.
   four at once for a minute, and in an emulator (Android 11) over HLS and as single pictures, all through Home Assistant. The camera at the door was tried
   over RTSP on both, and over HTTP, single pictures and MJPEG, in the emulator only, with programs that stand in for a camera.
 - The **intercom through Home Assistant** has been tried on one tablet (Android 17) and in an emulator (Android 11), with programs that stand in for the doorbell and
-  for other panels, up to four in one conversation, and between a Fire HD 10 and the emulator with sound in both directions; not with a real doorbell, and not between two real tablets. How well one understands each other in a real room
+  for other panels, up to four in one conversation, and between a Fire HD 10 and two emulators with sound in both directions, also joined (the two emulators cannot reach each other, so not between those); not with a real doorbell, and not between two real tablets. How well one understands each other in a real room
   has not been judged by people. There is no picture between panels. It needs an ARM processor.
 - There is **no video in the SIP call** itself, no call transfer, no conference. If the person you speak
   with tells the tablet to call somebody else (a SIP transfer), it does not; you stay with that person until they hang up.
