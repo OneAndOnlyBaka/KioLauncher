@@ -12,7 +12,7 @@ What a firewall between the two has to let through. Answers to a connection alwa
 | Home Assistant | Tablet | TCP 8765 | The assistant of the [integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher) | Only while a tablet is set up |
 | Your computer | Tablet | TCP 8765 | The [setup page](user-guide.md#setup-by-browser) in a browser | Only while it is switched on at the tablet |
 | Tablet | MQTT broker | TCP 8883 (1883 without encryption, as an exception) | Everything Home Assistant tells the tablet and hears from it | Always |
-| Tablet | Home Assistant | TCP 8123, or 443 behind a proxy | Dashboard, voice, pictures, announcements, photos | Always |
+| Tablet | Home Assistant | TCP 8123; 80 with a Home Assistant OS set up since 2026.8; 443 behind a proxy. It is the port in the address you open in the browser | Dashboard, voice, pictures, announcements, photos | Always |
 | Tablet | Home Assistant | TCP and UDP 18555 | Live cameras without delay, conversations with a door in Home Assistant | While they are on |
 | Tablet | Tablet | UDP, ports that change | Conversations between tablets | During a conversation |
 | Tablet | Camera at a door | what its address says, mostly TCP 554, 80 or 443 | The picture when the door calls by telephone | During the call |
@@ -62,7 +62,7 @@ Then create these policies, in this order, under **Settings → Policy Engine �
 | | Name | Source | Destination | Port | Action |
 |---|---|---|---|---|---|
 | 1 | Tablets to broker | IoT, `Tablets` | Server, `<address of the broker>` | TCP 8883 | Allow |
-| 2 | Tablets to Home Assistant | IoT, `Tablets` | Server, `<address of Home Assistant>` | TCP 8123 | Allow |
+| 2 | Tablets to Home Assistant | IoT, `Tablets` | Server, `<address of Home Assistant>` | TCP 8123 (or 80, see above) | Allow |
 | 3 | Tablets to live pictures | IoT, `Tablets` | Server, `<address of Home Assistant>` | TCP and UDP 18555 | Allow |
 | 4 | Assistant to tablets | Server, `<address of Home Assistant>` | IoT, `Tablets` | TCP 8765 | Allow; pause it after setting up |
 | 5 | Telephone, door camera, music | IoT, `Tablets` | the device | see the table above | Allow, only what you use |
@@ -87,7 +87,7 @@ This example was written from the documentation and guides of others, and **not 
 |---|---|
 | The assistant does not reach the tablet | Home Assistant → tablet, TCP 8765. Is the page still on? It goes off after ten minutes |
 | "Connection refused" or no answer from the broker | Tablet → broker, TCP 8883 |
-| The dashboard stays empty, the assistant is silent | Tablet → Home Assistant, TCP 8123 |
+| The dashboard stays empty, the assistant is silent | Tablet → Home Assistant, TCP 8123 (or 80, see above) |
 | Cameras come seconds late, "No sound from here" at a door | Tablet → Home Assistant, TCP and UDP 18555 |
 | A call between tablets is connected, but nobody hears anything | UDP between the tablets, or Client Device Isolation |
 | A telephone call is connected, but silent | The ports for sound of the telephone system, in both directions |
