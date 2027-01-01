@@ -625,7 +625,7 @@ Alarms are created on the tablet or by a message to `alarm/set`. Only `id` and, 
 | `music_volume` | 5–100 percent; the music starts at a quarter of it and gets there within a minute |
 | `shuffle` | Playlists in random order |
 | `delete` | `true` removes the alarm |
-| `changed` | When somebody made this change, in milliseconds since 1970, if it is handed on from another tablet; now if it is missing |
+| `changed` | When somebody made this change, in milliseconds since 1970, if it is handed on from another tablet; now if it is missing. A message older than the last change at the tablet does nothing |
 
 Invalid fields are reported on `alarm/error`; the valid ones are applied all the same.
 Dates have to lie in the years 2000 to 2199.

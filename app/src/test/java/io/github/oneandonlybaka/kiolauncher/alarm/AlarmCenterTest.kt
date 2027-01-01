@@ -536,6 +536,9 @@ class AlarmCenterTest {
         assertEquals(mapOf("a" to 5L), center.marks.changed)
         center.handleSet("""{"id":"a","time":"06:40","changed":${now() + 60_000}}""")
         assertEquals(mapOf("a" to now()), center.marks.changed)
+        // What was so before this tablet's own last change comes too late.
+        assertEquals(emptyList<String>(), center.handleSet("""{"id":"a","time":"07:00","changed":${now() - 1}}"""))
+        assertEquals(40, center.alarms.value.single().minute)
     }
 
     @Test

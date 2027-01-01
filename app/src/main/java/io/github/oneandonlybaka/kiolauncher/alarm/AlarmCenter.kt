@@ -434,6 +434,9 @@ class AlarmCenter(
             delete(id)
             return emptyList()
         }
+        val changed = (json["changed"] as? JsonPrimitive)?.longOrNull
+        // Somebody has changed it here while the older state was on its way. This tablet reports its own, which counts.
+        if (changed != null && id != null && changed < (marks.changed[id] ?: changed)) return emptyList()
         val skip = (json["skip_next"] as? JsonPrimitive)?.booleanOrNull
         val base = _alarms.value.firstOrNull { it.id == id }
         val result = AlarmJson.merge(base, JsonObject(json - "skip_next" - "changed"))
@@ -443,8 +446,8 @@ class AlarmCenter(
         val alarm = if (toneAllowed) merged else merged.copy(tone = base?.tone.orEmpty())
         if (!upsert(alarm)) return listOf("too many alarms")
         if (skip != null) skipNext(alarm.id, skip)
-        (json["changed"] as? JsonPrimitive)?.longOrNull?.let {
-            marks = marks.changedAt(alarm.id, it, clock())
+        if (changed != null) {
+            marks = marks.changedAt(alarm.id, changed, clock())
             save()
         }
         return if (toneAllowed) result.errors else result.errors + "tone: only a sound of the tablet's own, see the alarm's sound in Home Assistant"
