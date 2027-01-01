@@ -97,7 +97,7 @@ class HaBridge(
         outbox,
         connected = { link.status.value.connected },
         alarms = alarms.alarms,
-        knownAlarms = alarms::known,
+        knownAlarms = { alarms.known.value },
         sounds = sounds,
         names = names,
         equipment = { Equipment(sensors.caps.copy(motion = motion.available), player = Squeezelite.isInstalled(this.context)) },
@@ -149,7 +149,7 @@ class HaBridge(
     fun start() {
         sensors.start()
         volumes.start()
-        scope.launch { combine(alarms.alarms, sounds, ::Pair).collect { (list, sounds) -> entities.publishAlarms(list, sounds) } }
+        scope.launch { combine(alarms.known, sounds, ::Pair).collect { (known, sounds) -> entities.publishAlarms(known.first, sounds) } }
         scope.launch { assist.state.collect { setState(Keys.ASSIST_STATE, it.phase.id) } }
         AudioMeter(context, scope) { setState(Keys.AUDIO_PLAYING, HaEntities.onOff(it)) }.start()
         scope.launch {

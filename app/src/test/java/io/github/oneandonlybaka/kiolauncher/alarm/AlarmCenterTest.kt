@@ -584,8 +584,14 @@ class AlarmCenterTest {
         val ahead = center.marks
         center.check()
         assertEquals("nobody knows yet which clock was right", ahead, center.marks)
+        val reported = ArrayList<AlarmMarks>()
+        val listener = scope.launch { center.known.collect { reported += it.second } }
+        scope.runCurrent()
         center.clockIsRight()
+        scope.runCurrent()
+        listener.cancel()
         assertEquals(AlarmMarks(mapOf("a" to now()), mapOf("b" to now())), center.marks)
+        assertEquals("heard of, although the alarms are the same", listOf(ahead, center.marks), reported)
         assertEquals(center.marks, center().marks)
         offset += 1_000
         center.handleSet("""{"id":"a","time":"07:10","changed":${now()}}""")

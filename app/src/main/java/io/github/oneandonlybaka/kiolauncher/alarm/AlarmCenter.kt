@@ -165,17 +165,17 @@ class AlarmCenter(
     val alarms: StateFlow<List<Alarm>> = _alarms
 
     /**
-     * The alarms with what is known of their changes, always of the same moment. Changed before [alarms], so that whoever
-     * hears of those finds it up to date.
+     * The alarms with what is known of their changes, always of the same moment. Whoever reports them listens to this one:
+     * the times can change while the alarms stay as they are. Changed before [alarms].
      */
-    @Volatile var known: Pair<List<Alarm>, AlarmMarks> = emptyList<Alarm>() to AlarmMarks()
-        private set
+    val known: StateFlow<Pair<List<Alarm>, AlarmMarks>> get() = _known
+    private val _known = MutableStateFlow(emptyList<Alarm>() to AlarmMarks())
 
     /** See [AlarmMarks]. */
-    val marks get() = known.second
+    val marks get() = _known.value.second
 
     private fun take(list: List<Alarm>, marks: AlarmMarks) {
-        known = list to marks
+        _known.value = list to marks
         _alarms.value = list
     }
 
