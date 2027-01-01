@@ -837,9 +837,9 @@ What is built in against misuse. What is still a problem is in [known problems](
   which carry a template then, and from the refusals. It is not in the backup, and can be switched on only after Home Assistant
   has signed once with the current key (`SignatureSetup.required`), at the tablet and on the setup page alike. A new key leaves the switch on.
   Entities sign through a `command_template` (`Discovery`); the answer on `notify/response` carries the tablet's signature.
-  So do the answers on `announce/result` and `numbers/result` and the events of alarms, timers and the intercom. The lists of alarms and timers,
+  So do the answers on `announce/result` and `numbers/result` and the events of alarms, timers and the intercom, for programs that check them; the event entities do not. The lists of alarms and timers,
   the lock, motion and the call (`Keys.SIGNED_STATES`) are signed on `signed/<key>`, but only once a check has succeeded, because an entity that checks shows nothing without
-  the file. Their entities refuse what is older than a minute or older than the state they have; the time of that is kept as their attribute `signed`,
+  the file. The entities of the lock, motion and the call refuse what is older than a minute or older than the state they have; the time of that is kept as their attribute `signed`,
   as a template has no other memory (`SignatureFile.state`). What the broker kept over a restart of Home Assistant is therefore refused as well, and the tablet signs it anew when `homeassistant/status` says `online`,
   when its clock was set (`HaEntities.announceSoon`), and when anybody but itself says `offline` on `availability` (`HaEntities.confirmSoon`). It also does so every five minutes while it is awake
   (`HaEntities.keepConfirming`): an `offline` over 64 KB makes Home Assistant forget the time too, and the broker does not deliver it to the tablet.

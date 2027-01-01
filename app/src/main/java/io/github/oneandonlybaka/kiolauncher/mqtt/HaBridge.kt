@@ -97,7 +97,7 @@ class HaBridge(
         outbox,
         connected = { link.status.value.connected },
         alarms = alarms.alarms,
-        alarmMarks = { alarms.marks },
+        knownAlarms = alarms::known,
         sounds = sounds,
         names = names,
         equipment = { Equipment(sensors.caps.copy(motion = motion.available), player = Squeezelite.isInstalled(this.context)) },

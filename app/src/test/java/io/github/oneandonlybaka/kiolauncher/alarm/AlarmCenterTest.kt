@@ -510,7 +510,7 @@ class AlarmCenterTest {
         val id = center.newId()
         center.upsert(alarm(id, 6, 30))
         center.delete(id)
-        assertEquals(AlarmMarks(emptyMap(), mapOf(id to now())), center.marks)
+        assertEquals(AlarmMarks(emptyMap(), mapOf(id to now() + 1)), center.marks)
         assertTrue(center.newId() != id)
         center.delete("never_there")
         assertEquals(setOf(id), center.marks.deleted.keys)
@@ -555,7 +555,8 @@ class AlarmCenterTest {
     fun `an older state does not bring a deleted alarm back, a later one does`() {
         center.upsert(alarm("a", 6, 30))
         center.delete("a")
-        val deleted = now()
+        // After the change before it, even within the same millisecond.
+        val deleted = now() + 1
         assertEquals(emptyList<String>(), center.handleSet("""{"id":"a","time":"06:30","changed":$deleted}"""))
         assertEquals(AlarmMarks(emptyMap(), mapOf("a" to deleted)), center.marks)
         assertTrue(center.alarms.value.isEmpty())
@@ -580,16 +581,29 @@ class AlarmCenterTest {
         center.upsert(alarm("b", 6, 30))
         center.delete("b")
         offset = right + 1_000 - scope.currentTime
-        // After a start, and without one.
-        assertEquals(AlarmMarks(mapOf("a" to now()), mapOf("b" to now())), center().marks)
+        val ahead = center.marks
         center.check()
+        assertEquals("nobody knows yet which clock was right", ahead, center.marks)
+        center.clockIsRight()
         assertEquals(AlarmMarks(mapOf("a" to now()), mapOf("b" to now())), center.marks)
+        assertEquals(center.marks, center().marks)
         offset += 1_000
         center.handleSet("""{"id":"a","time":"07:10","changed":${now()}}""")
         assertEquals(10, center.alarms.value.single().minute)
-        // A tablet that does not know the time yet must not forget when things were.
-        val marks = center.marks
-        assertEquals(marks, marks.until(1_000))
+    }
+
+    @Test
+    fun `a clock that is behind does not make a change look older than the one before`() {
+        center.upsert(alarm("a", 6, 30))
+        val first = now()
+        offset -= 90 * 86_400_000L
+        assertEquals(mapOf("a" to first), center().marks.changed)
+        center.upsert(alarm("a", 6, 45))
+        assertEquals(mapOf("a" to first + 1), center.marks.changed)
+        center.delete("a")
+        assertEquals(mapOf("a" to first + 2), center.marks.deleted)
+        center.upsert(alarm("a", 6, 50))
+        assertEquals(mapOf("a" to first + 3), center.marks.changed)
     }
 
     @Test

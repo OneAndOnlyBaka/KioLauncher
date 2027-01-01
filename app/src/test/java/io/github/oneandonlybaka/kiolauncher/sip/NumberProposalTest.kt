@@ -69,9 +69,9 @@ class NumberProposalTest {
         assertTrue(moves(""""slot":3,"name":"Garden","number":"20","call":"" """))
         assertFalse(moves(""""slot":1,"name":"Front","number":"20","call":"" """))
         assertFalse(moves(""""slot":2,"name":"Yard","number":"24","call":"" """))
-        // Without codes there is nothing to give away; without a number every caller could have had them.
+        // Codes that have no number yet get none this way; without codes there is nothing to give away.
         assertFalse(moves(""""slot":1,"name":"Street","number":"22","call":"" """, config.copy(sipDoorButtons = emptyList())))
-        assertFalse(moves(""""slot":1,"name":"Street","number":"22","call":"" """, config.copy(sipDoorNumber = "")))
+        assertTrue(moves(""""slot":1,"name":"Street","number":"22","call":"" """, config.copy(sipDoorNumber = "")))
     }
 
     @Test

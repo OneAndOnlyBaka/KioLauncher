@@ -38,7 +38,8 @@ internal class HaEntities(
     private val outbox: Outbox,
     private val connected: () -> Boolean,
     private val alarms: StateFlow<List<Alarm>>,
-    private val alarmMarks: () -> AlarmMarks,
+    /** With when they were changed, both of the same moment. */
+    private val knownAlarms: () -> Pair<List<Alarm>, AlarmMarks>,
     private val sounds: StateFlow<AlarmSounds>,
     private val names: Names,
     private val equipment: () -> Equipment,
@@ -71,6 +72,9 @@ internal class HaEntities(
     @Volatile private var withheld: Set<String> = emptySet()
     @Volatile private var configJson = "{}"
     @Volatile private var alarmsJson = "[]"
+
+    /** What the tablet signs: an older list with the time of a newer one would undo the change on other tablets. */
+    @Volatile private var signedAlarmsJson = ""
     @Volatile private var timersJson = "{}"
 
     /** Discovery topic to message for the entities of all alarms, as last announced to Home Assistant. */
@@ -147,14 +151,16 @@ internal class HaEntities(
 
     /** Only while holding [states]. */
     private fun publishSignedAlarms(t: Topics) {
-        val marks = alarmMarks()
-        publishSealed(t.signedAlarms, "{\"alarms\":$alarmsJson,\"changed\":${AlarmJson.encode(marks.changed)},\"deleted\":${AlarmJson.encode(marks.deleted)}}")
+        if (signedAlarmsJson.isNotEmpty()) publishSealed(t.signedAlarms, signedAlarmsJson)
     }
 
     /** Keeps the alarm list and the entities of each alarm in Home Assistant in step with the tablet. */
     @Synchronized
     fun publishAlarms(list: List<Alarm>, sounds: AlarmSounds) {
+        // Not [list]: it may be older than what is known of the changes by now.
+        val (known, marks) = knownAlarms()
         alarmsJson = AlarmJson.encode(list)
+        signedAlarmsJson = "{\"alarms\":${AlarmJson.encode(known)},\"changed\":${AlarmJson.encode(marks.changed)},\"deleted\":${AlarmJson.encode(marks.deleted)}}"
         val t = topics
         val d = device
         if (t != null && d != null) {

@@ -50,12 +50,13 @@ data class NumberProposal(val id: String, val targets: List<String>?, val doors:
 
     /**
      * The codes of a door were entered for its numbers. With others they would go to somebody else at the next touch of
-     * the button, and who proposes cannot be sure of what the tablet has: it reads that without a signature.
+     * the button, and who proposes cannot be sure of what the tablet has: it reads that without a signature. Codes without
+     * a number go nowhere yet, or to whoever is on the line; where they are to go is entered at the tablet.
      */
     fun movesCodes(config: Config): Boolean = doors.any { door ->
         val old = config.door(door.slot)
         val new = appliedTo(config).door(door.slot)
-        old.buttons.isNotEmpty() && (old.number + old.call).isNotEmpty() && (old.number != new.number || old.call != new.call)
+        old.buttons.isNotEmpty() && (old.number != new.number || old.call != new.call)
     }
 
     /** Whether nobody is to be asked at all. */

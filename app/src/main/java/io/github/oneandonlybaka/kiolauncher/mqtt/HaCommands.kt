@@ -192,6 +192,7 @@ internal class HaCommands(
         val verdict = gate.check(
             signatureKey(), topic, received, clock(), uptime() - gateSince,
         )
+        if (verdict is Verdict.Good) alarms.clockIsRight()
         if (verdict is Verdict.Good && verdict.time > latestSigned) {
             latestSigned = verdict.time
             signedBefore.write(verdict.time)

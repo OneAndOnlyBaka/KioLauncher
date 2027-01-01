@@ -53,7 +53,7 @@ class HaEntitiesTest {
             assertTrue("$topic has to outlast a restart of Home Assistant", retain)
             sent += topic to payload
         },
-        { connected }, alarms, { marks }, sounds, names, { Equipment(SensorCaps(light = true, motion = true), player) }, { key }, scope,
+        { connected }, alarms, { alarms.value to marks }, sounds, names, { Equipment(SensorCaps(light = true, motion = true), player) }, { key }, scope,
         clock = { EPOCH + ahead + scope.currentTime }, uptime = { scope.currentTime },
     )
 
@@ -159,6 +159,12 @@ class HaEntitiesTest {
         publishAlarms(Alarm(id = "work", name = "Work", hour = 7, minute = 0))
         val list = Json.parseToJsonElement(kept.getValue(t.signedAlarms)).jsonObject
         assertEquals("""{"work":5}{"old":3}""", "${list["changed"]}${list["deleted"]}")
+        // A change is on its way: the list of before does not get its time.
+        marks = AlarmMarks(mapOf("work" to 9L))
+        sent.clear()
+        entities.confirmSoon(after = 1_000)
+        scope.advanceTimeBy(1_001)
+        assertEquals("""{"work":5}""", Json.parseToJsonElement(kept.getValue(t.signedAlarms)).jsonObject["changed"].toString())
         assertTrue("Pasta" in kept.getValue(t.signedTimers))
         // Hidden, the timers leave no trace; without signatures neither list is left.
         entities.configure(signing.copy(hiddenEntities = setOf(Keys.TIMERS_ACTIVE)))
