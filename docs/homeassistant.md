@@ -12,6 +12,7 @@ The entities below are there in both, and what you have built over MQTT goes on 
 |---|---|---|
 | Ask or tell something | `kiolauncher.send_message`, `send_template`, `update_message`, `remove_message` | [`notify`](#messages-with-answers) |
 | Write on the clock | `kiolauncher.show_on_clock`, `remove_from_clock` | [`clock/item`](#items-on-the-clock) |
+| Show appointments on the clock, and be reminded | [Calendar](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#calendar) in the options of a tablet | An automation with [`clock/item`](#items-on-the-clock) |
 | Speak | `kiolauncher.announce` | [`announce`](#announcements) |
 | Show a page | `kiolauncher.show_page`, or the choice **Page** | [`set/show`](#showing-a-page) |
 | Set alarms | `kiolauncher.set_alarm`, `control_alarm`, `delete_alarm`, `set_vacation` | [`alarm/set`](#alarms) |

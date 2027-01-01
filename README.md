@@ -55,6 +55,7 @@ From the second tablet on, most of it is filled in already. And then:
 - **Ask once:** a message with buttons and live cameras in a room, on a floor or everywhere. Answered once, it is gone from all; if nobody answers, it goes to your phone.
 - **Ring where somebody is meant to hear it:** doors, tablets and telephones in one list, with times for each. The alarm clock in the bedroom stays quiet.
 - **Show a page by its name**, also for two minutes only, by a touch, an automation or "show the cameras in the kitchen".
+- **Keep an eye on the calendar:** the next appointments on the clock, a reminder in time, and "what's on tomorrow?" at the tablet.
 - **Share** alarms, timers, music, photos and the look, with exceptions for single tablets.
 - **Ready automations** for doorbell, gentle charging, light before the alarm and more.
 
@@ -140,7 +141,7 @@ the tablet to it, for shops and signs as much as for homes.
 |---|---|---|---|
 | **Waking up with light** | A blueprint or an automation [brightens the lamps in the room](docs/homeassistant.md#lights-with-the-alarm), before the alarm or with it | A sunrise on the screen | – |
 | **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet or, with the integration, on all at once; calls between panels, sound only, through [Home Assistant](docs/homeassistant.md#intercom) or your [SIP telephone system](docs/homeassistant.md#telephone) | Built-in voice and video calls between kiosks, announcements to all of them | Spoken text from Home Assistant |
-| **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), by name with the integration, such as the door camera when the bell rings | Views of its own in the app | Any page, which Home Assistant can change; plays many RTSP camera streams |
+| **Cameras, calendar, to-do** | Views of your dashboard, and with the integration [the next appointments on the clock](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#calendar), with reminders and by voice; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), by name with the integration, such as the door camera when the bell rings | Views of its own in the app | Any page, which Home Assistant can change; plays many RTSP camera streams |
 | **Several tablets** | [Integration](#all-tablets-together): set up by a code, groups, profiles, backups, exchange of a tablet, an overview; each tablet is updated at the tablet | Built-in fleet management | Settings sent by Home Assistant, or Fully Cloud, partly by subscription |
 | **Stopping the alarm by voice** | Sentences in English and German with the integration, or [sentences you choose](docs/homeassistant.md#stopping-the-alarm-by-voice) | Built-in stop word | – |
 | **Music in several rooms** | Music Assistant, with the tablet as one of its players (Squeezelite); with the integration chosen by name, in several rooms or taken along | Built-in Music Assistant player, AirPlay and DLNA; a music library of its own; can control Sonos | Plays media files sent by Home Assistant |

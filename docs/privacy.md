@@ -58,7 +58,7 @@ but everybody who takes part is named on the card.
 
 ### Everybody in front of the panel can read along
 
-Also while locked, the panel shows messages from Home Assistant, callers, running timers, the lines and items Home Assistant puts on the clock and, if
+Also while locked, the panel shows messages from Home Assistant, callers, running timers, the lines and items Home Assistant puts on the clock, such as your appointments if you chose calendars in the integration, and, if
 chosen, the read-only dashboard or the photos of the clock style "Photos", with the town and day they were taken and the file name of one that cannot be read. If the dashboard was open when the panel locked, that view stays
 readable. It shows the pictures and cameras Home Assistant sends with a message too, and during a call the camera at the door. Of other apps it shows only how many notifications wait, never
 from whom or what about.
