@@ -4,6 +4,41 @@ What is new for somebody who uses the launcher, newest first. The text of a rele
 (`dev/release-notes.sh`); without one nothing is published. A build to try out has a section of its own, such as
 `## 0.4.0-feature.1`, which says what is new since the last one and what to try.
 
+## 0.4.0-feature.1
+
+The first build to try out of 0.4.0. It is what the new
+[KioLauncher integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher) for Home Assistant needs, and works without it as before.
+
+### What to try
+
+- **Connect with Home Assistant**, under Settings → Connection, together with the integration 1.0.0-feature.1.
+- **Several door intercoms**, each with its own buttons and camera, and **handing a call on** to somebody else.
+- **The intercom between two panels.** Conversations that stopped at "Connecting …" should come about now.
+- **Alarms and snoozing**, by touch, by voice and from Home Assistant.
+
+Everything new, changed and fixed is listed [under 0.4.0](CHANGELOG.md#040).
+
+### Before you update
+
+- Make a [backup](docs/user-guide.md#backup-and-moving-to-another-tablet). Android installs no older version over a newer one: to go back to 0.3.0
+  you have to uninstall the launcher and restore one made with 0.3.0.
+- Update **KioLauncher and KioLauncher Phone together**.
+- In Obtainium, builds to try out appear only with **Include prereleases** on. See the
+  [quickstart](docs/quickstart.md#builds-to-try-out).
+- The setup page is always at port 8765. Ports 8766 to 8769 are not needed in a firewall any more.
+
+### Works with
+
+| KioLauncher | KioLauncher integration | Home Assistant |
+|---|---|---|
+| 0.4.0-feature.1 | 1.0.0-feature.1 | 2026.11 or later with the integration |
+
+### Known limits
+
+- Tried on one tablet (Fire HD 10) and in emulators, against an Asterisk telephone system in a container. No other telephone system and no real door
+  intercom has been tried.
+- The texts in languages other than English and German are machine translations.
+
 ## 0.4.0
 
 Tablets can be set up and managed together from Home Assistant, with the new
