@@ -81,7 +81,7 @@ class HaCommandsTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val settings = Settings(InMemory())
     private val alarms by lazy {
-        AlarmCenter(File(folder.root, "alarms.json"), scope, { _, _, _ -> }, { type, alarm -> done += "$type ${alarm.id}" }, {}, { now }, { ZoneOffset.UTC })
+        AlarmCenter(File(folder.root, "alarms.json"), scope, { _, _, _ -> }, { type, alarm, _ -> done += "$type ${alarm.id}" }, {}, { now }, { ZoneOffset.UTC })
     }
     private val sounds = MutableStateFlow(AlarmSounds(listOf(Tone(title = "Bell", uri = "content://media/1")), emptyList(), SoundWords("Default", "File", "Radio", "Playlist")))
 

@@ -206,6 +206,9 @@ object AlarmJson {
 
     fun encode(alarms: List<Alarm>): String = buildJsonArray { alarms.forEach { add(encode(it)) } }.toString()
 
+    /** Moments by the ids of alarms. */
+    fun encode(times: Map<String, Long>): JsonObject = buildJsonObject { times.forEach { (id, at) -> put(id, at) } }
+
     fun decodeList(text: String): List<Alarm> = runCatching {
         (Json.parseToJsonElement(text) as JsonArray).mapNotNull { (it as? JsonObject)?.let { o -> merge(null, o).alarm } }
     }.getOrDefault(emptyList())

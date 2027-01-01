@@ -164,10 +164,12 @@ object TimerJson {
         })
     }.toString()
 
-    fun event(type: String, timer: KioTimer): String = buildJsonObject {
+    /** With what is left in milliseconds, as another tablet that shows the same timer needs it. */
+    fun event(type: String, timer: KioTimer, now: Long): String = buildJsonObject {
         put("event_type", type)
         put("id", timer.id)
         put("name", timer.name)
+        put("left", if (timer.ringing) 0 else timer.left(now))
     }.toString()
 
     /** Remaining time as shown to people: 9:05 or 1:02:03, rounded up to the full second. */

@@ -3,6 +3,7 @@ package io.github.oneandonlybaka.kiolauncher.mqtt
 
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmJson
+import io.github.oneandonlybaka.kiolauncher.alarm.AlarmMarks
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSounds
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.ConfigJson
@@ -37,6 +38,7 @@ internal class HaEntities(
     private val outbox: Outbox,
     private val connected: () -> Boolean,
     private val alarms: StateFlow<List<Alarm>>,
+    private val alarmMarks: () -> AlarmMarks,
     private val sounds: StateFlow<AlarmSounds>,
     private val names: Names,
     private val equipment: () -> Equipment,
@@ -144,7 +146,10 @@ internal class HaEntities(
     }
 
     /** Only while holding [states]. */
-    private fun publishSignedAlarms(t: Topics) = publishSealed(t.signedAlarms, "{\"alarms\":$alarmsJson}")
+    private fun publishSignedAlarms(t: Topics) {
+        val marks = alarmMarks()
+        publishSealed(t.signedAlarms, "{\"alarms\":$alarmsJson,\"changed\":${AlarmJson.encode(marks.changed)},\"deleted\":${AlarmJson.encode(marks.deleted)}}")
+    }
 
     /** Keeps the alarm list and the entities of each alarm in Home Assistant in step with the tablet. */
     @Synchronized

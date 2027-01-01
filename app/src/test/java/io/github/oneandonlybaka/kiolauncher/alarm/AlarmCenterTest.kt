@@ -53,8 +53,14 @@ class AlarmCenterTest {
             assertTrue(asAlarmClock)
             wakeAt = at
         },
-        { type, alarm -> events += "$type ${alarm.id}" }, { rung++ }, ::now, { berlin },
+        { type, alarm, answered ->
+            events += "$type ${alarm.id}"
+            if (!answered && type != "unanswered") nobody += alarm.id
+        }, { rung++ }, ::now, { berlin },
     )
+
+    /** Alarms that ended or come back because nobody answered. */
+    private val nobody = mutableListOf<String>()
 
     private lateinit var center: AlarmCenter
 
@@ -477,5 +483,75 @@ class AlarmCenterTest {
         wake()
         assertEquals(1, rung)
         assertEquals(LocalDate.of(2027, 11, 1), Instant.ofEpochMilli(now()).atZone(berlin).toLocalDate())
+    }
+
+    @Test
+    fun `the last change of an alarm is known, and tidying up is none`() {
+        center.upsert(alarm("a", 6, 30, *daily))
+        val first = now()
+        assertEquals(mapOf("a" to first), center.marks.changed)
+        offset += 1_000
+        // The tone and how loud the music gets are the tablet's own.
+        center.upsert(center.alarms.value.single().copy(tone = "content://media/7", musicVolume = 90))
+        assertEquals(mapOf("a" to first), center.marks.changed)
+        center.skipNext("a", true)
+        val skipped = now()
+        assertEquals(mapOf("a" to skipped), center.marks.changed)
+        clockTo("2027-06-03T05:00")
+        center.check()
+        assertNull(center.alarms.value.single().skip)
+        assertEquals(mapOf("a" to skipped), center.marks.changed)
+        // It is still known after a restart of the launcher.
+        assertEquals(center.marks, center().marks)
+    }
+
+    @Test
+    fun `a deleted alarm stays known as deleted, and its id is not given away`() {
+        val id = center.newId()
+        center.upsert(alarm(id, 6, 30))
+        center.delete(id)
+        assertEquals(AlarmMarks(emptyMap(), mapOf(id to now())), center.marks)
+        assertTrue(center.newId() != id)
+        center.delete("never_there")
+        assertEquals(setOf(id), center.marks.deleted.keys)
+        center.upsert(alarm(id, 7, 0))
+        assertTrue(center.marks.deleted.isEmpty())
+        // A backup is old, and deletes nothing for others.
+        center.upsert(alarm("b", 7, 0))
+        center.replaceAll(listOf(alarm(id, 6, 0)))
+        assertEquals(AlarmMarks(), center.marks)
+    }
+
+    @Test
+    fun `a one-off alarm that rang was changed by that`() {
+        center.upsert(alarm("a", 6, 30))
+        clockTo("2027-06-01T06:30")
+        center.check()
+        assertEquals(mapOf("a" to now()), center.marks.changed)
+    }
+
+    @Test
+    fun `a change handed on from another tablet keeps its time, which cannot lie ahead`() {
+        assertEquals(emptyList<String>(), center.handleSet("""{"id":"a","time":"06:30","changed":5}"""))
+        assertEquals(mapOf("a" to 5L), center.marks.changed)
+        center.handleSet("""{"id":"a","time":"06:40","changed":${now() + 60_000}}""")
+        assertEquals(mapOf("a" to now()), center.marks.changed)
+    }
+
+    @Test
+    fun `snooze for one alarm leaves another alone, and it is said whether somebody answered`() {
+        center.upsert(alarm("a", 6, 30))
+        clockTo("2027-06-01T06:30")
+        center.check()
+        assertTrue(center.handleCommand("""{"command":"snooze","id":"b"}"""))
+        assertEquals("a", center.ringing.value?.id)
+        assertTrue(center.handleCommand("""{"command":"snooze","id":"a"}"""))
+        assertNull(center.ringing.value)
+        assertTrue(nobody.isEmpty())
+        clockTo("2027-06-01T06:39")
+        center.check()
+        scope.advanceTimeBy(11 * 60_000L)
+        assertEquals("dismissed a", events.last())
+        assertEquals(listOf("a"), nobody)
     }
 }

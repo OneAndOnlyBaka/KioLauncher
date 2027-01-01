@@ -15,7 +15,8 @@ import java.io.File
  * Countdown timers, set from Home Assistant or on the tablet. Several can run at once. They are kept
  * in a file and scheduled with Android's alarm service, so they survive sleep and a restart.
  *
- * [onEvent] reports "started", "finished", "stopped" and "cancelled"; [onRing] is called when one runs out.
+ * [onEvent] reports "started", "paused", "resumed", "extended", "finished", "stopped" and "cancelled"; [onRing] is called
+ * when one runs out.
  */
 class TimerCenter(
     /** Where the timers are kept. */
@@ -61,12 +62,12 @@ class TimerCenter(
         return key
     }
 
-    fun pause(id: String) = change(id) { it.pausedAt(clock()) }
+    fun pause(id: String) = change(id, "paused") { it.pausedAt(clock()) }
 
-    fun resume(id: String) = change(id) { it.resumedAt(clock()) }
+    fun resume(id: String) = change(id, "resumed") { it.resumedAt(clock()) }
 
     /** Extends a timer. One that is already ringing starts again with just the added time. */
-    fun add(id: String, duration: Long) = change(id) { it.extendedAt(duration, clock()) }
+    fun add(id: String, duration: Long) = change(id, "extended") { it.extendedAt(duration, clock()) }
 
     @Synchronized
     fun cancel(id: String) {
@@ -109,11 +110,13 @@ class TimerCenter(
     }
 
     @Synchronized
-    private fun change(id: String, transform: (KioTimer) -> KioTimer) {
+    private fun change(id: String, event: String, transform: (KioTimer) -> KioTimer) {
         val list = _timers.value
         val timer = list.firstOrNull { it.id == id } ?: return
         val changed = transform(timer)
-        if (changed != timer) update(list.map { if (it.id == id) changed else it })
+        if (changed == timer) return
+        update(list.map { if (it.id == id) changed else it })
+        onEvent(event, changed)
     }
 
     private fun update(list: List<KioTimer>) {

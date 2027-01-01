@@ -38,9 +38,9 @@ class AlarmCommandTest {
 
     @Test
     fun `a command is a word, plain or in JSON, in any case`() {
-        assertEquals(AlarmCommand.Snooze, AlarmCommand.parse("snooze"))
-        assertEquals(AlarmCommand.Snooze, AlarmCommand.parse(" Snooze\n"))
-        assertEquals(AlarmCommand.Snooze, AlarmCommand.parse("""{"command":"snooze"}"""))
+        assertEquals(AlarmCommand.Snooze(null), AlarmCommand.parse("snooze"))
+        assertEquals(AlarmCommand.Snooze(null), AlarmCommand.parse(" Snooze\n"))
+        assertEquals(AlarmCommand.Snooze(null), AlarmCommand.parse("""{"command":"snooze"}"""))
         for (word in listOf("dismiss", "stop", "off", "DISMISS")) {
             assertEquals(word, AlarmCommand.Dismiss(null), AlarmCommand.parse(word))
             assertEquals(word, AlarmCommand.Dismiss(null), AlarmCommand.parse("""{"command":"$word"}"""))
@@ -48,19 +48,19 @@ class AlarmCommandTest {
     }
 
     @Test
-    fun `dismiss may name its alarm`() {
+    fun `a command may name its alarm`() {
         assertEquals(AlarmCommand.Dismiss("weekdays"), AlarmCommand.parse("""{"command":"dismiss","id":"weekdays"}"""))
         assertEquals(AlarmCommand.Dismiss("alarm_1"), AlarmCommand.parse("""{"id":"alarm_1","command":"off"}"""))
         // A template that has nothing to say names none.
         assertEquals(AlarmCommand.Dismiss(null), AlarmCommand.parse("""{"command":"dismiss","id":null}"""))
-        // Snooze is for what rings, whatever is named.
-        assertEquals(AlarmCommand.Snooze, AlarmCommand.parse("""{"command":"snooze","id":"weekdays"}"""))
+        assertEquals(AlarmCommand.Snooze("weekdays"), AlarmCommand.parse("""{"command":"snooze","id":"weekdays"}"""))
     }
 
     @Test
     fun `an id that cannot be one refuses the command instead of stopping another alarm`() {
         for (id in listOf("5", "\"\"", "\"Week Days\"", "[\"a\"]", "{}", "\"${"a".repeat(25)}\"")) {
             assertNull(id, AlarmCommand.parse("""{"command":"dismiss","id":$id}"""))
+            assertNull(id, AlarmCommand.parse("""{"command":"snooze","id":$id}"""))
         }
     }
 

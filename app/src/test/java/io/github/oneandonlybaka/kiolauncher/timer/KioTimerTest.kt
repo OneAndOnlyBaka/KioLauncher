@@ -266,8 +266,8 @@ class KioTimerTest {
 
     @Test
     fun `an event names the timer, whatever is in its name`() {
-        val event = Json.parseToJsonElement(TimerJson.event("finished", KioTimer("a", "Say \"when\"\n", minute, now))) as JsonObject
-        assertEquals(mapOf("event_type" to "finished", "id" to "a", "name" to "Say \"when\"\n"), event.mapValues { (it.value as JsonPrimitive).content })
+        val event = Json.parseToJsonElement(TimerJson.event("finished", KioTimer("a", "Say \"when\"\n", minute, now), now - 1_500)) as JsonObject
+        assertEquals(mapOf("event_type" to "finished", "id" to "a", "name" to "Say \"when\"\n", "left" to "1500"), event.mapValues { (it.value as JsonPrimitive).content })
     }
 
     @Test

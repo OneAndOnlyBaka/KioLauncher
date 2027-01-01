@@ -2,6 +2,7 @@
 package io.github.oneandonlybaka.kiolauncher.mqtt
 
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
+import io.github.oneandonlybaka.kiolauncher.alarm.AlarmMarks
 import io.github.oneandonlybaka.kiolauncher.alarm.AlarmSounds
 import io.github.oneandonlybaka.kiolauncher.alarm.SoundWords
 import io.github.oneandonlybaka.kiolauncher.data.Config
@@ -46,12 +47,13 @@ class HaEntitiesTest {
         override fun alarmSound(name: String) = "Klang $name"
     }
 
+    private var marks = AlarmMarks()
     private val entities = HaEntities(
         { topic, payload, retain ->
             assertTrue("$topic has to outlast a restart of Home Assistant", retain)
             sent += topic to payload
         },
-        { connected }, alarms, sounds, names, { Equipment(SensorCaps(light = true, motion = true), player) }, { key }, scope,
+        { connected }, alarms, { marks }, sounds, names, { Equipment(SensorCaps(light = true, motion = true), player) }, { key }, scope,
         clock = { EPOCH + ahead + scope.currentTime }, uptime = { scope.currentTime },
     )
 
@@ -152,6 +154,11 @@ class HaEntitiesTest {
         assertTrue(fits(t.signedAlarms, kept.getValue(t.signedAlarms), key))
         assertTrue(fits(t.signedTimers, kept.getValue(t.signedTimers), key))
         assertEquals(Json.parseToJsonElement(kept.getValue(t.alarms)), Json.parseToJsonElement(kept.getValue(t.signedAlarms)).jsonObject["alarms"])
+        assertEquals("{}", Json.parseToJsonElement(kept.getValue(t.signedAlarms)).jsonObject["deleted"].toString())
+        marks = AlarmMarks(mapOf("work" to 5L), mapOf("old" to 3L))
+        publishAlarms(Alarm(id = "work", name = "Work", hour = 7, minute = 0))
+        val list = Json.parseToJsonElement(kept.getValue(t.signedAlarms)).jsonObject
+        assertEquals("""{"work":5}{"old":3}""", "${list["changed"]}${list["deleted"]}")
         assertTrue("Pasta" in kept.getValue(t.signedTimers))
         // Hidden, the timers leave no trace; without signatures neither list is left.
         entities.configure(signing.copy(hiddenEntities = setOf(Keys.TIMERS_ACTIVE)))

@@ -97,6 +97,7 @@ class HaBridge(
         outbox,
         connected = { link.status.value.connected },
         alarms = alarms.alarms,
+        alarmMarks = { alarms.marks },
         sounds = sounds,
         names = names,
         equipment = { Equipment(sensors.caps.copy(motion = motion.available), player = Squeezelite.isInstalled(this.context)) },
@@ -231,19 +232,21 @@ class HaBridge(
         entities.topics?.let { outbox.publish(it.intercomSignal, sealed(it.intercomSignal, IntercomEvent.signal(partner.id, description, partner.target, partner.peer)), retain = false) }
     }
 
-    fun publishAlarmEvent(type: String, alarm: Alarm) {
+    /** [answered] is false for an alarm that ended or comes back because nobody answered it. */
+    fun publishAlarmEvent(type: String, alarm: Alarm, answered: Boolean) {
         entities.topics?.let {
             val payload = buildJsonObject {
                 put("event_type", type)
                 put("id", alarm.id)
                 put("name", alarm.name)
+                if (type == "snoozed" || type == "dismissed") put("answered", answered)
             }
             outbox.publish(it.alarmEvent, sealed(it.alarmEvent, payload.toString()), retain = false)
         }
     }
 
     fun publishTimerEvent(type: String, timer: KioTimer) {
-        entities.topics?.let { outbox.publish(it.timerEvent, sealed(it.timerEvent, TimerJson.event(type, timer)), retain = false) }
+        entities.topics?.let { outbox.publish(it.timerEvent, sealed(it.timerEvent, TimerJson.event(type, timer, System.currentTimeMillis())), retain = false) }
     }
 
     /** Takes over changed settings: the states of their entities, the gates, and the broker connection. */

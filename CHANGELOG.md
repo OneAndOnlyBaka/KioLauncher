@@ -25,7 +25,9 @@ Everything still works without the integration, over MQTT as before.
 ### Changed
 
 - The setup page is always at port 8765, so that a firewall rule can name it. If another app occupies that port, the tablet says so.
-- Alarm and timer events, and the lists of alarms and timers, also come with the tablet's signature.
+- Alarm and timer events, and the lists of alarms and timers, also come with the tablet's signature. They say when an alarm was last changed and
+  whether somebody answered it, and there are events for a timer that is paused, goes on or gets more time.
+- The command to snooze can name the alarm it is for. Until now an id was passed over; now nothing happens if another alarm rings.
 - A door code is sent only into a call with its own door. With one door whose number is entered, Home Assistant can no longer send
   the code while somebody else is on the line.
 

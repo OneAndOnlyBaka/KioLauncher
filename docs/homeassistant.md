@@ -268,7 +268,7 @@ without a word, so the launcher then says "Connected" and Home Assistant still s
 |---|---|---|
 | `availability` | both | `online` / `offline` (last will; also sent when another broker is entered or MQTT is switched off). The tablet reads it too, and contradicts an `offline` from somebody else. Nothing else has to write to it |
 | `state/<key>`, `set/<key>` | both | State and command of each entity. A number of seconds is figures with or without a decimal point (`120`, `120.0`), nothing else |
-| `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller`, `call_other` and `intercom` with the tablet's signature, and `alarms` and `timers` as `{"alarms":[…]}` and `{"timers":[…]}`, where [signed commands](#signed-commands) are in use and the key has been checked once |
+| `signed/<key>` | from tablet | `lock`, `motion`, `call`, `caller`, `call_other` and `intercom` with the tablet's signature, and `alarms` and `timers` as `{"alarms":[…],"changed":{…},"deleted":{…}}` and `{"timers":[…]}`, where [signed commands](#signed-commands) are in use and the key has been checked once |
 | `set/check_signature`, `state/signature` | to / from tablet | Trying the key of [signed commands](#signed-commands): always signed, both ways |
 | `command/error` | from tablet | What was wrong with a command, see below |
 | `notify` | to tablet | A message, also with pictures, camera streams, progress or a countdown, see below |
@@ -625,12 +625,21 @@ Alarms are created on the tablet or by a message to `alarm/set`. Only `id` and, 
 | `music_volume` | 5–100 percent; the music starts at a quarter of it and gets there within a minute |
 | `shuffle` | Playlists in random order |
 | `delete` | `true` removes the alarm |
+| `changed` | When somebody made this change, in milliseconds since 1970, if it is handed on from another tablet; now if it is missing |
 
 Invalid fields are reported on `alarm/error`; the valid ones are applied all the same.
 Dates have to lie in the years 2000 to 2199.
 `alarm/command` takes `{"command": "snooze"}` and `{"command": "dismiss"}`. Both are for the alarm that rings. If none
 rings, `dismiss` ends every snooze that is waiting, so that those alarms do not come back; alarms that have not rung
 are left alone. `{"command": "dismiss", "id": "weekdays"}` is for that alarm only, ringing or snoozed; an `id` of `null` is the same as none.
+`snooze` takes an `id` too and then does nothing if another alarm rings.
+
+In `signed/alarms`, `changed` has by id when somebody last changed an alarm, apart from its tone and the volume of its music, and `deleted`
+which alarms were deleted when, the last 50 of them. That is for keeping an alarm the same on several tablets: an alarm that is missing without being in
+`deleted` was lost, as on a tablet set up anew.
+
+`alarm/event` says what an alarm did, with `event_type`, `id` and `name`: `ringing`, `unanswered` after three minutes, `snoozed` and
+`dismissed`. With the last two, `answered` is `false` if nobody touched it and it ended or comes back by itself.
 
 Music needs the Music Assistant integration, the long-lived access token in the launcher's settings and
 the tablet's player there or in the entity "Music player entity". The `uri` is the one Music Assistant uses; the alarm editor on the tablet lists
@@ -826,6 +835,9 @@ data:
 is already running starts that timer again. `timer/command` takes
 `{"command": "pause", "id": "pasta"}`, likewise `resume`, `cancel`, `stop` (a ringing timer) and
 `add` with a `duration`, and `{"command": "cancel_all"}`. `add` never leaves more than 24 hours on a timer.
+
+`timer/event` says what a timer did: `started`, `paused`, `resumed`, `extended`, `finished`, `stopped` or `cancelled`, with `id`, `name` and
+`left`, the milliseconds it still has.
 
 Once set, a timer needs neither Home Assistant nor the network.
 

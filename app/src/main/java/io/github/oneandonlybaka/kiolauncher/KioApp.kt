@@ -182,7 +182,7 @@ class KioApp : Application() {
             file = File(filesDir, "alarms.json"),
             scope = scope,
             wakeups = wakeups,
-            onEvent = { type, alarm -> bridge.publishAlarmEvent(type, alarm) },
+            onEvent = { type, alarm, answered -> bridge.publishAlarmEvent(type, alarm, answered) },
             onRing = { wakeForAlarm() },
         )
     }

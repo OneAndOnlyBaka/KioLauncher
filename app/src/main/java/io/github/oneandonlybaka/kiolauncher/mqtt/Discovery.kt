@@ -430,7 +430,7 @@ object Discovery {
             sensor(Keys.NEXT_TIMER, "Next timer", deviceClass = "timestamp", icon = "mdi:timer-sand")
             event(
                 Keys.TIMER_EVENT, "Timer", topics.timerEvent, "mdi:timer-alert-outline",
-                listOf("started", "finished", "stopped", "cancelled"),
+                listOf("started", "paused", "resumed", "extended", "finished", "stopped", "cancelled"),
             )
             entity("number", Keys.SLEEP_TIMER, "Sleep timer") {
                 put("state_topic", topics.state(Keys.SLEEP_TIMER))
