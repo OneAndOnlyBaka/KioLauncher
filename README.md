@@ -24,7 +24,7 @@ system.
 
 ## What you get
 
-| | |
+| Picture | What it is |
 |---|---|
 | ![Black Forest clock](docs/img/clock-forest.png) | **A rest screen worth looking at.** [Eight clocks](#eight-clocks), among them a Black Forest shield clock in a thicket where animals pass and the woods take on the weather Home Assistant reports. Or a dashboard that is shown live but cannot be touched. |
 | ![A washing machine, a countdown and an open window on four of the clocks](docs/img/clock-items.png) | **Home Assistant writes on the clock.** A washing machine with its progress, a countdown for the oven, an open window in the colour of a warning, with any Material Design icon that is not a brand, drawn in the manner of each clock. |
@@ -99,10 +99,11 @@ Every function is described in the [user guide](docs/user-guide.md).
 
 ### Eight clocks
 
-| | | | |
-|---|---|---|---|
-| ![Black Forest](docs/img/clock-forest.png) Black Forest | ![Photos](docs/img/clock-photos.png) Photos | ![Seventies](docs/img/clock-seventies.png) 70s alarm clock | ![Radio alarm](docs/img/clock-radio.png) Radio alarm |
-| ![Flip](docs/img/clock-flip.png) Flip | ![Digital](docs/img/clock-digital.png) Digital | ![Analogue](docs/img/clock-analog.png) Analog | ![Minimal](docs/img/clock-minimal.png) Minimal |
+| Black Forest | Photos | 70s alarm clock | Radio alarm |
+|:---:|:---:|:---:|:---:|
+| ![Black Forest](docs/img/clock-forest.png) | ![Photos](docs/img/clock-photos.png) | ![Seventies](docs/img/clock-seventies.png) | ![Radio alarm](docs/img/clock-radio.png) |
+| **Flip** | **Digital** | **Analog** | **Minimal** |
+| ![Flip](docs/img/clock-flip.png) | ![Digital](docs/img/clock-digital.png) | ![Analogue](docs/img/clock-analog.png) | ![Minimal](docs/img/clock-minimal.png) |
 
 ## Why this project
 
@@ -137,7 +138,7 @@ the tablet to it, for shops and signs as much as for homes.
 
 **The same job, three ways** (– : not in the app's own feature list)
 
-| | KioLauncher with Home Assistant | Kiosk Satellite | Fully Kiosk Browser |
+| Function | KioLauncher with Home Assistant | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
 | **Waking up with light** | A blueprint or an automation [brightens the lamps in the room](docs/homeassistant.md#lights-with-the-alarm), before the alarm or with it | A sunrise on the screen | – |
 | **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet or, with the integration, on all at once; calls between panels, sound only, through [Home Assistant](docs/homeassistant.md#intercom) or your [SIP telephone system](docs/homeassistant.md#telephone) | Built-in voice and video calls between kiosks, announcements to all of them | Spoken text from Home Assistant |
@@ -148,7 +149,7 @@ the tablet to it, for shops and signs as much as for homes.
 
 **What is on the tablet, and how it is made**
 
-| | KioLauncher | Kiosk Satellite | Fully Kiosk Browser |
+| Property | KioLauncher | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
 | **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too, though not on Fire tablets with Fire OS | A locked-down browser; can be the home screen too, with a page of apps |
 | **Connection** | MQTT with discovery, encrypted and signed; an integration of its own on top. Nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
@@ -218,7 +219,7 @@ Report **security problems** privately, with
 
 ## Documentation
 
-| | |
+| Document | What is in it |
 |---|---|
 | [Quickstart](docs/quickstart.md) | From the APK to a panel Home Assistant can switch, in about fifteen minutes |
 | [Integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher) | Several tablets together: its own page with guide and blueprints |

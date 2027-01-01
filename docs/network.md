@@ -59,7 +59,7 @@ First:
 
 Then create these policies, in this order, under **Settings → Policy Engine → Policy Table**:
 
-| | Name | Source | Destination | Port | Action |
+| No. | Name | Source | Destination | Port | Action |
 |---|---|---|---|---|---|
 | 1 | Tablets to broker | IoT, `Tablets` | Server, `<address of the broker>` | TCP 8883 (1883 while it is not encrypted) | Allow |
 | 2 | Tablets to Home Assistant | IoT, `Tablets` | Server, `<address of Home Assistant>` | TCP 8123 (or 80, see above) | Allow |

@@ -110,7 +110,7 @@ on from the first start; a launcher updated from version 0.1.0 keeps it off unti
 
 **Who has what**
 
-| | Tablet | Home Assistant | Broker |
+| What | Tablet | Home Assistant | Broker |
 |---|---|---|---|
 | The key | Makes it: 256 random bits, a different one on every tablet. Stored encrypted with the Android Keystore | Has it in the file `config/custom_templates/kiolauncher.jinja`, which the tablet writes | Never sees it |
 | Commands | Checks the signature | Signs | Passes them on |
@@ -1183,7 +1183,7 @@ neither answer nor start a call, and there is no setting for it. Of two calls th
    `config/blueprints/automation/kiolauncher/` and reload the automations (Developer tools → YAML), or import each file by its address on GitHub.
 2. Create an automation from **KioLauncher: doorbell**, one for each door:
 
-   | Field | |
+   | Field | What to enter |
    |---|---|
    | When it rings | Any trigger, such as the button of the bell |
    | Name of the door | Shown on the card |
@@ -1203,7 +1203,7 @@ tablet and Home Assistant have to agree that well.
 
 Create one automation from **KioLauncher: intercom between panels**, for all panels together:
 
-| Field | |
+| Field | What to enter |
 |---|---|
 | Panels | Name and topic of each, up to 12. The name is what the others see |
 | Name for calling all of them | Offered from three panels on; whoever answers first gets the call. Empty: not offered |

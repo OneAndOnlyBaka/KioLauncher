@@ -99,12 +99,16 @@ while you type; typing into a field of the dashboard does not.
 Eight clock styles are built in. Colour, style and the lines below the clock are settings, and
 Home Assistant can change them.
 
-| | |
+| Picture | Clock |
 |---|---|
-| ![Black Forest clock](img/clock-forest.png) **Black Forest** – a shield clock in a thicket. Animals pass now and then, very rarely a figure from the old tales, and the woods take on the weather Home Assistant reports. | ![Seventies clock](img/clock-seventies.png) **Seventies** – in the manner of a 1970s alarm clock, with a hand pointing to the next alarm, from 24 hours before it rings. |
-| ![Radio clock](img/clock-radio.png) **Radio alarm clock** – seven-segment digits. | ![Flip clock](img/clock-flip.png) **Flip clock** |
-| ![Digital clock](img/clock-digital.png) **Digital** | ![Analogue clock](img/clock-analog.png) **Analogue** |
-| ![Minimal clock](img/clock-minimal.png) **Minimal** – hours and minutes, very dark, for the night. | ![Clock with photos](img/clock-photos.png) **Photos** – prints of your own photos, a newspaper with date, weather and news, and a pocket watch. See [Photo frame](#photo-frame). |
+| ![Black Forest clock](img/clock-forest.png) | **Black Forest** – a shield clock in a thicket. Animals pass now and then, very rarely a figure from the old tales, and the woods take on the weather Home Assistant reports. |
+| ![Seventies clock](img/clock-seventies.png) | **70s alarm clock** – in the manner of a 1970s alarm clock, with a hand pointing to the next alarm, from 24 hours before it rings. |
+| ![Radio clock](img/clock-radio.png) | **Radio alarm** – seven-segment digits. |
+| ![Flip clock](img/clock-flip.png) | **Flip** |
+| ![Digital clock](img/clock-digital.png) | **Digital** |
+| ![Analogue clock](img/clock-analog.png) | **Analog** |
+| ![Minimal clock](img/clock-minimal.png) | **Minimal** – hours and minutes, very dark, for the night. |
+| ![Clock with photos](img/clock-photos.png) | **Photos** – prints of your own photos, a newspaper with date, weather and news, and a pocket watch. See [Photo frame](#photo-frame). |
 
 Below or beside the clock:
 
@@ -411,7 +415,7 @@ streaming service.
 
 ## Telephone and door intercom
 
-| | |
+| It rings | During the call |
 |---|---|
 | ![Incoming call](img/call-ringing.png) | ![Call with door buttons](img/call-active.png) |
 

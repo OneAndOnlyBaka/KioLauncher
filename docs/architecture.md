@@ -559,7 +559,7 @@ flowchart LR
 
 ### At a glance
 
-| | Stream | Who opens it | Protection on the way | When | What stays on the tablet |
+| No. | Stream | Who opens it | Protection on the way | When | What stays on the tablet |
 |---|---|---|---|---|---|
 | 1 | [Commands and states](#1-commands-and-states-mqtt) | Launcher to broker, port as entered (8883 with TLS is the default) | TLS, plain only if allowed; commands signed unless switched off | Always, once a broker is entered | Settings, alarms, timers, open messages, items on the clock |
 | 2 | [Assistant, announcements, weather, titles, music for alarms](#2-questions-to-home-assistant-websocket-and-rest) | Launcher to Home Assistant | TLS with `https`; plain `http` gets the token only if allowed | While the function is in use | The names of radio stations and playlists |
@@ -675,7 +675,7 @@ the internet) it loads as in any browser. It cannot use the microphone or the ca
 
 ### 6 Conversations of the intercom
 
-| | With another panel | With a door |
+| Subject | With another panel | With a door |
 |---|---|---|
 | How they agree | Offer and answer, signed, over MQTT; the blueprint in Home Assistant passes them on | `camera/webrtc/offer` over the WebSocket, with the token |
 | The way of the sound | Straight from tablet to tablet. No STUN and no relay: both have to reach each other in the network | To the server that handles the camera, or through a relay if one is set up in Home Assistant |
