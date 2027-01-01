@@ -240,6 +240,8 @@ class HaBridge(
                 put("id", alarm.id)
                 put("name", alarm.name)
                 if (type == "snoozed" || type == "dismissed") put("answered", answered)
+                // For other tablets with the same alarm: how long it sleeps now, which need not be what is set in it.
+                if (type == "snoozed") put("minutes", alarm.snoozeMinutes)
             }
             outbox.publish(it.alarmEvent, sealed(it.alarmEvent, payload.toString()), retain = false)
         }
@@ -310,7 +312,8 @@ class HaBridge(
         override fun assist() = assist.trigger(remote = true)
         override fun player(on: Boolean) { if (on) Squeezelite.start(context) else Squeezelite.stop(context) }
         override fun sleepTimer(minutes: Int) = sleepTimer.set(minutes)
-        override fun display(command: LightCommand) { display.apply(command) }
+        // Off already is no reason to complain.
+        override fun display(command: LightCommand) = display.apply(command) || (command.on == false && !display.state.value.on)
         override fun night(on: Boolean) = dimmer.setNight(on)
         override fun volume(kind: Volumes.Kind, percent: Int) { volumes.set(kind, percent) }
         override fun lock() { lock.lock() }

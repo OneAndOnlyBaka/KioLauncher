@@ -20,6 +20,8 @@ Everything still works without the integration, over MQTT as before.
 - **Whether the door has really opened** can be said on its card, by the integration or an automation of your own.
 - **Whether an announcement was heard** is reported back, for announcements with an `id`.
 - **The voice assistant knows which room it is in:** Home Assistant is told which device was spoken to.
+- **Snooze for as long as you say:** Home Assistant can send the number of minutes along.
+- **Why a display stays on** is reported to Home Assistant, when the accessibility service it needs is off.
 - **An interface for programs** to set a tablet up, described with [OpenAPI](docs/openapi/setup-v1.yaml).
 
 ### Changed

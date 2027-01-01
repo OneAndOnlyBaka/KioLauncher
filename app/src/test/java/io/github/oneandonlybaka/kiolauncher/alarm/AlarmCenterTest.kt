@@ -256,6 +256,17 @@ class AlarmCenterTest {
     }
 
     @Test
+    fun `a snooze can take as long as somebody says, this once`() {
+        center.upsert(alarm("a", 6, 30, *daily).copy(snoozeMinutes = 9))
+        wake()
+        assertTrue(center.handleCommand("""{"command":"snooze","minutes":20}"""))
+        assertEquals("2027-06-01T06:50", time(wakeAt))
+        wake()
+        center.snooze()
+        assertEquals("2027-06-01T06:59", time(wakeAt))
+    }
+
+    @Test
     fun `dismiss without anything ringing ends the snooze that is not next`() {
         center.upsert(alarm("a", 6, 30).copy(snoozeMinutes = 20))
         center.upsert(alarm("b", 6, 40))

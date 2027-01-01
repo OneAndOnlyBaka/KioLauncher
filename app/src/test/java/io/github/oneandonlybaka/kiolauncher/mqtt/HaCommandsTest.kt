@@ -48,6 +48,7 @@ class HaCommandsTest {
     private val states = mutableMapOf<String, String>()
     private var locked = false
     private var assistListens = true
+    private var displayObeys = true
     private var callAnswer: String? = null
     private var clockAnswer: String? = null
     private var topics: Topics? = t
@@ -70,7 +71,7 @@ class HaCommandsTest {
         override fun assist() = assistListens.also { done += "assist" }
         override fun player(on: Boolean) { done += "player $on" }
         override fun sleepTimer(minutes: Int) { done += "sleep $minutes" }
-        override fun display(command: LightCommand) { done += "display ${command.on} ${command.brightness}" }
+        override fun display(command: LightCommand) = displayObeys.also { done += "display ${command.on} ${command.brightness}" }
         override fun night(on: Boolean) { done += "night $on" }
         override fun volume(kind: Volumes.Kind, percent: Int) { done += "${kind.key} $percent" }
         override fun lock() { done += "lock" }
@@ -493,6 +494,20 @@ class HaCommandsTest {
         assistListens = false
         commands().set(Keys.ASSIST, "")
         assertTrue(problem!!.startsWith("set/assist: the voice assistant is switched off"))
+    }
+
+    @Test
+    fun `says why the display does not do what it is told`() {
+        val commands = commands()
+        displayObeys = false
+        commands.set(Keys.DISPLAY, "OFF")
+        // The integration in Home Assistant looks for how this begins.
+        assertEquals("set/display: the accessibility service of the launcher is off, without it the display cannot be switched off", problem)
+        commands.set(Keys.DISPLAY, """{"brightness":40}""")
+        assertEquals("set/display: the launcher is not allowed to change the brightness", problem)
+        displayObeys = true
+        commands.set(Keys.DISPLAY, "OFF")
+        assertEquals("", problem)
     }
 
     @Test

@@ -672,7 +672,8 @@ fraction is cut off) and `transition` (0 to 3600 seconds). If one of them is of 
 as `"brightness": [50]` or `100.9`, the whole message does nothing and `command/error` says so.
 
 Below 5 percent the launcher darkens its own picture as well, which is darker than the panel can
-go by itself. Switching the display off needs the accessibility service or device owner mode.
+go by itself. Switching the display off needs the accessibility service or device owner mode;
+without either the tablet says so on `command/error`, and the integration shows a note under **Repairs**.
 
 ## Alarms
 
@@ -724,14 +725,14 @@ Dates have to lie in the years 2000 to 2199.
 `alarm/command` takes `{"command": "snooze"}` and `{"command": "dismiss"}`. Both are for the alarm that rings. If none
 rings, `dismiss` ends every snooze that is waiting, so that those alarms do not come back; alarms that have not rung
 are left alone. `{"command": "dismiss", "id": "weekdays"}` is for that alarm only, ringing or snoozed; an `id` of `null` is the same as none.
-`snooze` takes an `id` too and then does nothing if another alarm rings.
+`snooze` takes an `id` too and then does nothing if another alarm rings. With `"minutes": 20` (1 to 60) it takes that long this once.
 
 In `signed/alarms`, `changed` has by id when somebody last changed an alarm, apart from its tone and the volume of its music, and `deleted`
 which alarms were deleted when, the last 50 of them. That is for keeping an alarm the same on several tablets: an alarm that is missing without being in
 `deleted` was lost, as on a tablet set up anew.
 
 `alarm/event` says what an alarm did, with `event_type`, `id` and `name`: `ringing`, `unanswered` after three minutes, `snoozed` and
-`dismissed`. With the last two, `answered` is `false` if nobody touched it and it ended or comes back by itself.
+`dismissed`. With the last two, `answered` is `false` if nobody touched it and it ended or comes back by itself. `snoozed` says in `minutes` how long it takes.
 
 Music needs the Music Assistant integration, the long-lived access token in the launcher's settings and
 the tablet's player there or in the entity "Music player entity". The `uri` is the one Music Assistant uses; the alarm editor on the tablet lists
@@ -827,7 +828,7 @@ automation:
 
 ### Stopping the alarm by voice
 
-With the integration "alarm off", "snooze" and "wake me at half past seven" are understood already, in [English and German](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#voice).
+With the integration "stop", "snooze", "ten more minutes" and "wake me at half past seven" are understood already, in [English and German](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#voice).
 Otherwise, or for other words: the voice assistant passes what was said to Home Assistant, which needs a sentence for it:
 
 ```yaml
@@ -851,7 +852,7 @@ automation:
       - set_conversation_response: "Okay"
 ```
 
-Snoozing takes as long as is set in the alarm, whatever the sentence says. The alarm goes on ringing while you speak, so a loud one may
+Snoozing takes as long as is set in the alarm, whatever the sentence says, unless it sends `minutes` along. The alarm goes on ringing while you speak, so a loud one may
 drown the wake word or the sentence. A locked panel listens only with "Use the voice assistant while
 locked" on. The sentences and the message they send were tried as text, not spoken to a ringing tablet.
 

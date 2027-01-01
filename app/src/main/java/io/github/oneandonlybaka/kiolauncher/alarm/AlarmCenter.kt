@@ -26,8 +26,8 @@ import java.time.ZoneId
 
 /** What `alarm/command` asks for. */
 internal sealed interface AlarmCommand {
-    /** Without [id] for what rings, whichever it is. */
-    data class Snooze(val id: String?) : AlarmCommand
+    /** Without [id] for what rings, whichever it is; without [minutes] for as long as is set in the alarm. */
+    data class Snooze(val id: String?, val minutes: Int? = null) : AlarmCommand
 
     /** Without [id] for what rings or, if nothing does, for every snoozed alarm, see [AlarmEnds.dismissed]. */
     data class Dismiss(val id: String?) : AlarmCommand
@@ -35,13 +35,16 @@ internal sealed interface AlarmCommand {
     companion object {
         /**
          * `{"command":"snooze"}`, `{"command":"dismiss"}` or `{"command":"dismiss","id":"weekdays"}`; a plain word
-         * works too. "snooze" takes an id as well. Null if it is none of them.
+         * works too. "snooze" takes an id as well, and "minutes" from 1 to 60. Null if it is none of them.
          */
         fun parse(payload: String): AlarmCommand? {
             val json = runCatching { Json.parseToJsonElement(payload) as? JsonObject }.getOrNull()
             val command = (json?.get("command") as? JsonPrimitive)?.content ?: payload.trim()
+            val minutes = json?.get("minutes")?.takeIf { it != JsonNull }?.let {
+                (it as? JsonPrimitive)?.content?.toIntOrNull()?.takeIf { value -> value in 1..60 } ?: return null
+            }
             val make: (String?) -> AlarmCommand = when (command.lowercase()) {
-                "snooze" -> ::Snooze
+                "snooze" -> { id -> Snooze(id, minutes) }
                 "dismiss", "stop", "off" -> ::Dismiss
                 else -> return null
             }
@@ -316,10 +319,10 @@ class AlarmCenter(
     }
 
     @Synchronized
-    fun snooze(id: String? = null) {
+    fun snooze(id: String? = null, minutes: Int? = null) {
         val alarm = _ringing.value?.takeIf { id == null || it.id == id } ?: return
         returns = returns - alarm.id
-        comeBack(alarm, answered = true)
+        comeBack(alarm, answered = true, minutes = minutes ?: alarm.snoozeMinutes)
     }
 
     private fun fallSilent() {
@@ -329,10 +332,10 @@ class AlarmCenter(
         silence?.cancel()
     }
 
-    private fun comeBack(alarm: Alarm, answered: Boolean) {
+    private fun comeBack(alarm: Alarm, answered: Boolean, minutes: Int = alarm.snoozeMinutes) {
         fallSilent()
-        snoozed = snoozed + (alarm.id to clock() + alarm.snoozeMinutes * MINUTE_MS)
-        onEvent("snoozed", alarm, answered)
+        snoozed = snoozed + (alarm.id to clock() + minutes * MINUTE_MS)
+        onEvent("snoozed", alarm.copy(snoozeMinutes = minutes), answered)
         save()
         schedule()
     }
@@ -516,7 +519,7 @@ class AlarmCenter(
     /** See [AlarmCommand.parse]. Returns whether it was a command. */
     fun handleCommand(payload: String): Boolean {
         when (val command = AlarmCommand.parse(payload) ?: return false) {
-            is AlarmCommand.Snooze -> snooze(command.id)
+            is AlarmCommand.Snooze -> snooze(command.id, command.minutes)
             is AlarmCommand.Dismiss -> dismiss(command.id)
         }
         return true

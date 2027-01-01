@@ -53,6 +53,11 @@ class AlarmCommandTest {
         assertEquals(AlarmCommand.Dismiss("alarm_1"), AlarmCommand.parse("""{"id":"alarm_1","command":"off"}"""))
         // A template that has nothing to say names none.
         assertEquals(AlarmCommand.Dismiss(null), AlarmCommand.parse("""{"command":"dismiss","id":null}"""))
+        assertEquals(AlarmCommand.Snooze(null, 10), AlarmCommand.parse("""{"command":"snooze","minutes":10}"""))
+        assertEquals(AlarmCommand.Snooze(null), AlarmCommand.parse("""{"command":"snooze","minutes":null}"""))
+        for (wrong in listOf("0", "61", "-5", "2.5", "\"soon\"", "[10]")) {
+            assertNull(wrong, AlarmCommand.parse("""{"command":"snooze","minutes":$wrong}"""))
+        }
         assertEquals(AlarmCommand.Snooze("weekdays"), AlarmCommand.parse("""{"command":"snooze","id":"weekdays"}"""))
     }
 

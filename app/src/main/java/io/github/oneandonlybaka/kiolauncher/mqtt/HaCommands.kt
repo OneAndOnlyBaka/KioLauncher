@@ -59,7 +59,9 @@ internal interface Panel {
     fun assist(): Boolean
     fun player(on: Boolean)
     fun sleepTimer(minutes: Int)
-    fun display(command: LightCommand)
+
+    /** Returns false if the tablet does not let the launcher do that. */
+    fun display(command: LightCommand): Boolean
     fun night(on: Boolean)
     fun volume(kind: Volumes.Kind, percent: Int)
     fun lock()
@@ -412,9 +414,19 @@ internal class HaCommands(
 
     /** Display, night mode and the pattern lock. */
     private fun onPanelCommand(key: String, payload: String, value: String): String? = when (key) {
-        Keys.DISPLAY -> LightCommand.parse(payload).carryOut("expected ON, OFF or JSON with state and brightness", panel::display)
+        Keys.DISPLAY -> onDisplayCommand(payload)
         Keys.NIGHT -> switchValue(value).carryOut(EXPECTED_SWITCH, panel::night)
         else -> onLockCommand(value)
+    }
+
+    /** An entity in Home Assistant would only jump back, so it is said why. */
+    private fun onDisplayCommand(payload: String): String? {
+        val command = LightCommand.parse(payload) ?: return "expected ON, OFF or JSON with state and brightness"
+        return when {
+            panel.display(command) -> null
+            command.on == false -> "the accessibility service of the launcher is off, without it the display cannot be switched off"
+            else -> "the launcher is not allowed to change the brightness"
+        }
     }
 
     private fun onLockCommand(value: String): String? {
