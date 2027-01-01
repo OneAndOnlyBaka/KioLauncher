@@ -1124,6 +1124,7 @@ Commands go to `kiolauncher/<id>/intercom/command`, always [signed](#signed-comm
 | `ring` | `id`, `name`; `camera` or `"panel": true`; `timeout` (5 to 300 seconds, 45 if missing), `actions` (up to four), `media` (as in a [message](#pictures-and-cameras-in-a-message)), `from` | Rings. With neither camera nor panel there are only the buttons |
 | `end` | `id`; `reason`: `unanswered`, `declined`, `busy`, `taken` or `failed`; `from` | Ends it. With one of the first four reasons only if nobody speaks yet |
 | `targets` | `targets`: up to 12 of `{"id": "kitchen", "name": "Kitchen"}` | Whom the panel offers to call. It keeps the list over a restart |
+| `note` | `id`, `text` (up to 60 characters) | Says something on the card of a door for six seconds, such as that it has really opened. Not in a call between panels |
 | `reached` | `id`, `timeout` | It rings where this panel has called. Without it the panel gives up after ten seconds |
 | `signal`, `hold`, `join` | | What panels tell each other; made by the blueprint |
 

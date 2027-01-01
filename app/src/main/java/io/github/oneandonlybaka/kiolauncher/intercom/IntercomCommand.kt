@@ -60,6 +60,9 @@ sealed interface IntercomCommand {
 
     /** With [from] it is over only for whoever speaks with that one: of several that were called, not all took the call. */
     data class End(val id: String, val reason: EndReason?, val from: String? = null) : IntercomCommand
+
+    /** Says something about the door of the call [id] on its card for a moment: whether it has really opened. */
+    data class Note(val id: String, val text: String) : IntercomCommand
     data class Targets(val targets: List<IntercomTarget>) : IntercomCommand
 
     /** It rings where this panel has called, and does so for [timeoutSeconds]. */
@@ -114,6 +117,7 @@ object IntercomJson {
                 val at = (root["at"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull ?: return null
                 IntercomCommand.Hold(id, flag(root, "on") ?: return null, from ?: return null, at)
             }
+            "note" -> name(root.text("text"))?.let { IntercomCommand.Note(id, it) }
             "reached" -> timeout(root)?.let { IntercomCommand.Reached(id, it) }
             "end" -> {
                 val reason = root["reason"]

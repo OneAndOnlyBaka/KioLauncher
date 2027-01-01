@@ -141,6 +141,14 @@ class IntercomCommandTest {
     }
 
     @Test
+    fun `a word about a door needs the door and the word`() {
+        assertEquals(IntercomCommand.Note("a", "It is open."), parse("""{"command":"note","id":"a","text":" It is open.\n"}"""))
+        for (bad in listOf("""{"command":"note","id":"a"}""", """{"command":"note","text":"x"}""", """{"command":"note","id":"a","text":" "}""", """{"command":"note","id":"a","text":7}""")) {
+            assertNull(bad, parse(bad))
+        }
+    }
+
+    @Test
     fun `holding and joining are read strictly`() {
         assertEquals(IntercomCommand.Hold("a", true, "p1", 7), parse("""{"command":"hold","id":"a","on":true,"from":"p1","at":7}"""))
         for (part in listOf(""""on":true,""", ""","from":"p1"""", ""","at":7""")) assertNull(part, parse("""{"command":"hold","id":"a","on":true,"from":"p1","at":7}""".replace(part, "")))

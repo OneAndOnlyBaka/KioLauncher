@@ -152,6 +152,23 @@ class IntercomCenterTest {
     }
 
     @Test
+    fun `a word about the door stays for a moment, and only on the card of a door`() = runTest {
+        val center = center()
+        assertNull(center.handle(IntercomCommand.Note("door", "The door is open.")))
+        assertNull(center.call.value)
+        center.handle(door)
+        assertNull(center.handle(IntercomCommand.Note("door", "The door is open.")))
+        assertEquals("The door is open.", center.call.value?.partners?.first()?.note)
+        assertEquals(IntercomPhase.Ringing, center.call.value?.phase)
+        advanceTimeBy(7_000)
+        assertNull(center.call.value?.partners?.first()?.note)
+        center.handle(IntercomCommand.End("door", null))
+        center.handle(panel)
+        assertEquals("no conversation that waits for this", center.handle(IntercomCommand.Note("k7", "Say your code")))
+        assertNull(center.call.value?.partners?.first()?.note)
+    }
+
+    @Test
     fun `ringing runs out`() = runTest {
         val center = center()
         center.handle(door)

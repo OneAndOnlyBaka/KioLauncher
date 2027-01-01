@@ -107,7 +107,8 @@ private fun IntercomCard(call: IntercomCall, canAnswer: Boolean, rooms: List<Int
         tonalElevation = 6.dp,
     ) {
         Column(Modifier.padding(cardPadding()), Arrangement.spacedBy(cardSpacing()), Alignment.CenterHorizontally) {
-            StateLine(stateLine(call), muted = call.phase == IntercomPhase.Active && call.muted && !call.held)
+            // In place of the state, so that no button moves under somebody's finger.
+            StateLine(call.partners.firstNotNullOfOrNull { it.note } ?: stateLine(call), muted = call.phase == IntercomPhase.Active && call.muted && !call.held)
             // Everybody who listens has a line, however long the names of the others are.
             val alone = call.partners.size == 1
             for (who in call.partners) {

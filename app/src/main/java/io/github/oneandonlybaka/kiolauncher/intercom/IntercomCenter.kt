@@ -52,6 +52,8 @@ data class Partner(
     val sound: TalkSound = TalkSound.Connecting,
     /** Put on hold over there. */
     val away: Boolean = false,
+    /** What Home Assistant says about the door for a moment. */
+    val note: String? = null,
 ) {
     val canTalk get() = panel || camera != null
 
@@ -170,6 +172,7 @@ class IntercomCenter(
 
     private inner class Talk(var view: IntercomCall) {
         val limit = Limit()
+        val noted = Limit()
         val lines = LinkedHashMap<String, Line>()
         var changedAt = uptime()
 
@@ -185,6 +188,7 @@ class IntercomCenter(
 
         fun close() {
             limit.drop()
+            noted.drop()
             lines.values.forEach { it.close() }
             lines.clear()
         }
@@ -234,6 +238,7 @@ class IntercomCenter(
             is IntercomCommand.Ring -> ring(command)
             is IntercomCommand.End -> end(command)
             is IntercomCommand.Reached -> reached(command)
+            is IntercomCommand.Note -> note(command)
             is IntercomCommand.Signal -> signal(command)
             is IntercomCommand.Join -> join(command)
             is IntercomCommand.Hold -> {
@@ -298,6 +303,19 @@ class IntercomCenter(
             // Whoever called or spoke is told why it is over; for one that only rang it is enough that it stops.
             phase != IntercomPhase.Ringing && command.reason != null -> over(talk, command.reason)
             else -> drop(talk)
+        }
+        return null
+    }
+
+    /** A call between panels has nothing to open, and nobody is to put words under the name of whoever speaks there. */
+    private fun note(command: IntercomCommand.Note): String? {
+        val talk = talk(command.id) ?: return null
+        if (talk.view.partners.first { it.id == command.id }.panel) return NOT_EXPECTED
+        talk.change(command.id) { it.copy(note = command.text) }
+        publish()
+        talk.noted.set(NOTE_MS) {
+            talk.change(command.id) { it.copy(note = null) }
+            publish()
         }
         return null
     }
@@ -660,6 +678,8 @@ class IntercomCenter(
 
         /** With this panel that makes four, each with a connection to each. */
         const val MAX_PARTNERS = 3
+
+        private const val NOTE_MS = 6_000L
 
         /** By then Home Assistant has said that it rings; if not, nothing there takes care of calls. */
         const val REACH_LIMIT_MS = 10_000L

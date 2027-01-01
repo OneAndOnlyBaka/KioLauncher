@@ -17,6 +17,7 @@ Everything still works without the integration, over MQTT as before.
 - **Up to six door intercoms**, each with its own name, numbers, buttons and camera. See [Telephone and door intercom](docs/user-guide.md#telephone-and-door-intercom).
 - **Hand a call on**, at once or after asking there first, by a touch at the panel.
 - **Numbers proposed by Home Assistant.** Whom the panel calls can be kept in one place for the whole house; each tablet asks before it takes new numbers.
+- **Whether the door has really opened** can be said on its card, by the integration or an automation of your own.
 - **Whether an announcement was heard** is reported back, for announcements with an `id`.
 - **The voice assistant knows which room it is in:** Home Assistant is told which device was spoken to.
 - **An interface for programs** to set a tablet up, described with [OpenAPI](docs/openapi/setup-v1.yaml).
