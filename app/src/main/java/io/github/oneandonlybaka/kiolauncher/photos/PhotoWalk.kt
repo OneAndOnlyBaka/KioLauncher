@@ -17,11 +17,14 @@ class PhotoWalk(private val maxFolders: Int) {
         val photos = ArrayList<Photo>()
         // Each folder's photos before its subfolders, so that the limit cuts off the end and not something in between.
         val open = ArrayDeque(listOf(emptyList<String>() to root))
+        // An album may be made of a folder and another one inside it: each counts once.
+        val met = HashSet<String>()
         var seen = 0
         var read = 0
         while (open.isNotEmpty() && photos.size < MAX_PHOTOS && seen < maxFolders && read < MAX_ENTRIES) {
             coroutineContext.ensureActive()
             val (path, id) = open.removeFirst()
+            if (!met.add(id)) continue
             val entries = children(id, MAX_ENTRIES - read)?.take(MAX_ENTRIES - read)
             // Only the chosen folder itself has to be there: one below it may just have been deleted.
             if (entries == null && path.isEmpty()) return null

@@ -116,11 +116,11 @@ class PhotoEdgesTest {
     @Test
     fun foldersWithinFoldersEndSomewhere() {
         var asked = 0
-        // Every folder holds itself again, as a link in a circle would.
+        // Every folder holds itself again under a longer name, as a link in a circle would.
         val photos = runBlocking {
-            PhotoWalk(1_000).photos("loop") { _, _ ->
+            PhotoWalk(1_000).photos("loop") { id, _ ->
                 asked++
-                listOf(photo("p"), folder("loop"))
+                listOf(photo("p"), folder("$id/loop"))
             }
         }!!
         assertEquals(11, asked)

@@ -83,6 +83,15 @@ class PhotoPlacesTest {
     }
 
     @Test
+    fun aFolderInsideAnotherChosenOneCountsOnce() {
+        fun folder(id: String) = PhotoEntry(id, id, isFolder = true, isPhoto = false)
+        val photo = PhotoEntry("1", "x", isFolder = false, isPhoto = true)
+        // The last one leads back to where it came from.
+        val folders = mapOf("root" to listOf(folder("all"), folder("sea")), "all" to listOf(folder("sea")), "sea" to listOf(photo, folder("all")))
+        assertEquals(listOf("1"), runBlocking { PhotoWalk(10).photos("root") { id, _ -> folders[id] } }!!.map { it.id })
+    }
+
+    @Test
     fun uploadedFilesGetHarmlessNames() {
         assertEquals("a.jpg", UploadName.clean("../../a.jpg"))
         assertEquals("a.jpg", UploadName.clean("C:\\photos\\a.jpg"))

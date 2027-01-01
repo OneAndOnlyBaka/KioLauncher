@@ -644,7 +644,7 @@ speakers. Corrections are welcome.
   with Android's sample music player, not with a video app.
 - The **items from Home Assistant on the clock** have been tried on all eight clocks: lying on one tablet (Android 17), upright in an emulator (Android 11) only.
   Together with a title that is playing they have been tried on that tablet, with a player made up in Home Assistant instead of real music.
-- The clock style **Photos** has been tried in an emulator (Android 11) only, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
+- The clock style **Photos** has been tried in an emulator (Android 11) and on a Fire HD 10, albums with the media folder of Home Assistant only. With the picture upright, message cards cover the date in the newspaper.
 - **Pictures and cameras** in messages and calls have been tried with cameras made for the test, not with a real one: on one tablet (Android 17) over WebRTC,
   four at once for a minute, and in an emulator (Android 11) over HLS and as single pictures, all through Home Assistant. The camera at the door was tried
   over RTSP on both, and over HTTP, single pictures and MJPEG, in the emulator only, with programs that stand in for a camera.

@@ -34,6 +34,7 @@ Everything still works without the integration, over MQTT as before.
 ### Fixed
 
 - An invisible window could stay in front after the display came on and take every touch.
+- A photo no longer appears twice in a round when an album is made of a folder and another one inside it.
 - A password entered on the setup page could end up beside the address of the server before it, if somebody typed in the tablet's settings at the same moment.
 
 ### Before you update
