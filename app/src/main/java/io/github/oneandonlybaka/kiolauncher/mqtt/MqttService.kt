@@ -74,9 +74,16 @@ class MqttService : Service() {
     }
 }
 
-/** Starts the connection after the tablet has booted, before the launcher is opened. */
+/**
+ * Starts the connection after the tablet has booted, before the launcher is opened, and after an update. Android ends the
+ * launcher for an update and, without the accessibility service, would start it again only when somebody presses Home.
+ */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) MqttService.start(context)
+        if (intent.action in STARTS) MqttService.start(context)
+    }
+
+    private companion object {
+        val STARTS = setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED)
     }
 }

@@ -70,6 +70,8 @@ Everything still works without the integration, over MQTT as before.
 
 ### Fixed
 
+- After an update the launcher could stay closed, with the tablet offline in Home Assistant until somebody pressed Home. This happened without the
+  accessibility service and without access to notifications.
 - An invisible window could stay in front after the display came on and take every touch.
 - A conversation between two panels often did not come about: the cards said "Connecting …" until they gave up.
 - A photo no longer appears twice in a round when an album is made of a folder and another one inside it.

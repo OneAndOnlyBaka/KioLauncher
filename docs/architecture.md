@@ -246,7 +246,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 
 The launcher runs in one process. `MqttService` is a foreground service that keeps the process and
 the broker connection alive while another app is in front; `BootReceiver` starts it after a
-restart. The overlay window (`OverlayHost`) shows the same Compose cards above other apps that the
+restart of the tablet and after an update of the launcher. The overlay window (`OverlayHost`) shows the same Compose cards above other apps that the
 activity shows when the launcher itself is in front.
 
 ## Home Assistant link
@@ -332,9 +332,12 @@ flowchart LR
 | Holding the lock | Lock task mode with only the launcher allowed. Android pins only what is in front, so the launcher comes to the front when it locks behind another app (`KioApp.comeToFrontWhenLocking`) and pins itself whenever it is resumed locked (`MainActivity.pinWhileLocked`) | The launcher returns to the front when another app appears and when it locks behind one, and an invisible window (`LockGuard`) takes all touches so the task bar and the notification shade cannot be used |
 | Knowing the app in front | – | Window-state events |
 
-Where the launcher's process ends while the display is dark, for an update above all, Android goes on with the home
-screen that lies beneath, the one the tablet came with. The launcher therefore stores whether it was in front, and opens
-itself as the home screen when it starts again (`HomeReturn`); another app that was in front stays there, and so does one
+Where the launcher's process ends, for an update above all, Android goes on with the home
+screen that lies beneath, the one the tablet came with: always while the display is dark, and often while it is on. The
+launcher therefore stores whether it was in front, and opens
+itself as the home screen when it starts again (`HomeReturn`). `BootReceiver` starts it after an update; the accessibility
+service and the access to notifications would do so too, but not every tablet has them. Coming to the front from the background needs the
+accessibility service or "Display over other apps"; without either the launcher is connected and waits behind until somebody presses Home. Another app that was in front stays there, and so does one
 opened from the launcher since. An app that opens over it in the dark is noticed only with the accessibility service.
 
 The accessibility service is configured as narrowly as Android allows: it receives only

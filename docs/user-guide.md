@@ -683,6 +683,7 @@ speakers. Corrections are welcome.
 | The display does not go off, the lock does not hold | Settings → Device: the accessibility service may have been switched off, which some systems do after an update |
 | Android's own lock screen appears | Set the system's screen lock to "None" |
 | Cards do not appear over other apps | "Display over other apps" is not allowed |
+| After an update the tablet shows the home screen it came with | Press Home. The launcher comes back by itself if "Display over other apps" is allowed or the accessibility service is on |
 | The dashboard is stuck or on the wrong page | On the dashboard page, swipe down from the top edge and tap **Reload dashboard**. It starts over at the address in the settings and stays signed in. The Reload dashboard button in Home Assistant does the same, but keeps to the page Home Assistant asked for last |
 | Home Assistant shows a red error box, and names such as `media_browser` in its menu | The address has a user name and password in it (`https://user:word@…`), with which Home Assistant's page does not work. Enter it without them |
 | The dashboard stays empty and its address has a port that is no number from 1 to 65535 or an IP address in an unusual form (`0x7f.1`) | Such an address names no server to the launcher: nothing is loaded from it, and Home Assistant cannot change the dashboard address. Enter the address in its usual form, with a port that exists |
