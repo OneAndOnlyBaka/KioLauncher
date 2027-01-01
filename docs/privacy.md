@@ -102,6 +102,9 @@ computer or phone that opened the page of "Setup by browser".
 | Every device in your network | That a tablet with KioLauncher is there, and its id (mDNS) | While the setup page is on |
 | Any address named in a message, background or announcement | A request that reveals the network's address | When Home Assistant sends such an address |
 
+What the KioLauncher integration itself keeps in Home Assistant, and that it asks GitHub for a new version of the launcher unless you
+switch that off, is in [its own notes on security and privacy](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/security.md).
+
 **Beyond your network** data goes where these servers send it. If the assistant in Home Assistant
 uses a cloud service for speech, that service gets the recordings; the panel does not say so. The
 dashboard may load pictures or maps from the internet, as in any browser.

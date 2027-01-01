@@ -86,7 +86,8 @@ tablet and look at the result. Say plainly what was checked and what was not.
 | `README.md` | What it is, honestly: includes "What it cannot do yet" |
 | `CHANGELOG.md` | What is new for the people who use it, per version; becomes the text of the release |
 | `docs/quickstart.md`, `docs/user-guide.md` | Using it; settings reference; limits; troubleshooting |
-| `docs/homeassistant.md` | Entities, topics, remote settings, example automations |
+| `docs/homeassistant.md` | Entities, topics, remote settings, example automations, each with the action of the integration where there is one |
+| `docs/network.md` | Ports and firewall, containers, separate networks |
 | `docs/architecture.md` | Structure, protections and decisions, Mermaid diagrams |
 | `docs/security.md` | Only what is a problem now, and what to do about it; delete a problem once it is solved |
 | `docs/privacy.md` | What data goes where, what stays, and what is a privacy problem now |

@@ -1,5 +1,27 @@
 # KioLauncher and Home Assistant
 
+There are two ways, and they go together:
+
+- **With the [KioLauncher integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher)**, the short one. It sets tablets up, signs by itself, and has actions in which
+  you choose tablets, rooms, floors or groups instead of writing topics and JSON.
+- **Over MQTT alone**, without anything to install. Everything the launcher can do is described here for this way.
+
+The entities below are there in both, and what you have built over MQTT goes on working when the integration is added.
+
+| You want to | Action of the integration | Over MQTT |
+|---|---|---|
+| Ask or tell something | `kiolauncher.send_message`, `send_template`, `update_message`, `remove_message` | [`notify`](#messages-with-answers) |
+| Write on the clock | `kiolauncher.show_on_clock`, `remove_from_clock` | [`clock/item`](#items-on-the-clock) |
+| Speak | `kiolauncher.announce` | [`announce`](#announcements) |
+| Show a page | `kiolauncher.show_page`, or the choice **Page** | [`set/show`](#showing-a-page) |
+| Set alarms | `kiolauncher.set_alarm`, `control_alarm`, `delete_alarm`, `set_vacation` | [`alarm/set`](#alarms) |
+| Set timers | `kiolauncher.start_timer`, `control_timer` | [`timer/set`](#timers) |
+| Play music | `kiolauncher.play_music`, `fetch_music`, `stop_music` | Music Assistant itself |
+| Ring a door | `kiolauncher.ring`, or the blueprint of the integration | [Blueprint or topics](#intercom) |
+| Give several tablets the same look | [Profiles](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#profiles) | [`config/set`](#settings-from-home-assistant) |
+
+The actions are in the editor for automations, where tablets and fields can be chosen, and in the [guide of the integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md).
+
 The launcher talks to Home Assistant over MQTT. As soon as it is connected to the broker it
 announces itself through MQTT discovery, and the tablet appears under Settings → Devices & services
 → MQTT as a device with the entities below. Nothing has to be written into `configuration.yaml`.
@@ -76,6 +98,8 @@ publish to its topics can command the panel. So give the launcher its own broker
 write to its topics, and switch on [signed commands](#signed-commands).
 
 ## Signed commands
+
+The integration sets this up when it connects a tablet, and keeps the file named below up to date. What follows is for the way without it.
 
 With signed commands the tablet carries out only what Home Assistant has signed with a key the two share. Somebody
 who merely has a login at the broker can then no longer unlock the panel, open the door or change anything else. It is
@@ -293,6 +317,26 @@ Whether the tablet allows them is shown at the tablet and on the setup page only
 
 ## Messages with answers
 
+**With the integration**
+
+```yaml
+action: kiolauncher.send_message
+target:
+  area_id: kitchen
+data:
+  title: Front door
+  message: Someone rang
+  buttons: [Open, Ignore]
+  timeout: "00:01:00"
+  wait_for_answer: true
+response_variable: answer
+```
+
+The next step of the automation has the button in `answer.button`, in small letters (`open`). The message goes to every tablet in the kitchen and disappears from all once it is answered.
+[More about it](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#messages).
+
+**Over MQTT**
+
 ```yaml
 action: mqtt.publish
 data:
@@ -492,6 +536,21 @@ Assistant speaks, with the voice of the voice assistant, and the panel plays it.
 Home Assistant address and token in the launcher's settings, and a speech engine (such as Piper)
 in Home Assistant. Music from the tablet's player gets quieter meanwhile.
 
+**With the integration**
+
+```yaml
+action: kiolauncher.announce
+target:
+  area_id: kitchen
+data:
+  message: Dinner is ready
+```
+
+For all tablets there is the text field **Announcement** of **All tablets**.
+[More about it](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#announcements).
+
+**Over MQTT**
+
 ```yaml
 actions:
   - action: notify.send_message
@@ -531,6 +590,22 @@ waits, up to a minute; and while the panel announces or rings, its assistant doe
 Home Assistant can put a page in front on the panel, for instance the door camera when the bell
 rings. The display comes on, and the launcher steps in front of whatever app is showing. If the display is on
 already, the display timeout starts anew, so the page does not vanish after a moment.
+
+**With the integration**
+
+```yaml
+action: kiolauncher.show_page
+target:
+  area_id: kitchen
+data:
+  page: "Home: Cameras"
+  duration: "00:02:00"
+```
+
+Dashboards and views are chosen by their names, and afterwards the tablet goes back by itself.
+[More about it](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#pages).
+
+**Over MQTT**
 
 Press one of the buttons *Show dashboard*, *Show apps*, *Show clock*, *Show previous*, or publish to
 `kiolauncher/<id>/set/show`: either just `dashboard`, `apps`, `clock` or `back`, or JSON that also names
@@ -600,6 +675,23 @@ Below 5 percent the launcher darkens its own picture as well, which is darker th
 go by itself. Switching the display off needs the accessibility service or device owner mode.
 
 ## Alarms
+
+**With the integration**
+
+```yaml
+action: kiolauncher.set_alarm
+target:
+  area_id: bedroom
+data:
+  name: Work
+  time: "06:30"
+  days: [mon, tue, wed, thu, fri]
+```
+
+One alarm can also be [shared by several tablets](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#alarms-and-timers).
+[More about it](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#alarms-and-timers).
+
+**Over MQTT**
 
 Alarms are created on the tablet or by a message to `alarm/set`. Only `id` and, for a new alarm,
 `time` are required; everything else keeps its value or default.
@@ -672,6 +764,8 @@ settings, the select is refused and offers no stations or playlists besides the 
 
 ### Vacation
 
+With the integration, `kiolauncher.set_vacation` takes `first_day` and `last_day` for one or several tablets. Over MQTT:
+
 A message to `alarm/vacation` pauses several alarms at once, like the page **Vacation** on the tablet:
 
 ```json
@@ -733,7 +827,8 @@ automation:
 
 ### Stopping the alarm by voice
 
-The voice assistant passes what was said to Home Assistant, which needs a sentence for it:
+With the integration "alarm off", "snooze" and "wake me at half past seven" are understood already, in [English and German](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#voice).
+Otherwise, or for other words: the voice assistant passes what was said to Home Assistant, which needs a sentence for it:
 
 ```yaml
 automation:
@@ -781,6 +876,8 @@ The event comes with every alarm, whether `insist` is on or not.
 
 ### Lights with the alarm
 
+The integration has a [blueprint](https://github.com/OneAndOnlyBaka/ha-KioLauncher#blueprints) for a light before the alarm. By hand:
+
 ```yaml
 automation:
   - alias: Light with the alarm
@@ -824,6 +921,21 @@ support such a long `transition`. The automation was run in Home Assistant with 
 
 ## Timers
 
+**With the integration**
+
+```yaml
+action: kiolauncher.start_timer
+target:
+  area_id: kitchen
+data:
+  name: Pasta
+  duration: "00:09:00"
+```
+
+[More about it](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#alarms-and-timers).
+
+**Over MQTT**
+
 ```yaml
 action: mqtt.publish
 data:
@@ -854,7 +966,7 @@ data:
 A part of a minute counts as a whole one; only 0 switches the timer off. It works also while Home Assistant may not change settings. What it stops is described in the
 [user guide](user-guide.md#sleep-timer).
 
-To set it by voice, Home Assistant needs sentences of its own. In `config/custom_sentences/en/kio_sleep.yaml`:
+With the integration "sleep timer 30 minutes" is understood already. Otherwise Home Assistant needs sentences of its own. In `config/custom_sentences/en/kio_sleep.yaml`:
 
 ```yaml
 language: en
@@ -1020,6 +1132,8 @@ familiar name leads, and what opens the door. Up to version 0.2.3 `sip_targets` 
 
 ### Proposing numbers
 
+The integration does this from its [list of doors and telephones](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#telephone).
+
 Home Assistant can propose names and numbers. The panel then shows a card with every change and the number it replaces, and nothing counts before somebody
 there touches **Accept**, with the pattern where the lock is on. `numbers/propose` takes, signed and only while signed commands are required:
 
@@ -1037,7 +1151,11 @@ entered for the numbers it has; change those at the tablet.
 
 A door that hangs in Home Assistant rings at the panel, with the picture of its camera, buttons of your own and, where the
 camera can do it, a conversation. Panels call each other. Neither needs a telephone system or the phone app: Home Assistant
-runs it, with two blueprints that come with the launcher.
+runs it, either with the integration or with two blueprints that come with the launcher.
+
+**With the integration** you add doors, groups and times under [Intercom and doors](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#intercom-and-doors), and its own blueprint
+**Doorbell** rings them. Do not run the blueprints below beside it, or tablets ring twice; it says so under Repairs.
+The two sections about setting up are for the way without it. What is needed, and how a conversation goes, is the same.
 
 ![A door rings: its picture, two buttons, answer and decline](img/intercom.png)
 
@@ -1303,6 +1421,9 @@ own engine, such as openWakeWord, does the detecting; that can be chosen at the 
 is turned down while the assistant listens and answers.
 
 ## Settings from Home Assistant
+
+The integration takes tiles, colours, clock, night and display settings from one tablet and gives them to others as a
+[profile](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md#profiles). It needs the same permission at the tablet as the messages described here.
 
 `config` holds all settings that are not secret as one JSON document. A message to `config/set`
 changes any part of them, for example to give several tablets the same tiles:

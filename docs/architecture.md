@@ -42,6 +42,7 @@ flowchart LR
     L <-->|"intercom, WebRTC"| O["Other panels"]
     L <-->|"MQTT 5 over TLS (3.1.1 for a broker that knows no other), plain only if allowed"| B
     B <--> HA
+    HA -->|"HTTPS, only while a tablet is set up with the integration"| L
     L -->|"dashboard in a WebView"| HA
     L -->|"WebSocket and REST with access token"| HA
     L -.->|"Messenger IPC"| P
@@ -55,13 +56,14 @@ flowchart LR
 | Link | Used for | Needed |
 |---|---|---|
 | MQTT | Commands, states, discovery, messages, timers, alarms, settings | For anything Home Assistant does with the tablet |
+| Setup page (HTTPS, port 8765) | The [integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher) or a browser sets the tablet up | Only while it is switched on at the tablet |
 | WebView | The dashboard page and the read-only dashboard on the rest screen | If a dashboard address is set |
 | WebSocket and REST to Home Assistant | Voice assistant, announcements, music for alarms, weather, playing title | Only for those features; needs a long-lived access token |
 | WebRTC to Home Assistant or a door's camera, and to other panels | Sound of the intercom, picture of a door | Only with the intercom switched on |
 | IPC to the phone app | Calls | Only with the phone app installed |
 | Intents to Squeezelite | Starting and stopping the player service | Only with Squeezelite installed |
 
-Alarms, timers, the clock and the tiles work without any of these links. What exactly flows over each of them is in
+Which ports a firewall has to let through is in [Network and firewall](network.md). Alarms, timers, the clock and the tiles work without any of these links. What exactly flows over each of them is in
 [Data streams](#data-streams).
 
 ## Build structure
@@ -1086,7 +1088,7 @@ What is built in against misuse. What is still a problem is in [known problems](
 
 | Decision | Reason | Price |
 |---|---|---|
-| MQTT with discovery instead of a custom Home Assistant integration | Nothing to install in Home Assistant; works with any broker | Authorisation is only as fine as the broker's access rules |
+| MQTT with discovery as the base, and a custom integration on top of it that is not required | The tablet works with any broker and nothing installed in Home Assistant; what needs several tablets or a dialogue is in the [integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher), which speaks the same topics | Authorisation is only as fine as the broker's access rules |
 | Dashboard in a WebView instead of own cards | Every dashboard works as it is | A large, memory-hungry component; the launcher has to recover from a crashed renderer |
 | Accessibility service as an alternative to device owner | Setup without a computer | A weaker lock, and a permission people are rightly wary of |
 | Own alarm clock instead of Home Assistant's | Rings without network and server | A second place where alarms live |

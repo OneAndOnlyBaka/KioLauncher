@@ -39,7 +39,7 @@ local commits; they are not public yet) or, if the line is fine, added to `dev/c
 Also by eye, on what is new:
 
 - device serials, the tablet's device id, host names of the home network
-- `docs/img/`: no logos or icons of other makers' apps, no Home Assistant interface, no addresses
+- `docs/img/`: no logos or icons of other makers' apps, no logo of Home Assistant, of its interface only the forms of our integration, no real addresses or names
 - no third-party app icons anywhere in the tree; no brand names on the clock faces
 - `dev/.data/` is ignored and absent; test passwords in `dev/` are the documented throwaway ones
 - `CLAUDE.local.md`, `.claude/local.env` and `.claude/settings.local.json` are ignored and absent

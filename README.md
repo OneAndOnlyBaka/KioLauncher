@@ -11,6 +11,9 @@ KioLauncher is one app that does those jobs together: it shows your dashboard, s
 the tablet is there for, wakes you in the morning, answers the door, and lets Home Assistant switch
 and dim the display and ask you questions.
 
+**New: the [integration for Home Assistant](#all-tablets-together)** connects a tablet by a code in a few minutes and turns several into one
+system.
+
 [![Watch the demo video on YouTube](docs/img/video.jpg)](https://youtu.be/ecyBDRMvpUg)
 
 [Watch the demo on YouTube](https://youtu.be/ecyBDRMvpUg) (2:22)
@@ -34,10 +37,37 @@ and dim the display and ask you questions.
 | ![Quick panel with brightness and the music that plays](docs/img/quick-panel.png) | **A quick panel, one swipe from the top edge.** Brightness, night mode, and what plays, with previous, play or pause, and next. |
 | ![Pattern pad over the clock](docs/img/lock-pattern.png) | **A pattern lock** that keeps guests and children out, with messages, alarms and calls still answerable, and a password for the day the pattern is forgotten. |
 
+## All tablets together
+
+**Connected in a few minutes, controlled as one.** The [KioLauncher integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher) is the companion of the launcher in
+Home Assistant.
+
+[![Add the integration from the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=OneAndOnlyBaka&repository=ha-KioLauncher&category=integration)
+
+| 1. Touch **Connect with Home Assistant** at the tablet | 2. Enter the code in Home Assistant | 3. Choose name, room and role |
+|---|---|---|
+| ![The tablet shows an address and a code](docs/img/connect.png) | ![Home Assistant asks for the two](docs/img/wizard-code.png) | ![Name, room and role](docs/img/wizard-room.png) |
+
+It enters broker, addresses and access at the tablet, sets up encryption and signed commands, tries everything and closes the setup page again.
+From the second tablet on, most of it is filled in already. And then:
+
+- **Say it everywhere:** "Dinner is ready" on all tablets, and Home Assistant says where it was heard.
+- **Ask once:** a message with buttons and live cameras in a room, on a floor or everywhere. Answered once, it is gone from all; if nobody answers, it goes to your phone.
+- **Ring where somebody is meant to hear it:** doors, tablets and telephones in one list, with times for each. The alarm clock in the bedroom stays quiet.
+- **Show a page by its name**, also for two minutes only, by a touch, an automation or "show the cameras in the kitchen".
+- **Share** alarms, timers, music, photos and the look, with exceptions for single tablets.
+- **Ready automations** for doorbell, gentle charging, light before the alarm and more.
+
+![All tablets, doors and groups on one page in Home Assistant](docs/img/integration.png)
+
+The launcher works without it as well, over MQTT alone. Nothing you have built that way changes.
+
+## In detail
+
 **Home Assistant**
 
 - The tablet appears there as a device by itself, over MQTT with discovery: its display as a dimmable
-  light, a lock, alarms, timers and nearly every setting. Nothing to install in Home Assistant.
+  light, a lock, alarms, timers and nearly every setting. The [integration](#all-tablets-together) is not needed for that.
 - Your dashboard is embedded as a page. Home Assistant can bring a view to the front, such as the door
   camera when the bell rings.
 - Sensors without the companion app: light, proximity, battery, Wi-Fi, and motion by the front camera,
@@ -101,29 +131,29 @@ should wake you, ring when somebody is at the door, or run without Google servic
 started independently and take different ways: Kiosk Satellite brings many functions inside the app, KioLauncher
 gives Home Assistant the building blocks. So several things that are built in there are an automation or a
 dashboard view here. That is on purpose: you write it once in Home Assistant, change it there, and it works with
-everything else in the house. [Fully Kiosk Browser](https://www.fully-kiosk.com/) shows any website in full screen and locks
+everything else in the house. The [integration](#all-tablets-together) brings the most wanted of these ready-made. [Fully Kiosk Browser](https://www.fully-kiosk.com/) shows any website in full screen and locks
 the tablet to it, for shops and signs as much as for homes.
 
 **The same job, three ways** (– : not in the app's own feature list)
 
 | | KioLauncher with Home Assistant | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
-| **Waking up with light** | An automation [brightens the lamps in the room](docs/homeassistant.md#lights-with-the-alarm), before the alarm or with it | A sunrise on the screen | – |
-| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet; calls between panels, sound only, through [Home Assistant](docs/homeassistant.md#intercom) or your [SIP telephone system](docs/homeassistant.md#telephone) | Built-in voice and video calls between kiosks, announcements to all of them | Spoken text from Home Assistant |
-| **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), such as the door camera when the bell rings | Views of its own in the app | Any page, which Home Assistant can change; plays many RTSP camera streams |
-| **Several tablets** | [Settings sent by Home Assistant](docs/homeassistant.md#settings-from-home-assistant), the same to each | Built-in fleet management | Settings sent by Home Assistant, or Fully Cloud, partly by subscription |
-| **Stopping the alarm by voice** | [Sentences you choose](docs/homeassistant.md#stopping-the-alarm-by-voice) in Home Assistant | Built-in stop word | – |
-| **Music in several rooms** | Music Assistant, with the tablet as one of its players (Squeezelite) | Built-in Music Assistant player, AirPlay and DLNA; a music library of its own; can control Sonos | Plays media files sent by Home Assistant |
+| **Waking up with light** | A blueprint or an automation [brightens the lamps in the room](docs/homeassistant.md#lights-with-the-alarm), before the alarm or with it | A sunrise on the screen | – |
+| **From room to room** | [Announcements](docs/homeassistant.md#announcements) and [cards with answers](docs/homeassistant.md#messages-with-answers) on any tablet or, with the integration, on all at once; calls between panels, sound only, through [Home Assistant](docs/homeassistant.md#intercom) or your [SIP telephone system](docs/homeassistant.md#telephone) | Built-in voice and video calls between kiosks, announcements to all of them | Spoken text from Home Assistant |
+| **Cameras, calendar, to-do** | Views of your dashboard; Home Assistant [brings the right one to the front](docs/homeassistant.md#showing-a-page), by name with the integration, such as the door camera when the bell rings | Views of its own in the app | Any page, which Home Assistant can change; plays many RTSP camera streams |
+| **Several tablets** | [Integration](#all-tablets-together): set up by a code, groups, profiles, backups, exchange of a tablet, an overview; each tablet is updated at the tablet | Built-in fleet management | Settings sent by Home Assistant, or Fully Cloud, partly by subscription |
+| **Stopping the alarm by voice** | Sentences in English and German with the integration, or [sentences you choose](docs/homeassistant.md#stopping-the-alarm-by-voice) | Built-in stop word | – |
+| **Music in several rooms** | Music Assistant, with the tablet as one of its players (Squeezelite); with the integration chosen by name, in several rooms or taken along | Built-in Music Assistant player, AirPlay and DLNA; a music library of its own; can control Sonos | Plays media files sent by Home Assistant |
 
 **What is on the tablet, and how it is made**
 
 | | KioLauncher | Kiosk Satellite | Fully Kiosk Browser |
 |---|---|---|---|
 | **Built around** | A home screen for the whole tablet | A dashboard kiosk with a voice satellite; can be the home screen too, though not on Fire tablets with Fire OS | A locked-down browser; can be the home screen too, with a page of apps |
-| **Connection** | MQTT with discovery; nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
+| **Connection** | MQTT with discovery, encrypted and signed; an integration of its own on top. Nearly every setting can be changed from Home Assistant | ESPHome, without a broker; Bluetooth proxy | Home Assistant's own integration, without a broker; device data and events over MQTT |
 | **Cards from Home Assistant** | Up to four answer buttons, pictures and live cameras, progress and countdowns, over other apps and the lock | Pictures, Markdown, icons, size and sound of your choice; reports whether the card was tapped or ran out | Text over the screen |
 | **Alarm clock** | Rings without network; music with a fallback tone, vacation, oversleep protection, alarms created by Home Assistant | Rings without network; music with a fallback tone, sunrise, spoken phrase, set by voice, skipping one ring from the screensaver or Home Assistant | – |
-| **Door intercom** | A doorbell in Home Assistant with picture, conversation and up to four buttons; or a SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold and a second call | SIP and some video doorbells through plugins made by others | – |
+| **Door intercom** | A doorbell in Home Assistant with picture, conversation and up to four buttons; or a SIP phone app of its own, with up to six door buttons, the picture of a camera at the door, hold, a second call and handing on | SIP and some video doorbells through plugins made by others | – |
 | **Rest screen** | Eight clocks drawn for it, among them the Black Forest clock with weather and animals, and photos with place and date | Four kinds of clock, animated weather, night sky, photos, Immich, cameras, dashboards, websites | Websites, photos, videos, a simple clock |
 | **Licence** | GPL: use, change and pass on, also commercially | CC BY-NC-ND 4.0: free for personal use, not for businesses; source is public, no passing on of changed versions; plugins are allowed | Commercial: 8.90 € plus tax once per device for the PLUS features, among them kiosk mode, screensaver and what Home Assistant needs; free to try |
 | **Sent to the developer** | Nothing | Anonymized usage data and crash reports, can be switched off | Crash reports, with the main settings and the system log, and a licence check; no usage data |
@@ -132,7 +162,7 @@ the tablet to it, for shops and signs as much as for homes.
 **Take KioLauncher** if Home Assistant is the centre of your home and you like to build things there, if the
 tablet should also start apps, wake you and answer the door, or if free software without any
 analytics matters to you. **Take Kiosk Satellite** if you want as much as possible ready-made in one app, without
-automations of your own, or if your device is older than Android 11. **Take Fully Kiosk Browser** if the tablet should
+a broker, or if your device is older than Android 11. **Take Fully Kiosk Browser** if the tablet should
 mainly show a web page and be locked to it. Both have been tried on far more devices; what is untested here is listed in the next section.
 
 <sub>As of December 2026, Kiosk Satellite 2026.12.45 and Fully Kiosk Browser 62, from their own documentation. Something wrong or out of date? Please
@@ -142,9 +172,11 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 
 - **Tested on two tablets** (Android 17, landscape, 1280 × 800 and 1920 × 1200), most of it on the first only. It also runs on a small smart display with
   LineageOS 18.1 (Android 11) as a bedside clock, where only parts have been tried. Android 12 to 16 have not been tried. Of portrait, only the cards for messages, calls and timers and the items on the clocks have been looked at, in an emulator. Tablets differ; expect to find things.
+- **The integration is new** and has been tried in a test installation only, with one tablet and one in an emulator. Its own list of
+  [what it cannot do](https://github.com/OneAndOnlyBaka/ha-KioLauncher#what-it-cannot-do-yet) says more. It needs Home Assistant 2026.11 and launcher 0.4.0.
 - **No app store.** The APKs are on the [Releases](https://github.com/OneAndOnlyBaka/KioLauncher/releases) page.
   Installing with Obtainium has been tried on two devices, updating both apps on two tablets.
-  The launcher does not look for updates itself.
+  The launcher does not look for updates itself; with the integration, Home Assistant says when there is one.
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video in the call itself. On the test tablet, echo is handled by
   letting only one side be heard at a time.
@@ -188,8 +220,10 @@ Report **security problems** privately, with
 | | |
 |---|---|
 | [Quickstart](docs/quickstart.md) | From the APK to a panel Home Assistant can switch, in about fifteen minutes |
+| [Integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher) | Several tablets together: its own page with guide and blueprints |
 | [User guide](docs/user-guide.md) | Every function and setting, with pictures, limits and troubleshooting |
 | [Home Assistant guide](docs/homeassistant.md) | Entities, MQTT topics, example automations |
+| [Network and firewall](docs/network.md) | Which ports are needed when tablets stand in a network of their own, with an example for UniFi |
 | [Software architecture](docs/architecture.md) | How it is built, with diagrams, and why; [which data flows where](docs/architecture.md#data-streams); what protects the tablet |
 | [Known security problems](docs/security.md) | What is a problem today, who can use it, what to do about it |
 | [Privacy](docs/privacy.md) | What the panel learns about the people around it and where that goes |
@@ -198,7 +232,7 @@ Report **security problems** privately, with
 ## Requirements
 
 - A tablet with Android 11 or newer (LineageOS 18.1 and up).
-- Home Assistant with the MQTT integration and a broker.
+- Home Assistant with the MQTT integration and a broker; for the KioLauncher integration 2026.11 or newer.
 - Optional: [Squeezelite](https://f-droid.org/packages/org.lyrion.squeezelite/) from F-Droid and
   Music Assistant for music; an Assist pipeline for the voice assistant; a SIP telephone system
   for the door intercom.

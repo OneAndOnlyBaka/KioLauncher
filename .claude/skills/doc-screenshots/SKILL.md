@@ -15,7 +15,8 @@ test-backend skill.
   calendar, clock, calculator, files) and put the user's tiles back afterwards. List candidates
   with `adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER`.
 - **Look at the status bar.** During a call Android shows it with the icons of other apps' notifications: paint these over.
-- **No Home Assistant interface.** The test dashboard shows Home Assistant's own page with its
+- **No logo of Home Assistant.** Of its interface only the forms and the page of our integration are shown, with made-up
+  names, addresses from `192.0.2.0/24` and a code that is over. The test dashboard shows Home Assistant's own page with its
   logo: leave the dashboard out or ask the user for a kiosk view.
 - **Nothing private:** no addresses, device ids, serials, user names, tokens. The areas
   Connection, Home screen and Telephone show addresses; use another area. Look at every picture

@@ -29,6 +29,8 @@ one line each:
 | Behaviour or a setting at the tablet | `docs/user-guide.md`: the section of the feature **and** the settings reference **and** troubleshooting |
 | Entity, topic, command, `config/set` key | `docs/homeassistant.md`: the tables, the section, the exact key with an example payload |
 | First steps, permissions | `docs/quickstart.md` |
+| A port, or who connects to whom | `docs/network.md` |
+| Anything the integration sends, reads or shows | `README.md` and `docs/guide.md` in the repository `ha-KioLauncher` |
 | Structure, a protection, a decision | `docs/architecture.md`: text, "Protections" and the Mermaid diagrams |
 | A problem that appeared, or is solved | `docs/security.md`: only what is a problem now; delete what is solved |
 | What is shown, stored or sent about people | `docs/privacy.md` |

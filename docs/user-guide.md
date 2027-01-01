@@ -2,7 +2,9 @@
 
 How to use KioLauncher day to day and what each setting does. If the launcher is not installed
 yet, start with the [quickstart](quickstart.md). What Home Assistant can do with the tablet, with
-all topics and example automations, is in the [Home Assistant guide](homeassistant.md).
+all topics and example automations, is in the [Home Assistant guide](homeassistant.md). Several tablets are
+managed together with the [KioLauncher integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher), which has a
+[guide of its own](https://github.com/OneAndOnlyBaka/ha-KioLauncher/blob/main/docs/guide.md).
 
 The pictures were taken on a 1280 × 800 tablet in landscape, with the "Forest" colour scheme and
 the Arcticons icon pack.

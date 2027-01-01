@@ -9,8 +9,8 @@ Allow about fifteen minutes. Everything here is explained at length in the
 ## What you need
 
 - A tablet with Android 11 or newer. Google services are not needed.
-- Home Assistant with the **MQTT integration** and a broker (for example the Mosquitto add-on).
-- A broker user for the tablet: name and password.
+- Home Assistant with the **MQTT integration** and a broker (for example the app "Mosquitto broker").
+- Access to the users of the broker: the tablet gets a login of its own.
 - Optional, but it saves typing: a computer with `adb`.
 
 ## 1. Get the app
@@ -125,6 +125,26 @@ What the accessibility service is used for, and what it cannot do, is described 
 
 ## 3. Connect it to Home Assistant
 
+### With the integration (recommended)
+
+The [KioLauncher integration](https://github.com/OneAndOnlyBaka/ha-KioLauncher) does the typing for you. It needs Home Assistant 2026.11 or newer and KioLauncher 0.4.0 or newer.
+
+1. **In Home Assistant**, [add the integration from the Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=OneAndOnlyBaka&repository=ha-KioLauncher&category=integration), install it and start Home Assistant again.
+2. **At the tablet**, touch **Connect with Home Assistant**. It is on the first screen, later under **Settings → Connection**.
+   The tablet shows an address and a code of twelve characters.
+3. **In Home Assistant**, open **Settings → Devices & services**. In the same network the tablet is waiting there already; otherwise choose
+   **Add integration → KioLauncher** and type in the address. Enter the code and follow the questions.
+
+The assistant enters the broker and the addresses at the tablet, gives it a user of its own, sets up encryption and signed commands, tries
+everything and switches the setup page off again. If your broker does not encrypt yet, it makes the certificate and shows you the
+lines to add. From the second tablet on, most of it is filled in already.
+
+If a firewall stands between the tablet and Home Assistant, see [Network and firewall](network.md).
+
+After that go on with [the next step](#4-try-it).
+
+### By hand, over MQTT only
+
 Open **Settings** → **Connection** and enter the broker's address, port, user name and password.
 There is no Save button: what you enter is taken over by itself.
 
@@ -161,7 +181,9 @@ device, named after its model.
 In Home Assistant, open the tablet's device page.
 
 - Switch the **Display** light off and on, and change its brightness.
-- Send a message with answer buttons. Under **Developer tools → Actions** choose `mqtt.publish`
+- Send a message with answer buttons. **With the integration**, under **Developer tools → Actions**, choose
+  **KioLauncher: Send message**, the tablet, a text and two buttons, and press **Perform action**.
+- **Without the integration**, choose `mqtt.publish` there
   and enter (replace `abcd1234`, both times, with the tablet's id, which is part of every topic of the device):
 
   ```yaml
@@ -179,7 +201,7 @@ In Home Assistant, open the tablet's device page.
 
   ![Message card with two answers](img/message.png)
 
-  Touching an answer publishes it on `kiolauncher/abcd1234/notify/response` and triggers the
+  With the integration, an automation uses the trigger **KioLauncher: Message answered**. Without it, touching an answer publishes it on `kiolauncher/abcd1234/notify/response` and triggers the
   tablet's event entity; an automation can react to either.
 
 ## 5. Make it yours
