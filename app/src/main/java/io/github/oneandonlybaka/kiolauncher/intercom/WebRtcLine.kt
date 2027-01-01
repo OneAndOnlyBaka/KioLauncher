@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -230,7 +229,7 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
         private val speaking: Boolean,
         private val picture: TalkPicture?,
     ) : PeerConnection.Observer {
-        private val gathered = CompletableDeferred<Unit>()
+        private val addresses = Addresses()
         private val connected = CompletableDeferred<Unit>()
         private val lost = CompletableDeferred<Nothing>()
         private val early = ArrayList<IceCandidate>()
@@ -274,8 +273,7 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
             if (type == SessionDescription.Type.OFFER) connection.createOffer(observer, MediaConstraints()) else connection.createAnswer(observer, MediaConstraints())
             val description = made.await()
             Done().also { connection.setLocalDescription(it, description) }.await()
-            // A relay that does not answer must not hold up what works without it.
-            withTimeoutOrNull(GATHER_LIMIT_MS) { gathered.await() }
+            addresses.await(GATHER_LIMIT_MS)
             return connection.localDescription?.description ?: throw IOException("no description")
         }
 
@@ -314,7 +312,7 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
         }
 
         override fun onIceGatheringChange(state: PeerConnection.IceGatheringState) {
-            if (state == PeerConnection.IceGatheringState.COMPLETE) gathered.complete(Unit)
+            if (state == PeerConnection.IceGatheringState.COMPLETE) addresses.onComplete()
         }
 
         override fun onAddTrack(receiver: RtpReceiver, streams: Array<out MediaStream>) {
@@ -325,7 +323,7 @@ class WebRtcLine(context: Context, private val media: HaMedia) : TalkLine {
 
         override fun onSignalingChange(state: PeerConnection.SignalingState) = Unit
         override fun onIceConnectionReceivingChange(receiving: Boolean) = Unit
-        override fun onIceCandidate(candidate: IceCandidate) = Unit
+        override fun onIceCandidate(candidate: IceCandidate) = addresses.onAddress()
         override fun onIceCandidatesRemoved(candidates: Array<out IceCandidate>) = Unit
         override fun onAddStream(stream: MediaStream) = Unit
         override fun onRemoveStream(stream: MediaStream) = Unit

@@ -180,8 +180,8 @@ mainly show a web page and be locked to it. Both have been tried on far more dev
 - **The telephone** has been tested against Asterisk in a container, not with a FRITZ!Box, another
   telephone system or a real door intercom. Signing in with TLS has been tried with a certificate Asterisk made itself, not with a publicly trusted one. No video in the call itself. On the test tablet, echo is handled by
   letting only one side be heard at a time.
-- **The intercom through Home Assistant** has been tried on one tablet and in an emulator with programs that stand in for a doorbell and other panels,
-  not with a real doorbell and not between two tablets. A door speaks with one panel at a time, up to four can speak together, and between panels there
+- **The intercom through Home Assistant** has been tried on one tablet and in an emulator with programs that stand in for a doorbell and for a third and fourth panel,
+  and between a Fire HD 10 and the emulator; not with a real doorbell and not between two real tablets. A door speaks with one panel at a time, up to four can speak together, and between panels there
   is sound only. It needs Home Assistant 2026.11, signed commands and a tablet with an ARM processor.
 - **Pictures and cameras** in messages and calls have been tried on one tablet and in an emulator, through Home Assistant,
   but only with cameras made for the test, not with real ones.

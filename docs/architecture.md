@@ -510,6 +510,8 @@ Home Assistant (`camera/webrtc/offer`), with the microphone if `two_way_audio` i
 
 - `IntercomCenter` is free of Android and holds the rules. Like the telephone it keeps two calls, one in front and one that knocks or waits. A call has one
   partner or, once two were joined, up to three, each with a connection of its own; there is no mixer in the middle.
+- A description goes to the other side only once, so it must hold the addresses this side can be reached at. The library says it is complete also while it
+  does not know the tablet's network yet; `Addresses` then waits for the first one, three seconds at most.
 - **Joining** is an event with both calls in it. The blueprint makes a `join` for each side out of it, and a panel takes that only for a call it has with the panel that
   asks for it. A door cannot be asked, so the panel that joins it gives the others its camera, if the automation allows that camera.
 - **A door has one speaker.** Tried with go2rtc, a second one is refused. So the panel that brought the door in speaks, the others only listen;
