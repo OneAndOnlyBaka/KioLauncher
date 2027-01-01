@@ -238,7 +238,8 @@ answers only at the addresses the tablet shows and only to other devices: not to
 an address that can be reached from outside your network. After the tablet got another address, switch the page off and on.
 
 This risk is accepted, because the page is meant to be used once: it is off by default, can be switched on only at
-the tablet, and switches itself off after 10 minutes without use.
+the tablet, and switches itself off after 10 minutes without use. While the assistant of Home Assistant is open after pairing it counts as
+used, so the page can stay on for about 40 minutes; then it goes off even if nobody closes the assistant.
 
 **What to do:** type the address exactly as the tablet shows it, with `https://`. Before you
 continue past the warning, compare the SHA-256 fingerprint of the certificate in
