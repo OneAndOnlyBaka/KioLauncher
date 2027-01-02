@@ -21,6 +21,7 @@ The second build to try out of 0.4.0. The launcher comes back by itself after an
 ### What to try
 
 - **This update itself:** the launcher should be back, and online in Home Assistant, without a touch.
+  If Obtainium still offers 0.4.0-feature.1, pull its list down first: that build is gone, and **Update** does nothing.
 - **Look for updates**, and the new links if the apps are in your Obtainium already: open them once more to add the key. That replaces what you set
   for the apps there, pre-releases included; the [links for builds to try out](docs/quickstart.md#builds-to-try-out) keep those on.
 
@@ -42,7 +43,8 @@ Everything new, changed and fixed since 0.3.0 is listed [under 0.4.0](CHANGELOG.
 
 - To come to the front after an update the launcher needs the accessibility service or "Display over other apps". Without either it is connected,
   and waits behind until somebody presses Home.
-- Coming back was tried on one tablet (Fire HD 10, Android 17) and in an emulator (Android 11), installed with ADB and not through Obtainium.
+- Coming back was tried on one tablet (Fire HD 10, Android 17) and in an emulator (Android 11). Through Obtainium it was tried once, on that tablet
+  from 0.3.0 and with the accessibility service on; without the service only with updates installed over ADB.
 - Tried on one tablet (Fire HD 10) and in emulators, against an Asterisk telephone system in a container. No other telephone system and no real door
   intercom has been tried.
 - The texts in languages other than English and German are machine translations.

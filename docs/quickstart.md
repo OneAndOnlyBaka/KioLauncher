@@ -45,6 +45,9 @@ while Obtainium is installed and opens the launcher's page in it. Then touch **U
 by itself in the background, but hardly this one: on Android 11 it needs a touch for every app, and on Android 14 and later Obtainium
 1.7.6 waits until an app is not in use, which a launcher nearly always is. That is what its source says; it has not been tried.
 
+If **Update** does nothing and says nothing, pull Obtainium's list down to refresh it. It may still offer a build to try out that is
+gone: each new one takes the place of the one before.
+
 The links above tell Obtainium which key the apps are signed with, so that it refuses a file signed with another one, at the first installation
 too. Tried with Obtainium 1.7.5 on one tablet: with a wrong fingerprint it refused the update, with the right one it went on to Android's question.
 If you added the apps by hand or with an older link, open the link again and confirm, which replaces what you set for the app there, or enter the
@@ -82,7 +85,8 @@ it is not offered. Going back to an older version is not possible without uninst
 This has been tried on one tablet with Obtainium 1.7.5, with links that did not name the key yet: the launcher's links for releases, every build and bug builds each offered the right version,
 and the links for bug builds updated both apps from one build to the next. The expression with
 `feature`, entered by hand, updated both apps on another tablet from one feature build to the next, and settings,
-permissions and the telephone's account were kept. The phone app's other links have not been tried.
+permissions and the telephone's account were kept. On a third occasion both apps went from 0.3.0 to 0.4.0-feature.2 on one tablet, with entries that
+did not name the key: the launcher was connected again about two seconds later, with its settings. The phone app's other links have not been tried.
 
 #### Is it the real one?
 
