@@ -41,7 +41,9 @@ Obtainium project, which has statistics and advertising of its own. To do withou
 3. Scroll up again and touch the plus sign beside the address. Obtainium downloads the app once to recognise it, which takes a moment.
 
 **Updates.** Obtainium tells you when there is one. Or touch **Look for updates** under Settings → Device in the launcher, which is there
-while Obtainium is installed and opens the launcher's page in it. Then touch **Update** and confirm. Obtainium can update many apps
+while Obtainium is installed and opens the launcher's page in it. Then touch **Update** and confirm. Once Obtainium has installed an update of the app, Android may
+not ask again: on a tablet with Android 17 the touch on **Update** was enough from then on. Stay in Obtainium until the download is through;
+in the background Android soon halts it, and it goes on when you come back. Obtainium can update many apps
 by itself in the background, but hardly this one: on Android 11 it needs a touch for every app, and on Android 14 and later Obtainium
 1.7.6 waits until an app is not in use, which a launcher nearly always is. That is what its source says; it has not been tried.
 
@@ -86,7 +88,8 @@ This has been tried on one tablet with Obtainium 1.7.5, with links that did not 
 and the links for bug builds updated both apps from one build to the next. The expression with
 `feature`, entered by hand, updated both apps on another tablet from one feature build to the next, and settings,
 permissions and the telephone's account were kept. On a third occasion both apps went from 0.3.0 to 0.4.0-feature.2 on one tablet, with entries that
-did not name the key: the launcher was connected again about two seconds later, with its settings. The phone app's other links have not been tried.
+did not name the key: the launcher was connected again about two seconds later, with its settings. Without the accessibility service, tried there by
+installing the same build once more, it was connected again after about three seconds. Where it had been in front it came back there by itself, and where Obtainium was in front that stayed, with the launcher behind it. The phone app's other links have not been tried.
 
 #### Is it the real one?
 

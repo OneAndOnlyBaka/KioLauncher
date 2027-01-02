@@ -684,6 +684,7 @@ speakers. Corrections are welcome.
 | Android's own lock screen appears | Set the system's screen lock to "None" |
 | Cards do not appear over other apps | "Display over other apps" is not allowed |
 | "Look for updates" opens Obtainium, which does not find the app | The launcher has not been added there yet. Use the link in the [quickstart](quickstart.md#with-obtainium) |
+| The download in Obtainium does not go on | Open Obtainium and stay there: Android halts it in the background |
 | **Update** in Obtainium does nothing | Pull its list down to refresh it: the build it offers may be gone. Obtainium also needs Android's permission to install apps |
 | After an update the tablet shows the home screen it came with | Press Home. The launcher comes back by itself if "Display over other apps" is allowed or the accessibility service is on |
 | The dashboard is stuck or on the wrong page | On the dashboard page, swipe down from the top edge and tap **Reload dashboard**. It starts over at the address in the settings and stays signed in. The Reload dashboard button in Home Assistant does the same, but keeps to the page Home Assistant asked for last |

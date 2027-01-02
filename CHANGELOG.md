@@ -41,10 +41,12 @@ Everything new, changed and fixed since 0.3.0 is listed [under 0.4.0](CHANGELOG.
 
 ### Known limits
 
-- To come to the front after an update the launcher needs the accessibility service or "Display over other apps". Without either it is connected,
-  and waits behind until somebody presses Home.
-- Coming back was tried on one tablet (Fire HD 10, Android 17) and in an emulator (Android 11). Through Obtainium it was tried once, on that tablet
-  from 0.3.0 and with the accessibility service on; without the service only with updates installed over ADB.
+- An app that is open during the update, Obtainium for one, stays in front; press Home for the launcher. If the launcher itself was in front, it
+  needs the accessibility service or "Display over other apps" to be sure of coming back there. Without either it is connected, but the home screen
+  the tablet came with may lie over it until somebody presses Home.
+- Coming back was tried on one tablet (Fire HD 10, Android 17) and in an emulator (Android 11). Through Obtainium it was tried on that tablet
+  only: once from 0.3.0 with the accessibility service on, and twice without the service, installing this build over itself.
+  The launcher, in front in one of the two, came back to the front there.
 - Tried on one tablet (Fire HD 10) and in emulators, against an Asterisk telephone system in a container. No other telephone system and no real door
   intercom has been tried.
 - The texts in languages other than English and German are machine translations.
