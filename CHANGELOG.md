@@ -4,6 +4,49 @@ What is new for somebody who uses the launcher, newest first. The text of a rele
 (`dev/release-notes.sh`); without one nothing is published. A build to try out has a section of its own, such as
 `## 0.4.0-feature.1`, which says what is new since the last one and what to try.
 
+## 0.4.0-feature.2
+
+The second build to try out of 0.4.0. The launcher comes back by itself after an update, and Obtainium is closer at hand.
+
+### New since 0.4.0-feature.1
+
+- **Look for updates** under Settings → Device opens the launcher's page in Obtainium, if that is installed. See the [quickstart](docs/quickstart.md#with-obtainium).
+- The links that add the two apps to Obtainium name the key they are signed with. Obtainium then refuses anything signed with another.
+
+### Fixed since 0.4.0-feature.1
+
+- After an update the launcher could stay closed, with the tablet offline in Home Assistant until somebody pressed Home. This happened without the
+  accessibility service and without access to notifications.
+
+### What to try
+
+- **This update itself:** the launcher should be back, and online in Home Assistant, without a touch.
+- **Look for updates**, and the new links if the apps are in your Obtainium already: open them once more to add the key. That replaces what you set
+  for the apps there, pre-releases included; the [links for builds to try out](docs/quickstart.md#builds-to-try-out) keep those on.
+
+Everything new, changed and fixed since 0.3.0 is listed [under 0.4.0](CHANGELOG.md#040).
+
+### Before you update
+
+- Make a [backup](docs/user-guide.md#backup-and-moving-to-another-tablet). Android installs no older version over a newer one: to go back to 0.3.0
+  you have to uninstall the launcher and restore one made with 0.3.0.
+- Update **KioLauncher and KioLauncher Phone together**.
+
+### Works with
+
+| KioLauncher | KioLauncher integration | Home Assistant |
+|---|---|---|
+| 0.4.0-feature.2 | 1.0.0-feature.1 | 2026.11 or later with the integration |
+
+### Known limits
+
+- To come to the front after an update the launcher needs the accessibility service or "Display over other apps". Without either it is connected,
+  and waits behind until somebody presses Home.
+- Coming back was tried on one tablet (Fire HD 10, Android 17) and in an emulator (Android 11), installed with ADB and not through Obtainium.
+- Tried on one tablet (Fire HD 10) and in emulators, against an Asterisk telephone system in a container. No other telephone system and no real door
+  intercom has been tried.
+- The texts in languages other than English and German are machine translations.
+
 ## 0.4.0-feature.1
 
 The first build to try out of 0.4.0. It is what the new
