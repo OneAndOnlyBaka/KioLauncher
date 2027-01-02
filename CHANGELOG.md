@@ -37,7 +37,7 @@ Everything new, changed and fixed since 0.3.0 is listed [under 0.4.0](CHANGELOG.
 
 | KioLauncher | KioLauncher integration | Home Assistant |
 |---|---|---|
-| 0.4.0-feature.2 | 1.0.0-feature.3 | 2026.11 or later with the integration |
+| 0.4.0-feature.2 | 1.0.0-feature.4 | 2026.11 or later with the integration |
 
 ### Known limits
 
