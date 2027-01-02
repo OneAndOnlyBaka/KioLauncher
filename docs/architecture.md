@@ -848,7 +848,7 @@ What is built in against misuse. What is still a problem is in [known problems](
   the lock, motion and the call (`Keys.SIGNED_STATES`) are signed on `signed/<key>`, but only once a check has succeeded, because an entity that checks shows nothing without
   the file. The entities of the lock, motion and the call refuse what is older than a minute or older than the state they have; the time of that is kept as their attribute `signed`,
   as a template has no other memory (`SignatureFile.state`). What the broker kept over a restart of Home Assistant is therefore refused as well, and the tablet signs it anew when `homeassistant/status` says `online`,
-  when its clock was set (`HaEntities.announceSoon`), and when anybody but itself says `offline` on `availability` (`HaEntities.confirmSoon`). It also does so every five minutes while it is awake
+  when its clock was set (`HaEntities.announceSoon`), and when anybody but itself says `offline` on `availability` or a check of the signature succeeds (`HaEntities.confirmSoon`). It also does so every five minutes while it is awake
   (`HaEntities.keepConfirming`): an `offline` over 64 KB makes Home Assistant forget the time too, and the broker does not deliver it to the tablet.
   A change of the topics takes back that a check has succeeded (`Config.doubtingSignature`), and what the settings say about the last one.
   In the file the key sits inside a macro that cannot be imported, and that macro uses filters only, which a template that imports

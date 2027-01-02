@@ -115,6 +115,7 @@ class HaBridge(
         setState = ::setState,
         onHomeAssistantStarted = { entities.announceSoon() },
         onSaidOffline = { entities.confirmSoon(after = CONTRADICT_MS) },
+        onKeyFits = { entities.confirmSoon(after = 0) },
         signedBefore = StoredLatest(this.context.getSharedPreferences("signed_commands", Context.MODE_PRIVATE)),
         scope = scope,
         clock = System::currentTimeMillis,

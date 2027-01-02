@@ -220,10 +220,10 @@ nothing. You need not do anything for it, and the file in Home Assistant stays t
 - Use the **entities** in your automations. The topics `state/lock`, `state/motion` and `state/call…` go on without
   a signature for whoever reads them directly, and anybody at the broker can write to them.
 - The entities have the attribute `signed`, the time of the signature. It also changes when the tablet reports a
-  state again: every five minutes while the tablet is awake, after a restart of Home Assistant and after a change of its settings. A state trigger without `to:` or `from:` fires then as well,
+  state again: every five minutes while the tablet is awake, after a restart of Home Assistant, after **Check signature** and after a change of its settings. A state trigger without `to:` or `from:` fires then as well,
   so give it one of them. Each report is also an entry in Home Assistant's history.
 - The clocks have to be right here too: if they differ by more than a minute, these entities stay as they are. Once the tablet's clock is
-  corrected it reports them again; if it was Home Assistant's clock, they follow within about five minutes. If both
+  corrected it reports them again; if it was Home Assistant's clock, they follow within about five minutes, or at once after **Check signature**. If both
   clocks were ahead, they follow once the time they were ahead by has passed, or after a restart of Home Assistant.
 - All other states, `availability` among them, are not signed.
 

@@ -91,6 +91,8 @@ internal class HaCommands(
     private val onHomeAssistantStarted: () -> Unit,
     /** Somebody said on the tablet's behalf that it is gone. */
     private val onSaidOffline: () -> Unit,
+    /** Somebody who has the key has just begun to use it, and waits for what the tablet signs. */
+    private val onKeyFits: () -> Unit,
     private val signedBefore: LatestSigned,
     private val scope: CoroutineScope,
     /** The time of day, and a clock that is never set, both in milliseconds. */
@@ -256,6 +258,7 @@ internal class HaCommands(
             setState(Keys.SIGNATURE, checkAnswer(settings.config.first(), key, answer))
             // Only for the key and the topics that were tried: they may have been replaced in the meantime.
             if (verdict is Verdict.Good) settings.update { if (signatureKey() == key && Topics(it.deviceId, it.mqttTopic).base == base) it.copy(signatureChecked = true) else it }
+            if (verdict is Verdict.Good) onKeyFits()
         }
     }
 

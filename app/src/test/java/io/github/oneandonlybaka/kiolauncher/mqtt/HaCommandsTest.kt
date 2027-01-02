@@ -97,6 +97,7 @@ class HaCommandsTest {
         },
         { key, value -> states[key] = value; onAnswer() }, { done += "announce entities" },
         onSaidOffline = { done += "contradict" },
+        onKeyFits = { done += "confirm" },
         object : LatestSigned {
             override fun read() = latest
             override fun write(time: Long) { latest = time }
@@ -621,6 +622,7 @@ class HaCommandsTest {
         assertEquals(SignatureCheck.Fine(now), commands.signatureCheck.value)
         assertTrue(answer()!!.startsWith("""{"state":"OK""""))
         assertTrue(stored.signatureChecked)
+        assertEquals("whoever checks waits for the signed lists", listOf("confirm"), done)
     }
 
     @Test
@@ -635,6 +637,7 @@ class HaCommandsTest {
         commands.onMessage(topic, signed(topic, "PRESS", at = now - 7_200_000), retained = false)
         assertEquals(SignatureCheck.ClockOff(7200), commands.signatureCheck.value)
         assertEquals(false, stored.signatureChecked)
+        assertEquals("nothing is told again for those", emptyList<String>(), done)
 
         commands.onMessage(topic, signed(topic, "PRESS"), retained = false)
         commands.onMessage(topic, "PRESS", retained = false)

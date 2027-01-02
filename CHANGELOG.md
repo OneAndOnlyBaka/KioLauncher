@@ -125,6 +125,8 @@ Everything still works without the integration, over MQTT as before.
 - A conversation between two panels often did not come about: the cards said "Connecting …" until they gave up.
 - A photo no longer appears twice in a round when an album is made of a folder and another one inside it.
 - A password entered on the setup page could end up beside the address of the server before it, if somebody typed in the tablet's settings at the same moment.
+- After **Check signature**, lists and signed states come at once and not only within five minutes. Until then the integration said of a tablet
+  just added that its signatures were switched off.
 
 ### Before you update
 
