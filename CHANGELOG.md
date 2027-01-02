@@ -106,6 +106,8 @@ Everything still works without the integration, over MQTT as before.
 - **Why a display stays on** is reported to Home Assistant, when the accessibility service it needs is off.
 - **Look for updates** under Settings → Device opens the launcher's page in Obtainium, if that is installed. The links that add the apps to Obtainium
   also name the key they are signed with, so that it refuses anything signed with another.
+- **Call, Dashboard, Alarm and Clock as tiles.** Add tile offers them before the apps; as a tile each is large, and its word leaves the head line.
+  See [Changing the tiles](docs/user-guide.md#changing-the-tiles).
 - **An interface for programs** to set a tablet up, described with [OpenAPI](docs/openapi/setup-v1.yaml).
 
 ### Changed

@@ -1443,7 +1443,8 @@ data:
 `{"pause_video_on_leave": false}` keeps the launcher from pausing a film when its app is left for the launcher,
 which it otherwise also does when Home Assistant puts a page in front.
 
-Unknown keys and invalid values are reported on `config/error`; the rest is applied. `tiles` takes up to 200 apps.
+Unknown keys and invalid values are reported on `config/error`; the rest is applied. `tiles` takes up to 200 entries: package names of apps, and `@call`, `@dashboard`, `@alarm` and `@clock` for what the launcher
+does itself. One of those as a tile takes its word out of the head line; `@call` shows only where there is somebody to call.
 A whole number may be written the way a template on a number helper writes it, `120.0` or `1.2e2`; `120.5` is invalid.
 `auto_brightness_min` must not be above `auto_brightness_max`; to move both, send them in one message.
 `device_name` is one line of at most 64 characters. The MQTT

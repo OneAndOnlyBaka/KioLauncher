@@ -15,6 +15,7 @@ import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.LauncherEvent
 import io.github.oneandonlybaka.kiolauncher.alarm.Ringer
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
+import io.github.oneandonlybaka.kiolauncher.apps.BuiltIn
 import io.github.oneandonlybaka.kiolauncher.apps.AppRepository
 import io.github.oneandonlybaka.kiolauncher.apps.IconPacks
 import io.github.oneandonlybaka.kiolauncher.apps.TileOrder
@@ -97,11 +98,14 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     val config: StateFlow<Config?> =
         settings.config.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** The icon pack's icons for the launcher's own tiles. */
+    val functionIcons get() = repo.functionIcons
+
     /** Tiles in their stored order; tiles whose app is not installed are left out. */
-    val tiles: StateFlow<List<AppEntry>> =
-        combine(repo.apps, settings.config) { apps, config ->
+    val tiles: StateFlow<List<HomeTile>> =
+        combine(repo.apps, repo.functionIcons, settings.config) { apps, icons, config ->
             val byPackage = apps.associateBy { it.packageName }
-            config.tiles.mapNotNull { byPackage[it] }
+            config.tiles.mapNotNull { key -> BuiltIn.of(key)?.let { FunctionTile(it, icons[it]) } ?: byPackage[key]?.let(::AppHomeTile) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     var screen by mutableStateOf(Screen.Home)
@@ -157,14 +161,12 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         repo.launch(entry)
     }
 
-    fun toggleTile(packageName: String) = updateTiles { TileOrder.toggle(it, packageName) }
+    fun toggleTile(key: String) = updateTiles { TileOrder.toggle(it, key) }
 
-    fun removeTile(packageName: String) = updateTiles { TileOrder.remove(it, packageName) }
+    fun removeTile(key: String) = updateTiles { TileOrder.remove(it, key) }
 
-    fun moveTile(packageName: String, delta: Int) {
-        val visible = tiles.value.mapTo(HashSet()) { it.packageName }
-        updateTiles { TileOrder.move(it, visible, packageName, delta) }
-    }
+    /** [visible] are the tiles on the page: those that are stored but not shown are stepped over. */
+    fun moveTile(key: String, delta: Int, visible: Set<String>) = updateTiles { TileOrder.move(it, visible, key, delta) }
 
     /**
      * Saves the settings form; a secret that is null stays as it is. Tiles are edited elsewhere and are left as they are.

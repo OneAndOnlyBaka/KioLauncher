@@ -33,6 +33,9 @@ import io.github.oneandonlybaka.kiolauncher.intercom.IntercomTarget
 import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
+import io.github.oneandonlybaka.kiolauncher.apps.BuiltIn
+import io.github.oneandonlybaka.kiolauncher.ui.home.FunctionTile
+import io.github.oneandonlybaka.kiolauncher.ui.home.HomeTile
 import io.github.oneandonlybaka.kiolauncher.data.Background
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.Mode
@@ -66,7 +69,7 @@ fun Pages(
     app: KioApp,
     dashboard: DashboardController,
     config: Config,
-    tiles: List<AppEntry>,
+    tiles: List<HomeTile>,
     mqttStatus: MqttStatus,
     background: Background,
     openSettings: () -> Unit,
@@ -196,7 +199,7 @@ private fun DashboardUnderPager(pager: PagerState, dashboard: @Composable () -> 
 private fun TilePage(
     vm: HomeViewModel,
     config: Config,
-    tiles: List<AppEntry>,
+    tiles: List<HomeTile>,
     mqttStatus: MqttStatus,
     background: Background,
     openSettings: () -> Unit,
@@ -205,8 +208,10 @@ private fun TilePage(
     onPhone: (() -> Unit)?,
     onDashboard: () -> Unit,
 ) {
+    // Without anybody to call the tile for it is left out, as the word in the head line is.
+    val shown = remember(tiles, onPhone == null) { tiles.filterNot { it is FunctionTile && it.which == BuiltIn.Call && onPhone == null } }
     HomeScreen(
-        tiles = tiles,
+        tiles = shown,
         editing = vm.editing,
         mqttStatus = mqttStatus,
         // A tablet that knows no broker is most likely new. Who pairs can change all settings, so where those
@@ -217,8 +222,8 @@ private fun TilePage(
         backgroundBlur = config.backgroundBlur,
         onLaunch = vm::launch,
         onEditMode = vm::setEditMode,
-        onRemove = { vm.removeTile(it.packageName) },
-        onMove = { entry, delta -> vm.moveTile(entry.packageName, delta) },
+        onRemove = { vm.removeTile(it.key) },
+        onMove = { tile, delta -> vm.moveTile(tile.key, delta, shown.mapTo(HashSet()) { it.key }) },
         onAllApps = { vm.show(Screen.AllApps) },
         onPickTiles = { vm.show(Screen.PickTiles) },
         onSettings = openSettings,

@@ -59,12 +59,17 @@ fun AllAppsScreen(
     selected: Set<String>?,
     onClick: (AppEntry) -> Unit,
     onBack: () -> Unit,
+    /** What the launcher does itself and offers as a tile; only where tiles are chosen. */
+    functions: List<FunctionTile> = emptyList(),
+    onFunction: (FunctionTile) -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(apps, query) {
         val q = query.trim()
         if (q.isEmpty()) apps else apps.filter { it.label.contains(q, ignoreCase = true) }
     }
+    val names = functions.associateWith { stringResource(it.which.label) }
+    val own = functions.filter { names.getValue(it).contains(query.trim(), ignoreCase = true) }
 
     Column(
         Modifier
@@ -82,19 +87,23 @@ fun AllAppsScreen(
             contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            // First, as they are few and no app: nobody would look for them among the apps.
+            items(own, key = { it.key }) { tile ->
+                Cell(names.getValue(tile), selected?.contains(tile.key), { onFunction(tile) }) {
+                    FunctionIcon(tile, Modifier.size(64.dp), MaterialTheme.colorScheme.primary)
+                }
+            }
             items(shown, key = { it.packageName }) { entry ->
-                AppCell(
-                    entry = entry,
-                    checked = selected?.contains(entry.packageName),
-                    onClick = { onClick(entry) },
-                )
+                Cell(entry.label, selected?.contains(entry.packageName), { onClick(entry) }) {
+                    Image(bitmap = entry.icon, contentDescription = null, modifier = Modifier.size(64.dp))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun AppCell(entry: AppEntry, checked: Boolean?, onClick: () -> Unit) {
+private fun Cell(name: String, checked: Boolean?, onClick: () -> Unit, icon: @Composable () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
@@ -106,12 +115,12 @@ private fun AppCell(entry: AppEntry, checked: Boolean?, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
-            Image(bitmap = entry.icon, contentDescription = null, modifier = Modifier.size(64.dp))
+            icon()
             if (checked == true) CheckMark(Modifier.align(Alignment.TopEnd))
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            entry.label,
+            name,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 2,

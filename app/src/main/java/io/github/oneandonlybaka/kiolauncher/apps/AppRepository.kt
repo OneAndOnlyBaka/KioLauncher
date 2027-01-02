@@ -50,6 +50,11 @@ class AppRepository(context: Context) {
     private val _apps = MutableStateFlow<List<AppEntry>>(emptyList())
     val apps: StateFlow<List<AppEntry>> = _apps
 
+    private val _functionIcons = MutableStateFlow<Map<BuiltIn, ImageBitmap>>(emptyMap())
+
+    /** The icon pack's icons for what the launcher does itself; none without a pack, and none where the pack has nothing alike. */
+    val functionIcons: StateFlow<Map<BuiltIn, ImageBitmap>> = _functionIcons
+
     private val callback = object : LauncherApps.Callback() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) = refresh()
         override fun onPackageAdded(packageName: String, user: UserHandle) = refresh()
@@ -109,6 +114,10 @@ class AppRepository(context: Context) {
         components.remove(context.packageName)
 
         val icons = iconPack.takeIf { it.isNotEmpty() }?.let(packs::open)
+        _functionIcons.value = if (icons == null) emptyMap() else BuiltIn.entries.mapNotNull { which ->
+            val drawable = which.standIns.firstNotNullOfOrNull(icons::icon) ?: return@mapNotNull null
+            runCatching { which to drawable.toBitmap(ICON_PX, ICON_PX).asImageBitmap() }.getOrNull()
+        }.toMap()
         return components.values.mapNotNull { component ->
             runCatching { toEntry(component, icons) }.getOrNull()
         }.sortedBy { it.label.lowercase() }

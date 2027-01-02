@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.oneandonlybaka.kiolauncher.data
 
+import io.github.oneandonlybaka.kiolauncher.apps.BuiltIn
 import io.github.oneandonlybaka.kiolauncher.alarm.RemoteTone
 import io.github.oneandonlybaka.kiolauncher.assist.wake.WakeWord
 import io.github.oneandonlybaka.kiolauncher.device.NightSchedule
@@ -184,7 +185,7 @@ object ConfigJson {
             ?.takeIf { it == config.deviceName || (it.length in 1..MAX_DEVICE_NAME && it.none(Char::isISOControl)) }
             ?.let { config.copy(deviceName = it) }
         "tiles" -> lines(value)
-            ?.takeIf { list -> list.size <= MAX_TILES && list.all { !it.isNullOrEmpty() && PACKAGE.matches(it) } }
+            ?.takeIf { list -> list.size <= MAX_TILES && list.all { !it.isNullOrEmpty() && (PACKAGE.matches(it) || BuiltIn.of(it) != null) } }
             ?.let { config.copy(tiles = it.filterNotNull().distinct()) }
         "icon_pack" -> string(value)?.trim()?.takeIf { it.isEmpty() || PACKAGE.matches(it) }?.let { config.copy(iconPack = it) }
         "hide_status_bar" -> bool(value)?.let { config.copy(hideStatusBar = it) }

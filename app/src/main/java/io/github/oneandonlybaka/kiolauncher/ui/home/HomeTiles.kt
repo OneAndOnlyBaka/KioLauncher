@@ -39,6 +39,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
+import io.github.oneandonlybaka.kiolauncher.ui.clock.icon
+import io.github.oneandonlybaka.kiolauncher.ui.clock.iconOutline
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 
 private val TileShape = RoundedCornerShape(18.dp)
 private const val TILE_ASPECT = 16f / 9f
@@ -46,11 +50,11 @@ private const val TILE_ASPECT = 16f / 9f
 /** A badge counts up to here and says "99+" beyond. */
 private const val MAX_BADGE = 99
 
-/** One app: its banner, or its icon and name. While tiles are being arranged it carries the buttons for that. */
+/** One tile: an app's banner, or an icon and a name. While tiles are being arranged it carries the buttons for that. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun AppTile(
-    entry: AppEntry,
+internal fun HomeTileBox(
+    tile: HomeTile,
     editing: Boolean,
     badge: Int,
     onClick: () -> Unit,
@@ -63,17 +67,23 @@ internal fun AppTile(
         modifier
             .aspectRatio(TILE_ASPECT)
             .clip(TileShape)
-            .background(entry.color ?: MaterialTheme.colorScheme.surfaceVariant)
+            .background((tile as? AppHomeTile)?.entry?.color ?: MaterialTheme.colorScheme.surfaceVariant)
             .combinedClickable(
                 enabled = !editing,
                 role = Role.Button,
-                onClickLabel = entry.label,
+                onClickLabel = when (tile) {
+                    is AppHomeTile -> tile.entry.label
+                    is FunctionTile -> stringResource(tile.which.label)
+                },
                 onClick = onClick,
                 onLongClick = onLongClick,
             ),
         contentAlignment = Alignment.Center,
     ) {
-        TileFace(entry)
+        when (tile) {
+            is AppHomeTile -> TileFace(tile.entry)
+            is FunctionTile -> IconAndName(stringResource(tile.which.label)) { FunctionIcon(tile, Modifier.size(56.dp), Color.White) }
+        }
         if (badge > 0 && !editing) TileBadge(badge, Modifier.align(Alignment.TopEnd))
         if (editing) TileEditButtons(onMove = onMove, onRemove = onRemove)
     }
@@ -89,20 +99,36 @@ private fun TileFace(entry: AppEntry) {
             modifier = Modifier.fillMaxSize(),
         )
     } else {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(12.dp),
-        ) {
-            Image(bitmap = entry.icon, contentDescription = null, modifier = Modifier.size(56.dp))
-            Spacer(Modifier.height(8.dp))
-            Text(
-                entry.label,
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        IconAndName(entry.label) { Image(bitmap = entry.icon, contentDescription = null, modifier = Modifier.size(56.dp)) }
+    }
+}
+
+@Composable
+private fun IconAndName(name: String, icon: @Composable () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.padding(12.dp),
+    ) {
+        icon()
+        Spacer(Modifier.height(8.dp))
+        Text(
+            name,
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** The icon pack's icon for something the launcher does itself, or the launcher's own drawing in [color]. */
+@Composable
+internal fun FunctionIcon(tile: FunctionTile, modifier: Modifier, color: Color) {
+    if (tile.icon != null) {
+        Image(bitmap = tile.icon, contentDescription = null, modifier = modifier)
+    } else {
+        val outline = iconOutline(tile.which.icon)
+        Canvas(modifier) { if (outline != null) icon(outline, color, Offset.Zero, size.minDimension) }
     }
 }
 

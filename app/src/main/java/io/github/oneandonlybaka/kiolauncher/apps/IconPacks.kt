@@ -52,7 +52,13 @@ class IconPacks(context: Context) {
     ) {
         /** The pack's icon for [component], or for any activity of its app; null if the pack has none. */
         fun icon(component: ComponentName): Drawable? {
-            val name = names[key(component.packageName, component.className)] ?: names[component.packageName] ?: return null
+            return drawable(names[key(component.packageName, component.className)] ?: names[component.packageName] ?: return null)
+        }
+
+        /** The pack's icon for the app [packageName], which need not be installed; null if the pack has none. */
+        fun icon(packageName: String): Drawable? = drawable(names[packageName] ?: return null)
+
+        private fun drawable(name: String): Drawable? {
             val id = resources.getIdentifier(name, "drawable", pack)
             if (id == 0) return null
             return runCatching { resources.getDrawable(id, null) }.getOrNull()

@@ -16,6 +16,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.LauncherEvent
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
+import io.github.oneandonlybaka.kiolauncher.apps.BuiltIn
+import io.github.oneandonlybaka.kiolauncher.ui.home.FunctionTile
+import io.github.oneandonlybaka.kiolauncher.ui.home.HomeTile
 import io.github.oneandonlybaka.kiolauncher.data.ColorTheme
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.data.RestDisplay
@@ -80,7 +83,7 @@ private fun LauncherContent(
     host: LauncherHost,
     config: Config,
     apps: List<AppEntry>,
-    tiles: List<AppEntry>,
+    tiles: List<HomeTile>,
 ) {
     LocalNetworkEffect(config, host)
 

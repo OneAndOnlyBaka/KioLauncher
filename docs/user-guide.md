@@ -46,6 +46,7 @@ date on the left and, on the right, what is going on and where you can go:
 | **Assistant** | Starts the voice assistant (only if set up) |
 | **Call** | Opens the list of numbers and door buttons (only with the telephone set up and its app installed) |
 | **Dashboard**, **Clock**, **Alarm** | Go to that page |
+| | **Call**, **Dashboard**, **Clock** and **Alarm** can be [tiles](#changing-the-tiles) instead, and then have no word here |
 | **More** | Appears when the words do not all fit, and lists the ones that gave way |
 | Gear | Opens the settings |
 | Pencil | Change the tiles |
@@ -58,12 +59,15 @@ with **Clock**, then **Alarm**, **Dashboard** and **Call**; gear and pencil alwa
 ![Edit mode](img/edit.png)
 
 Touch the pencil or hold a tile. Each tile then shows arrows to move it and a cross to remove it;
-**Add tile** opens the list of installed apps. **Done** leaves the mode. **All apps** is always the
+**Add tile** opens the list of installed apps. Before the apps it offers what the launcher does itself: **Call**
+(where there is somebody to call), **Dashboard**, **Alarm** and **Clock**. Chosen as a tile, each of them is large and
+where you want it, and its word leaves the head line; removed, the word comes back. **Done** leaves the mode. **All apps** is always the
 last tile and lists everything installed.
 
 Tiles show the app's banner if it has one (apps made for TVs do), otherwise its icon. With an icon
 pack installed, such as Arcticons from F-Droid, all tiles can use icons in one style
-(Settings → Home screen). Home Assistant can set the tiles too, which is handy for several tablets.
+(Settings → Home screen). The launcher's own tiles then take the pack's icon for a telephone, a clock and Home
+Assistant, where it has one; the alarm keeps the launcher's drawing, as packs give alarm clocks the icon of the clock. Home Assistant can set the tiles too, which is handy for several tablets.
 
 ### Two modes
 

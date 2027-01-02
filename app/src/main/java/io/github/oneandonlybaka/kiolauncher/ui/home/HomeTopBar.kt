@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.oneandonlybaka.kiolauncher.apps.BuiltIn
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.ui.clock.TimeFormat
@@ -56,6 +57,8 @@ private const val AFTER_THE_MINUTE_MS = 50L
 @Composable
 internal fun TopBar(
     editing: Boolean,
+    /** What has a tile on the page below and so needs no word here. */
+    asTiles: Set<BuiltIn>,
     mqttStatus: MqttStatus,
     onEditMode: (Boolean) -> Unit,
     onSettings: () -> Unit,
@@ -82,7 +85,7 @@ internal fun TopBar(
             BarButton(R.string.done) { onEditMode(false) }
         } else {
             PageButtons(
-                mqttStatus = mqttStatus, onPhone = onPhone, onDashboard = onDashboard, onRest = onRest, onClock = onClock,
+                asTiles = asTiles, mqttStatus = mqttStatus, onPhone = onPhone, onDashboard = onDashboard, onRest = onRest, onClock = onClock,
                 onSettings = onSettings, onEdit = { onEditMode(true) },
             )
         }
@@ -148,7 +151,9 @@ private fun Modifier.runningOnBeyondItsWidth(): Modifier = layout { measurable, 
 }
 
 /** A way to another page: its name, what it does, and how soon it gives way when the line is full (the highest first). */
-private class PageButton(@param:StringRes val label: Int, val rank: Int, val onClick: () -> Unit)
+private class PageButton(val which: BuiltIn, val rank: Int, val onClick: () -> Unit) {
+    @get:StringRes val label get() = which.label
+}
 
 /**
  * The warning about the broker and the buttons to the other pages; left out while tiles are being arranged.
@@ -159,6 +164,7 @@ private class PageButton(@param:StringRes val label: Int, val rank: Int, val onC
  */
 @Composable
 private fun PageButtons(
+    asTiles: Set<BuiltIn>,
     mqttStatus: MqttStatus,
     onPhone: (() -> Unit)?,
     onDashboard: () -> Unit,
@@ -170,12 +176,12 @@ private fun PageButtons(
     // Only worth a glance when something is wrong.
     val warns = mqttStatus is MqttStatus.Failed || mqttStatus == MqttStatus.Connecting || mqttStatus == MqttStatus.Unprotected
     val words = listOfNotNull(
-        onPhone?.let { PageButton(R.string.phone_call, 0, it) },
+        onPhone?.let { PageButton(BuiltIn.Call, 0, it) },
         // The dashboard is the page beside this one; the button saves knowing about the swipe.
-        PageButton(R.string.dashboard, 1, onDashboard),
-        PageButton(R.string.show_clock, 3, onRest),
-        PageButton(R.string.alarm, 2, onClock),
-    )
+        PageButton(BuiltIn.Dashboard, 1, onDashboard),
+        PageButton(BuiltIn.Clock, 3, onRest),
+        PageButton(BuiltIn.Alarm, 2, onClock),
+    ).filter { it.which !in asTiles }
     SubcomposeLayout { constraints ->
         val any = Constraints()
         val before = subcompose("warning") {

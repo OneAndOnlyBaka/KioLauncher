@@ -30,6 +30,9 @@ import io.github.oneandonlybaka.kiolauncher.KioApp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.alarm.NextAlarm
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
+import io.github.oneandonlybaka.kiolauncher.apps.BuiltIn
+import io.github.oneandonlybaka.kiolauncher.ui.home.FunctionTile
+import io.github.oneandonlybaka.kiolauncher.ui.home.HomeTile
 import io.github.oneandonlybaka.kiolauncher.data.Background
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.device.KioAccessibilityService
@@ -57,7 +60,7 @@ fun Screens(
     host: LauncherHost,
     config: Config,
     apps: List<AppEntry>,
-    tiles: List<AppEntry>,
+    tiles: List<HomeTile>,
     mqttStatus: MqttStatus,
     background: Background,
     info: PanelInfo,
@@ -84,11 +87,18 @@ fun Screens(
 
         Screen.PickTiles -> {
             BackHandler(onBack = showHome)
+            val phoneInstalled by app.phone.installed.collectAsStateWithLifecycle()
+            val rooms by app.intercom.targets.collectAsStateWithLifecycle()
+            val icons by vm.functionIcons.collectAsStateWithLifecycle()
+            // A tile for calls is offered where the head line would offer them.
+            val nobodyToCall = !canCall(config, phoneInstalled) && !canRing(config, rooms)
             AllAppsScreen(
                 apps = apps,
-                selected = tiles.mapTo(HashSet()) { it.packageName },
+                selected = tiles.mapTo(HashSet()) { it.key },
                 onClick = { vm.toggleTile(it.packageName) },
                 onBack = showHome,
+                functions = BuiltIn.entries.filter { it != BuiltIn.Call || !nobodyToCall }.map { FunctionTile(it, icons[it]) },
+                onFunction = { vm.toggleTile(it.key) },
             )
         }
 

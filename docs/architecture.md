@@ -224,7 +224,7 @@ All paths are below `app/src/main/java/io/github/oneandonlybaka/kiolauncher/`.
 | `ui/media` | Pictures and streams beside each other, with pages (`MediaGrid`, `GridShape`), and the scenes for a message and a call |
 | `ui/notify`, `ui/ring`, `ui/call`, `ui/assist` | The cards for messages, ringing alarms and timers, calls, the assistant. Their buttons and sizes are in `ui/CardButtons.kt`; `ui/FittingColumn.kt` makes cards smaller as a whole until they fit the display; `ui/TapGuard.kt` decides which touches do not count because the buttons have only just appeared |
 | `ui/settings`, `ui/about`, `ui/theme`, `ui/dim` | Settings, licences, colour schemes, quick panel with the media row |
-| `apps` | Installed apps, tiles and their order, icon packs |
+| `apps` | Installed apps, tiles and their order, what the launcher does itself as a tile (`BuiltIn`), icon packs |
 | `mqtt` | Connection, topics, discovery payloads, `HaCommands`, which decides what a message may do, `HaEntities`, which reports to Home Assistant, and `HaBridge`, which ties both to the tablet |
 | `assist`, `announce`, `music`, `weather` | Everything that uses Home Assistant's WebSocket and REST API |
 | `alarm`, `timer` | Alarms and timers, their storage, the ringer, music alarms |

@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
+import io.github.oneandonlybaka.kiolauncher.apps.BuiltIn
 import io.github.oneandonlybaka.kiolauncher.data.Background
 import io.github.oneandonlybaka.kiolauncher.mqtt.MqttStatus
 import io.github.oneandonlybaka.kiolauncher.ui.settings.ConnectPart
@@ -53,7 +54,7 @@ internal val ScreenBackground: Brush
 /** The page of tiles: the top bar and below it the chosen apps, which can be arranged here as well. */
 @Composable
 fun HomeScreen(
-    tiles: List<AppEntry>,
+    tiles: List<HomeTile>,
     editing: Boolean,
     mqttStatus: MqttStatus,
     /** Whether to offer that Home Assistant sets the tablet up. */
@@ -63,8 +64,8 @@ fun HomeScreen(
     backgroundBlur: Int,
     onLaunch: (AppEntry) -> Unit,
     onEditMode: (Boolean) -> Unit,
-    onRemove: (AppEntry) -> Unit,
-    onMove: (AppEntry, Int) -> Unit,
+    onRemove: (HomeTile) -> Unit,
+    onMove: (HomeTile, Int) -> Unit,
     onAllApps: () -> Unit,
     onPickTiles: () -> Unit,
     onSettings: () -> Unit,
@@ -87,6 +88,7 @@ fun HomeScreen(
         ) {
             TopBar(
                 editing = editing,
+                asTiles = tiles.mapNotNullTo(HashSet()) { (it as? FunctionTile)?.which },
                 mqttStatus = mqttStatus,
                 onEditMode = onEditMode,
                 onSettings = onSettings,
@@ -112,6 +114,14 @@ fun HomeScreen(
                 editing = editing,
                 badges = badges,
                 onLaunch = onLaunch,
+                onFunction = {
+                    when (it) {
+                        BuiltIn.Call -> onPhone?.invoke()
+                        BuiltIn.Dashboard -> onDashboard()
+                        BuiltIn.Alarm -> onClock()
+                        BuiltIn.Clock -> onRest()
+                    }
+                },
                 onEditMode = onEditMode,
                 onRemove = onRemove,
                 onMove = onMove,
@@ -144,24 +154,25 @@ private fun BackgroundLayer(background: Background, dim: Int, blur: Int) {
 }
 
 /** The tile being moved along by repeated taps: which arrow, at which place in the grid, and when. */
-private class Carried(val tile: AppEntry, val delta: Int, val place: Int, val at: Long) {
+private class Carried(val tile: HomeTile, val delta: Int, val place: Int, val at: Long) {
     /**
      * The moved tile has left the finger and its neighbour sits there now. A second tap on the
      * same arrow at the same place still means the tile that is on its way.
      */
-    fun isMeantBy(delta: Int, place: Int, tapped: AppEntry, now: Long): Boolean =
-        now - at < CARRY_MS && this.delta == delta && this.place == place && tile.packageName != tapped.packageName
+    fun isMeantBy(delta: Int, place: Int, tapped: HomeTile, now: Long): Boolean =
+        now - at < CARRY_MS && this.delta == delta && this.place == place && tile.key != tapped.key
 }
 
 @Composable
 private fun TileGrid(
-    tiles: List<AppEntry>,
+    tiles: List<HomeTile>,
     editing: Boolean,
     badges: Map<String, Int>,
     onLaunch: (AppEntry) -> Unit,
+    onFunction: (BuiltIn) -> Unit,
     onEditMode: (Boolean) -> Unit,
-    onRemove: (AppEntry) -> Unit,
-    onMove: (AppEntry, Int) -> Unit,
+    onRemove: (HomeTile) -> Unit,
+    onMove: (HomeTile, Int) -> Unit,
     onAllApps: () -> Unit,
     onPickTiles: () -> Unit,
 ) {
@@ -178,12 +189,17 @@ private fun TileGrid(
         contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(tiles, key = { it.packageName }) { entry ->
-            AppTile(
-                entry = entry,
+        items(tiles, key = { it.key }) { entry ->
+            HomeTileBox(
+                tile = entry,
                 editing = editing,
-                badge = badges[entry.packageName] ?: 0,
-                onClick = { onLaunch(entry) },
+                badge = badges[entry.key] ?: 0,
+                onClick = {
+                    when (entry) {
+                        is AppHomeTile -> onLaunch(entry.entry)
+                        is FunctionTile -> onFunction(entry.which)
+                    }
+                },
                 onLongClick = { onEditMode(true) },
                 onRemove = {
                     if (settled()) {

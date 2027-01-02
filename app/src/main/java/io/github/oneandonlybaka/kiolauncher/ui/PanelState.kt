@@ -10,7 +10,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oneandonlybaka.kiolauncher.R
 import io.github.oneandonlybaka.kiolauncher.alarm.Alarm
 import io.github.oneandonlybaka.kiolauncher.alarm.NextAlarm
-import io.github.oneandonlybaka.kiolauncher.apps.AppEntry
+import io.github.oneandonlybaka.kiolauncher.ui.home.AppHomeTile
+import io.github.oneandonlybaka.kiolauncher.ui.home.HomeTile
 import io.github.oneandonlybaka.kiolauncher.board.PlacedItem
 import io.github.oneandonlybaka.kiolauncher.data.Config
 import io.github.oneandonlybaka.kiolauncher.device.AppNotifications
@@ -76,7 +77,7 @@ class PanelInfo(
 }
 
 @Composable
-fun panelInfo(vm: HomeViewModel, config: Config, tiles: List<AppEntry>): PanelInfo {
+fun panelInfo(vm: HomeViewModel, config: Config, tiles: List<HomeTile>): PanelInfo {
     val messages by vm.notifications.messages.collectAsStateWithLifecycle()
     val scheduled by vm.alarms.next.collectAsStateWithLifecycle()
     val nextAlarm = nearAlarm(scheduled)
@@ -91,7 +92,7 @@ fun panelInfo(vm: HomeViewModel, config: Config, tiles: List<AppEntry>): PanelIn
     // Notifications of the apps that have a tile: a number there, one line on the clock.
     val appCounts by AppNotifications.counts.collectAsStateWithLifecycle()
     val badges = if (config.appNotifications) appCounts else emptyMap()
-    val newsLine = AppNotifications.line(badges, tiles.map { it.packageName to it.label })
+    val newsLine = AppNotifications.line(badges, tiles.filterIsInstance<AppHomeTile>().map { it.entry.packageName to it.entry.label })
         ?.let { stringResource(R.string.app_notifications_line, it) }
     return PanelInfo(
         messages, nextAlarm, nextAlarm?.let { nextAlarmLine(it) }, ringingAlarm, timers, sleepEndsAt,
