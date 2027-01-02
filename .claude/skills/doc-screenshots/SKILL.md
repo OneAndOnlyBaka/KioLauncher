@@ -49,8 +49,8 @@ pub alarm/set '{"id":"doc1","name":"Work","time":"06:45","days":["mon","tue","we
 | `home-timers.png` | two `pub timer/set`, then `tiles` |
 | `alarms.png` | tap **Alarm** in the head line |
 | `call-ringing.png`, `call-active.png` | door call from the test backend, then `pub call/command answer` |
-| `settings.png` | **Settings**, `lpat $PAD`, then the area **Rest screen and clock** (no addresses in it) |
-| `edit.png` | tap **Edit**; leave with **Done** |
+| `settings.png` | the gear in the head line, `lpat $PAD`, then the area **Rest screen and clock** (no addresses in it) |
+| `edit.png` | tap the pencil in the head line; leave with **Done** |
 | `video.jpg` | Not a screenshot: the thumbnail of the demo video (own clocks, made-up photos) at 960 × 540 with a "Watch demo" button drawn on it |
 
 The head-line buttons move with the language and with what is shown: take their coordinates from

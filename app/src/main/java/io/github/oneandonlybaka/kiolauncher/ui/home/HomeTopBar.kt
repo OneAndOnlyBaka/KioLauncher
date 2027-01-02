@@ -2,6 +2,21 @@
 package io.github.oneandonlybaka.kiolauncher.ui.home
 
 import androidx.annotation.StringRes
+import io.github.oneandonlybaka.kiolauncher.ui.clock.iconOutline
+import io.github.oneandonlybaka.kiolauncher.ui.clock.icon
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,10 +78,14 @@ internal fun TopBar(
         Box(Modifier.weight(1f).padding(start = 12.dp), contentAlignment = Alignment.CenterEnd) {
             if (!editing) status()
         }
-        if (!editing) {
-            PageButtons(mqttStatus = mqttStatus, onPhone = onPhone, onDashboard = onDashboard, onRest = onRest, onClock = onClock, onSettings = onSettings)
+        if (editing) {
+            BarButton(R.string.done) { onEditMode(false) }
+        } else {
+            PageButtons(
+                mqttStatus = mqttStatus, onPhone = onPhone, onDashboard = onDashboard, onRest = onRest, onClock = onClock,
+                onSettings = onSettings, onEdit = { onEditMode(true) },
+            )
         }
-        BarButton(if (editing) R.string.done else R.string.edit) { onEditMode(!editing) }
     }
 }
 
@@ -128,7 +147,16 @@ private fun Modifier.runningOnBeyondItsWidth(): Modifier = layout { measurable, 
     layout(0, text.height) { text.place(if (rtl) -text.width else 0, 0) }
 }
 
-/** The warning about the broker and the buttons to the other pages; left out while tiles are being arranged. */
+/** A way to another page: its name, what it does, and how soon it gives way when the line is full (the highest first). */
+private class PageButton(@param:StringRes val label: Int, val rank: Int, val onClick: () -> Unit)
+
+/**
+ * The warning about the broker and the buttons to the other pages; left out while tiles are being arranged.
+ *
+ * Settings and arranging the tiles are icons everybody knows, and always there. The others are words, as a clock and
+ * an alarm clock look alike: as many as fit whole, the rest in a menu. Long words of another language, the button
+ * for calls and the warning would otherwise squeeze the last ones until nothing of them could be read.
+ */
 @Composable
 private fun PageButtons(
     mqttStatus: MqttStatus,
@@ -137,27 +165,89 @@ private fun PageButtons(
     onRest: () -> Unit,
     onClock: () -> Unit,
     onSettings: () -> Unit,
+    onEdit: () -> Unit,
 ) {
     // Only worth a glance when something is wrong.
-    if (mqttStatus is MqttStatus.Failed || mqttStatus == MqttStatus.Connecting || mqttStatus == MqttStatus.Unprotected) {
-        Text(
-            stringResource(R.string.mqtt_status_short_offline),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(end = 12.dp),
-        )
+    val warns = mqttStatus is MqttStatus.Failed || mqttStatus == MqttStatus.Connecting || mqttStatus == MqttStatus.Unprotected
+    val words = listOfNotNull(
+        onPhone?.let { PageButton(R.string.phone_call, 0, it) },
+        // The dashboard is the page beside this one; the button saves knowing about the swipe.
+        PageButton(R.string.dashboard, 1, onDashboard),
+        PageButton(R.string.show_clock, 3, onRest),
+        PageButton(R.string.alarm, 2, onClock),
+    )
+    SubcomposeLayout { constraints ->
+        val any = Constraints()
+        val before = subcompose("warning") {
+            if (warns) {
+                Text(
+                    stringResource(R.string.mqtt_status_short_offline),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(end = 12.dp),
+                )
+            }
+        }.map { it.measure(any) }
+        val after = subcompose("icons") {
+            IconBarButton("mdi:cog", R.string.settings, onSettings)
+            IconBarButton("mdi:pencil", R.string.edit, onEdit)
+        }.map { it.measure(any) }
+        val buttons = subcompose("words") { words.forEach { BarButton(it.label, it.onClick) } }.map { it.measure(any) }
+        val probe = subcompose("probe") { BarButton(R.string.more) {} }.single().measure(any)
+        val room = constraints.maxWidth - (before + after).sumOf { it.width }
+        val shown = shownInBar(buttons.map { it.width }, words.map { it.rank }, probe.width, room)
+        val hidden = words.filterIndexed { index, _ -> index !in shown }
+        val more = if (hidden.isEmpty()) emptyList() else subcompose("more") { MoreButton(hidden) }.map { it.measure(any) }
+        val placed = before + buttons.filterIndexed { index, _ -> index in shown } + more + after
+        val height = placed.maxOf { it.height }.coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(placed.sumOf { it.width }.coerceIn(constraints.minWidth, constraints.maxWidth), height) {
+            var x = 0
+            for (one in placed) {
+                one.placeRelative(x, (height - one.height) / 2)
+                x += one.width
+            }
+        }
     }
-    if (onPhone != null) BarButton(R.string.phone_call, onPhone)
-    // The dashboard is the page beside this one; the button saves knowing about the swipe.
-    BarButton(R.string.dashboard, onDashboard)
-    BarButton(R.string.show_clock, onRest)
-    BarButton(R.string.alarm, onClock)
-    BarButton(R.string.settings, onSettings)
+}
+
+/** Opens the buttons that found no room as a menu. */
+@Composable
+private fun MoreButton(hidden: List<PageButton>) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        BarButton(R.string.more) { open = true }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (button in hidden) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(button.label), style = MaterialTheme.typography.titleMedium) },
+                    onClick = {
+                        open = false
+                        button.onClick()
+                    },
+                    // As high as a finger needs.
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+        }
+    }
 }
 
 @Composable
 private fun BarButton(@StringRes label: Int, onClick: () -> Unit) {
     TextButton(onClick = onClick) {
-        Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(label), style = MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false)
+    }
+}
+
+/** A button that is a picture, called [label] for those who have the screen read to them. */
+@Composable
+private fun IconBarButton(icon: String, @StringRes label: Int, onClick: () -> Unit) {
+    val name = stringResource(label)
+    val outline = iconOutline(icon)
+    val color = MaterialTheme.colorScheme.primary
+    IconButton(onClick = onClick, modifier = Modifier.size(56.dp).semantics { contentDescription = name }) {
+        Canvas(Modifier.size(28.dp)) { if (outline != null) icon(outline, color, Offset.Zero, size.minDimension) }
     }
 }

@@ -33,7 +33,7 @@ hand; the others are machine translations nobody has reviewed. The README says s
 - Keep product and entity names as they are: KioLauncher, KioLauncher Phone, Home Assistant,
   Music Assistant, Squeezelite, MQTT, SIP. The **names of Home Assistant entities** (`entity_…`) are
   translated; their ids come from the English names in `mqtt/Discovery.kt` and stay the same.
-- Short labels stay short: the head line has room for about ten letters per button.
+- Short labels stay short: the head line has room for about ten letters per button; what does not fit goes into its "More" menu.
 - Plain words, the tone of the English original; informal address where the language has one
   (German "du").
 - `app_name` is not translated.

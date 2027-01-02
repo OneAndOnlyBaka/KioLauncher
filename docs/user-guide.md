@@ -45,16 +45,19 @@ date on the left and, on the right, what is going on and where you can go:
 | "No network", "MQTT offline", battery | Shown only when something needs attention (the battery level always, if switched on) |
 | **Assistant** | Starts the voice assistant (only if set up) |
 | **Call** | Opens the list of numbers and door buttons (only with the telephone set up and its app installed) |
-| **Dashboard**, **Clock**, **Alarm**, **Settings** | Go to that page |
-| **Edit** | Change the tiles |
+| **Dashboard**, **Clock**, **Alarm** | Go to that page |
+| **More** | Appears when the words do not all fit, and lists the ones that gave way |
+| Gear | Opens the settings |
+| Pencil | Change the tiles |
 
-If the head line gets too full, the items on the left of the row give way first; the buttons stay.
+If the head line gets too full, the items on the left of the row give way first. Then the words go into **More**, starting
+with **Clock**, then **Alarm**, **Dashboard** and **Call**; gear and pencil always stay.
 
 ### Changing the tiles
 
 ![Edit mode](img/edit.png)
 
-Touch **Edit** or hold a tile. Each tile then shows arrows to move it and a cross to remove it;
+Touch the pencil or hold a tile. Each tile then shows arrows to move it and a cross to remove it;
 **Add tile** opens the list of installed apps. **Done** leaves the mode. **All apps** is always the
 last tile and lists everything installed.
 
@@ -518,7 +521,7 @@ play, pauses films whose app you leave (see [Music](#music)) and lets the [sleep
 
 ![Settings](img/settings.png)
 
-Open **Settings** in the head line. With a pattern set, the pattern is asked first. The areas are
+Touch the gear in the head line. With a pattern set, the pattern is asked first. The areas are
 listed on the left, and a red dot marks one in which something is missing or failing.
 
 There is no Save button. A switch or a choice applies at once; text is taken over a moment after

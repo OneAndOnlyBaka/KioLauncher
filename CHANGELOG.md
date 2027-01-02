@@ -114,6 +114,7 @@ Everything still works without the integration, over MQTT as before.
 - Alarm and timer events, and the lists of alarms and timers, also come with the tablet's signature. They say when an alarm was last changed and
   whether somebody answered it, and there are events for a timer that is paused, goes on or gets more time.
 - The command to snooze can name the alarm it is for. Until now an id was passed over; now nothing happens if another alarm rings.
+- Settings and Edit in the head line are a gear and a pencil, which leaves more room for the other buttons.
 - A door code is sent only into a call with its own door. With one door whose number is entered, Home Assistant can no longer send
   the code while somebody else is on the line.
 
@@ -125,6 +126,7 @@ Everything still works without the integration, over MQTT as before.
 - A conversation between two panels often did not come about: the cards said "Connecting …" until they gave up.
 - A photo no longer appears twice in a round when an album is made of a folder and another one inside it.
 - A password entered on the setup page could end up beside the address of the server before it, if somebody typed in the tablet's settings at the same moment.
+- With many buttons in the head line, some showed only "…". Those that do not fit are now listed under **More**.
 - After **Check signature**, lists and signed states come at once and not only within five minutes. Until then the integration said of a tablet
   just added that its signatures were switched off.
 

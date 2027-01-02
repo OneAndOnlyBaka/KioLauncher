@@ -65,7 +65,7 @@ TLS and accepted certificate, the door intercom's number and codes, whom the pan
 may unlock" and "…may start and answer calls", the pattern). To test them, change them on the
 screen and put them back on the screen:
 
-- "Einstellungen" in the head line asks for the pattern first: `tap` it, wait two seconds,
+- The gear in the head line asks for the pattern first: `tap` it, wait two seconds,
   `lpat $PAD`, then tap the area in the left menu. A locked tablet shows the clock, or the dashboard if that was open: tap it once
   to get the pattern pad.
 - The keyboard floats over the page and does not move the layout. Close it with `keys_away`;

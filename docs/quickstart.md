@@ -131,7 +131,7 @@ on the tablet: Android settings → Accessibility → KioLauncher.
 
 1. Press the home button and choose **KioLauncher** as the home app, "Always".
 2. Android settings → Accessibility → **KioLauncher** → on.
-3. Open the launcher's **Settings** (head line, top right) → **Device**. It lists what is
+3. Open the launcher's settings (the gear in the head line, top right) → **Device**. It lists what is
    still missing and takes you to each Android page: "Modify system settings" and "Display over
    other apps".
 4. Android settings → Security → Screen lock → **None**, so the tablet wakes straight into the
@@ -225,7 +225,7 @@ In Home Assistant, open the tablet's device page.
 
 ## 5. Make it yours
 
-- **Tiles:** touch **Edit** (or hold a tile) to add, remove and move tiles.
+- **Tiles:** touch the pencil in the head line (or hold a tile) to add, remove and move tiles.
 - **Dashboard:** Settings → Home screen → the address of a Home Assistant dashboard. It becomes a
   page beside the tiles; in **Wall display** mode it is the start page.
 - **Clock:** Settings → Rest screen and clock → choose a style and after how long it appears.
