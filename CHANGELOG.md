@@ -4,6 +4,52 @@ What is new for somebody who uses the launcher, newest first. The text of a rele
 (`dev/release-notes.sh`); without one nothing is published. A build to try out has a section of its own, such as
 `## 0.4.0-feature.1`, which says what is new since the last one and what to try.
 
+## 0.4.0-feature.3
+
+The third build to try out of 0.4.0. The head line stays readable however many buttons it has, and what the launcher does itself can be a tile.
+
+### New since 0.4.0-feature.2
+
+- **Call, Dashboard, Alarm and Clock as tiles.** Add tile offers them before the apps; as a tile each is large and where you want it, and its
+  word leaves the head line. With an icon pack they take its icons. See [Changing the tiles](docs/user-guide.md#changing-the-tiles).
+- **Settings and Edit are a gear and a pencil** in the head line, which leaves more room for the other buttons.
+
+### Fixed since 0.4.0-feature.2
+
+- With many buttons in the head line, some showed only "…". Those that do not fit are now listed under **More**.
+- After **Check signature**, lists and signed states come at once and not only within five minutes. Until then the integration said of a tablet
+  just added that its signatures were switched off.
+
+### What to try
+
+- **The head line** in your language, with the telephone or the intercom set up: are all buttons readable, and does **More** hold the rest?
+- **Add tile**, and one of the four at the top. Its word should leave the head line and come back when the tile is removed.
+
+Everything new, changed and fixed since 0.3.0 is listed [under 0.4.0](CHANGELOG.md#040).
+
+### Before you update
+
+- Make a [backup](docs/user-guide.md#backup-and-moving-to-another-tablet). Android installs no older version over a newer one: to go back to 0.3.0
+  you have to uninstall the launcher and restore one made with 0.3.0.
+- Update **KioLauncher and KioLauncher Phone together**.
+- A list of tiles with one of the new four in it, sent by Home Assistant, is refused by a tablet on an older build.
+
+### Works with
+
+| KioLauncher | KioLauncher integration | Home Assistant |
+|---|---|---|
+| 0.4.0-feature.3 | 1.0.0-feature.4 or 1.0.0-feature.5 | 2026.11 or later with the integration |
+
+### Known limits
+
+- The head line was looked at in German, French and Polish and from right to left, not in the other languages. The icon pack was tried with one
+  pack; the alarm tile keeps the launcher's own drawing in every pack.
+- An app that is open during the update, Obtainium for one, stays in front; press Home for the launcher. If the launcher itself was in front, it
+  needs the accessibility service or "Display over other apps" to be sure of coming back there.
+- Tried on one tablet (Fire HD 10) and in emulators, against an Asterisk telephone system in a container. No other telephone system and no real door
+  intercom has been tried.
+- The texts in languages other than English and German are machine translations.
+
 ## 0.4.0-feature.2
 
 The second build to try out of 0.4.0. The launcher comes back by itself after an update, and Obtainium is closer at hand.
